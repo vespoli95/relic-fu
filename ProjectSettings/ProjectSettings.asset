@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 23
+  productGUID: 4b8e2f10c3a44d5e9f0123456789abcd
+  companyName: RelicFu
+  productName: Relic Fu
+  defaultIsNativeResolution: 0
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  fullscreenMode: 3
+  resizableWindow: 1
+  runInBackground: 1
+  visibleInBackground: 1
+  allowFullscreenSwitch: 1
+  activeInputHandler: 2

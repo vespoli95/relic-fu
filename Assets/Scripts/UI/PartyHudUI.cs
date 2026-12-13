@@ -41,6 +41,12 @@ namespace RelicFu.UI
 
         private void Update()
         {
+#if UNITY_STANDALONE
+            if (WasFullscreenTogglePressed())
+            {
+                ToggleFullscreen();
+            }
+#endif
             if (MatchManager.Instance == null) return;
 
             if (HumanInputSource.WasMenuTogglePressed())
@@ -112,6 +118,31 @@ namespace RelicFu.UI
             return UnityEngine.Input.GetKeyDown(KeyCode.Escape);
 #endif
         }
+
+#if UNITY_STANDALONE
+        private static void ToggleFullscreen()
+        {
+            if (Screen.fullScreen)
+            {
+                Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+            }
+            else
+            {
+                int w = Display.main != null ? Display.main.systemWidth : Screen.currentResolution.width;
+                int h = Display.main != null ? Display.main.systemHeight : Screen.currentResolution.height;
+                Screen.SetResolution(Mathf.Max(1280, w), Mathf.Max(720, h), FullScreenMode.FullScreenWindow);
+            }
+        }
+
+        private static bool WasFullscreenTogglePressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.f11Key.wasPressedThisFrame;
+#else
+            return UnityEngine.Input.GetKeyDown(KeyCode.F11);
+#endif
+        }
+#endif
 
         private void EnsureStyles()
         {
@@ -233,6 +264,20 @@ namespace RelicFu.UI
 
             GUI.Label(new Rect(0, 14, RefWidth, 48), "RELIC FU", _titleStyle);
             GUI.Label(new Rect(0, 60, RefWidth, 24), "MYSTICAL MEDIEVAL BOOMERANG PARTY  •  PICK YOUR CLASS & BRAWL (NO LEVELING)", _subtitleStyle);
+
+#if UNITY_STANDALONE
+            string fsLabel = Screen.fullScreen ? "WINDOWED (F11)" : "FULLSCREEN (F11)";
+            if (GUI.Button(new Rect(RefWidth - 266, 18, 142, 30), fsLabel, _buttonStyle))
+            {
+                ToggleFullscreen();
+            }
+#if !UNITY_EDITOR
+            if (GUI.Button(new Rect(RefWidth - 116, 18, 96, 30), "QUIT", _buttonStyle))
+            {
+                Application.Quit();
+            }
+#endif
+#endif
 
             // Top Match Rule Quick-Toggles Bar
             float barY = 92f;

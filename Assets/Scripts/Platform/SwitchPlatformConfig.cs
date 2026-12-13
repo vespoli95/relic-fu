@@ -25,6 +25,10 @@ namespace RelicFu.Platform
             Application.targetFrameRate = 60;
             Time.fixedDeltaTime = 1f / 60f;
 
+#if UNITY_STANDALONE
+            Application.runInBackground = true;
+#endif
+
 #if UNITY_SWITCH
             // Nintendo Switch handheld (720p) & docked (1080p) optimization defaults:
             // Keep shadows crisp & lightweight and disable sleep while players are in a party match.

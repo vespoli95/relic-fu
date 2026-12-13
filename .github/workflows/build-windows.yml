@@ -1,0 +1,128 @@
+name: Build Windows x64
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      unity_version:
+        description: 'Unity version (auto reads ProjectSettings/ProjectVersion.txt)'
+        required: false
+        default: 'auto'
+        type: string
+      build_name:
+        description: 'Output executable name without .exe'
+        required: false
+        default: 'RelicFu'
+        type: string
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (.exe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE secret is not configured. Add UNITY_LICENSE (and UNITY_EMAIL / UNITY_PASSWORD for Unity Personal) under Settings -> Secrets and variables -> Actions. You can run the 'Acquire Unity Activation File' workflow (.github/workflows/unity-activation.yml) to generate a .alf file for license activation."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-StandaloneWindows64-
+
+      - name: Build Windows x64 (RelicFu.exe)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # For Unity Pro/Enterprise, replace UNITY_LICENSE above with:
+          # UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version || 'auto' }}
+          buildName: ${{ inputs.build_name || 'RelicFu' }}
+          buildsPath: build
+          buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
+
+      - name: Fix permissions and verify Windows build
+        env:
+          BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
+
+          rm -rf build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip \
+                 build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
+
+          OUT_DIR="build/StandaloneWindows64"
+          MISSING=0
+          for req in \
+            "${OUT_DIR}/${BUILD_NAME}.exe" \
+            "${OUT_DIR}/${BUILD_NAME}_Data" \
+            "${OUT_DIR}/${BUILD_NAME}_Data/StreamingAssets/game_config.json" \
+            "${OUT_DIR}/UnityPlayer.dll"
+          do
+            if [ ! -e "$req" ]; then
+              echo "::error::Expected Windows build output is missing: $req"
+              MISSING=1
+            fi
+          done
+
+          ls -lah "$OUT_DIR"
+          if [ "$MISSING" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64
+          path: build/StandaloneWindows64
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Package release ZIP (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          ZIP_PATH="${GITHUB_WORKSPACE}/${BUILD_NAME}-Windows-x64-${TAG_NAME}.zip"
+          (cd build/StandaloneWindows64 && zip -r "$ZIP_PATH" .)
+          ls -lh "$ZIP_PATH"
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-${{ github.ref_name }}.zip
+          generate_release_notes: true

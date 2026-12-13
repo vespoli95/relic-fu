@@ -11,6 +11,7 @@ namespace RelicFu.Core
     {
         private static Shader _cachedOpaqueShader;
         private static Shader _cachedUnlitShader;
+        private static Shader _cachedPrimitiveFallbackShader;
         private static Font _cachedFont;
         private static readonly Dictionary<string, Material> _matCache = new Dictionary<string, Material>();
 
@@ -25,6 +26,24 @@ namespace RelicFu.Core
             return _cachedFont;
         }
 
+        private static Shader GetPrimitiveFallbackShader()
+        {
+            if (_cachedPrimitiveFallbackShader != null) return _cachedPrimitiveFallbackShader;
+
+            var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            temp.hideFlags = HideFlags.HideAndDontSave;
+            var renderer = temp.GetComponent<Renderer>();
+            if (renderer != null && renderer.sharedMaterial != null)
+            {
+                _cachedPrimitiveFallbackShader = renderer.sharedMaterial.shader;
+            }
+
+            if (Application.isPlaying) Object.Destroy(temp);
+            else Object.DestroyImmediate(temp);
+
+            return _cachedPrimitiveFallbackShader;
+        }
+
         private static Shader GetLitShader()
         {
             if (_cachedOpaqueShader != null) return _cachedOpaqueShader;
@@ -33,6 +52,7 @@ namespace RelicFu.Core
             if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Standard");
             if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Legacy Shaders/Diffuse");
             if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Sprites/Default");
+            if (_cachedOpaqueShader == null) _cachedOpaqueShader = GetPrimitiveFallbackShader();
             return _cachedOpaqueShader;
         }
 
@@ -43,6 +63,7 @@ namespace RelicFu.Core
             _cachedUnlitShader = Shader.Find("Sprites/Default");
             if (_cachedUnlitShader == null) _cachedUnlitShader = Shader.Find("Unlit/Color");
             if (_cachedUnlitShader == null) _cachedUnlitShader = GetLitShader();
+            if (_cachedUnlitShader == null) _cachedUnlitShader = GetPrimitiveFallbackShader();
             return _cachedUnlitShader;
         }
 
@@ -52,7 +73,8 @@ namespace RelicFu.Core
             if (_matCache.TryGetValue(key, out var cached) && cached != null)
                 return cached;
 
-            var mat = new Material(GetLitShader());
+            Shader shader = GetLitShader() ?? GetPrimitiveFallbackShader();
+            var mat = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
             mat.color = color;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
@@ -72,7 +94,8 @@ namespace RelicFu.Core
 
         public static Material CreateTransparentMaterial(Color color)
         {
-            var mat = new Material(GetUnlitShader());
+            Shader shader = GetUnlitShader() ?? GetPrimitiveFallbackShader();
+            var mat = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
             mat.color = color;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             return mat;

@@ -2,12 +2,58 @@
 
 A Boomerang Fu-inspired couch party brawler set in mystical medieval lore, designed for **Nintendo Switch** (single sideways Joy-Con, paired Joy-Cons, or Pro Controller) and PC local multiplayer. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
-## Quick Start in Unity
+## Running Locally on Windows
 
-1. Open **Unity Hub** → **Add project from disk** → select the `RelicFu` folder (Unity `2022.3 LTS` or Unity `6000.0 LTS`).
+### Prerequisites
+- **Unity Hub** + **Unity `2022.3 LTS`** (`2022.3.40f1` recommended, or Unity `6000.0 LTS`) with the **Windows Build Support** module installed.
+- If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-fu`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
+
+### Option 1: One-Click Build & Play (`RelicFu.exe`)
+Double-click **`run-windows.bat`** (or run in PowerShell):
+```powershell
+.\setup-windows.ps1 -Run
+```
+This auto-detects Unity, configures Windows player/shader settings, builds `Builds\Windows\RelicFu.exe` if needed, and launches the game.
+
+Useful flags for `setup-windows.ps1`:
+- `.\setup-windows.ps1 -CheckOnly` — verify Unity Hub, Unity Editor, and Windows Build Support are detected.
+- `.\setup-windows.ps1 -InstallHub -CheckOnly` — install Unity Hub via `winget` if missing.
+- `.\setup-windows.ps1 -Rebuild -Run` — force a fresh Windows x64 build and launch it.
+- `.\setup-windows.ps1 -UnityPath "C:\Path\To\Unity.exe" -Run` — point to a custom Unity install.
+
+### Option 2: Play in the Unity Editor
+Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
+1. Open **Unity Hub** → **Add project from disk** → select the `relic-fu` folder (Unity `2022.3 LTS` or Unity `6000.0 LTS`).
 2. Open `Assets/Scenes/Arena.unity` (or even a blank scene — `GameBootstrap` auto-initializes on Play).
 3. Press **Play**.
 4. Pick classes for up to **6 fighters** (Human or AI Bot), toggle **Free-For-All / 2v2 Teams**, pick an **Arena** (or Rotate All 4), and hit **START BRAWL**.
+
+### Option 3: Build `.exe` from Inside Unity Editor
+- **`Tools → RelicFu → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
+- **`Tools → RelicFu → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
+
+### Windows Shortcuts
+- **`F11`** (or **`Alt+Enter`** / lobby top-right button): Toggle Fullscreen / Windowed (`1280×720`).
+- **`F1` / `Tab`**: Open live Config Sliders drawer.
+- **`QUIT` button** (top-right in standalone Lobby): Exit the game.
+
+### Automated Windows Builds (GitHub Actions)
+This repository includes a CI/CD pipeline in [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) powered by `game-ci/unity-builder@v4` that builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) on `push` to `main`, pull requests to `main`, `v*` tags, and manual `workflow_dispatch` runs.
+- On every run, it uploads the **`RelicFu-Windows-x64`** build artifact.
+- On version tags (e.g. `v1.0.0`), it also packages **`RelicFu-Windows-x64-<tag>.zip`** and attaches it to a GitHub Release.
+
+#### One-Time GitHub Secrets Setup (Unity Personal License)
+Add the following repository secrets under **Settings → Secrets and variables → Actions**:
+- **`UNITY_LICENSE`**: Full XML contents of your Unity `.ulf` license file:
+  - **From local Unity Hub**: Sign in locally, activate a free Personal license, and copy `Unity_lic.ulf` from `C:\ProgramData\Unity\Unity_lic.ulf` (Windows), `/Library/Application Support/Unity/Unity_lic.ulf` (macOS), or `~/.local/share/unity3d/Unity/Unity_lic.ulf` (Linux).
+  - **Or via GitHub Actions**: Run the **Acquire Unity Activation File** workflow ([`.github/workflows/unity-activation.yml`](.github/workflows/unity-activation.yml)), download the `unity-activation-file` `.alf` artifact, upload it at [license.unity3d.com](https://license.unity3d.com/) to obtain your `.ulf` file, and paste its contents into `UNITY_LICENSE`.
+- **`UNITY_EMAIL`**: Your Unity account email.
+- **`UNITY_PASSWORD`**: Your Unity account password.
+
+#### Downloading & Running the CI Build on Windows
+1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicFu-Windows-x64`**.
+2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
+3. Double-click **`RelicFu.exe`** to play.
 
 ## Mystical Medieval Classes
 

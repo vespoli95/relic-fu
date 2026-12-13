@@ -1,0 +1,50 @@
+name: Acquire Unity Activation File
+
+on:
+  workflow_dispatch:
+    inputs:
+      unity_version:
+        description: 'Unity version (auto reads ProjectSettings/ProjectVersion.txt)'
+        required: false
+        default: 'auto'
+        type: string
+
+jobs:
+  activation:
+    name: Request manual activation file
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Unity version
+        id: version
+        env:
+          INPUT_UNITY_VERSION: ${{ inputs.unity_version || 'auto' }}
+        run: |
+          VERSION="$INPUT_UNITY_VERSION"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "auto" ]; then
+            if [ -f "ProjectSettings/ProjectVersion.txt" ]; then
+              VERSION=$(sed -n 's/^m_EditorVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' ProjectSettings/ProjectVersion.txt | head -n 1)
+            fi
+          fi
+          if [ -z "$VERSION" ]; then
+            VERSION="2022.3.40f1"
+          fi
+          echo "Resolved Unity version: $VERSION"
+          echo "unity_version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Request manual activation file
+        id: getManualLicenseFile
+        uses: game-ci/unity-request-activation-file@v2
+        with:
+          unity-version: ${{ steps.version.outputs.unity_version }}
+
+      - name: Upload activation file artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-activation-file
+          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          if-no-files-found: error
+          retention-days: 7
