@@ -1,0 +1,435 @@
+using System.Collections.Generic;
+using RelicFu.Arena;
+using RelicFu.Config;
+using RelicFu.Core;
+using RelicFu.UI;
+using UnityEngine;
+
+namespace RelicFu.Combat
+{
+    public enum ProjectileKind
+    {
+        Arrow,
+        ChargedArrow,
+        Fireball,
+        SoulBolt
+    }
+
+    /// <summary>
+    /// Class-specific ranged projectiles (Ranger Arrows, Pyromancer Fireballs, Necromancer Soul Bolts).
+    /// Supports Runic Portal warping, crate shattering, Aegis/Parry deflection, and shrine blessings.
+    /// </summary>
+    public class CombatProjectile : MonoBehaviour
+    {
+        private static readonly List<CombatProjectile> _allActive = new List<CombatProjectile>();
+        public static IReadOnlyList<CombatProjectile> AllActive => _allActive;
+
+        public FighterController Owner { get; private set; }
+        public FighterController LethalAttacker { get; private set; }
+        public ProjectileKind Kind { get; private set; }
+        public Vector3 Velocity => _velocity;
+        public float FlightHeight => 0.85f * _baseScale;
+
+        private Vector3 _velocity;
+        private int _damage;
+        private float _remainingDistance;
+        private float _baseScale = 1f;
+        private float _hitRadius;
+        private float _splashRadius;
+        private float _turnRate;
+        private bool _isGiant;
+        private bool _isPhantom;
+        private bool _pierceCrates;
+        private string _sourceLabel;
+        private Color _accentColor;
+        private Transform _visualRoot;
+        private Transform _spinPart;
+        private float _age;
+
+        public static void ClearAll()
+        {
+            for (int i = _allActive.Count - 1; i >= 0; i--)
+            {
+                if (_allActive[i] != null) Destroy(_allActive[i].gameObject);
+            }
+            _allActive.Clear();
+        }
+
+        public static CombatProjectile Spawn(
+            FighterController owner,
+            ProjectileKind kind,
+            Vector3 origin,
+            Vector3 direction,
+            float speed,
+            float maxRange,
+            int damage,
+            string sourceLabel)
+        {
+            var go = new GameObject($"Proj_{kind}_P{(owner != null ? owner.SlotIndex + 1 : 0)}");
+            var proj = go.AddComponent<CombatProjectile>();
+            proj.Initialize(owner, kind, origin, direction, speed, maxRange, damage, sourceLabel);
+            return proj;
+        }
+
+        private void OnEnable()
+        {
+            if (!_allActive.Contains(this)) _allActive.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            _allActive.Remove(this);
+        }
+
+        private void Initialize(
+            FighterController owner,
+            ProjectileKind kind,
+            Vector3 origin,
+            Vector3 direction,
+            float speed,
+            float maxRange,
+            int damage,
+            string sourceLabel)
+        {
+            Owner = owner;
+            LethalAttacker = owner;
+            Kind = kind;
+            _damage = Mathf.Max(1, damage);
+            _remainingDistance = Mathf.Max(4f, maxRange);
+            _sourceLabel = sourceLabel;
+            _baseScale = owner != null ? owner.FighterScale : Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.45f, 1.4f);
+            _isGiant = owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
+            _isPhantom = owner != null && owner.ActiveBlessing == RelicBlessingType.PhantomBlade;
+
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.001f) direction = Vector3.forward;
+            direction.Normalize();
+
+            transform.position = new Vector3(origin.x, FlightHeight, origin.z);
+            transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            _velocity = direction * speed;
+
+            var combatCfg = ConfigManager.Current.combat;
+            switch (kind)
+            {
+                case ProjectileKind.ChargedArrow:
+                    _accentColor = new Color(1.0f, 0.90f, 0.30f);
+                    _hitRadius = 0.62f;
+                    _pierceCrates = true;
+                    break;
+                case ProjectileKind.Arrow:
+                    _accentColor = new Color(0.52f, 0.96f, 0.42f);
+                    _hitRadius = 0.56f;
+                    _pierceCrates = false;
+                    break;
+                case ProjectileKind.Fireball:
+                    _accentColor = new Color(1.0f, 0.46f, 0.10f);
+                    _hitRadius = 0.72f;
+                    _splashRadius = combatCfg.fireballSplashRadius * (_isGiant ? 1.35f : 1.0f);
+                    break;
+                case ProjectileKind.SoulBolt:
+                    _accentColor = new Color(0.70f, 0.36f, 1.0f);
+                    _hitRadius = 0.68f;
+                    _turnRate = combatCfg.soulBoltTurnRate;
+                    break;
+            }
+
+            BuildVisual();
+        }
+
+        private void BuildVisual()
+        {
+            _visualRoot = new GameObject("Visual").transform;
+            _visualRoot.SetParent(transform, false);
+            float scale = _baseScale * (_isGiant ? 1.55f : 1.0f);
+            _visualRoot.localScale = Vector3.one * scale;
+
+            switch (Kind)
+            {
+                case ProjectileKind.Arrow:
+                case ProjectileKind.ChargedArrow:
+                {
+                    bool charged = Kind == ProjectileKind.ChargedArrow;
+                    var woodMat = VisualFactory.CreateLitMaterial(new Color(0.48f, 0.30f, 0.15f), 0.1f, 0.3f);
+                    var tipMat = VisualFactory.CreateLitMaterial(_accentColor, 0.45f, 0.85f, _accentColor * (charged ? 1.8f : 1.1f));
+                    var fletchMat = VisualFactory.CreateLitMaterial(charged ? Color.white : _accentColor, 0.1f, 0.5f, _accentColor * 0.6f);
+
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Shaft", Vector3.zero, new Vector3(0.08f, 0.08f, 1.15f), woodMat);
+                    var head = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Arrowhead", new Vector3(0f, 0f, 0.62f), new Vector3(0.24f, 0.09f, 0.30f), tipMat);
+                    head.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchH", new Vector3(0f, 0f, -0.48f), new Vector3(0.26f, 0.05f, 0.24f), fletchMat);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchV", new Vector3(0f, 0f, -0.48f), new Vector3(0.05f, 0.22f, 0.24f), fletchMat);
+
+                    AddTrail(charged ? 0.28f : 0.16f, charged ? 0.24f : 0.16f, new Color(_accentColor.r, _accentColor.g, _accentColor.b, charged ? 0.80f : 0.55f), scale);
+                    break;
+                }
+
+                case ProjectileKind.Fireball:
+                {
+                    var coreMat = VisualFactory.CreateLitMaterial(new Color(1.0f, 0.92f, 0.42f), 0.1f, 0.9f, new Color(1.0f, 0.72f, 0.15f) * 1.9f);
+                    var shellMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.35f, 0.06f, 0.72f));
+
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "FireCore", Vector3.zero, Vector3.one * 0.64f, coreMat);
+                    _spinPart = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FlameShell", Vector3.zero, Vector3.one * 0.72f, shellMat).transform;
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "OuterGlow", Vector3.zero, Vector3.one * 0.92f, shellMat);
+
+                    AddTrail(0.46f, 0.24f, new Color(1.0f, 0.42f, 0.08f, 0.72f), scale);
+                    break;
+                }
+
+                case ProjectileKind.SoulBolt:
+                {
+                    var coreMat = VisualFactory.CreateLitMaterial(new Color(0.90f, 0.76f, 1.0f), 0.2f, 0.9f, new Color(0.74f, 0.38f, 1.0f) * 1.8f);
+                    var auraMat = VisualFactory.CreateTransparentMaterial(new Color(0.55f, 0.22f, 0.95f, 0.62f));
+
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulCore", Vector3.zero, Vector3.one * 0.54f, coreMat);
+                    var ring = new GameObject("SoulRing").transform;
+                    ring.SetParent(_visualRoot, false);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbA", new Vector3(0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbB", new Vector3(-0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulTail", new Vector3(0f, 0f, -0.34f), new Vector3(0.38f, 0.38f, 0.62f), auraMat);
+                    _spinPart = ring;
+
+                    AddTrail(0.36f, 0.28f, new Color(0.68f, 0.34f, 1.0f, 0.68f), scale);
+                    break;
+                }
+            }
+        }
+
+        private void AddTrail(float width, float time, Color color, float scale)
+        {
+            var trail = gameObject.AddComponent<TrailRenderer>();
+            trail.time = time;
+            trail.startWidth = width * scale;
+            trail.endWidth = 0.02f;
+            trail.material = VisualFactory.CreateTransparentMaterial(color);
+        }
+
+        public void Deflect(FighterController deflector, Vector3 reflectDir, float speedBoost = 1.3f)
+        {
+            reflectDir.y = 0f;
+            if (reflectDir.sqrMagnitude < 0.001f) reflectDir = -_velocity.normalized;
+            reflectDir.Normalize();
+
+            float newSpeed = Mathf.Max(_velocity.magnitude * speedBoost, 16f);
+            _velocity = reflectDir * newSpeed;
+            LethalAttacker = deflector;
+            Owner = deflector;
+            _remainingDistance = Mathf.Max(_remainingDistance, 14f);
+            transform.rotation = Quaternion.LookRotation(reflectDir, Vector3.up);
+
+            deflector?.RecordDeflect();
+            VisualFactory.SpawnBurst(transform.position, Color.white, 10, 8f, 0.26f, 0.16f);
+            FloatingTextOverlay.Spawn(transform.position, "DEFLECTED!", Color.yellow, 0.85f);
+            SoundFX.Play(SfxType.Clash, 0.95f);
+            CameraRig.Instance?.AddShake(0.6f, 0.10f);
+            MatchManager.Instance?.TriggerHitStop(0.6f);
+        }
+
+        private void Update()
+        {
+            if (MatchManager.Instance != null && !MatchManager.Instance.IsGameplayActive) return;
+
+            float dt = Time.deltaTime;
+            _age += dt;
+
+            if (_spinPart != null)
+            {
+                _spinPart.Rotate(240f * dt, 420f * dt, 180f * dt, Space.Self);
+            }
+
+            // Necromancer Soul Bolt gently curves toward the nearest enemy ahead
+            if (Kind == ProjectileKind.SoulBolt && _turnRate > 0.01f && _age > 0.06f)
+            {
+                ApplySoftHoming(dt);
+            }
+
+            Vector3 step = _velocity * dt;
+            float stepDist = step.magnitude;
+            if (stepDist > 0.0001f)
+            {
+                transform.rotation = Quaternion.LookRotation(_velocity.normalized, Vector3.up);
+                if (CheckObstacleHit(step, stepDist))
+                    return;
+
+                Vector3 nextPos = transform.position + step;
+                nextPos.y = FlightHeight;
+                transform.position = nextPos;
+                _remainingDistance -= stepDist;
+            }
+
+            if (CheckFighterHits())
+                return;
+
+            if (_remainingDistance <= 0f)
+            {
+                if (Kind == ProjectileKind.Fireball)
+                {
+                    ExplodeFireball(transform.position);
+                }
+                Destroy(gameObject);
+            }
+        }
+
+        private void ApplySoftHoming(float dt)
+        {
+            var fighters = MatchManager.Instance?.Fighters;
+            if (fighters == null) return;
+
+            Vector3 fwd = _velocity.normalized;
+            FighterController best = null;
+            float bestScore = float.MaxValue;
+
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                var f = fighters[i];
+                if (f == null || !f.IsAlive || f == LethalAttacker) continue;
+                if (LethalAttacker != null && LethalAttacker.IsProtectedAlly(f)) continue;
+                if (f.IsStealthed) continue;
+
+                Vector3 toF = f.transform.position - transform.position;
+                toF.y = 0f;
+                float dist = toF.magnitude;
+                if (dist < 0.3f || dist > 11f) continue;
+
+                float dot = Vector3.Dot(fwd, toF / dist);
+                if (dot < 0.25f) continue; // Only home onto targets roughly ahead
+
+                float score = dist * (1.35f - dot);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = f;
+                }
+            }
+
+            if (best != null)
+            {
+                Vector3 desired = (best.transform.position - transform.position);
+                desired.y = 0f;
+                desired.Normalize();
+                float speed = _velocity.magnitude;
+                Vector3 newDir = Vector3.RotateTowards(fwd, desired, _turnRate * dt, 0f);
+                _velocity = newDir.normalized * speed;
+            }
+        }
+
+        private bool CheckObstacleHit(Vector3 step, float stepDist)
+        {
+            float castR = (_isGiant ? 0.36f : 0.24f) * _baseScale;
+            if (Physics.SphereCast(transform.position, castR, step.normalized, out RaycastHit hit, stepDist, 1 << 0))
+            {
+                if (hit.collider != null)
+                {
+                    var crate = hit.collider.GetComponent<DestructibleCrate>();
+                    if (crate != null)
+                    {
+                        crate.Shatter();
+                        if (_pierceCrates)
+                            return false;
+
+                        if (Kind == ProjectileKind.Fireball)
+                            ExplodeFireball(hit.point);
+                        Destroy(gameObject);
+                        return true;
+                    }
+
+                    // Phantom blessing phases through interior pillars
+                    if (_isPhantom && !hit.collider.gameObject.name.StartsWith("Wall_"))
+                    {
+                        return false;
+                    }
+                }
+
+                if (Kind == ProjectileKind.Fireball)
+                {
+                    ExplodeFireball(hit.point);
+                }
+                else
+                {
+                    VisualFactory.SpawnBurst(hit.point, _accentColor, 6, 5f, 0.20f, 0.12f);
+                    SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
+                }
+                Destroy(gameObject);
+                return true;
+            }
+            return false;
+        }
+
+        private bool CheckFighterHits()
+        {
+            var fighters = MatchManager.Instance?.Fighters;
+            if (fighters == null) return false;
+
+            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f) * (_isGiant ? 1.45f : 1.0f);
+
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                var target = fighters[i];
+                if (target == null || !target.IsAlive) continue;
+                if (target == LethalAttacker) continue;
+                if (LethalAttacker != null && LethalAttacker.IsProtectedAlly(target)) continue;
+
+                Vector3 diff = target.transform.position - transform.position;
+                diff.y = 0f;
+                if (diff.magnitude <= radius)
+                {
+                    if (target.TryDeflectProjectile(this))
+                    {
+                        return false;
+                    }
+
+                    if (Kind == ProjectileKind.Fireball)
+                    {
+                        ExplodeFireball(transform.position, directTarget: target);
+                    }
+                    else
+                    {
+                        target.ReceiveHit(LethalAttacker, _velocity.normalized, _damage, _sourceLabel);
+                    }
+
+                    Destroy(gameObject);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void ExplodeFireball(Vector3 center, FighterController directTarget = null)
+        {
+            float r = Mathf.Max(1.2f, _splashRadius);
+            VisualFactory.SpawnBurst(center + Vector3.up * 0.4f, new Color(1.0f, 0.52f, 0.12f), 14, 8.5f, 0.34f, 0.20f);
+            VisualFactory.SpawnRingPulse(center, new Color(1.0f, 0.42f, 0.08f, 0.85f), 0.25f, r, 0.30f);
+            SoundFX.Play(SfxType.FireballExplode, 0.85f);
+            CameraRig.Instance?.AddShake(0.45f, 0.10f);
+
+            // Smash crates inside splash
+            Collider[] cols = Physics.OverlapSphere(center + Vector3.up * 0.5f, r * 0.85f, 1 << 0);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                var crate = cols[i].GetComponent<DestructibleCrate>();
+                if (crate != null) crate.Shatter();
+            }
+
+            // Damage rivals inside splash
+            var fighters = MatchManager.Instance?.Fighters;
+            if (fighters == null) return;
+
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                var f = fighters[i];
+                if (f == null || !f.IsAlive) continue;
+                if (f == LethalAttacker) continue;
+                if (LethalAttacker != null && LethalAttacker.IsProtectedAlly(f)) continue;
+
+                Vector3 diff = f.transform.position - center;
+                diff.y = 0f;
+                if (f == directTarget || diff.magnitude <= r)
+                {
+                    Vector3 pushDir = diff.sqrMagnitude > 0.01f ? diff.normalized : _velocity.normalized;
+                    f.ReceiveHit(LethalAttacker, pushDir, _damage, _sourceLabel);
+                }
+            }
+        }
+    }
+}

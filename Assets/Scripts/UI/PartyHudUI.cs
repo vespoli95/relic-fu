@@ -262,8 +262,8 @@ namespace RelicFu.UI
             var cfg = ConfigManager.Current;
             DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(0.05f, 0.06f, 0.10f, 0.84f));
 
-            GUI.Label(new Rect(0, 14, RefWidth, 48), "RELIC FU", _titleStyle);
-            GUI.Label(new Rect(0, 60, RefWidth, 24), "MYSTICAL MEDIEVAL BOOMERANG PARTY  •  PICK YOUR CLASS & BRAWL (NO LEVELING)", _subtitleStyle);
+            GUI.Label(new Rect(0, 10, RefWidth, 44), "RELIC FU", _titleStyle);
+            GUI.Label(new Rect(0, 52, RefWidth, 22), "MYSTICAL MEDIEVAL ARENA BRAWLER  •  1-SHOT MELEE STRIKES & UNIQUE RANGED CLASSES", _subtitleStyle);
 
 #if UNITY_STANDALONE
             string fsLabel = Screen.fullScreen ? "WINDOWED (F11)" : "FULLSCREEN (F11)";
@@ -280,7 +280,7 @@ namespace RelicFu.UI
 #endif
 
             // Top Match Rule Quick-Toggles Bar
-            float barY = 92f;
+            float barY = 78f;
             string modeTxt = cfg.match.teamMode ? "MODE: TEAMS (SUN vs MOON)" : "MODE: FREE-FOR-ALL";
             if (GUI.Button(new Rect(150, barY, 260, 32), modeTxt, _buttonStyle))
             {
@@ -312,95 +312,126 @@ namespace RelicFu.UI
                 ConfigManager.NotifyLiveEdit();
             }
 
-            // 6 Fighter Slots Row
+            // 6 Fighter Slots Row (with Live 3D Character Designs!)
             var slots = MatchManager.Instance.Slots;
-            float cardW = 192f;
-            float cardH = 382f;
-            float gap = 14f;
+            float cardW = 196f;
+            float cardH = 424f;
+            float gap = 12f;
             float startX = (RefWidth - (cardW * slots.Count + gap * (slots.Count - 1))) * 0.5f;
-            float startY = 136f;
+            float startY = 116f;
 
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
                 Rect card = new Rect(startX + i * (cardW + gap), startY, cardW, cardH);
-                DrawRect(card, new Color(0.11f, 0.13f, 0.19f, 0.95f));
+                DrawRect(card, new Color(0.11f, 0.13f, 0.19f, 0.96f));
 
                 var classDef = ClassCatalog.Get(slot.SelectedClass);
                 var tuning = classDef.Tuning;
                 Color bannerCol = slot.IsJoined ? classDef.AccentColor : new Color(0.30f, 0.32f, 0.38f);
-                DrawRect(new Rect(card.x, card.y, card.width, 7f), bannerCol);
+                DrawRect(new Rect(card.x, card.y, card.width, 6f), bannerCol);
 
-                GUI.Label(new Rect(card.x + 6, card.y + 12, card.width - 12, 26), slot.Name, _headerStyle);
+                GUI.Label(new Rect(card.x + 6, card.y + 8, card.width - 12, 22), slot.Name, _headerStyle);
 
                 if (i > 0)
                 {
                     string modeLabel = !slot.IsJoined ? "JOIN (OFF)" : (slot.IsBot ? "AI BOT" : "HUMAN");
-                    if (GUI.Button(new Rect(card.x + 24, card.y + 42, card.width - 48, 25), modeLabel, _buttonStyle))
+                    if (GUI.Button(new Rect(card.x + 24, card.y + 32, card.width - 48, 22), modeLabel, _buttonStyle))
                     {
                         MatchManager.Instance.ToggleSlotMode(i);
                     }
                 }
                 else
                 {
-                    GUI.Label(new Rect(card.x + 6, card.y + 43, card.width - 12, 22), "HOST (PAD 1 / WASD)", _smallStyle);
+                    GUI.Label(new Rect(card.x + 6, card.y + 33, card.width - 12, 20), "HOST (MOUSE + WASD)", _smallStyle);
                 }
 
                 if (!slot.IsJoined)
                 {
-                    GUI.Label(new Rect(card.x + 12, card.y + 160, card.width - 24, 60), "Click JOIN above\nfor Bot or\nSwitch Joy-Con", _bodyStyle);
+                    GUI.Label(new Rect(card.x + 12, card.y + 180, card.width - 24, 60), "Click JOIN above\nfor Bot or\nSwitch Joy-Con", _bodyStyle);
                     continue;
                 }
 
                 // Team badge in Team Mode
+                float curY = card.y + 58f;
                 if (cfg.match.teamMode)
                 {
                     string tName = slot.TeamIndex == 0 ? "SUN TEAM (GOLD)" : "MOON TEAM (AZURE)";
                     Color prevBg = GUI.backgroundColor;
                     GUI.backgroundColor = slot.TeamIndex == 0 ? new Color(1f, 0.8f, 0.25f) : new Color(0.3f, 0.75f, 1f);
-                    if (GUI.Button(new Rect(card.x + 16, card.y + 72, card.width - 32, 22), tName, _buttonStyle))
+                    if (GUI.Button(new Rect(card.x + 14, curY, card.width - 28, 20), tName, _buttonStyle))
                     {
                         MatchManager.Instance.ToggleSlotTeam(i);
                     }
                     GUI.backgroundColor = prevBg;
+                    curY += 23f;
                 }
 
-                float clsY = cfg.match.teamMode ? card.y + 100 : card.y + 82;
-                if (GUI.Button(new Rect(card.x + 8, clsY, 28, 32), "<", _buttonStyle))
+                // Class switcher row
+                if (GUI.Button(new Rect(card.x + 8, curY, 26, 26), "<", _buttonStyle))
                     MatchManager.Instance.CycleSlotClass(i, -1);
 
-                DrawRect(new Rect(card.x + 40, clsY, card.width - 80, 32), new Color(classDef.PrimaryColor.r * 0.45f, classDef.PrimaryColor.g * 0.45f, classDef.PrimaryColor.b * 0.45f, 0.9f));
-                GUI.Label(new Rect(card.x + 40, clsY, card.width - 80, 32), tuning.displayName.ToUpper(), _headerStyle);
+                DrawRect(new Rect(card.x + 36, curY, card.width - 72, 26), new Color(classDef.PrimaryColor.r * 0.45f, classDef.PrimaryColor.g * 0.45f, classDef.PrimaryColor.b * 0.45f, 0.92f));
+                GUI.Label(new Rect(card.x + 36, curY, card.width - 72, 26), tuning.displayName.ToUpper(), _headerStyle);
 
-                if (GUI.Button(new Rect(card.x + card.width - 36, clsY, 28, 32), ">", _buttonStyle))
+                if (GUI.Button(new Rect(card.x + card.width - 34, curY, 26, 26), ">", _buttonStyle))
                     MatchManager.Instance.CycleSlotClass(i, 1);
 
-                GUI.Label(new Rect(card.x + 6, clsY + 36, card.width - 12, 30), $"{tuning.title}\n{tuning.weaponName}", _smallStyle);
+                curY += 30f;
 
-                DrawRect(new Rect(card.x + 8, clsY + 72, card.width - 16, 126), new Color(0.07f, 0.08f, 0.13f, 0.88f));
-                GUI.Label(new Rect(card.x + 10, clsY + 76, card.width - 20, 22), tuning.abilityName, _headerStyle);
-                GUI.Label(new Rect(card.x + 12, clsY + 102, card.width - 24, 92), tuning.abilityDescription, _bodyStyle);
+                // LIVE 3D Character Design Portrait!
+                float portH = cfg.match.teamMode ? 116f : 134f;
+                Rect portRect = new Rect(card.x + 12, curY, card.width - 24, portH);
+                DrawRect(new Rect(portRect.x - 1, portRect.y - 1, portRect.width + 2, portRect.height + 2), classDef.AccentColor);
+                Texture portrait = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(slot.SelectedClass) : null;
+                if (portrait != null)
+                {
+                    GUI.DrawTexture(portRect, portrait, ScaleMode.ScaleAndCrop);
+                }
+                else
+                {
+                    DrawRect(portRect, new Color(0.08f, 0.09f, 0.14f, 1f));
+                }
 
-                string stats = $"Move {tuning.moveSpeedMultiplier:0.00}x • Throw {tuning.throwSpeedMultiplier:0.00}x\nCD {tuning.abilityCooldown:0.0}s • Dur {tuning.abilityDuration:0.0}s";
-                GUI.Label(new Rect(card.x + 6, card.y + cardH - 44, card.width - 12, 38), stats, _smallStyle);
+                // Archetype pill overlaid at bottom of portrait (MELEE 1-SHOT vs RANGED)
+                string archTag = classDef.IsMelee ? "MELEE • 1-SHOT KO" : "RANGED • UNIQUE SHOT";
+                Color archCol = classDef.IsMelee ? new Color(0.86f, 0.24f, 0.22f, 0.90f) : new Color(0.18f, 0.56f, 0.36f, 0.90f);
+                DrawRect(new Rect(portRect.x, portRect.yMax - 19f, portRect.width, 19f), archCol);
+                GUI.Label(new Rect(portRect.x, portRect.yMax - 19f, portRect.width, 19f), archTag, _smallStyle);
+
+                curY = portRect.yMax + 4f;
+
+                // Weapon & Basic Attack Box
+                DrawRect(new Rect(card.x + 8, curY, card.width - 16, 62f), new Color(0.08f, 0.09f, 0.15f, 0.92f));
+                GUI.Label(new Rect(card.x + 10, curY + 2, card.width - 20, 18), $"[LMB] {classDef.BasicAttackName}", _smallStyle);
+                GUI.Label(new Rect(card.x + 12, curY + 19, card.width - 24, 42), classDef.BasicAttackSummary, _bodyStyle);
+
+                curY += 66f;
+
+                // Signature Ability Box
+                float abilH = Mathf.Max(82f, (card.y + cardH - 6f) - curY);
+                DrawRect(new Rect(card.x + 8, curY, card.width - 16, abilH), new Color(0.07f, 0.08f, 0.13f, 0.92f));
+                DrawRect(new Rect(card.x + 14, curY + 4, card.width - 28, 17), new Color(classDef.AccentColor.r * 0.36f, classDef.AccentColor.g * 0.36f, classDef.AccentColor.b * 0.36f, 0.92f));
+                GUI.Label(new Rect(card.x + 14, curY + 4, card.width - 28, 17), $"[E] {tuning.abilityName.ToUpper()} • {classDef.AbilityRoleTag}", _smallStyle);
+                GUI.Label(new Rect(card.x + 12, curY + 23, card.width - 24, abilH - 25), tuning.abilityDescription, _bodyStyle);
             }
 
             // Bottom Action Buttons
-            if (GUI.Button(new Rect(RefWidth * 0.5f - 230, 536, 220, 52), "START BRAWL", _accentButtonStyle))
+            if (GUI.Button(new Rect(RefWidth * 0.5f - 230, 550, 220, 46), "START BRAWL", _accentButtonStyle))
             {
                 MatchManager.Instance.StartNewMatch();
             }
-            if (GUI.Button(new Rect(RefWidth * 0.5f + 10, 536, 220, 52), "CONFIG SLIDERS (F1)", _buttonStyle))
+            if (GUI.Button(new Rect(RefWidth * 0.5f + 10, 550, 220, 46), "CONFIG SLIDERS (F1)", _buttonStyle))
             {
                 _sliderDrawer?.Toggle();
             }
 
-            DrawRect(new Rect(48, 604, RefWidth - 96, 94), new Color(0.09f, 0.10f, 0.15f, 0.92f));
+            DrawRect(new Rect(48, 606, RefWidth - 96, 98), new Color(0.09f, 0.10f, 0.15f, 0.92f));
             string controls =
-                "NINTENDO SWITCH / GAMEPAD (Single Joy-Con Ready):  Stick = Move/Aim  |  South (B/A) = Hold Throw / Tap Recall  |  West (Y) = Melee Slash & Deflect  |  East / ZL = Dash  |  North / ZR = Class Ability  |  + = Sliders\n" +
-                "KEYBOARD P1:  WASD = Move  |  Space / LMB = Throw & Recall  |  K / RMB = Melee Slash  |  Shift = Dash  |  E = Class Ability  |  F1 = Sliders   (P2: Arrows + RShift / Period / RCtrl / Enter)\n" +
-                "TIP: Dash across Sunken Moats, fire boomerangs through Runic Portals, smash crates, and grab Relic Shrines for temporary round blessings!";
-            GUI.Label(new Rect(64, 612, RefWidth - 128, 78), controls, _smallStyle);
+                "PC (P1):  WASD = Move  |  Mouse Cursor = Aim  |  LMB / Space = Class Basic Attack  |  RMB / E = Class Ability  |  Shift = Dash  |  F1 = Sliders\n" +
+                "SWITCH / GAMEPAD:  Stick = Move/Aim  |  South (B/A) = Basic Attack  |  North / West / ZR = Class Ability  |  East / ZL = Dash  |  + = Sliders\n" +
+                "COMBAT: Melee heroes (Templar, Shadowblade) 1-SHOT KO up close! Ranged heroes (Ranger Bow, Pyromancer Fireball, Necromancer Soul Bolt) chip down 3-HP rivals from afar!";
+            GUI.Label(new Rect(64, 614, RefWidth - 128, 84), controls, _smallStyle);
         }
 
         private void DrawInMatchHud()
@@ -427,8 +458,9 @@ namespace RelicFu.UI
                     : (f.TeamIndex == 1 ? new Color(0.28f, 0.74f, 1f) : f.ClassDef.AccentColor);
                 DrawRect(new Rect(r.x, r.y, 6f, r.height), stripe);
 
-                string statusTag = f.IsAlive ? (f.HasBoomerang ? "●" : "○") : "KO";
-                GUI.Label(new Rect(r.x + 10, r.y + 3, r.width - 14, 20), $"{slot.Name} ({f.ClassDef.Tuning.displayName}) {statusTag}", _smallStyle);
+                string hpTag = f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO";
+                string devTag = (!f.IsBot && ConfigManager.Current.match.devUnkillablePlayer) ? " [GOD]" : "";
+                GUI.Label(new Rect(r.x + 10, r.y + 3, r.width - 14, 20), $"{slot.Name} ({f.ClassDef.Tuning.displayName}) {hpTag}{devTag}", _smallStyle);
 
                 // Score pips
                 float pipSize = Mathf.Min(11f, (r.width - 28f) / Mathf.Max(1, targetScore) - 3f);
@@ -480,9 +512,130 @@ namespace RelicFu.UI
 
             if (!string.IsNullOrEmpty(mm.KillFeedText))
             {
-                DrawRect(new Rect(RefWidth * 0.5f - 280, RefHeight - 50, 560, 32), new Color(0.08f, 0.09f, 0.14f, 0.84f));
-                GUI.Label(new Rect(RefWidth * 0.5f - 280, RefHeight - 46, 560, 24), mm.KillFeedText, _subtitleStyle);
+                DrawRect(new Rect(RefWidth * 0.5f - 280, RefHeight - 128, 560, 28), new Color(0.08f, 0.09f, 0.14f, 0.84f));
+                GUI.Label(new Rect(RefWidth * 0.5f - 280, RefHeight - 126, 560, 24), mm.KillFeedText, _subtitleStyle);
             }
+
+            DrawWorldHealthBars(mm);
+            DrawPlayerActionDock(mm);
+        }
+
+        private void DrawWorldHealthBars(MatchManager mm)
+        {
+            if (mm.State != MatchState.Playing && mm.State != MatchState.Countdown) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+
+            for (int i = 0; i < mm.Fighters.Count; i++)
+            {
+                var f = mm.Fighters[i];
+                if (f == null || !f.IsAlive || (f.IsStealthed && f.IsBot)) continue;
+
+                Vector3 worldHead = f.transform.position + Vector3.up * (2.25f * f.FighterScale);
+                Vector3 sp = cam.WorldToScreenPoint(worldHead);
+                if (sp.z <= 0f) continue;
+
+                float rx = (sp.x / Screen.width) * RefWidth;
+                float ry = ((Screen.height - sp.y) / Screen.height) * RefHeight;
+
+                int maxHp = Mathf.Max(1, f.MaxHealth);
+                float totalW = 46f;
+                float segGap = 2f;
+                float segW = (totalW - segGap * (maxHp - 1)) / maxHp;
+                float startX = rx - totalW * 0.5f;
+                float barY = ry - 8f;
+
+                DrawRect(new Rect(startX - 2f, barY - 2f, totalW + 4f, 10f), new Color(0.05f, 0.06f, 0.10f, 0.80f));
+                for (int h = 0; h < maxHp; h++)
+                {
+                    bool filled = h < f.CurrentHealth;
+                    Color segCol = filled
+                        ? ((!f.IsBot && ConfigManager.Current.match.devUnkillablePlayer) ? new Color(0.32f, 0.94f, 1f) : new Color(0.32f, 0.92f, 0.42f))
+                        : new Color(0.24f, 0.14f, 0.16f, 0.85f);
+                    DrawRect(new Rect(startX + h * (segW + segGap), barY, segW, 6f), segCol);
+                }
+            }
+        }
+
+        private void DrawPlayerActionDock(MatchManager mm)
+        {
+            if (mm.State != MatchState.Playing && mm.State != MatchState.Countdown) return;
+
+            FighterController p1 = null;
+            for (int i = 0; i < mm.Fighters.Count; i++)
+            {
+                if (mm.Fighters[i] != null && !mm.Fighters[i].IsBot && mm.Fighters[i].SlotIndex == 0)
+                {
+                    p1 = mm.Fighters[i];
+                    break;
+                }
+            }
+            if (p1 == null || !p1.IsAlive) return;
+
+            var cls = p1.ClassDef;
+            var tuning = cls.Tuning;
+
+            float dockW = 790f;
+            float dockH = 82f;
+            float dockX = (RefWidth - dockW) * 0.5f;
+            float dockY = RefHeight - dockH - 12f;
+
+            DrawRect(new Rect(dockX, dockY, dockW, dockH), new Color(0.07f, 0.08f, 0.13f, 0.88f));
+            DrawRect(new Rect(dockX, dockY, dockW, 3f), cls.AccentColor);
+
+            // Tile 1: Class Basic Attack [LMB / Space]
+            Rect t1 = new Rect(dockX + 10f, dockY + 10f, 178f, 62f);
+            DrawRect(t1, new Color(0.12f, 0.14f, 0.21f, 0.92f));
+            float priReady = 1f - p1.PrimaryCooldownNormalized;
+            string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
+            string atkSub;
+            if (cls.IsMelee) atkSub = "1-SHOT MELEE KO!";
+            else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? $"Drawing {(int)(p1.ChargeNormalized * 100)}% (2 dmg!)" : "Hold to draw bow";
+            else if (cls.Archetype == AttackArchetype.RangedFireball) atkSub = "Explosive splash (1 dmg)";
+            else atkSub = "Homing bolt (1 dmg)";
+
+            GUI.Label(new Rect(t1.x + 4, t1.y + 4, t1.width - 8, 20), atkTitle, _smallStyle);
+            GUI.Label(new Rect(t1.x + 4, t1.y + 24, t1.width - 8, 22), atkSub, _smallStyle);
+            DrawRect(new Rect(t1.x + 8, t1.y + 49, t1.width - 16, 6), new Color(0.20f, 0.22f, 0.30f));
+            float atkBar = (cls.Archetype == AttackArchetype.RangedBow && p1.ChargeNormalized > 0.01f) ? p1.ChargeNormalized : priReady;
+            DrawRect(new Rect(t1.x + 8, t1.y + 49, (t1.width - 16) * atkBar, 6), cls.AccentColor);
+
+            // Tile 2: Dash [Shift]
+            Rect t2 = new Rect(t1.xMax + 10f, dockY + 10f, 128f, 62f);
+            DrawRect(t2, new Color(0.12f, 0.14f, 0.21f, 0.92f));
+            float dashReady = 1f - p1.DashCooldownNormalized;
+            GUI.Label(new Rect(t2.x + 4, t2.y + 4, t2.width - 8, 20), "[SHIFT] DASH", _smallStyle);
+            GUI.Label(new Rect(t2.x + 4, t2.y + 24, t2.width - 8, 22), dashReady >= 0.99f ? "Dodge / Moats" : "Recharging...", _smallStyle);
+            DrawRect(new Rect(t2.x + 8, t2.y + 49, t2.width - 16, 6), new Color(0.20f, 0.22f, 0.30f));
+            DrawRect(new Rect(t2.x + 8, t2.y + 49, (t2.width - 16) * dashReady, 6), dashReady >= 0.99f ? new Color(0.65f, 0.92f, 1f) : new Color(0.45f, 0.50f, 0.62f));
+
+            // Tile 3: Signature Class Ability [RMB / E] — prominent, crystal-clear description & live status
+            Rect t3 = new Rect(t2.xMax + 10f, dockY + 8f, dockX + dockW - (t2.xMax + 20f), 66f);
+            float abilReady = 1f - p1.AbilityCooldownNormalized;
+            float activeRem = p1.AbilityActiveSecondsRemaining;
+            bool isReady = abilReady >= 0.99f;
+
+            DrawRect(t3, isReady ? new Color(0.14f, 0.17f, 0.26f, 0.96f) : new Color(0.10f, 0.11f, 0.17f, 0.92f));
+            DrawRect(new Rect(t3.x, t3.y, 5f, t3.height), cls.AccentColor);
+
+            string statusTxt = activeRem > 0.05f
+                ? $"ACTIVE ({activeRem:0.0}s)"
+                : (isReady ? "READY!" : $"{p1.AbilityCooldownSecondsRemaining:0.0}s");
+
+            GUI.Label(new Rect(t3.x + 12, t3.y + 3, 226, 22), $"[RMB / E] {tuning.abilityName.ToUpper()}", _headerStyle);
+            DrawRect(new Rect(t3.x + 242, t3.y + 5, 126, 18), new Color(cls.AccentColor.r * 0.32f, cls.AccentColor.g * 0.32f, cls.AccentColor.b * 0.32f, 0.92f));
+            GUI.Label(new Rect(t3.x + 242, t3.y + 5, 126, 18), cls.AbilityRoleTag, _smallStyle);
+            GUI.Label(new Rect(t3.xMax - 84, t3.y + 4, 78, 20), statusTxt, _smallStyle);
+
+            string hint = cls.AbilityShortHint;
+            if (cls.Id == ClassId.Shadowblade && p1.IsShadowStrikeEmpowered)
+                hint = "EMPOWERED LUNGE READY — your next 1-shot dagger strike leaps twice as far!";
+
+            GUI.Label(new Rect(t3.x + 12, t3.y + 26, t3.width - 20, 24), hint, _bodyStyle);
+
+            DrawRect(new Rect(t3.x + 12, t3.y + 53, t3.width - 24, 7), new Color(0.20f, 0.22f, 0.30f));
+            Color barCol = activeRem > 0.05f ? new Color(1f, 0.92f, 0.35f) : (isReady ? cls.AccentColor : new Color(0.45f, 0.52f, 0.65f));
+            DrawRect(new Rect(t3.x + 12, t3.y + 53, (t3.width - 24) * abilReady, 7), barCol);
         }
 
         private void DrawMatchOverOverlay()

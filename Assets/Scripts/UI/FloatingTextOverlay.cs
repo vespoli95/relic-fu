@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RelicFu.Config;
 using RelicFu.Core;
 using UnityEngine;
 
@@ -33,10 +34,11 @@ namespace RelicFu.UI
         public static void Spawn(Vector3 worldPos, string text, Color color, float duration = 0.95f)
         {
             if (Instance == null || string.IsNullOrEmpty(text)) return;
+            float scale = Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.55f, 1.4f);
             Instance._entries.Add(new PopupEntry
             {
                 Text = text,
-                WorldPos = worldPos + Vector3.up * 1.9f,
+                WorldPos = worldPos + Vector3.up * (1.9f * scale),
                 Color = color,
                 Elapsed = 0f,
                 Duration = Mathf.Max(0.3f, duration)

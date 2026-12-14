@@ -44,6 +44,9 @@ namespace RelicFu.Core
             if (FindObjectOfType<SoundFX>() == null)
                 gameObject.AddComponent<SoundFX>();
 
+            if (FindObjectOfType<MusicPlayer>() == null)
+                gameObject.AddComponent<MusicPlayer>();
+
             SetupLighting();
 
             Camera mainCam = Camera.main;
@@ -67,6 +70,9 @@ namespace RelicFu.Core
 
             if (FindObjectOfType<MatchManager>() == null)
                 gameObject.AddComponent<MatchManager>();
+
+            if (GetComponent<ClassPortraitStudio>() == null)
+                gameObject.AddComponent<ClassPortraitStudio>();
 
             if (GetComponent<FloatingTextOverlay>() == null)
                 gameObject.AddComponent<FloatingTextOverlay>();

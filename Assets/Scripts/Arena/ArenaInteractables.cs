@@ -22,7 +22,7 @@ namespace RelicFu.Arena
         public RunicPortal LinkedPortal { get; set; }
         public Color PortalColor { get; private set; }
 
-        private readonly Dictionary<int, float> _cooldowns = new Dictionary<int, float>();
+        private readonly Dictionary<Object, float> _cooldowns = new Dictionary<Object, float>();
         private Transform _spinRing;
 
         public static void CreatePair(Transform parent, Vector3 posA, Vector3 posB, Color color, string pairName)
@@ -65,42 +65,44 @@ namespace RelicFu.Arena
                 var f = fighters[i];
                 if (f == null || !f.IsAlive) continue;
 
-                int id = f.GetInstanceID();
-                if (_cooldowns.TryGetValue(id, out float readyAt) && now < readyAt) continue;
+                if (_cooldowns.TryGetValue(f, out float readyAt) && now < readyAt) continue;
 
                 Vector3 diff = f.transform.position - transform.position;
                 diff.y = 0f;
                 if (diff.magnitude <= 0.95f)
                 {
-                    LinkedPortal._cooldowns[id] = now + 0.9f;
-                    _cooldowns[id] = now + 0.9f;
+                    LinkedPortal._cooldowns[f] = now + 0.9f;
+                    _cooldowns[f] = now + 0.9f;
                     f.TeleportTo(LinkedPortal.transform.position);
                     VisualFactory.SpawnRingPulse(transform.position, PortalColor, 0.2f, 1.6f, 0.25f);
                     VisualFactory.SpawnRingPulse(LinkedPortal.transform.position, PortalColor, 0.2f, 1.6f, 0.25f);
                     SoundFX.Play(SfxType.Portal, 0.85f);
                 }
+            }
 
-                // Warp Airborne Boomerangs (including split boomerangs)
-                if (f.Boomerang != null && f.Boomerang.IsAirborne)
+            // Warp Airborne Class Projectiles (Arrows, Fireballs, Soul Bolts!)
+            var projs = CombatProjectile.AllActive;
+            for (int i = 0; i < projs.Count; i++)
+            {
+                if (projs[i] != null)
                 {
-                    TryWarpBoomerang(f.Boomerang, now);
+                    TryWarpProjectile(projs[i], now);
                 }
             }
         }
 
-        private void TryWarpBoomerang(RelicBoomerang b, float now)
+        private void TryWarpProjectile(CombatProjectile p, float now)
         {
-            int bid = b.GetInstanceID();
-            if (_cooldowns.TryGetValue(bid, out float readyAt) && now < readyAt) return;
+            if (_cooldowns.TryGetValue(p, out float readyAt) && now < readyAt) return;
 
-            Vector3 diff = b.transform.position - transform.position;
+            Vector3 diff = p.transform.position - transform.position;
             diff.y = 0f;
             if (diff.magnitude <= 1.05f)
             {
-                LinkedPortal._cooldowns[bid] = now + 0.35f;
-                _cooldowns[bid] = now + 0.35f;
+                LinkedPortal._cooldowns[p] = now + 0.35f;
+                _cooldowns[p] = now + 0.35f;
                 Vector3 exitPos = LinkedPortal.transform.position;
-                b.transform.position = new Vector3(exitPos.x, 0.85f, exitPos.z);
+                p.transform.position = new Vector3(exitPos.x, p.FlightHeight, exitPos.z);
                 VisualFactory.SpawnBurst(exitPos + Vector3.up * 0.8f, PortalColor, 8, 6f, 0.22f, 0.16f);
                 SoundFX.Play(SfxType.Portal, 0.65f, 0.14f);
             }
@@ -206,9 +208,9 @@ namespace RelicFu.Arena
         {
             switch (type)
             {
-                case RelicBlessingType.SplitRelic: return "SPLIT RELIC";
-                case RelicBlessingType.PhantomBlade: return "PHANTOM BLADE";
-                case RelicBlessingType.GiantRelic: return "GIANT RELIC";
+                case RelicBlessingType.SplitRelic: return "MULTISHOT RUNE";
+                case RelicBlessingType.PhantomBlade: return "SPECTRAL STRIKE";
+                case RelicBlessingType.GiantRelic: return "TITAN FORCE";
                 case RelicBlessingType.HasteRune: return "HASTE RUNE";
                 default: return "";
             }

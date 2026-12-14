@@ -73,6 +73,19 @@ namespace RelicFu.Core
         {
             Instance = this;
             InitializeDefaultSlots();
+            ConfigManager.OnConfigChanged += HandleConfigChanged;
+            RefreshTimeScale();
+        }
+
+        private void OnDestroy()
+        {
+            ConfigManager.OnConfigChanged -= HandleConfigChanged;
+            Time.timeScale = 1f;
+        }
+
+        private void HandleConfigChanged(GameConfigData _)
+        {
+            RefreshTimeScale();
         }
 
         private void InitializeDefaultSlots()
@@ -83,12 +96,12 @@ namespace RelicFu.Core
 
             ClassId[] defaults =
             {
+                ClassId.Ranger,
                 ClassId.Templar,
                 ClassId.Pyromancer,
                 ClassId.Necromancer,
-                ClassId.Druid,
                 ClassId.Shadowblade,
-                ClassId.Templar
+                ClassId.Ranger
             };
 
             for (int i = 0; i < 6; i++)
@@ -117,6 +130,7 @@ namespace RelicFu.Core
 
         private void RefreshTimeScale()
         {
+            float basePace = Mathf.Clamp(ConfigManager.Current.match.gamePaceScale, 0.35f, 1.5f);
             if (_isTuningMenuOpen)
             {
                 Time.timeScale = 0f;
@@ -127,11 +141,11 @@ namespace RelicFu.Core
             }
             else if (_slowMoTimer > 0f)
             {
-                Time.timeScale = ConfigManager.Current.match.finalKillSlowMoScale;
+                Time.timeScale = Mathf.Min(ConfigManager.Current.match.finalKillSlowMoScale, basePace);
             }
             else
             {
-                Time.timeScale = 1f;
+                Time.timeScale = basePace;
             }
         }
 
@@ -234,7 +248,7 @@ namespace RelicFu.Core
             {
                 if (!_isTuningMenuOpen)
                 {
-                    CountdownRemaining -= Time.deltaTime;
+                    CountdownRemaining -= Time.unscaledDeltaTime;
                     int tick = Mathf.CeilToInt(CountdownRemaining);
                     if (tick != lastTick && tick > 0)
                     {
@@ -243,7 +257,7 @@ namespace RelicFu.Core
                     }
                     StatusBanner = CountdownRemaining > 0.55f
                         ? $"ROUND {RoundNumber} ({arenaTitle}) — {Mathf.Max(1, tick)}"
-                        : "THROW!";
+                        : "FIGHT!";
                 }
                 yield return null;
             }
@@ -288,6 +302,7 @@ namespace RelicFu.Core
 
         private void ClearRoundEntities()
         {
+            CombatProjectile.ClearAll();
             HazardZone.ClearAll();
             RelicShrine.ClearAll();
             for (int i = 0; i < Fighters.Count; i++)

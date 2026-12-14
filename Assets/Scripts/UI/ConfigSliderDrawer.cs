@@ -19,7 +19,7 @@ namespace RelicFu.UI
         public bool IsOpen { get; private set; }
 
         private List<SliderDescriptor> _sliders;
-        private readonly string[] _tabs = { "All", "Match", "Movement", "Boomerang", "Arena", "Classes" };
+        private readonly string[] _tabs = { "All", "Match", "Movement", "Combat", "Arena", "Classes" };
         private int _selectedTab;
         private Vector2 _scrollPos;
         private string _toastMessage = "";

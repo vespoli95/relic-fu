@@ -14,7 +14,8 @@ namespace RelicFu.Core
         private float _shakeRemaining;
         private float _shakeMagnitude;
         private Vector3 _currentFocus;
-        private float _currentDistance = 20f;
+        private float _currentDistance = 38f;
+        private bool _hasInitializedPose;
         private readonly List<FighterController> _targets = new List<FighterController>();
 
         public static CameraRig Instance { get; private set; }
@@ -25,6 +26,7 @@ namespace RelicFu.Core
             _cam = GetComponent<Camera>();
             if (_cam == null) _cam = gameObject.AddComponent<Camera>();
             _cam.fieldOfView = 42f;
+            _cam.farClipPlane = Mathf.Max(_cam.farClipPlane, 220f);
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = new Color(0.08f, 0.09f, 0.13f, 1f);
         }
@@ -49,7 +51,6 @@ namespace RelicFu.Core
         {
             var arena = ConfigManager.Current.arena;
             Vector3 focus = Vector3.zero;
-            float maxSpread = Mathf.Max(arena.arenaWidth * 0.42f, arena.arenaDepth * 0.55f);
 
             int aliveCount = 0;
             Vector3 minPos = new Vector3(float.MaxValue, 0f, float.MaxValue);
@@ -66,19 +67,44 @@ namespace RelicFu.Core
                 aliveCount++;
             }
 
+            float tilt = Mathf.Clamp(arena.cameraTiltDegrees, 35f, 80f);
+            float halfFovRad = _cam.fieldOfView * 0.5f * Mathf.Deg2Rad;
+            float tiltRad = tilt * Mathf.Deg2Rad;
+            float aspect = Mathf.Max(1.0f, _cam.aspect);
+
+            // Frame the entire playing surface cleanly (including outer perimeter walls)
+            float halfW = arena.arenaWidth * 0.5f + 1.3f;
+            float halfD = arena.arenaDepth * 0.5f + 1.3f;
+            float bottomAngleRad = Mathf.Min(tiltRad + halfFovRad, 86f * Mathf.Deg2Rad);
+            float denomDepth = Mathf.Max(0.15f, Mathf.Sin(halfFovRad) / Mathf.Sin(bottomAngleRad));
+            float distForDepth = halfD / denomDepth;
+            float distForWidth = (halfW / (Mathf.Tan(halfFovRad) * aspect)) + halfD * Mathf.Cos(tiltRad);
+            float fullArenaDist = Mathf.Max(distForDepth, distForWidth) + arena.cameraZoomPadding * 0.7f;
+
+            float targetDist = fullArenaDist;
             if (aliveCount > 0)
             {
                 focus /= aliveCount;
-                focus *= 0.38f; // Keep arena largely centered like Boomerang Fu
+                focus *= 0.16f; // Subtle follow while keeping the full larger arena framed
                 float span = Vector3.Distance(minPos, maxPos);
-                maxSpread = Mathf.Clamp(span * 0.52f + arena.cameraZoomPadding, 9f, Mathf.Max(arena.arenaWidth, arena.arenaDepth) * 0.85f);
+                float diag = Mathf.Max(1f, Mathf.Sqrt(arena.arenaWidth * arena.arenaWidth + arena.arenaDepth * arena.arenaDepth));
+                float spanNorm = Mathf.Clamp01(span / diag);
+                targetDist = fullArenaDist * Mathf.Lerp(0.95f, 1.08f, spanNorm);
             }
 
-            float tilt = Mathf.Clamp(arena.cameraTiltDegrees, 35f, 80f);
-            float targetDist = Mathf.Clamp(maxSpread * 1.45f, 14f, 34f);
+            targetDist = Mathf.Clamp(targetDist, 18f, 80f);
 
-            _currentFocus = Vector3.Lerp(_currentFocus, focus, Time.unscaledDeltaTime * 5f);
-            _currentDistance = Mathf.Lerp(_currentDistance, targetDist, Time.unscaledDeltaTime * 4f);
+            if (!_hasInitializedPose)
+            {
+                _currentFocus = focus;
+                _currentDistance = targetDist;
+                _hasInitializedPose = true;
+            }
+            else
+            {
+                _currentFocus = Vector3.Lerp(_currentFocus, focus, Time.unscaledDeltaTime * 5f);
+                _currentDistance = Mathf.Lerp(_currentDistance, targetDist, Time.unscaledDeltaTime * 4f);
+            }
 
             Quaternion rot = Quaternion.Euler(tilt, 0f, 0f);
             Vector3 basePos = _currentFocus - (rot * Vector3.forward) * _currentDistance;
