@@ -14,7 +14,11 @@ import { ConfigSliderDrawer } from './ui/configSliderDrawer';
 import { FloatingTextOverlay } from './ui/floatingTextOverlay';
 import { PartyHudUI } from './ui/partyHudUI';
 
-function setupLighting(scene: THREE.Scene): void {
+function setupLighting(scene: THREE.Scene): {
+  ambient: THREE.AmbientLight;
+  hemi: THREE.HemisphereLight;
+  sun: THREE.DirectionalLight;
+} {
   const ambient = new THREE.AmbientLight(0x6e7590, 1.35);
   scene.add(ambient);
 
@@ -34,6 +38,8 @@ function setupLighting(scene: THREE.Scene): void {
   sun.shadow.camera.bottom = -extent;
   sun.shadow.bias = -0.0005;
   scene.add(sun);
+
+  return { ambient, hemi, sun };
 }
 
 async function bootstrap(): Promise<void> {
@@ -65,7 +71,7 @@ async function bootstrap(): Promise<void> {
     220
   );
 
-  setupLighting(scene);
+  const lights = setupLighting(scene);
   VisualFactory.attachScene(scene);
   CameraRig.attach(camera);
   BrowserInput.attach(canvas, camera);
@@ -75,6 +81,7 @@ async function bootstrap(): Promise<void> {
   MusicPlayer.init();
 
   ArenaBuilder.attachScene(scene);
+  ArenaBuilder.attachLighting(lights.ambient, lights.hemi, lights.sun);
   ArenaBuilder.buildArena(1);
 
   MatchManager.init(scene);

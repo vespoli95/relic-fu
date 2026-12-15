@@ -31,6 +31,7 @@ namespace RelicFu.Combat
         public float FlightHeight => 0.85f * _baseScale;
 
         private Vector3 _velocity;
+        private float _initialSpeed;
         private int _damage;
         private float _remainingDistance;
         private float _baseScale = 1f;
@@ -107,6 +108,7 @@ namespace RelicFu.Combat
 
             transform.position = new Vector3(origin.x, FlightHeight, origin.z);
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            _initialSpeed = Mathf.Max(0.1f, speed);
             _velocity = direction * speed;
 
             var combatCfg = ConfigManager.Current.combat;
@@ -203,6 +205,16 @@ namespace RelicFu.Combat
             trail.startWidth = width * scale;
             trail.endWidth = 0.02f;
             trail.material = VisualFactory.CreateTransparentMaterial(color);
+        }
+
+        public void BoostSpeed(float multiplier)
+        {
+            float curSpeed = _velocity.magnitude;
+            if (curSpeed < 0.01f) return;
+            float maxSpeed = _initialSpeed * 1.8f;
+            float nextSpeed = Mathf.Min(maxSpeed, curSpeed * multiplier);
+            _velocity = _velocity.normalized * nextSpeed;
+            _remainingDistance += 3.5f;
         }
 
         public void Deflect(FighterController deflector, Vector3 reflectDir, float speedBoost = 1.3f)
@@ -334,6 +346,16 @@ namespace RelicFu.Combat
                         return true;
                     }
 
+                    var barrel = hit.collider.GetComponent<AlchemistBarrel>();
+                    if (barrel != null)
+                    {
+                        barrel.Ignite(_velocity, LethalAttacker, immediate: Kind == ProjectileKind.Fireball);
+                        if (Kind == ProjectileKind.Fireball)
+                            ExplodeFireball(hit.point);
+                        Destroy(gameObject);
+                        return true;
+                    }
+
                     // Phantom blessing phases through interior pillars
                     if (_isPhantom && !hit.collider.gameObject.name.StartsWith("Wall_"))
                     {
@@ -403,12 +425,19 @@ namespace RelicFu.Combat
             SoundFX.Play(SfxType.FireballExplode, 0.85f);
             CameraRig.Instance?.AddShake(0.45f, 0.10f);
 
-            // Smash crates inside splash
+            // Smash crates & ignite barrels inside splash
             Collider[] cols = Physics.OverlapSphere(center + Vector3.up * 0.5f, r * 0.85f, 1 << 0);
             for (int i = 0; i < cols.Length; i++)
             {
                 var crate = cols[i].GetComponent<DestructibleCrate>();
                 if (crate != null) crate.Shatter();
+                var barrel = cols[i].GetComponent<AlchemistBarrel>();
+                if (barrel != null)
+                {
+                    Vector3 pushDir = barrel.transform.position - center;
+                    pushDir.y = 0f;
+                    barrel.Ignite(pushDir, LethalAttacker, immediate: false);
+                }
             }
 
             // Damage rivals inside splash

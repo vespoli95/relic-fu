@@ -549,7 +549,7 @@ export class FighterController
       );
     }
 
-    ArenaBuilder.smashCratesInCircle(slashCenter.x, slashCenter.z, reach * 0.65);
+    ArenaBuilder.smashCratesInCircle(slashCenter.x, slashCenter.z, reach * 0.65, this);
 
     const fighters = this.matchHooks.getFighters();
     const attackLabel = this.classDef.basicAttackName;

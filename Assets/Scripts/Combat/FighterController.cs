@@ -505,6 +505,13 @@ namespace RelicFu.Combat
             {
                 var crate = hits[i].GetComponent<DestructibleCrate>();
                 if (crate != null) crate.Shatter();
+                var barrel = hits[i].GetComponent<AlchemistBarrel>();
+                if (barrel != null)
+                {
+                    Vector3 pushDir = barrel.transform.position - transform.position;
+                    pushDir.y = 0f;
+                    barrel.Ignite(pushDir, this);
+                }
             }
         }
 

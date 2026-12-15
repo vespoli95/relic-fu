@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'capsule';
+export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'capsule' | 'cone';
 
 export interface RgbaColor {
   r: number;
@@ -42,6 +42,7 @@ const sharedGeometries: Record<PrimitiveKind, THREE.BufferGeometry> = {
   sphere: new THREE.SphereGeometry(0.5, 16, 12),
   cylinder: new THREE.CylinderGeometry(0.5, 0.5, 2, 20),
   capsule: new THREE.CapsuleGeometry(0.5, 1, 8, 16),
+  cone: new THREE.ConeGeometry(0.5, 1, 12),
 };
 
 const litMaterialCache = new Map<string, THREE.MeshStandardMaterial>();

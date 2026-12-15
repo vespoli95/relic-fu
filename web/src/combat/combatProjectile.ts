@@ -59,6 +59,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
   private ownedMaterials: THREE.Material[] = [];
 
   private velocity = new THREE.Vector3();
+  private initialSpeed: number;
   private damage: number;
   private remainingDistance: number;
   private baseScale: number;
@@ -132,6 +133,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     this.position.set(origin.x, this.flightHeight, origin.z);
     this.root.position.copy(this.position);
     this.root.rotation.y = Math.atan2(dir.x, dir.z);
+    this.initialSpeed = Math.max(0.1, speed);
     this.velocity.copy(dir).multiplyScalar(speed);
 
     const combatCfg = ConfigManager.current.combat;
@@ -405,6 +407,15 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     }
   }
 
+  boostSpeed(multiplier: number): void {
+    const curSpeed = this.velocity.length();
+    if (curSpeed < 0.01) return;
+    const maxSpeed = this.initialSpeed * 1.8;
+    const nextSpeed = Math.min(maxSpeed, curSpeed * multiplier);
+    this.velocity.multiplyScalar(nextSpeed / curSpeed);
+    this.remainingDistance += 3.5;
+  }
+
   deflect(deflector: ProjectileFighterRef, reflectDir: THREE.Vector3, speedBoost = 1.3): void {
     const dir = new THREE.Vector3(reflectDir.x, 0, reflectDir.z);
     if (dir.lengthSq() < 0.001) {
@@ -466,6 +477,16 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
             }
             return false;
           }
+        } else if (sweep.collider.barrelRef) {
+          sweep.collider.barrelRef.ignite(
+            this.velocity,
+            this.lethalAttacker,
+            this.kind === ProjectileKind.Fireball
+          );
+          if (this.kind === ProjectileKind.Fireball) {
+            this.explodeFireball(sweep.point, fighters, null);
+          }
+          return false;
         } else {
           if (this.kind === ProjectileKind.Fireball) {
             this.explodeFireball(sweep.point, fighters, null);
@@ -597,7 +618,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     SoundFX.play(SfxType.FireballExplode, 0.85);
     CameraRig.addShake(0.45, 0.1);
 
-    ArenaBuilder.smashCratesInCircle(center.x, center.z, r * 0.85);
+    ArenaBuilder.smashCratesInCircle(center.x, center.z, r * 0.85, this.lethalAttacker);
 
     for (const f of fighters) {
       if (!f.isAlive || f === this.lethalAttacker) continue;
