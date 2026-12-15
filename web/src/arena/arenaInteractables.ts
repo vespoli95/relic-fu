@@ -21,6 +21,7 @@ export interface ObstacleCollider {
   minZ: number;
   maxZ: number;
   isWall: boolean;
+  topY?: number;
   crateRef?: DestructibleCrate;
   barrelRef?: AlchemistBarrel;
 }
@@ -74,21 +75,24 @@ export interface CrateStyle {
 }
 
 export class DestructibleCrate {
-  readonly mesh: THREE.Mesh;
+  readonly mesh: THREE.Object3D;
   readonly position: THREE.Vector3;
   private readonly burstColor: RgbaColor;
+  private readonly bandColor: RgbaColor;
   private shattered = false;
   private onShatterCallback: (crate: DestructibleCrate) => void;
 
   private constructor(
-    mesh: THREE.Mesh,
+    mesh: THREE.Object3D,
     pos: THREE.Vector3,
     burstColor: RgbaColor,
+    bandColor: RgbaColor,
     onShatter: (crate: DestructibleCrate) => void
   ) {
     this.mesh = mesh;
     this.position = pos.clone();
     this.burstColor = burstColor;
+    this.bandColor = bandColor;
     this.onShatterCallback = onShatter;
   }
 
@@ -99,42 +103,137 @@ export class DestructibleCrate {
     onShatter: (crate: DestructibleCrate) => void,
     style: CrateStyle = {}
   ): DestructibleCrate {
-    const woodCol = style.woodColor ?? rgb(0.56, 0.36, 0.18);
-    const bandCol = style.bandColor ?? rgb(0.28, 0.29, 0.33);
-    const burstCol = style.burstColor ?? rgb(0.58, 0.38, 0.2);
+    const woodCol = style.woodColor ?? rgb(0.58, 0.34, 0.15);
+    const bandCol = style.bandColor ?? rgb(0.22, 0.24, 0.28);
+    const burstCol = style.burstColor ?? rgb(0.62, 0.38, 0.18);
 
-    const woodMat = VisualFactory.createLitMaterial(woodCol, 0.05, 0.25);
-    const bandMat = VisualFactory.createLitMaterial(bandCol, 0.72, 0.55);
+    const woodDarkCol = rgb(woodCol.r * 0.55, woodCol.g * 0.55, woodCol.b * 0.55);
+    const woodLightCol = rgb(
+      Math.min(1, woodCol.r * 1.28),
+      Math.min(1, woodCol.g * 1.28),
+      Math.min(1, woodCol.b * 1.28)
+    );
 
-    const crate = VisualFactory.createPrimitiveVisual(
-      'cube',
-      parent,
-      name,
-      [pos.x, 0.65, pos.z],
-      [1.25, 1.3, 1.25],
+    const woodMat = VisualFactory.createLitMaterial(woodCol, 0.04, 0.26);
+    const woodDarkMat = VisualFactory.createLitMaterial(woodDarkCol, 0.04, 0.2);
+    const woodLightMat = VisualFactory.createLitMaterial(woodLightCol, 0.04, 0.3);
+    const bandMat = VisualFactory.createLitMaterial(bandCol, 0.75, 0.55);
+
+    const root = new THREE.Group();
+    root.name = name;
+    root.position.set(pos.x, 0, pos.z);
+    // Slight deterministic yaw so rows of barrels feel handcrafted
+    setUnityEuler(root, 0, ((pos.x * 37 + pos.z * 53) % 70) - 35, 0);
+    parent.add(root);
+
+    // Barrel core & bulging middle belly
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      root,
+      'BarrelCore',
+      [0, 0.6, 0],
+      [0.98, 0.6, 0.98],
       woodMat,
       true
     );
     VisualFactory.createPrimitiveVisual(
-      'cube',
-      crate,
-      'IronBandTop',
-      [0, 0.34, 0],
-      [1.04, 0.12, 1.04],
+      'cylinder',
+      root,
+      'BarrelBelly',
+      [0, 0.6, 0],
+      [1.12, 0.34, 1.12],
+      woodMat,
+      true
+    );
+
+    // 4 Vertical stave seam grooves
+    for (let i = 0; i < 4; i++) {
+      const groove = VisualFactory.createPrimitiveVisual(
+        'cube',
+        root,
+        `StaveGroove_${i}`,
+        [0, 0.6, 0],
+        [1.06, 1.14, 0.05],
+        woodDarkMat,
+        false
+      );
+      setUnityEuler(groove, 0, i * 45, 0);
+    }
+
+    // Twin forged iron hoops
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      root,
+      'IronHoopTop',
+      [0, 0.96, 0],
+      [1.1, 0.065, 1.1],
       bandMat,
       false
     );
     VisualFactory.createPrimitiveVisual(
-      'cube',
-      crate,
-      'IronBandBot',
-      [0, -0.34, 0],
-      [1.04, 0.12, 1.04],
+      'cylinder',
+      root,
+      'IronHoopBot',
+      [0, 0.26, 0],
+      [1.1, 0.065, 1.1],
       bandMat,
       false
     );
 
-    return new DestructibleCrate(crate, new THREE.Vector3(pos.x, 0.65, pos.z), burstCol, onShatter);
+    // Top rim, recessed planked wooden lid & cork bung
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      root,
+      'BarrelTopRim',
+      [0, 1.21, 0],
+      [1.0, 0.04, 1.0],
+      woodDarkMat,
+      false
+    );
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      root,
+      'BarrelLid',
+      [0, 1.225, 0],
+      [0.84, 0.03, 0.84],
+      woodLightMat,
+      false
+    );
+    VisualFactory.createPrimitiveVisual(
+      'cube',
+      root,
+      'LidSeamA',
+      [0, 1.255, -0.18],
+      [0.8, 0.025, 0.05],
+      woodDarkMat,
+      false
+    );
+    VisualFactory.createPrimitiveVisual(
+      'cube',
+      root,
+      'LidSeamB',
+      [0, 1.255, 0.18],
+      [0.8, 0.025, 0.05],
+      woodDarkMat,
+      false
+    );
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      root,
+      'CorkBung',
+      [0.22, 1.26, 0],
+      [0.14, 0.04, 0.14],
+      woodDarkMat,
+      false
+    );
+
+    return new DestructibleCrate(
+      root,
+      new THREE.Vector3(pos.x, 0.65, pos.z),
+      burstCol,
+      bandCol,
+      onShatter
+    );
   }
 
   get isShattered(): boolean {
@@ -144,7 +243,8 @@ export class DestructibleCrate {
   shatter(): void {
     if (this.shattered) return;
     this.shattered = true;
-    VisualFactory.spawnBurst(this.position, this.burstColor, 12, 8, 0.35, 0.22);
+    VisualFactory.spawnBurst(this.position, this.burstColor, 16, 8.5, 0.38, 0.22);
+    VisualFactory.spawnBurst(this.position, this.bandColor, 5, 6.5, 0.3, 0.14);
     SoundFX.play(SfxType.CrateBreak, 0.9);
     this.mesh.parent?.remove(this.mesh);
     this.onShatterCallback(this);

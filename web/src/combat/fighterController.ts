@@ -51,6 +51,10 @@ function lerpAngleY(cur: number, target: number, t: number): number {
   return cur + diff * Math.min(1, Math.max(0, t));
 }
 
+const JUMP_VELOCITY = 12.8;
+const GRAVITY = 42.0;
+const FLIP_DURATION = 0.48;
+
 export class FighterController
   implements FighterInputView, ArenaFighterRef, AbilityFighterContext, CameraTarget
 {
@@ -72,6 +76,7 @@ export class FighterController
   private aegisRig: OrbitRigHandle;
   private shadowMistRig: OrbitRigHandle;
   private empoweredAura: THREE.Mesh;
+  private groundShadow: THREE.Mesh;
   private mouseReticle: OrbitRigHandle | null = null;
   private ownedTransparentMats: THREE.Material[] = [];
 
@@ -82,6 +87,16 @@ export class FighterController
   activeBlessing: RelicBlessingType = RelicBlessingType.None;
   hasCursorTarget = false;
   readonly cursorTargetWorldPos = new THREE.Vector3();
+
+  private posY = 0;
+  private velY = 0;
+  private groundY = 0;
+  private jumpFlipActive = false;
+  private jumpFlipProgress = 0;
+  private airborneState = false;
+  private coyoteTimer = 0;
+  private jumpBufferTimer = 0;
+  private jumpCooldownTimer = 0;
 
   private velocity = new THREE.Vector3();
   private knockbackVel = new THREE.Vector3();
@@ -233,7 +248,18 @@ export class FighterController
       false
     );
     this.empoweredAura.visible = false;
-    this.ownedTransparentMats.push(aimMat, chargeMat, empMat);
+
+    const shadowMat = VisualFactory.createTransparentMaterial(rgb(0.05, 0.06, 0.1, 0.42));
+    this.groundShadow = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      this.root,
+      'GroundShadow',
+      [0, 0.03, 0],
+      [1.2, 0.015, 1.2],
+      shadowMat,
+      false
+    );
+    this.ownedTransparentMats.push(aimMat, chargeMat, empMat, shadowMat);
 
     if (!isBot && slotIndex === 0) {
       this.mouseReticle = AbilityVisuals.createMouseReticle(this.scene, classDef.accentColor);
@@ -265,6 +291,10 @@ export class FighterController
 
   get isDashing(): boolean {
     return this.dashTimer > 0;
+  }
+
+  get isAirborne(): boolean {
+    return this.airborneState;
   }
 
   get isInvulnerable(): boolean {
@@ -355,6 +385,9 @@ export class FighterController
     this.aegisRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
     this.shadowMistRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
     this.empoweredAura.scale.set(1.85 * this.fighterScale, 0.04, 1.85 * this.fighterScale);
+    if (this.groundShadow) {
+      this.groundShadow.scale.set(1.2 * this.fighterScale, 0.015, 1.2 * this.fighterScale);
+    }
   }
 
   update(dt: number, unscaledDt: number, gameplayActive: boolean): void {
@@ -395,6 +428,7 @@ export class FighterController
     }
 
     this.handleDashInput(frame);
+    this.handleJumpInput(frame);
     this.handleAbilityInput(frame);
     this.handlePrimaryAttackInput(frame, dt);
     this.updateMovement(frame, dt);
@@ -410,6 +444,9 @@ export class FighterController
     if (this.aegisTimer > 0) this.aegisTimer -= dt;
     if (this.attackAnimTimer > 0) this.attackAnimTimer -= dt;
     if (this.snarePopupCooldown > 0) this.snarePopupCooldown -= dt;
+    if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
+    if (this.jumpBufferTimer > 0) this.jumpBufferTimer -= dt;
+    if (this.jumpCooldownTimer > 0) this.jumpCooldownTimer -= dt;
 
     if (this.hitFlashTimer > 0) {
       this.hitFlashTimer -= unscaledDt;
@@ -444,7 +481,11 @@ export class FighterController
     this.isDrawingBow = false;
 
     VisualFactory.spawnBurst(
-      new THREE.Vector3(this.position.x, 0.6 * this.fighterScale, this.position.z),
+      new THREE.Vector3(
+        this.position.x,
+        this.posY + 0.6 * this.fighterScale,
+        this.position.z
+      ),
       this.classDef.accentColor,
       7,
       5,
@@ -452,6 +493,36 @@ export class FighterController
       0.14
     );
     SoundFX.play(SfxType.Dash, 0.75);
+  }
+
+  private handleJumpInput(frame: FighterInputFrame): void {
+    if (frame.jumpPressed) {
+      this.jumpBufferTimer = 0.12;
+    }
+
+    if (
+      this.jumpBufferTimer > 0 &&
+      this.jumpCooldownTimer <= 0 &&
+      (!this.airborneState || this.coyoteTimer > 0)
+    ) {
+      this.velY = JUMP_VELOCITY;
+      this.airborneState = true;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
+      this.jumpCooldownTimer = 0.14;
+      this.jumpFlipActive = true;
+      this.jumpFlipProgress = 0;
+
+      VisualFactory.spawnBurst(
+        new THREE.Vector3(this.position.x, this.posY + 0.12, this.position.z),
+        rgb(0.92, 0.9, 0.85),
+        6,
+        3.8,
+        0.22,
+        0.11
+      );
+      SoundFX.play(SfxType.Jump, 0.55);
+    }
   }
 
   private handleAbilityInput(frame: FighterInputFrame): void {
@@ -492,30 +563,30 @@ export class FighterController
     this.shadowStrikeEmpowered = false;
     this.breakStealth();
 
-    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.12 : 0.85));
+    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 0.85));
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
     this.attackAnimDuration = isTemplar ? 0.28 : 0.2;
     this.attackAnimTimer = this.attackAnimDuration;
 
-    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.95 : 1.15);
+    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78 : 1.15);
     if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
     this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
 
-    let reach = cCfg.meleeRange * (isTemplar ? 1.12 : 0.96);
+    let reach = cCfg.meleeRange * (isTemplar ? 1.0 : 0.96);
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
-    const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 1.08 : cCfg.meleeArcDegrees * 0.92) * 0.5;
+    const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 0.95 : cCfg.meleeArcDegrees * 0.92) * 0.5;
 
     SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92);
 
     const slashCenter = new THREE.Vector3(
       this.position.x + this.facing.x * (reach * 0.55),
-      0,
+      this.posY,
       this.position.z + this.facing.z * (reach * 0.55)
     );
     const slashCol = this.classDef.accentColor;
     VisualFactory.spawnBurst(
-      new THREE.Vector3(slashCenter.x, 0.85 * this.fighterScale, slashCenter.z),
+      new THREE.Vector3(slashCenter.x, this.posY + 0.85 * this.fighterScale, slashCenter.z),
       slashCol,
       isTemplar ? 12 : 10,
       7.5,
@@ -525,7 +596,7 @@ export class FighterController
     VisualFactory.spawnRingPulse(
       new THREE.Vector3(
         this.position.x + this.facing.x * (0.75 * this.fighterScale),
-        0,
+        this.groundY,
         this.position.z + this.facing.z * (0.75 * this.fighterScale)
       ),
       rgb(slashCol.r, slashCol.g, slashCol.b, 0.78),
@@ -710,9 +781,51 @@ export class FighterController
 
     const nextX = this.root.position.x + (this.velocity.x + this.knockbackVel.x) * dt;
     const nextZ = this.root.position.z + (this.velocity.z + this.knockbackVel.z) * dt;
-    const resolved = ArenaBuilder.resolveCircleObstacles(nextX, nextZ, 0.52 * this.fighterScale);
+    const resolved = ArenaBuilder.resolveCircleObstacles(
+      nextX,
+      nextZ,
+      0.52 * this.fighterScale,
+      this.posY
+    );
 
-    this.root.position.set(resolved.x, 0, resolved.z);
+    let supportY = ArenaBuilder.sampleGroundElevation(resolved.x, resolved.z, this.posY);
+
+    if (this.airborneState || this.posY > supportY + 0.02 || this.velY > 0) {
+      this.velY -= GRAVITY * dt;
+      this.posY += this.velY * dt;
+      supportY = ArenaBuilder.sampleGroundElevation(
+        resolved.x,
+        resolved.z,
+        Math.max(this.posY, supportY)
+      );
+      if (this.posY <= supportY) {
+        if (this.velY < -7.5) {
+          VisualFactory.spawnBurst(
+            new THREE.Vector3(resolved.x, supportY + 0.08, resolved.z),
+            rgb(0.9, 0.86, 0.78),
+            5,
+            3.2,
+            0.2,
+            0.1
+          );
+        }
+        this.posY = supportY;
+        this.velY = 0;
+        this.airborneState = false;
+        this.jumpFlipActive = false;
+        this.jumpFlipProgress = 0;
+      } else {
+        this.airborneState = true;
+      }
+    } else {
+      this.posY = supportY;
+      this.velY = 0;
+      this.airborneState = false;
+      this.coyoteTimer = 0.1;
+    }
+
+    this.groundY = supportY;
+    this.root.position.set(resolved.x, this.posY, resolved.z);
   }
 
   applySeparationOffset(dx: number, dz: number): void {
@@ -720,9 +833,10 @@ export class FighterController
     const resolved = ArenaBuilder.resolveCircleObstacles(
       this.root.position.x + dx,
       this.root.position.z + dz,
-      0.52 * this.fighterScale
+      0.52 * this.fighterScale,
+      this.posY
     );
-    this.root.position.set(resolved.x, 0, resolved.z);
+    this.root.position.set(resolved.x, this.posY, resolved.z);
   }
 
   private updateVisualStates(dt: number, unscaledDt: number): void {
@@ -731,8 +845,29 @@ export class FighterController
       this.applyFighterScale(cfgScale);
     }
 
+    const airHeight = Math.max(0, this.posY - this.groundY);
+    if (this.groundShadow) {
+      const shScale = Math.max(0.52, 1 - airHeight * 0.22) * this.fighterScale * 1.2;
+      this.groundShadow.position.set(0, this.groundY - this.posY + 0.03, 0);
+      this.groundShadow.scale.set(shScale, 0.015, shScale);
+      this.groundShadow.visible = this.isAlive;
+    }
+
     const planarSpeed = Math.hypot(this.velocity.x, this.velocity.z);
-    if (planarSpeed > 0.5 && !this.isDashing) {
+    if (this.jumpFlipActive || (this.airborneState && this.jumpFlipProgress < 1)) {
+      this.jumpFlipProgress = Math.min(1, this.jumpFlipProgress + dt / FLIP_DURATION);
+      const p = this.jumpFlipProgress;
+      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const theta = eased * Math.PI * 2;
+      const pivotY = 0.85 * this.fighterScale;
+      this.rig.root.position.set(0, pivotY * (1 - Math.cos(theta)), -pivotY * Math.sin(theta));
+      setUnityEuler(this.rig.root, eased * 360, 0, 0);
+      this.rig.leftFoot.position.set(-0.21, 0.24, -0.06);
+      this.rig.rightFoot.position.set(0.21, 0.24, -0.06);
+      if (p >= 1) {
+        this.jumpFlipActive = false;
+      }
+    } else if (planarSpeed > 0.5 && !this.isDashing && !this.airborneState) {
       this.walkAnimPhase += dt * (9.5 + planarSpeed * 0.5);
       const bobY = Math.abs(Math.sin(this.walkAnimPhase)) * 0.1 * this.fighterScale;
       const tiltZDeg = Math.sin(this.walkAnimPhase) * 5.5;
@@ -743,7 +878,7 @@ export class FighterController
       this.rig.leftFoot.position.set(-0.21, 0.16 + Math.max(0, stride * 0.35), 0.04 + stride);
       this.rig.rightFoot.position.set(0.21, 0.16 + Math.max(0, -stride * 0.35), 0.04 - stride);
     } else {
-      const lerpAmt = Math.min(1, dt * 12);
+      const lerpAmt = Math.min(1, dt * 14);
       this.rig.root.position.lerp(new THREE.Vector3(0, 0, 0), lerpAmt);
       this.rig.root.quaternion.slerp(new THREE.Quaternion(), lerpAmt);
       this.rig.leftFoot.position.lerp(new THREE.Vector3(-0.21, 0.16, 0.04), lerpAmt);
@@ -795,10 +930,16 @@ export class FighterController
     if (showBowGuides) {
       const cNorm = this.chargeNormalized;
       const len = 2.2 + (7.0 - 2.2) * cNorm;
+      const floorOffsetY = this.groundY - this.posY;
       this.aimLine.scale.set(0.11 * this.fighterScale, 0.04, len);
-      this.aimLine.position.set(0, 0.12 * this.fighterScale, len * 0.5 + 0.55 * this.fighterScale);
+      this.aimLine.position.set(
+        0,
+        floorOffsetY + 0.12 * this.fighterScale,
+        len * 0.5 + 0.55 * this.fighterScale
+      );
 
       const r = (1.25 + (2.05 - 1.25) * cNorm) * this.fighterScale;
+      this.chargeRing.position.set(0, floorOffsetY + 0.07, 0);
       this.chargeRing.scale.set(r, 0.03, r);
     }
 
@@ -809,6 +950,7 @@ export class FighterController
     if (this.isStealthed) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
 
     this.empoweredAura.visible = this.shadowStrikeEmpowered;
+    this.empoweredAura.position.set(0, this.groundY - this.posY + 0.09, 0);
   }
 
   grantRoundBlessing(blessing: RelicBlessingType): void {
@@ -1047,7 +1189,14 @@ export class FighterController
   }
 
   teleportTo(x: number, z: number): void {
-    this.root.position.set(x, 0, z);
+    const destY = ArenaBuilder.sampleGroundElevation(x, z, 10);
+    this.posY = destY;
+    this.groundY = destY;
+    this.velY = 0;
+    this.airborneState = false;
+    this.jumpFlipActive = false;
+    this.jumpFlipProgress = 0;
+    this.root.position.set(x, destY, z);
     this.invulnTimer = Math.max(this.invulnTimer, 0.22);
   }
 

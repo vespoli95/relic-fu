@@ -919,11 +919,11 @@ body,
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(790px, calc(100vw - 24px));
+  width: min(860px, calc(100vw - 24px));
   background: rgba(16, 19, 31, 0.9);
   border-radius: 6px;
   padding: 8px 10px;
-  gap: 10px;
+  gap: 8px;
   align-items: stretch;
 }
 
@@ -937,11 +937,15 @@ body,
 }
 
 .dock-atk {
-  width: 180px;
+  width: 170px;
+}
+
+.dock-jump {
+  width: 112px;
 }
 
 .dock-dash {
-  width: 130px;
+  width: 118px;
 }
 
 .dock-abil {

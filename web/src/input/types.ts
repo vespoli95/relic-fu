@@ -23,6 +23,7 @@ export interface FighterInputFrame {
   recallPressed: boolean;
   meleePressed: boolean;
   dashPressed: boolean;
+  jumpPressed: boolean;
   abilityPressed: boolean;
 }
 
@@ -62,6 +63,7 @@ export function createEmptyInputFrame(): FighterInputFrame {
     recallPressed: false,
     meleePressed: false,
     dashPressed: false,
+    jumpPressed: false,
     abilityPressed: false,
   };
 }

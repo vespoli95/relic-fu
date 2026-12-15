@@ -254,10 +254,12 @@ export class HumanInputSource implements IInputSource {
         BrowserInput.wasPadButtonPressed(pad.index, pad, 4) ||
         BrowserInput.wasPadButtonPressed(pad.index, pad, 6);
 
+      frame.jumpPressed =
+        frame.jumpPressed || BrowserInput.wasPadButtonPressed(pad.index, pad, 2);
+
       frame.abilityPressed =
         frame.abilityPressed ||
         BrowserInput.wasPadButtonPressed(pad.index, pad, 3) ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 2) ||
         BrowserInput.wasPadButtonPressed(pad.index, pad, 5) ||
         BrowserInput.wasPadButtonPressed(pad.index, pad, 7);
     }
@@ -276,14 +278,9 @@ export class HumanInputSource implements IInputSource {
         frame.moveZ = mz / len;
       }
 
-      frame.throwHeld =
-        frame.throwHeld ||
-        BrowserInput.isKeyDown('Space') ||
-        BrowserInput.isKeyDown('KeyJ');
-      frame.recallPressed =
-        frame.recallPressed ||
-        BrowserInput.wasKeyPressed('Space') ||
-        BrowserInput.wasKeyPressed('KeyJ');
+      frame.throwHeld = frame.throwHeld || BrowserInput.isKeyDown('KeyJ');
+      frame.recallPressed = frame.recallPressed || BrowserInput.wasKeyPressed('KeyJ');
+      frame.jumpPressed = frame.jumpPressed || BrowserInput.wasKeyPressed('Space');
       frame.dashPressed =
         frame.dashPressed ||
         BrowserInput.wasKeyPressed('ShiftLeft') ||
@@ -330,8 +327,8 @@ export class HumanInputSource implements IInputSource {
         BrowserInput.wasKeyPressed('ShiftRight') ||
         BrowserInput.wasKeyPressed('Numpad1') ||
         BrowserInput.wasKeyPressed('Slash');
-      frame.meleePressed =
-        frame.meleePressed ||
+      frame.jumpPressed =
+        frame.jumpPressed ||
         BrowserInput.wasKeyPressed('Numpad2') ||
         BrowserInput.wasKeyPressed('Period');
       frame.dashPressed =

@@ -69,10 +69,32 @@ namespace RelicFu.Arena
             public Material Slit;
         }
 
+        private struct ElevatedPlatform
+        {
+            public float MinX;
+            public float MaxX;
+            public float MinZ;
+            public float MaxZ;
+            public float TopY;
+        }
+
+        private struct ElevatedRamp
+        {
+            public float MinX;
+            public float MaxX;
+            public float MinZ;
+            public float MaxZ;
+            public float LowY;
+            public float HighY;
+            public RampAxis RampAxis;
+        }
+
         private readonly List<BannerSwayItem> _wavingBanners = new List<BannerSwayItem>();
         private readonly List<BrazierFlameItem> _brazierFlames = new List<BrazierFlameItem>();
         private readonly List<SunMoteItem> _driftingMotes = new List<SunMoteItem>();
         private readonly List<BobbingDecorItem> _bobbingDecor = new List<BobbingDecorItem>();
+        private readonly List<ElevatedPlatform> _elevatedPlatforms = new List<ElevatedPlatform>();
+        private readonly List<ElevatedRamp> _elevatedRamps = new List<ElevatedRamp>();
         private static Mesh _coneMesh;
 
         private void Awake()
@@ -144,6 +166,8 @@ namespace RelicFu.Arena
             _brazierFlames.Clear();
             _driftingMotes.Clear();
             _bobbingDecor.Clear();
+            _elevatedPlatforms.Clear();
+            _elevatedRamps.Clear();
 
             var cfg = ConfigManager.Current.arena;
             float w = cfg.arenaWidth;
@@ -164,6 +188,7 @@ namespace RelicFu.Arena
             BuildFloorAndMosaic(bp, mats, w, d);
             BuildPerimeterAndLandmarks(bp, mats, w, d);
             BuildThemedPillars(bp, mats, w, d, cfg.pillarCount);
+            BuildElevatedStructures(bp, mats, w, d);
             BuildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
             BuildAmbientMotes(bp, w, d);
 
@@ -800,6 +825,186 @@ namespace RelicFu.Arena
             }
         }
 
+        private static void GetStairGeometry(
+            float cx, float cz, ElevatedStructureSpec spec,
+            out float stairCx, out float stairCz, out float stairW, out float stairD, out RampAxis rampAxis)
+        {
+            float hw = spec.Width * 0.5f;
+            float hd = spec.Depth * 0.5f;
+            switch (spec.StairsSide)
+            {
+                case StairSide.PosX:
+                    stairCx = cx + hw + spec.StairsLength * 0.5f;
+                    stairCz = cz;
+                    stairW = spec.StairsLength;
+                    stairD = spec.StairsWidth;
+                    rampAxis = RampAxis.NegX;
+                    break;
+                case StairSide.NegX:
+                    stairCx = cx - hw - spec.StairsLength * 0.5f;
+                    stairCz = cz;
+                    stairW = spec.StairsLength;
+                    stairD = spec.StairsWidth;
+                    rampAxis = RampAxis.PosX;
+                    break;
+                case StairSide.PosZ:
+                    stairCx = cx;
+                    stairCz = cz + hd + spec.StairsLength * 0.5f;
+                    stairW = spec.StairsWidth;
+                    stairD = spec.StairsLength;
+                    rampAxis = RampAxis.NegZ;
+                    break;
+                default:
+                    stairCx = cx;
+                    stairCz = cz - hd - spec.StairsLength * 0.5f;
+                    stairW = spec.StairsWidth;
+                    stairD = spec.StairsLength;
+                    rampAxis = RampAxis.PosZ;
+                    break;
+            }
+        }
+
+        private void BuildElevatedStructures(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d)
+        {
+            if (bp.ElevatedStructures == null || bp.ElevatedStructures.Length == 0) return;
+
+            var woodMat = VisualFactory.CreateLitMaterial(new Color(0.46f, 0.30f, 0.16f), 0.06f, 0.28f);
+            var woodDarkMat = VisualFactory.CreateLitMaterial(new Color(0.30f, 0.19f, 0.10f), 0.06f, 0.22f);
+
+            for (int idx = 0; idx < bp.ElevatedStructures.Length; idx++)
+            {
+                var spec = bp.ElevatedStructures[idx];
+                float cx = spec.Nx * w;
+                float cz = spec.Nz * d;
+                float bw = spec.Width;
+                float bd = spec.Depth;
+                float topY = spec.TopY;
+
+                _elevatedPlatforms.Add(new ElevatedPlatform
+                {
+                    MinX = cx - bw * 0.5f,
+                    MaxX = cx + bw * 0.5f,
+                    MinZ = cz - bd * 0.5f,
+                    MaxZ = cz + bd * 0.5f,
+                    TopY = topY
+                });
+
+                GetStairGeometry(cx, cz, spec, out float stairCx, out float stairCz, out float stairW, out float stairD, out RampAxis rampAxis);
+                _elevatedRamps.Add(new ElevatedRamp
+                {
+                    MinX = stairCx - stairW * 0.5f,
+                    MaxX = stairCx + stairW * 0.5f,
+                    MinZ = stairCz - stairD * 0.5f,
+                    MaxZ = stairCz + stairD * 0.5f,
+                    LowY = 0f,
+                    HighY = topY,
+                    RampAxis = rampAxis
+                });
+
+                var group = new GameObject(spec.Name);
+                group.transform.SetParent(_arenaRoot.transform, false);
+
+                float wallH = Mathf.Max(0.5f, topY - 0.16f);
+                bool isWood = spec.Style == ElevatedStructureStyle.HarborWatchhouse;
+                Material bodyMat = isWood ? woodMat : mats.Wall;
+                Material baseMat = isWood ? woodDarkMat : mats.Terrace;
+                Material deckMat = isWood ? woodMat : mats.TileA;
+                Material edgeMat = spec.Style == ElevatedStructureStyle.AstralObservatory
+                    ? mats.AccentPrimary
+                    : (spec.Style == ElevatedStructureStyle.RuinedChapel ? mats.AccentPrimary : mats.Cornice);
+
+                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, "BasePlinth", new Vector3(cx, 0.14f, cz), new Vector3(bw + 0.18f, 0.28f, bd + 0.18f), baseMat);
+                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, "BuildingCore", new Vector3(cx, wallH * 0.5f, cz), new Vector3(bw - 0.08f, wallH, bd - 0.08f), bodyMat);
+                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, "RoofDeck", new Vector3(cx, topY - 0.09f, cz), new Vector3(bw + 0.16f, 0.18f, bd + 0.16f), deckMat);
+                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, "RoofTrimBand", new Vector3(cx, topY - 0.20f, cz), new Vector3(bw + 0.20f, 0.08f, bd + 0.20f), edgeMat);
+
+                StairSide[] allSides = { StairSide.PosX, StairSide.NegX, StairSide.PosZ, StairSide.NegZ };
+                for (int si = 0; si < allSides.Length; si++)
+                {
+                    StairSide side = allSides[si];
+                    if (side == spec.StairsSide) continue;
+                    bool isXSide = side == StairSide.PosX || side == StairSide.NegX;
+                    float sx = side == StairSide.PosX ? cx + bw * 0.5f - 0.02f : (side == StairSide.NegX ? cx - bw * 0.5f + 0.02f : cx);
+                    float sz = side == StairSide.PosZ ? cz + bd * 0.5f - 0.02f : (side == StairSide.NegZ ? cz - bd * 0.5f + 0.02f : cz);
+                    Material holeMat = spec.Style == ElevatedStructureStyle.AstralObservatory
+                        ? (idx % 2 == 0 ? mats.AccentPrimary : mats.AccentSecondary)
+                        : mats.Slit;
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, $"FacadeOpening_{side}",
+                        new Vector3(sx, topY * 0.46f, sz),
+                        isXSide ? new Vector3(0.10f, topY * 0.54f, 0.72f) : new Vector3(0.72f, topY * 0.54f, 0.10f),
+                        holeMat);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, $"FacadeFrame_{side}",
+                        new Vector3(sx, topY * 0.74f, sz),
+                        isXSide ? new Vector3(0.16f, 0.10f, 0.92f) : new Vector3(0.92f, 0.10f, 0.16f),
+                        mats.Trim);
+                }
+
+                float cornerOffX = bw * 0.5f - 0.16f;
+                float cornerOffZ = bd * 0.5f - 0.16f;
+                Vector2[] corners =
+                {
+                    new Vector2(-cornerOffX, -cornerOffZ),
+                    new Vector2(cornerOffX, -cornerOffZ),
+                    new Vector2(-cornerOffX, cornerOffZ),
+                    new Vector2(cornerOffX, cornerOffZ)
+                };
+                for (int c = 0; c < corners.Length; c++)
+                {
+                    float ox = corners[c].x;
+                    float oz = corners[c].y;
+                    float postH = (spec.Style == ElevatedStructureStyle.RuinedChapel && c % 2 == 0) ? 0.22f : 0.34f;
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, $"RoofPost_{c}",
+                        new Vector3(cx + ox, topY + postH * 0.5f, cz + oz), new Vector3(0.24f, postH, 0.24f), baseMat);
+                    if (spec.Style == ElevatedStructureStyle.AstralObservatory || spec.Style == ElevatedStructureStyle.HarborWatchhouse)
+                    {
+                        VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, group.transform, $"RoofBeacon_{c}",
+                            new Vector3(cx + ox, topY + postH + 0.12f, cz + oz), Vector3.one * 0.20f,
+                            spec.Style == ElevatedStructureStyle.AstralObservatory ? mats.AccentSecondary : mats.FlameCore);
+                    }
+                    else
+                    {
+                        VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, $"RoofCap_{c}",
+                            new Vector3(cx + ox, topY + postH + 0.04f, cz + oz), new Vector3(0.28f, 0.08f, 0.28f),
+                            spec.Style == ElevatedStructureStyle.RuinedChapel ? mats.AccentPrimary : mats.Trim);
+                    }
+                }
+
+                int steps = Mathf.Max(3, spec.StepCount);
+                bool isAlongX = rampAxis == RampAxis.PosX || rampAxis == RampAxis.NegX;
+                float stepSpan = (isAlongX ? stairW : stairD) / steps;
+                float stepCross = isAlongX ? stairD : stairW;
+                Material stepMat = isWood ? woodMat : mats.TileB;
+
+                for (int s = 0; s < steps; s++)
+                {
+                    float frac = (s + 1) / (float)steps;
+                    float stepTop = topY * frac;
+                    float offsetAlong = -((steps - 1) * 0.5f - s) * stepSpan;
+                    float signedOffset = (rampAxis == RampAxis.PosX || rampAxis == RampAxis.PosZ) ? offsetAlong : -offsetAlong;
+                    float tx = isAlongX ? stairCx + signedOffset : stairCx;
+                    float tz = isAlongX ? stairCz : stairCz + signedOffset;
+
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, $"StairTread_{s}",
+                        new Vector3(tx, stepTop * 0.5f, tz),
+                        isAlongX ? new Vector3(stepSpan + 0.04f, stepTop, stepCross) : new Vector3(stepCross, stepTop, stepSpan + 0.04f),
+                        s == steps - 1 ? mats.Trim : stepMat);
+                }
+
+                float railH = topY * 0.42f;
+                float railLen = isAlongX ? stairW : stairD;
+                float crossHalf = stepCross * 0.5f + 0.08f;
+                for (int si = -1; si <= 1; si += 2)
+                {
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, group.transform, si > 0 ? "StairRail_R" : "StairRail_L",
+                        isAlongX
+                            ? new Vector3(stairCx, railH * 0.5f, stairCz + si * crossHalf)
+                            : new Vector3(stairCx + si * crossHalf, railH * 0.5f, stairCz),
+                        isAlongX ? new Vector3(railLen, railH, 0.16f) : new Vector3(0.16f, railH, railLen),
+                        baseMat);
+                }
+            }
+        }
+
         private void BuildBlueprintInteractables(ArenaThemeBlueprint bp, float w, float d, int crateCount)
         {
             if (bp.HasCenterWell)
@@ -960,6 +1165,158 @@ namespace RelicFu.Arena
             return _spawnPoints[slotIndex % _spawnPoints.Count];
         }
 
+        public float SampleGroundElevation(float x, float z, float currentY)
+        {
+            float groundY = 0f;
+
+            for (int i = 0; i < _elevatedRamps.Count; i++)
+            {
+                var r = _elevatedRamps[i];
+                if (x >= r.MinX - 0.15f && x <= r.MaxX + 0.15f && z >= r.MinZ - 0.15f && z <= r.MaxZ + 0.15f)
+                {
+                    float t;
+                    if (r.RampAxis == RampAxis.PosX)
+                        t = (x - r.MinX) / Mathf.Max(0.01f, r.MaxX - r.MinX);
+                    else if (r.RampAxis == RampAxis.NegX)
+                        t = (r.MaxX - x) / Mathf.Max(0.01f, r.MaxX - r.MinX);
+                    else if (r.RampAxis == RampAxis.PosZ)
+                        t = (z - r.MinZ) / Mathf.Max(0.01f, r.MaxZ - r.MinZ);
+                    else
+                        t = (r.MaxZ - z) / Mathf.Max(0.01f, r.MaxZ - r.MinZ);
+
+                    t = Mathf.Clamp01(t);
+                    float rampY = r.LowY + (r.HighY - r.LowY) * t;
+                    if (currentY >= rampY - 0.55f)
+                    {
+                        groundY = Mathf.Max(groundY, rampY);
+                    }
+                }
+            }
+
+            for (int i = 0; i < _elevatedPlatforms.Count; i++)
+            {
+                var p = _elevatedPlatforms[i];
+                if (x >= p.MinX - 0.12f && x <= p.MaxX + 0.12f && z >= p.MinZ - 0.12f && z <= p.MaxZ + 0.12f && currentY >= p.TopY - 0.35f)
+                {
+                    groundY = Mathf.Max(groundY, p.TopY);
+                }
+            }
+
+            return groundY;
+        }
+
+        public Vector3 ResolveElevatedWallCollision(Vector3 pos, float radius, float footY)
+        {
+            float rx = pos.x;
+            float rz = pos.z;
+            float r2 = radius * radius;
+
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < _elevatedPlatforms.Count; i++)
+                {
+                    var p = _elevatedPlatforms[i];
+                    if (footY >= p.TopY - 0.35f) continue;
+
+                    float cx = Mathf.Clamp(rx, p.MinX, p.MaxX);
+                    float cz = Mathf.Clamp(rz, p.MinZ, p.MaxZ);
+                    float dx = rx - cx;
+                    float dz = rz - cz;
+                    float distSq = dx * dx + dz * dz;
+
+                    if (distSq < r2)
+                    {
+                        if (distSq > 1e-8f)
+                        {
+                            float dist = Mathf.Sqrt(distSq);
+                            float push = radius - dist;
+                            rx += (dx / dist) * push;
+                            rz += (dz / dist) * push;
+                        }
+                        else
+                        {
+                            float left = Mathf.Abs(rx - p.MinX);
+                            float right = Mathf.Abs(p.MaxX - rx);
+                            float bot = Mathf.Abs(rz - p.MinZ);
+                            float top = Mathf.Abs(p.MaxZ - rz);
+                            float minEdge = Mathf.Min(Mathf.Min(left, right), Mathf.Min(top, bot));
+                            if (minEdge == left) rx = p.MinX - radius;
+                            else if (minEdge == right) rx = p.MaxX + radius;
+                            else if (minEdge == bot) rz = p.MinZ - radius;
+                            else rz = p.MaxZ + radius;
+                        }
+                    }
+                }
+            }
+
+            return new Vector3(rx, pos.y, rz);
+        }
+
+        public bool SweepElevatedWalls(Vector3 from, Vector3 to, float radius, float flightY, out Vector3 hitPoint)
+        {
+            float bestT = float.PositiveInfinity;
+            float dx = to.x - from.x;
+            float dz = to.z - from.z;
+
+            for (int i = 0; i < _elevatedPlatforms.Count; i++)
+            {
+                var p = _elevatedPlatforms[i];
+                if (flightY > p.TopY + 0.05f) continue;
+
+                float minX = p.MinX - radius;
+                float maxX = p.MaxX + radius;
+                float minZ = p.MinZ - radius;
+                float maxZ = p.MaxZ + radius;
+
+                float tmin = 0f;
+                float tmax = 1f;
+
+                if (Mathf.Abs(dx) < 1e-8f)
+                {
+                    if (from.x < minX || from.x > maxX) continue;
+                }
+                else
+                {
+                    float inv = 1f / dx;
+                    float t1 = (minX - from.x) * inv;
+                    float t2 = (maxX - from.x) * inv;
+                    if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
+                    tmin = Mathf.Max(tmin, t1);
+                    tmax = Mathf.Min(tmax, t2);
+                    if (tmin > tmax) continue;
+                }
+
+                if (Mathf.Abs(dz) < 1e-8f)
+                {
+                    if (from.z < minZ || from.z > maxZ) continue;
+                }
+                else
+                {
+                    float inv = 1f / dz;
+                    float t1 = (minZ - from.z) * inv;
+                    float t2 = (maxZ - from.z) * inv;
+                    if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
+                    tmin = Mathf.Max(tmin, t1);
+                    tmax = Mathf.Min(tmax, t2);
+                    if (tmin > tmax) continue;
+                }
+
+                if (tmin >= 0f && tmin <= 1f && tmin < bestT)
+                {
+                    bestT = tmin;
+                }
+            }
+
+            if (bestT <= 1f)
+            {
+                hitPoint = new Vector3(from.x + dx * bestT, flightY, from.z + dz * bestT);
+                return true;
+            }
+
+            hitPoint = to;
+            return false;
+        }
+
         public Vector3 GetRandomSafeInteriorPoint()
         {
             var cfg = ConfigManager.Current.arena;
@@ -970,7 +1327,10 @@ namespace RelicFu.Arena
                     0f,
                     Random.Range(-cfg.arenaDepth * 0.26f, cfg.arenaDepth * 0.26f));
                 if (Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
+                {
+                    candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
                     return candidate;
+                }
             }
             return Vector3.zero;
         }
@@ -1003,8 +1363,8 @@ namespace RelicFu.Arena
                 pos = overlaps[0].transform.position + pushDir.normalized * 1.65f;
                 pos.x = Mathf.Clamp(pos.x, -halfW, halfW);
                 pos.z = Mathf.Clamp(pos.z, -halfD, halfD);
-                pos.y = 0f;
             }
+            pos.y = Instance != null ? Instance.SampleGroundElevation(pos.x, pos.z, 10f) : 0f;
             return pos;
         }
     }

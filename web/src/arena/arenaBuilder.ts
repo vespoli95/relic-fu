@@ -16,7 +16,13 @@ import {
   SunstoneFountain,
   SunstoneLaunchPad,
 } from './arenaInteractables';
-import { ArenaThemeBlueprint, getArenaThemeBlueprint } from './arenaThemeBlueprints';
+import {
+  ArenaThemeBlueprint,
+  ElevatedStructureSpec,
+  getArenaThemeBlueprint,
+  RampAxis,
+  StairSide,
+} from './arenaThemeBlueprints';
 
 export interface SweepHitResult {
   hit: boolean;
@@ -70,6 +76,24 @@ interface ThemeMaterials {
   slit: THREE.Material;
 }
 
+interface ElevatedPlatform {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  topY: number;
+}
+
+interface ElevatedRamp {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  lowY: number;
+  highY: number;
+  rampAxis: RampAxis;
+}
+
 class ArenaBuilderImpl {
   private scene: THREE.Scene | null = null;
   private ambientLight: THREE.AmbientLight | null = null;
@@ -80,6 +104,8 @@ class ArenaBuilderImpl {
   private suddenDeathRing: THREE.Mesh | null = null;
   private spawnPoints: THREE.Vector3[] = [];
   private obstacles: ObstacleCollider[] = [];
+  private elevatedPlatforms: ElevatedPlatform[] = [];
+  private elevatedRamps: ElevatedRamp[] = [];
   private crates: DestructibleCrate[] = [];
   private portals: RunicPortal[] = [];
   private moats: MoatWaterHazard[] = [];
@@ -187,6 +213,8 @@ class ArenaBuilderImpl {
 
     this.spawnPoints = [];
     this.obstacles = [];
+    this.elevatedPlatforms = [];
+    this.elevatedRamps = [];
     this.crates = [];
     this.portals = [];
     this.moats = [];
@@ -222,6 +250,7 @@ class ArenaBuilderImpl {
     this.buildFloorAndMosaic(bp, mats, w, d);
     this.buildPerimeterAndLandmarks(bp, mats, w, d);
     this.buildThemedPillars(bp, mats, w, d, cfg.pillarCount);
+    this.buildElevatedStructures(bp, mats, w, d);
     this.buildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
     this.buildAmbientMotes(bp, w, d);
 
@@ -1700,6 +1729,294 @@ class ArenaBuilderImpl {
   }
 
   // =========================================================================
+  // STAGE 4B: WALKABLE 3D SMALL BUILDINGS & STAIRCASES
+  // =========================================================================
+  private getStairGeometry(
+    cx: number,
+    cz: number,
+    spec: ElevatedStructureSpec
+  ): { stairCx: number; stairCz: number; stairW: number; stairD: number; rampAxis: RampAxis } {
+    const hw = spec.width * 0.5;
+    const hd = spec.depth * 0.5;
+    switch (spec.stairsSide) {
+      case 'posX':
+        return {
+          stairCx: cx + hw + spec.stairsLength * 0.5,
+          stairCz: cz,
+          stairW: spec.stairsLength,
+          stairD: spec.stairsWidth,
+          rampAxis: '-x',
+        };
+      case 'negX':
+        return {
+          stairCx: cx - hw - spec.stairsLength * 0.5,
+          stairCz: cz,
+          stairW: spec.stairsLength,
+          stairD: spec.stairsWidth,
+          rampAxis: '+x',
+        };
+      case 'posZ':
+        return {
+          stairCx: cx,
+          stairCz: cz + hd + spec.stairsLength * 0.5,
+          stairW: spec.stairsWidth,
+          stairD: spec.stairsLength,
+          rampAxis: '-z',
+        };
+      case 'negZ':
+        return {
+          stairCx: cx,
+          stairCz: cz - hd - spec.stairsLength * 0.5,
+          stairW: spec.stairsWidth,
+          stairD: spec.stairsLength,
+          rampAxis: '+z',
+        };
+    }
+  }
+
+  private buildElevatedStructures(
+    bp: ArenaThemeBlueprint,
+    mats: ThemeMaterials,
+    w: number,
+    d: number
+  ): void {
+    if (!this.arenaRoot || !bp.elevatedStructures || bp.elevatedStructures.length === 0) return;
+
+    const woodMat = VisualFactory.createLitMaterial(rgb(0.46, 0.3, 0.16), 0.06, 0.28);
+    const woodDarkMat = VisualFactory.createLitMaterial(rgb(0.3, 0.19, 0.1), 0.06, 0.22);
+
+    for (let idx = 0; idx < bp.elevatedStructures.length; idx++) {
+      const spec = bp.elevatedStructures[idx];
+      const cx = spec.nx * w;
+      const cz = spec.nz * d;
+      const bw = spec.width;
+      const bd = spec.depth;
+      const topY = spec.topY;
+
+      // Register walkable roof platform + height-gated solid building body collider
+      this.elevatedPlatforms.push({
+        minX: cx - bw * 0.5,
+        maxX: cx + bw * 0.5,
+        minZ: cz - bd * 0.5,
+        maxZ: cz + bd * 0.5,
+        topY,
+      });
+      this.addObstacle(
+        `${spec.name}_Body`,
+        cx,
+        cz,
+        bw,
+        bd,
+        true,
+        undefined,
+        undefined,
+        topY
+      );
+
+      // Register walkable staircase ramp
+      const stair = this.getStairGeometry(cx, cz, spec);
+      this.elevatedRamps.push({
+        minX: stair.stairCx - stair.stairW * 0.5,
+        maxX: stair.stairCx + stair.stairW * 0.5,
+        minZ: stair.stairCz - stair.stairD * 0.5,
+        maxZ: stair.stairCz + stair.stairD * 0.5,
+        lowY: 0,
+        highY: topY,
+        rampAxis: stair.rampAxis,
+      });
+
+      const group = new THREE.Group();
+      group.name = spec.name;
+      this.arenaRoot.add(group);
+
+      // Visual small building architecture by theme
+      const wallH = Math.max(0.5, topY - 0.16);
+      const isWood = spec.style === 'harbor_watchhouse';
+      const bodyMat = isWood ? woodMat : mats.wall;
+      const baseMat = isWood ? woodDarkMat : mats.terrace;
+      const deckMat = isWood ? woodMat : mats.tileA;
+      const edgeMat =
+        spec.style === 'astral_observatory'
+          ? mats.accentPrimary
+          : spec.style === 'ruined_chapel'
+            ? mats.accentPrimary
+            : mats.cornice;
+
+      // Lower plinth + main building body + roof deck slab
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        'BasePlinth',
+        [cx, 0.14, cz],
+        [bw + 0.18, 0.28, bd + 0.18],
+        baseMat,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        'BuildingCore',
+        [cx, wallH * 0.5, cz],
+        [bw - 0.08, wallH, bd - 0.08],
+        bodyMat,
+        true
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        'RoofDeck',
+        [cx, topY - 0.09, cz],
+        [bw + 0.16, 0.18, bd + 0.16],
+        deckMat,
+        true
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        'RoofTrimBand',
+        [cx, topY - 0.2, cz],
+        [bw + 0.2, 0.08, bd + 0.2],
+        edgeMat,
+        false
+      );
+
+      // Architectural side windows / arch recesses on non-stair sides
+      const archSides: StairSide[] = ['posX', 'negX', 'posZ', 'negZ'];
+      for (const side of archSides) {
+        if (side === spec.stairsSide) continue;
+        const isXSide = side === 'posX' || side === 'negX';
+        const sx =
+          side === 'posX'
+            ? cx + bw * 0.5 - 0.02
+            : side === 'negX'
+              ? cx - bw * 0.5 + 0.02
+              : cx;
+        const sz =
+          side === 'posZ'
+            ? cz + bd * 0.5 - 0.02
+            : side === 'negZ'
+              ? cz - bd * 0.5 + 0.02
+              : cz;
+        const holeMat =
+          spec.style === 'astral_observatory'
+            ? idx % 2 === 0
+              ? mats.accentPrimary
+              : mats.accentSecondary
+            : mats.slit;
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          group,
+          `FacadeOpening_${side}`,
+          [sx, topY * 0.46, sz],
+          isXSide ? [0.1, topY * 0.54, 0.72] : [0.72, topY * 0.54, 0.1],
+          holeMat,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          group,
+          `FacadeFrame_${side}`,
+          [sx, topY * 0.74, sz],
+          isXSide ? [0.16, 0.1, 0.92] : [0.92, 0.1, 0.16],
+          mats.trim,
+          false
+        );
+      }
+
+      // 4 Small corner bollards / beacons / ruined stones on rooftop corners
+      const cornerOffX = bw * 0.5 - 0.16;
+      const cornerOffZ = bd * 0.5 - 0.16;
+      const corners: Array<[number, number]> = [
+        [-cornerOffX, -cornerOffZ],
+        [cornerOffX, -cornerOffZ],
+        [-cornerOffX, cornerOffZ],
+        [cornerOffX, cornerOffZ],
+      ];
+      for (let c = 0; c < corners.length; c++) {
+        const [ox, oz] = corners[c];
+        const postH = spec.style === 'ruined_chapel' && c % 2 === 0 ? 0.22 : 0.34;
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          group,
+          `RoofPost_${c}`,
+          [cx + ox, topY + postH * 0.5, cz + oz],
+          [0.24, postH, 0.24],
+          baseMat,
+          false
+        );
+        if (spec.style === 'astral_observatory' || spec.style === 'harbor_watchhouse') {
+          VisualFactory.createPrimitiveVisual(
+            'sphere',
+            group,
+            `RoofBeacon_${c}`,
+            [cx + ox, topY + postH + 0.12, cz + oz],
+            [0.2, 0.2, 0.2],
+            spec.style === 'astral_observatory' ? mats.accentSecondary : mats.flameCore,
+            false
+          );
+        } else {
+          VisualFactory.createPrimitiveVisual(
+            'cube',
+            group,
+            `RoofCap_${c}`,
+            [cx + ox, topY + postH + 0.04, cz + oz],
+            [0.28, 0.08, 0.28],
+            spec.style === 'ruined_chapel' ? mats.accentPrimary : mats.trim,
+            false
+          );
+        }
+      }
+
+      // Stepped 3D Staircase + Side Cheek Walls
+      const steps = Math.max(3, spec.stepCount);
+      const isAlongX = stair.rampAxis === '+x' || stair.rampAxis === '-x';
+      const stepSpan = (isAlongX ? stair.stairW : stair.stairD) / steps;
+      const stepCross = isAlongX ? stair.stairD : stair.stairW;
+      const stepMat = isWood ? woodMat : mats.tileB;
+
+      for (let s = 0; s < steps; s++) {
+        const frac = (s + 1) / steps;
+        const stepTop = topY * frac;
+        const offsetAlong = -((steps - 1) * 0.5 - s) * stepSpan;
+        const signedOffset =
+          stair.rampAxis === '+x' || stair.rampAxis === '+z' ? offsetAlong : -offsetAlong;
+        const tx = isAlongX ? stair.stairCx + signedOffset : stair.stairCx;
+        const tz = isAlongX ? stair.stairCz : stair.stairCz + signedOffset;
+
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          group,
+          `StairTread_${s}`,
+          [tx, stepTop * 0.5, tz],
+          isAlongX
+            ? [stepSpan + 0.04, stepTop, stepCross]
+            : [stepCross, stepTop, stepSpan + 0.04],
+          s === steps - 1 ? mats.trim : stepMat,
+          false
+        );
+      }
+
+      // Low stair side rails / stringers
+      const railH = topY * 0.42;
+      const railLen = isAlongX ? stair.stairW : stair.stairD;
+      const crossHalf = stepCross * 0.5 + 0.08;
+      for (const sign of [-1, 1]) {
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          group,
+          `StairRail_${sign > 0 ? 'R' : 'L'}`,
+          isAlongX
+            ? [stair.stairCx, railH * 0.5, stair.stairCz + sign * crossHalf]
+            : [stair.stairCx + sign * crossHalf, railH * 0.5, stair.stairCz],
+          isAlongX ? [railLen, railH, 0.16] : [0.16, railH, railLen],
+          baseMat,
+          false
+        );
+      }
+    }
+  }
+
+  // =========================================================================
   // STAGE 5: BLUEPRINT INTERACTABLES & CRATES
   // =========================================================================
   private buildBlueprintInteractables(
@@ -1883,7 +2200,8 @@ class ArenaBuilderImpl {
     depth: number,
     isWall: boolean,
     crateRef?: DestructibleCrate,
-    barrelRef?: AlchemistBarrel
+    barrelRef?: AlchemistBarrel,
+    topY?: number
   ): void {
     this.obstacles.push({
       id: this.nextColliderId++,
@@ -1893,6 +2211,7 @@ class ArenaBuilderImpl {
       minZ: cz - depth * 0.5,
       maxZ: cz + depth * 0.5,
       isWall,
+      topY,
       crateRef,
       barrelRef,
     });
@@ -1981,10 +2300,54 @@ class ArenaBuilderImpl {
       const x = (Math.random() * 2 - 1) * (cfg.arenaWidth * 0.28);
       const z = (Math.random() * 2 - 1) * (cfg.arenaDepth * 0.26);
       if (!this.overlapsAnyObstacle(x, z, 1.0)) {
-        return new THREE.Vector3(x, 0, z);
+        const y = this.sampleGroundElevation(x, z, 10);
+        return new THREE.Vector3(x, y, z);
       }
     }
     return new THREE.Vector3(0, 0, 0);
+  }
+
+  sampleGroundElevation(x: number, z: number, currentY: number): number {
+    let groundY = 0;
+
+    for (const r of this.elevatedRamps) {
+      if (
+        x >= r.minX - 0.15 &&
+        x <= r.maxX + 0.15 &&
+        z >= r.minZ - 0.15 &&
+        z <= r.maxZ + 0.15
+      ) {
+        let t = 0;
+        if (r.rampAxis === '+x') {
+          t = (x - r.minX) / Math.max(0.01, r.maxX - r.minX);
+        } else if (r.rampAxis === '-x') {
+          t = (r.maxX - x) / Math.max(0.01, r.maxX - r.minX);
+        } else if (r.rampAxis === '+z') {
+          t = (z - r.minZ) / Math.max(0.01, r.maxZ - r.minZ);
+        } else {
+          t = (r.maxZ - z) / Math.max(0.01, r.maxZ - r.minZ);
+        }
+        t = Math.max(0, Math.min(1, t));
+        const rampY = r.lowY + (r.highY - r.lowY) * t;
+        if (currentY >= rampY - 0.55) {
+          groundY = Math.max(groundY, rampY);
+        }
+      }
+    }
+
+    for (const p of this.elevatedPlatforms) {
+      if (
+        x >= p.minX - 0.12 &&
+        x <= p.maxX + 0.12 &&
+        z >= p.minZ - 0.12 &&
+        z <= p.maxZ + 0.12 &&
+        currentY >= p.topY - 0.35
+      ) {
+        groundY = Math.max(groundY, p.topY);
+      }
+    }
+
+    return groundY;
   }
 
   updateSuddenDeathVisual(active: boolean, radius: number): void {
@@ -1999,9 +2362,10 @@ class ArenaBuilderImpl {
     return this.findFirstOverlap(x, z, radius) !== null;
   }
 
-  private findFirstOverlap(x: number, z: number, radius: number): ObstacleCollider | null {
+  private findFirstOverlap(x: number, z: number, radius: number, footY = 0): ObstacleCollider | null {
     const r2 = radius * radius;
     for (const ob of this.obstacles) {
+      if (ob.topY !== undefined && footY >= ob.topY - 0.35) continue;
       const cx = Math.max(ob.minX, Math.min(ob.maxX, x));
       const cz = Math.max(ob.minZ, Math.min(ob.maxZ, z));
       const dx = x - cx;
@@ -2013,13 +2377,19 @@ class ArenaBuilderImpl {
     return null;
   }
 
-  resolveCircleObstacles(x: number, z: number, radius: number): { x: number; z: number } {
+  resolveCircleObstacles(
+    x: number,
+    z: number,
+    radius: number,
+    footY = 0
+  ): { x: number; z: number } {
     let rx = x;
     let rz = z;
     const r2 = radius * radius;
 
     for (let pass = 0; pass < 2; pass++) {
       for (const ob of this.obstacles) {
+        if (ob.topY !== undefined && footY >= ob.topY - 0.35) continue;
         const cx = Math.max(ob.minX, Math.min(ob.maxX, rx));
         const cz = Math.max(ob.minZ, Math.min(ob.maxZ, rz));
         const dx = rx - cx;
@@ -2062,7 +2432,8 @@ class ArenaBuilderImpl {
     x1: number,
     z1: number,
     radius: number,
-    ignoreInteriorPillars: boolean
+    ignoreInteriorPillars: boolean,
+    flightY = 0.85
   ): SweepHitResult {
     let bestT = Infinity;
     let bestCol: ObstacleCollider | null = null;
@@ -2070,6 +2441,7 @@ class ArenaBuilderImpl {
     const dz = z1 - z0;
 
     for (const ob of this.obstacles) {
+      if (ob.topY !== undefined && flightY > ob.topY + 0.05) continue;
       if (ignoreInteriorPillars && !ob.isWall && !ob.crateRef && !ob.barrelRef) continue;
 
       const minX = ob.minX - radius;
@@ -2114,7 +2486,7 @@ class ArenaBuilderImpl {
       return {
         hit: true,
         t: bestT,
-        point: new THREE.Vector3(x0 + dx * bestT, 0.85, z0 + dz * bestT),
+        point: new THREE.Vector3(x0 + dx * bestT, flightY, z0 + dz * bestT),
         collider: bestCol,
       };
     }
@@ -2122,7 +2494,7 @@ class ArenaBuilderImpl {
     return {
       hit: false,
       t: 1,
-      point: new THREE.Vector3(x1, 0.85, z1),
+      point: new THREE.Vector3(x1, flightY, z1),
       collider: null,
     };
   }
@@ -2164,7 +2536,8 @@ class ArenaBuilderImpl {
     let x = Math.max(-halfW, Math.min(halfW, pos.x));
     let z = Math.max(-halfD, Math.min(halfD, pos.z));
 
-    const hit = this.findFirstOverlap(x, z, 0.65);
+    const surfY = this.sampleGroundElevation(x, z, 10);
+    const hit = this.findFirstOverlap(x, z, 0.65, surfY);
     if (hit) {
       const obCx = (hit.minX + hit.maxX) * 0.5;
       const obCz = (hit.minZ + hit.maxZ) * 0.5;
@@ -2182,7 +2555,8 @@ class ArenaBuilderImpl {
       z = Math.max(-halfD, Math.min(halfD, obCz + pz * 1.65));
     }
 
-    return new THREE.Vector3(x, 0, z);
+    const finalY = this.sampleGroundElevation(x, z, 10);
+    return new THREE.Vector3(x, finalY, z);
   }
 }
 

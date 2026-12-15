@@ -166,6 +166,9 @@ export class BotInputSource implements IInputSource {
       const moveScale = 0.68 + diff * 0.28;
       frame.moveX = (mx / moveLen) * moveScale;
       frame.moveZ = (mz / moveLen) * moveScale;
+      if (decisionTick && Math.random() < 0.08 + diff * 0.08) {
+        frame.jumpPressed = true;
+      }
     }
 
     // 4. Class-specific Primary Attack (cooldown-gated, readable melee windup)

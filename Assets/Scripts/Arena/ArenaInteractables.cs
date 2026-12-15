@@ -250,41 +250,72 @@ namespace RelicFu.Arena
 
         public static CrateStyle Default => new CrateStyle
         {
-            WoodColor = new Color(0.56f, 0.36f, 0.18f),
-            BandColor = new Color(0.28f, 0.29f, 0.33f),
-            BurstColor = new Color(0.58f, 0.38f, 0.20f)
+            WoodColor = new Color(0.58f, 0.34f, 0.15f),
+            BandColor = new Color(0.22f, 0.24f, 0.28f),
+            BurstColor = new Color(0.62f, 0.38f, 0.18f)
         };
     }
 
     /// <summary>
-    /// Destructible medieval wooden crate that provides temporary cover and shatters on impact.
+    /// Destructible medieval brown wooden barrel that provides temporary cover and shatters on impact.
     /// </summary>
     public class DestructibleCrate : MonoBehaviour
     {
-        private Color _burstColor = new Color(0.58f, 0.38f, 0.20f);
+        private Color _burstColor = new Color(0.62f, 0.38f, 0.18f);
+        private Color _bandColor = new Color(0.22f, 0.24f, 0.28f);
 
         public static DestructibleCrate Create(Transform parent, Vector3 pos, string name, CrateStyle? style = null)
         {
             var s = style ?? CrateStyle.Default;
-            var woodMat = VisualFactory.CreateLitMaterial(s.WoodColor, 0.05f, 0.25f);
-            var bandMat = VisualFactory.CreateLitMaterial(s.BandColor, 0.72f, 0.55f);
+            Color woodDark = s.WoodColor * 0.55f;
+            woodDark.a = 1f;
+            Color woodLight = new Color(Mathf.Min(1f, s.WoodColor.r * 1.28f), Mathf.Min(1f, s.WoodColor.g * 1.28f), Mathf.Min(1f, s.WoodColor.b * 1.28f));
 
-            var crate = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cube, parent, name,
-                new Vector3(pos.x, 0.65f, pos.z), new Vector3(1.25f, 1.3f, 1.25f), woodMat, keepCollider: true);
-            crate.layer = 0;
+            var woodMat = VisualFactory.CreateLitMaterial(s.WoodColor, 0.04f, 0.26f);
+            var woodDarkMat = VisualFactory.CreateLitMaterial(woodDark, 0.04f, 0.20f);
+            var woodLightMat = VisualFactory.CreateLitMaterial(woodLight, 0.04f, 0.30f);
+            var bandMat = VisualFactory.CreateLitMaterial(s.BandColor, 0.75f, 0.55f);
 
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, crate.transform, "IronBandTop", new Vector3(0f, 0.34f, 0f), new Vector3(1.04f, 0.12f, 1.04f), bandMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, crate.transform, "IronBandBot", new Vector3(0f, -0.34f, 0f), new Vector3(1.04f, 0.12f, 1.04f), bandMat);
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(pos.x, 0f, pos.z);
+            float yaw = ((pos.x * 37f + pos.z * 53f) % 70f) - 35f;
+            root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            root.layer = 0;
 
-            var dc = crate.AddComponent<DestructibleCrate>();
+            var col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.62f, 0f);
+            col.size = new Vector3(1.15f, 1.25f, 1.15f);
+
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelCore", new Vector3(0f, 0.60f, 0f), new Vector3(0.98f, 0.60f, 0.98f), woodMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelBelly", new Vector3(0f, 0.60f, 0f), new Vector3(1.12f, 0.34f, 1.12f), woodMat);
+
+            for (int i = 0; i < 4; i++)
+            {
+                var groove = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, $"StaveGroove_{i}", new Vector3(0f, 0.60f, 0f), new Vector3(1.06f, 1.14f, 0.05f), woodDarkMat);
+                groove.transform.localRotation = Quaternion.Euler(0f, i * 45f, 0f);
+            }
+
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "IronHoopTop", new Vector3(0f, 0.96f, 0f), new Vector3(1.10f, 0.065f, 1.10f), bandMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "IronHoopBot", new Vector3(0f, 0.26f, 0f), new Vector3(1.10f, 0.065f, 1.10f), bandMat);
+
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelTopRim", new Vector3(0f, 1.21f, 0f), new Vector3(1.00f, 0.04f, 1.00f), woodDarkMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelLid", new Vector3(0f, 1.225f, 0f), new Vector3(0.84f, 0.03f, 0.84f), woodLightMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, "LidSeamA", new Vector3(0f, 1.255f, -0.18f), new Vector3(0.80f, 0.025f, 0.05f), woodDarkMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, "LidSeamB", new Vector3(0f, 1.255f, 0.18f), new Vector3(0.80f, 0.025f, 0.05f), woodDarkMat);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "CorkBung", new Vector3(0.22f, 1.26f, 0f), new Vector3(0.14f, 0.04f, 0.14f), woodDarkMat);
+
+            var dc = root.AddComponent<DestructibleCrate>();
             dc._burstColor = s.BurstColor;
+            dc._bandColor = s.BandColor;
             return dc;
         }
 
         public void Shatter()
         {
-            VisualFactory.SpawnBurst(transform.position, _burstColor, 12, 8f, 0.35f, 0.22f);
+            Vector3 burstCenter = transform.position + Vector3.up * 0.65f;
+            VisualFactory.SpawnBurst(burstCenter, _burstColor, 16, 8.5f, 0.38f, 0.22f);
+            VisualFactory.SpawnBurst(burstCenter, _bandColor, 5, 6.5f, 0.30f, 0.14f);
             SoundFX.Play(SfxType.CrateBreak, 0.9f);
             Destroy(gameObject);
         }

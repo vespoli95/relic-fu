@@ -135,6 +135,10 @@ namespace RelicFu.AI
                 move.Normalize();
                 float moveScale = 0.68f + diff * 0.28f;
                 frame.Move = new Vector2(move.x, move.z) * moveScale;
+                if (decisionTick && Random.value < 0.08f + diff * 0.08f)
+                {
+                    frame.JumpPressed = true;
+                }
             }
 
             // 4. Class-specific Primary Attack

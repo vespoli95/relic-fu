@@ -42,6 +42,45 @@ namespace RelicFu.Arena
         HangingVines = 3
     }
 
+    public enum ElevatedStructureStyle
+    {
+        RoyalPavilion = 0,
+        HarborWatchhouse = 1,
+        AstralObservatory = 2,
+        RuinedChapel = 3
+    }
+
+    public enum StairSide
+    {
+        PosX = 0,
+        NegX = 1,
+        PosZ = 2,
+        NegZ = 3
+    }
+
+    public enum RampAxis
+    {
+        PosX = 0,
+        NegX = 1,
+        PosZ = 2,
+        NegZ = 3
+    }
+
+    public struct ElevatedStructureSpec
+    {
+        public string Name;
+        public ElevatedStructureStyle Style;
+        public float Nx;
+        public float Nz;
+        public float Width;
+        public float Depth;
+        public float TopY;
+        public StairSide StairsSide;
+        public float StairsWidth;
+        public float StairsLength;
+        public int StepCount;
+    }
+
     public struct ArenaAtmosphereSpec
     {
         public Color SkyColor;
@@ -135,6 +174,7 @@ namespace RelicFu.Arena
         public int PillarDelta;
         public Vector2[] PillarLayout;
         public Vector2[] CrateLayout;
+        public ElevatedStructureSpec[] ElevatedStructures;
         public CrateStyle CrateStyle;
         public int MoteCount;
         public float MoteScale;
@@ -210,7 +250,6 @@ namespace RelicFu.Arena
                 PillarDelta = 0,
                 PillarLayout = new[]
                 {
-                    new Vector2(-0.22f, 0f), new Vector2(0.22f, 0f),
                     new Vector2(0f, 0.22f), new Vector2(0f, -0.22f),
                     new Vector2(-0.30f, 0.20f), new Vector2(0.30f, -0.20f),
                     new Vector2(-0.30f, -0.20f), new Vector2(0.30f, 0.20f),
@@ -225,6 +264,23 @@ namespace RelicFu.Arena
                     new Vector2(-0.36f, -0.12f), new Vector2(0.36f, 0.12f),
                     new Vector2(-0.24f, 0.34f), new Vector2(0.24f, -0.34f),
                     new Vector2(-0.24f, -0.34f), new Vector2(0.24f, 0.34f)
+                },
+                ElevatedStructures = new[]
+                {
+                    new ElevatedStructureSpec
+                    {
+                        Name = "WestPavilion",
+                        Style = ElevatedStructureStyle.RoyalPavilion,
+                        Nx = -0.27f, Nz = 0f, Width = 3.4f, Depth = 3.6f, TopY = 1.30f,
+                        StairsSide = StairSide.PosX, StairsWidth = 2.0f, StairsLength = 2.0f, StepCount = 6
+                    },
+                    new ElevatedStructureSpec
+                    {
+                        Name = "EastPavilion",
+                        Style = ElevatedStructureStyle.RoyalPavilion,
+                        Nx = 0.27f, Nz = 0f, Width = 3.4f, Depth = 3.6f, TopY = 1.30f,
+                        StairsSide = StairSide.NegX, StairsWidth = 2.0f, StairsLength = 2.0f, StepCount = 6
+                    }
                 },
                 CrateStyle = CrateStyle.Default,
                 MoteCount = 22,
@@ -273,10 +329,10 @@ namespace RelicFu.Arena
             };
             var kegStyle = new BarrelStyle
             {
-                BodyColor = new Color(0.32f, 0.24f, 0.18f),
-                HoopColor = new Color(0.84f, 0.56f, 0.22f),
+                BodyColor = new Color(0.68f, 0.15f, 0.13f),
+                HoopColor = new Color(0.92f, 0.72f, 0.24f),
                 SparkColor = new Color(1.0f, 0.64f, 0.22f),
-                WarningColor = new Color(1.0f, 0.52f, 0.18f, 0.45f),
+                WarningColor = new Color(1.0f, 0.44f, 0.14f, 0.45f),
                 SourceLabel = "Naval Powder Keg",
                 ShapeStyle = BarrelShapeStyle.Barrel
             };
@@ -321,7 +377,6 @@ namespace RelicFu.Arena
                 PillarDelta = -2,
                 PillarLayout = new[]
                 {
-                    new Vector2(-0.33f, 0f), new Vector2(0.33f, 0f),
                     new Vector2(-0.12f, -0.26f), new Vector2(0.12f, 0.26f),
                     new Vector2(-0.32f, -0.16f), new Vector2(0.32f, 0.16f),
                     new Vector2(-0.08f, 0.14f), new Vector2(0.08f, -0.14f),
@@ -330,16 +385,33 @@ namespace RelicFu.Arena
                 CrateLayout = new[]
                 {
                     new Vector2(-0.09f, -0.09f), new Vector2(0.09f, 0.09f),
-                    new Vector2(-0.32f, 0.14f), new Vector2(0.32f, -0.14f),
+                    new Vector2(-0.28f, 0.25f), new Vector2(0.28f, -0.25f),
                     new Vector2(-0.25f, -0.35f), new Vector2(0.25f, 0.35f),
-                    new Vector2(-0.41f, 0.12f), new Vector2(0.41f, -0.12f),
+                    new Vector2(-0.41f, -0.14f), new Vector2(0.41f, 0.14f),
                     new Vector2(-0.08f, 0.36f), new Vector2(0.08f, -0.36f)
+                },
+                ElevatedStructures = new[]
+                {
+                    new ElevatedStructureSpec
+                    {
+                        Name = "WestWatchhouse",
+                        Style = ElevatedStructureStyle.HarborWatchhouse,
+                        Nx = -0.34f, Nz = 0.05f, Width = 3.2f, Depth = 3.2f, TopY = 1.25f,
+                        StairsSide = StairSide.NegZ, StairsWidth = 1.8f, StairsLength = 1.9f, StepCount = 5
+                    },
+                    new ElevatedStructureSpec
+                    {
+                        Name = "EastWatchhouse",
+                        Style = ElevatedStructureStyle.HarborWatchhouse,
+                        Nx = 0.34f, Nz = -0.05f, Width = 3.2f, Depth = 3.2f, TopY = 1.25f,
+                        StairsSide = StairSide.PosZ, StairsWidth = 1.8f, StairsLength = 1.9f, StepCount = 5
+                    }
                 },
                 CrateStyle = new CrateStyle
                 {
-                    WoodColor = new Color(0.44f, 0.30f, 0.20f),
-                    BandColor = new Color(0.20f, 0.46f, 0.44f),
-                    BurstColor = new Color(0.48f, 0.34f, 0.24f)
+                    WoodColor = new Color(0.52f, 0.31f, 0.15f),
+                    BandColor = new Color(0.24f, 0.34f, 0.36f),
+                    BurstColor = new Color(0.56f, 0.35f, 0.18f)
                 },
                 MoteCount = 22,
                 MoteScale = 0.12f,
@@ -446,7 +518,6 @@ namespace RelicFu.Arena
                 {
                     new Vector2(-0.16f, -0.14f), new Vector2(0.16f, 0.14f),
                     new Vector2(-0.16f, 0.14f), new Vector2(0.16f, -0.14f),
-                    new Vector2(-0.31f, -0.16f), new Vector2(0.31f, 0.16f),
                     new Vector2(-0.31f, 0.16f), new Vector2(0.31f, -0.16f),
                     new Vector2(-0.11f, 0.34f), new Vector2(0.11f, -0.34f),
                     new Vector2(-0.11f, -0.34f), new Vector2(0.11f, 0.34f)
@@ -457,13 +528,30 @@ namespace RelicFu.Arena
                     new Vector2(-0.10f, -0.08f), new Vector2(0.10f, 0.08f),
                     new Vector2(-0.38f, 0.14f), new Vector2(0.38f, -0.14f),
                     new Vector2(-0.38f, -0.14f), new Vector2(0.38f, 0.14f),
-                    new Vector2(-0.24f, 0.14f), new Vector2(0.24f, -0.14f)
+                    new Vector2(-0.23f, 0.17f), new Vector2(0.23f, -0.17f)
+                },
+                ElevatedStructures = new[]
+                {
+                    new ElevatedStructureSpec
+                    {
+                        Name = "NWAstralDais",
+                        Style = ElevatedStructureStyle.AstralObservatory,
+                        Nx = -0.26f, Nz = -0.19f, Width = 3.2f, Depth = 2.8f, TopY = 1.35f,
+                        StairsSide = StairSide.PosZ, StairsWidth = 1.8f, StairsLength = 1.9f, StepCount = 6
+                    },
+                    new ElevatedStructureSpec
+                    {
+                        Name = "SEAstralDais",
+                        Style = ElevatedStructureStyle.AstralObservatory,
+                        Nx = 0.26f, Nz = 0.19f, Width = 3.2f, Depth = 2.8f, TopY = 1.35f,
+                        StairsSide = StairSide.NegZ, StairsWidth = 1.8f, StairsLength = 1.9f, StepCount = 6
+                    }
                 },
                 CrateStyle = new CrateStyle
                 {
-                    WoodColor = new Color(0.22f, 0.18f, 0.34f),
-                    BandColor = new Color(0.86f, 0.68f, 0.28f),
-                    BurstColor = new Color(0.68f, 0.42f, 1.0f)
+                    WoodColor = new Color(0.54f, 0.30f, 0.15f),
+                    BandColor = new Color(0.76f, 0.58f, 0.22f),
+                    BurstColor = new Color(0.60f, 0.36f, 0.18f)
                 },
                 MoteCount = 26,
                 MoteScale = 0.10f,
@@ -593,7 +681,6 @@ namespace RelicFu.Arena
                 PillarDelta = 2,
                 PillarLayout = new[]
                 {
-                    new Vector2(-0.24f, 0.04f), new Vector2(0.24f, -0.04f),
                     new Vector2(-0.05f, 0.21f), new Vector2(0.05f, -0.21f),
                     new Vector2(-0.32f, 0.15f), new Vector2(0.32f, -0.15f),
                     new Vector2(-0.28f, -0.17f), new Vector2(0.28f, 0.17f),
@@ -608,11 +695,28 @@ namespace RelicFu.Arena
                     new Vector2(-0.08f, 0.36f), new Vector2(0.08f, -0.36f),
                     new Vector2(-0.37f, -0.12f), new Vector2(0.37f, 0.12f)
                 },
+                ElevatedStructures = new[]
+                {
+                    new ElevatedStructureSpec
+                    {
+                        Name = "WestChapel",
+                        Style = ElevatedStructureStyle.RuinedChapel,
+                        Nx = -0.27f, Nz = -0.02f, Width = 3.4f, Depth = 3.2f, TopY = 1.30f,
+                        StairsSide = StairSide.PosX, StairsWidth = 2.0f, StairsLength = 2.0f, StepCount = 6
+                    },
+                    new ElevatedStructureSpec
+                    {
+                        Name = "EastChapel",
+                        Style = ElevatedStructureStyle.RuinedChapel,
+                        Nx = 0.27f, Nz = 0.02f, Width = 3.4f, Depth = 3.2f, TopY = 1.30f,
+                        StairsSide = StairSide.NegX, StairsWidth = 2.0f, StairsLength = 2.0f, StepCount = 6
+                    }
+                },
                 CrateStyle = new CrateStyle
                 {
-                    WoodColor = new Color(0.40f, 0.32f, 0.18f),
-                    BandColor = new Color(0.22f, 0.54f, 0.26f),
-                    BurstColor = new Color(0.44f, 0.58f, 0.24f)
+                    WoodColor = new Color(0.56f, 0.35f, 0.16f),
+                    BandColor = new Color(0.24f, 0.36f, 0.22f),
+                    BurstColor = new Color(0.60f, 0.38f, 0.18f)
                 },
                 MoteCount = 28,
                 MoteScale = 0.11f,

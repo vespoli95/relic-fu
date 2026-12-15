@@ -26,6 +26,27 @@ export type PillarStyle =
   | 'crystal_obelisk'
   | 'mossy_monolith';
 export type BannerStyle = 'heraldic' | 'nautical_pennant' | 'arcane_tapestry' | 'hanging_vines';
+export type ElevatedStructureStyle =
+  | 'royal_pavilion'
+  | 'harbor_watchhouse'
+  | 'astral_observatory'
+  | 'ruined_chapel';
+export type StairSide = 'posX' | 'negX' | 'posZ' | 'negZ';
+export type RampAxis = '+x' | '-x' | '+z' | '-z';
+
+export interface ElevatedStructureSpec {
+  name: string;
+  style: ElevatedStructureStyle;
+  nx: number;
+  nz: number;
+  width: number;
+  depth: number;
+  topY: number;
+  stairsSide: StairSide;
+  stairsWidth: number;
+  stairsLength: number;
+  stepCount: number;
+}
 
 export interface ArenaAtmosphereSpec {
   skyColor: RgbaColor;
@@ -71,6 +92,7 @@ export interface ArenaThemeBlueprint {
   pillarDelta: number;
   pillarLayout: ReadonlyArray<readonly [number, number]>;
   crateLayout: ReadonlyArray<readonly [number, number]>;
+  elevatedStructures: ReadonlyArray<ElevatedStructureSpec>;
   crateStyle: CrateStyle;
   moteCount: number;
   moteScale: number;
@@ -155,8 +177,6 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'heraldic',
   pillarDelta: 0,
   pillarLayout: [
-    [-0.22, 0],
-    [0.22, 0],
     [0, 0.22],
     [0, -0.22],
     [-0.3, 0.2],
@@ -182,10 +202,38 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     [-0.24, -0.34],
     [0.24, 0.34],
   ],
+  elevatedStructures: [
+    {
+      name: 'WestPavilion',
+      style: 'royal_pavilion',
+      nx: -0.27,
+      nz: 0,
+      width: 3.4,
+      depth: 3.6,
+      topY: 1.3,
+      stairsSide: 'posX',
+      stairsWidth: 2.0,
+      stairsLength: 2.0,
+      stepCount: 6,
+    },
+    {
+      name: 'EastPavilion',
+      style: 'royal_pavilion',
+      nx: 0.27,
+      nz: 0,
+      width: 3.4,
+      depth: 3.6,
+      topY: 1.3,
+      stairsSide: 'negX',
+      stairsWidth: 2.0,
+      stairsLength: 2.0,
+      stepCount: 6,
+    },
+  ],
   crateStyle: {
-    woodColor: rgb(0.56, 0.36, 0.18),
-    bandColor: rgb(0.28, 0.29, 0.33),
-    burstColor: rgb(0.58, 0.38, 0.2),
+    woodColor: rgb(0.6, 0.36, 0.16),
+    bandColor: rgb(0.24, 0.25, 0.29),
+    burstColor: rgb(0.64, 0.4, 0.18),
   },
   moteCount: 22,
   moteScale: 0.11,
@@ -259,8 +307,6 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'nautical_pennant',
   pillarDelta: -2,
   pillarLayout: [
-    [-0.33, 0],
-    [0.33, 0],
     [-0.12, -0.26],
     [0.12, 0.26],
     [-0.32, -0.16],
@@ -273,19 +319,47 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   crateLayout: [
     [-0.09, -0.09],
     [0.09, 0.09],
-    [-0.32, 0.14],
-    [0.32, -0.14],
+    [-0.28, 0.25],
+    [0.28, -0.25],
     [-0.25, -0.35],
     [0.25, 0.35],
-    [-0.41, 0.12],
-    [0.41, -0.12],
+    [-0.41, -0.14],
+    [0.41, 0.14],
     [-0.08, 0.36],
     [0.08, -0.36],
   ],
+  elevatedStructures: [
+    {
+      name: 'WestWatchhouse',
+      style: 'harbor_watchhouse',
+      nx: -0.34,
+      nz: 0.05,
+      width: 3.2,
+      depth: 3.2,
+      topY: 1.25,
+      stairsSide: 'negZ',
+      stairsWidth: 1.8,
+      stairsLength: 1.9,
+      stepCount: 5,
+    },
+    {
+      name: 'EastWatchhouse',
+      style: 'harbor_watchhouse',
+      nx: 0.34,
+      nz: -0.05,
+      width: 3.2,
+      depth: 3.2,
+      topY: 1.25,
+      stairsSide: 'posZ',
+      stairsWidth: 1.8,
+      stairsLength: 1.9,
+      stepCount: 5,
+    },
+  ],
   crateStyle: {
-    woodColor: rgb(0.44, 0.3, 0.2),
-    bandColor: rgb(0.2, 0.46, 0.44),
-    burstColor: rgb(0.48, 0.34, 0.24),
+    woodColor: rgb(0.52, 0.31, 0.15),
+    bandColor: rgb(0.24, 0.34, 0.36),
+    burstColor: rgb(0.56, 0.35, 0.18),
   },
   moteCount: 22,
   moteScale: 0.12,
@@ -328,10 +402,10 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
         nx: -0.22,
         nz: 0,
         style: {
-          bodyColor: rgb(0.32, 0.24, 0.18),
-          hoopColor: rgb(0.84, 0.56, 0.22),
+          bodyColor: rgb(0.68, 0.15, 0.13),
+          hoopColor: rgb(0.92, 0.72, 0.24),
           sparkColor: rgb(1.0, 0.64, 0.22),
-          warningColor: rgb(1.0, 0.52, 0.18, 0.45),
+          warningColor: rgb(1.0, 0.44, 0.14, 0.45),
           sourceLabel: 'Naval Powder Keg',
           shapeStyle: 'barrel',
         },
@@ -340,10 +414,10 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
         nx: 0.22,
         nz: 0,
         style: {
-          bodyColor: rgb(0.32, 0.24, 0.18),
-          hoopColor: rgb(0.84, 0.56, 0.22),
+          bodyColor: rgb(0.68, 0.15, 0.13),
+          hoopColor: rgb(0.92, 0.72, 0.24),
           sparkColor: rgb(1.0, 0.64, 0.22),
-          warningColor: rgb(1.0, 0.52, 0.18, 0.45),
+          warningColor: rgb(1.0, 0.44, 0.14, 0.45),
           sourceLabel: 'Naval Powder Keg',
           shapeStyle: 'barrel',
         },
@@ -477,8 +551,6 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
     [0.16, 0.14],
     [-0.16, 0.14],
     [0.16, -0.14],
-    [-0.31, -0.16],
-    [0.31, 0.16],
     [-0.31, 0.16],
     [0.31, -0.16],
     [-0.11, 0.34],
@@ -495,13 +567,41 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
     [0.38, -0.14],
     [-0.38, -0.14],
     [0.38, 0.14],
-    [-0.24, 0.14],
-    [0.24, -0.14],
+    [-0.23, 0.17],
+    [0.23, -0.17],
+  ],
+  elevatedStructures: [
+    {
+      name: 'NWAstralDais',
+      style: 'astral_observatory',
+      nx: -0.26,
+      nz: -0.19,
+      width: 3.2,
+      depth: 2.8,
+      topY: 1.35,
+      stairsSide: 'posZ',
+      stairsWidth: 1.8,
+      stairsLength: 1.9,
+      stepCount: 6,
+    },
+    {
+      name: 'SEAstralDais',
+      style: 'astral_observatory',
+      nx: 0.26,
+      nz: 0.19,
+      width: 3.2,
+      depth: 2.8,
+      topY: 1.35,
+      stairsSide: 'negZ',
+      stairsWidth: 1.8,
+      stairsLength: 1.9,
+      stepCount: 6,
+    },
   ],
   crateStyle: {
-    woodColor: rgb(0.22, 0.18, 0.34),
-    bandColor: rgb(0.86, 0.68, 0.28),
-    burstColor: rgb(0.68, 0.42, 1.0),
+    woodColor: rgb(0.54, 0.3, 0.15),
+    bandColor: rgb(0.76, 0.58, 0.22),
+    burstColor: rgb(0.6, 0.36, 0.18),
   },
   moteCount: 26,
   moteScale: 0.1,
@@ -704,8 +804,6 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'hanging_vines',
   pillarDelta: 2,
   pillarLayout: [
-    [-0.24, 0.04],
-    [0.24, -0.04],
     [-0.05, 0.21],
     [0.05, -0.21],
     [-0.32, 0.15],
@@ -729,10 +827,38 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     [-0.37, -0.12],
     [0.37, 0.12],
   ],
+  elevatedStructures: [
+    {
+      name: 'WestChapel',
+      style: 'ruined_chapel',
+      nx: -0.27,
+      nz: -0.02,
+      width: 3.4,
+      depth: 3.2,
+      topY: 1.3,
+      stairsSide: 'posX',
+      stairsWidth: 2.0,
+      stairsLength: 2.0,
+      stepCount: 6,
+    },
+    {
+      name: 'EastChapel',
+      style: 'ruined_chapel',
+      nx: 0.27,
+      nz: 0.02,
+      width: 3.4,
+      depth: 3.2,
+      topY: 1.3,
+      stairsSide: 'negX',
+      stairsWidth: 2.0,
+      stairsLength: 2.0,
+      stepCount: 6,
+    },
+  ],
   crateStyle: {
-    woodColor: rgb(0.4, 0.32, 0.18),
-    bandColor: rgb(0.22, 0.54, 0.26),
-    burstColor: rgb(0.44, 0.58, 0.24),
+    woodColor: rgb(0.56, 0.35, 0.16),
+    bandColor: rgb(0.24, 0.36, 0.22),
+    burstColor: rgb(0.6, 0.38, 0.18),
   },
   moteCount: 28,
   moteScale: 0.11,

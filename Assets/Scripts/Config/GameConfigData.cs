@@ -32,7 +32,7 @@ namespace RelicFu.Config
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 3;
+        public int configVersion = 4;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -65,12 +65,12 @@ namespace RelicFu.Config
                 weaponName = "Radiant Greatsword",
                 abilityName = "Aegis Ward",
                 abilityDescription = "Summons 4 orbiting golden shields that block 1 hit and reflect enemy projectiles.",
-                moveSpeedMultiplier = 0.96f,
-                attackSpeedMultiplier = 0.95f,
-                abilityCooldown = 5.0f,
-                abilityDuration = 2.6f,
-                abilityRadius = 2.6f,
-                abilityPower = 1.35f,
+                moveSpeedMultiplier = 0.90f,
+                attackSpeedMultiplier = 0.88f,
+                abilityCooldown = 6.5f,
+                abilityDuration = 1.9f,
+                abilityRadius = 2.1f,
+                abilityPower = 1.20f,
                 startingShieldCharges = 0
             };
 
@@ -159,7 +159,7 @@ namespace RelicFu.Config
             cfg.combat.arrowMaxSpeed = 30f;
             cfg.combat.fireballSpeed = 18f;
             cfg.combat.soulBoltSpeed = 16f;
-            cfg.classes.templar.abilityCooldown = 3.0f;
+            cfg.classes.templar.abilityCooldown = 3.8f;
             cfg.classes.ranger.abilityCooldown = 2.6f;
             cfg.classes.necromancer.abilityCooldown = 2.5f;
             cfg.classes.pyromancer.abilityCooldown = 3.0f;

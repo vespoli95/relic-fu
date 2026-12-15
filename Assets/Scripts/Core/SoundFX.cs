@@ -16,6 +16,7 @@ namespace RelicFu.Core
         Slash,
         Clash,
         Dash,
+        Jump,
         Ability,
         AbilityTemplar,
         AbilityRanger,
@@ -113,6 +114,7 @@ namespace RelicFu.Core
             _clips[SfxType.Slash] = SynthSteelSlash("Slash", 0.14f, 103);
             _clips[SfxType.Clash] = SynthSteelClash("Clash", 0.24f, 104);
             _clips[SfxType.Dash] = SynthAirWhoosh("Dash", 0.14f, 340f, 880f, 120f, 75f, 0.26f, 105);
+            _clips[SfxType.Jump] = SynthAirWhoosh("Jump", 0.12f, 260f, 720f, 190f, 430f, 0.25f, 113);
 
             _clips[SfxType.Ability] = SynthHarpArpeggio("Ability", 0.30f, new[] { 392f, 493.88f, 587.33f }, 0.045f, 0.24f);
             _clips[SfxType.AbilityTemplar] = SynthTemplarWard("AbilityTemplar", 0.42f);

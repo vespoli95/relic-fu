@@ -74,9 +74,10 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
   private age = 0;
   private destroyed = false;
   private matchHooks: ProjectileMatchHooks;
+  private spawnHeight: number;
 
   get flightHeight(): number {
-    return 0.85 * this.baseScale;
+    return this.spawnHeight;
   }
 
   get velocityVec(): THREE.Vector3 {
@@ -123,6 +124,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     this.baseScale = owner
       ? owner.fighterScale
       : Math.max(0.45, Math.min(1.4, ConfigManager.current.arena.fighterScale));
+    this.spawnHeight = Math.max(0.85 * this.baseScale, origin.y);
     this.isGiant = owner !== null && owner.activeBlessing === RelicBlessingType.GiantRelic;
     this.isPhantom = owner !== null && owner.activeBlessing === RelicBlessingType.PhantomBlade;
 
@@ -465,7 +467,8 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         this.position.x + stepX,
         this.position.z + stepZ,
         castR,
-        this.isPhantom
+        this.isPhantom,
+        this.flightHeight
       );
 
       if (sweep.hit && sweep.collider) {

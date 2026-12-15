@@ -35,6 +35,8 @@ class PartyHudUIImpl {
   private actionDockEl: HTMLElement | null = null;
   private dockAtkSubEl: HTMLElement | null = null;
   private dockAtkBarEl: HTMLElement | null = null;
+  private dockJumpSubEl: HTMLElement | null = null;
+  private dockJumpBarEl: HTMLElement | null = null;
   private dockDashSubEl: HTMLElement | null = null;
   private dockDashBarEl: HTMLElement | null = null;
   private dockAbilStatusEl: HTMLElement | null = null;
@@ -208,6 +210,12 @@ class PartyHudUIImpl {
               ? p1.chargeNormalized
               : priReady;
           this.dockAtkBarEl.style.width = `${(atkBar * 100).toFixed(1)}%`;
+        }
+
+        if (this.dockJumpSubEl && this.dockJumpBarEl) {
+          this.dockJumpSubEl.textContent = p1.isAirborne ? 'AIRBORNE!' : 'Flip / Hop';
+          this.dockJumpBarEl.style.width = p1.isAirborne ? '55%' : '100%';
+          this.dockJumpBarEl.style.backgroundColor = p1.isAirborne ? '#ffe870' : '#8ae8b8';
         }
 
         if (this.dockDashSubEl && this.dockDashBarEl) {
@@ -467,7 +475,7 @@ class PartyHudUIImpl {
 
       <div class="codex-skill-card">
         <div class="codex-skill-head">
-          <kbd class="codex-keycap">LMB / SPACE</kbd>
+          <kbd class="codex-keycap">LMB</kbd>
           <span class="codex-skill-name">${focusedDef.basicAttackName}</span>
           <span class="codex-skill-badge">${focusedDef.isMelee ? 'PRIMARY MELEE' : 'PRIMARY SHOT'}</span>
         </div>
@@ -634,7 +642,8 @@ class PartyHudUIImpl {
     controlsStrip.innerHTML = `
       <span><kbd>WASD</kbd> Move</span>
       <span><kbd>Mouse</kbd> Aim</span>
-      <span><kbd>LMB / Space</kbd> Attack</span>
+      <span><kbd>LMB</kbd> Attack</span>
+      <span><kbd>Space</kbd> Jump / Flip</span>
       <span><kbd>RMB / E</kbd> Ability</span>
       <span><kbd>Shift</kbd> Dash</span>
       <span><kbd>A / D</kbd> Switch Champ</span>
@@ -820,7 +829,22 @@ class PartyHudUIImpl {
       this.dockAtkSubEl = atkSub;
       this.dockAtkBarEl = atkBar;
 
-      // Tile 2: Dash
+      // Tile 2: Jump / Flip
+      const tj = document.createElement('div');
+      tj.className = 'dock-tile dock-jump';
+      tj.innerHTML = `<div class="dock-title">[SPACE] JUMP</div>`;
+      const jumpSub = document.createElement('div');
+      jumpSub.className = 'dock-sub';
+      const jumpTrack = document.createElement('div');
+      jumpTrack.className = 'dock-bar-track';
+      const jumpBar = document.createElement('div');
+      jumpBar.className = 'dock-bar-fill';
+      jumpTrack.appendChild(jumpBar);
+      tj.append(jumpSub, jumpTrack);
+      this.dockJumpSubEl = jumpSub;
+      this.dockJumpBarEl = jumpBar;
+
+      // Tile 3: Dash
       const t2 = document.createElement('div');
       t2.className = 'dock-tile dock-dash';
       t2.innerHTML = `<div class="dock-title">[SHIFT] DASH</div>`;
@@ -877,7 +901,7 @@ class PartyHudUIImpl {
       this.dockAbilBarEl = abilBar;
       this.dockAbilTileEl = t3;
 
-      dock.append(t1, t2, t3);
+      dock.append(t1, tj, t2, t3);
       this.actionDockEl = dock;
       hud.appendChild(dock);
     } else {

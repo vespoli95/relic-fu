@@ -153,7 +153,7 @@ export function getClassTuning(cfg: GameConfigData, id: ClassId): ClassTuning {
 
 export function createDefaultConfig(): GameConfigData {
   return {
-    configVersion: 3,
+    configVersion: 4,
     match: {
       pointsToWin: 5,
       roundTimeSeconds: 75,
@@ -226,12 +226,12 @@ export function createDefaultConfig(): GameConfigData {
         abilityName: 'Aegis Ward',
         abilityDescription:
           'Summons 4 orbiting golden shields that block 1 hit and reflect enemy projectiles.',
-        moveSpeedMultiplier: 0.96,
-        attackSpeedMultiplier: 0.95,
-        abilityCooldown: 5.0,
-        abilityDuration: 2.6,
-        abilityRadius: 2.6,
-        abilityPower: 1.35,
+        moveSpeedMultiplier: 0.9,
+        attackSpeedMultiplier: 0.88,
+        abilityCooldown: 6.5,
+        abilityDuration: 1.9,
+        abilityRadius: 2.1,
+        abilityPower: 1.2,
         startingShieldCharges: 0,
       },
       ranger: {
@@ -315,7 +315,7 @@ export function createHyperChaosPreset(): GameConfigData {
   cfg.combat.arrowMaxSpeed = 30;
   cfg.combat.fireballSpeed = 18;
   cfg.combat.soulBoltSpeed = 16;
-  cfg.classes.templar.abilityCooldown = 3.0;
+  cfg.classes.templar.abilityCooldown = 3.8;
   cfg.classes.ranger.abilityCooldown = 2.6;
   cfg.classes.necromancer.abilityCooldown = 2.5;
   cfg.classes.pyromancer.abilityCooldown = 3.0;

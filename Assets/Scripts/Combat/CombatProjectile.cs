@@ -28,9 +28,10 @@ namespace RelicFu.Combat
         public FighterController LethalAttacker { get; private set; }
         public ProjectileKind Kind { get; private set; }
         public Vector3 Velocity => _velocity;
-        public float FlightHeight => 0.85f * _baseScale;
+        public float FlightHeight => _spawnHeight;
 
         private Vector3 _velocity;
+        private float _spawnHeight = 0.85f;
         private float _initialSpeed;
         private int _damage;
         private float _remainingDistance;
@@ -99,6 +100,7 @@ namespace RelicFu.Combat
             _remainingDistance = Mathf.Max(4f, maxRange);
             _sourceLabel = sourceLabel;
             _baseScale = owner != null ? owner.FighterScale : Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.45f, 1.4f);
+            _spawnHeight = Mathf.Max(0.85f * _baseScale, origin.y);
             _isGiant = owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
             _isPhantom = owner != null && owner.ActiveBlessing == RelicBlessingType.PhantomBlade;
 
@@ -370,6 +372,20 @@ namespace RelicFu.Combat
                 else
                 {
                     VisualFactory.SpawnBurst(hit.point, _accentColor, 6, 5f, 0.20f, 0.12f);
+                    SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
+                }
+                Destroy(gameObject);
+                return true;
+            }
+
+            if (!_isPhantom && ArenaBuilder.Instance != null &&
+                ArenaBuilder.Instance.SweepElevatedWalls(transform.position, transform.position + step, castR, FlightHeight, out Vector3 wallHit))
+            {
+                if (Kind == ProjectileKind.Fireball)
+                    ExplodeFireball(wallHit);
+                else
+                {
+                    VisualFactory.SpawnBurst(wallHit, _accentColor, 6, 5f, 0.20f, 0.12f);
                     SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
                 }
                 Destroy(gameObject);

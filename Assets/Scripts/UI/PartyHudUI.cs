@@ -410,7 +410,7 @@ namespace RelicFu.UI
 
             // Primary Attack Box
             DrawRect(new Rect(cx, cy + 174, cw, 134), new Color(0.07f, 0.09f, 0.14f, 0.94f));
-            GUI.Label(new Rect(cx + 14, cy + 182, cw - 28, 24), $"[LMB / SPACE]  {focusedDef.BasicAttackName.ToUpper()}", _codexSubStyle);
+            GUI.Label(new Rect(cx + 14, cy + 182, cw - 28, 24), $"[LMB]  {focusedDef.BasicAttackName.ToUpper()}", _codexSubStyle);
             GUI.Label(new Rect(cx + 14, cy + 212, cw - 28, 86), focusedDef.BasicAttackSummary, _codexBodyStyle);
 
             // Signature Ability Box
@@ -492,7 +492,7 @@ namespace RelicFu.UI
 
             // 4. Bottom Action Bar (y: 636..704)
             DrawRect(new Rect(20, 636, RefWidth - 40, 68), new Color(0.09f, 0.11f, 0.17f, 0.94f));
-            GUI.Label(new Rect(36, 644, 710, 52), "WASD Move  •  Mouse Aim  •  LMB/Space Attack  •  RMB/E Ability  •  Shift Dash  •  A/D Switch Champ", _smallStyle);
+            GUI.Label(new Rect(36, 644, 710, 52), "WASD Move  •  Mouse Aim  •  LMB Attack  •  Space Jump/Flip  •  RMB/E Ability  •  Shift Dash  •  A/D Switch Champ", _smallStyle);
 
             if (GUI.Button(new Rect(760, 646, 210, 48), "CONFIG SLIDERS (F1)", _buttonStyle))
             {
@@ -645,7 +645,7 @@ namespace RelicFu.UI
             var cls = p1.ClassDef;
             var tuning = cls.Tuning;
 
-            float dockW = 790f;
+            float dockW = 860f;
             float dockH = 82f;
             float dockX = (RefWidth - dockW) * 0.5f;
             float dockY = RefHeight - dockH - 12f;
@@ -653,8 +653,8 @@ namespace RelicFu.UI
             DrawRect(new Rect(dockX, dockY, dockW, dockH), new Color(0.07f, 0.08f, 0.13f, 0.88f));
             DrawRect(new Rect(dockX, dockY, dockW, 3f), cls.AccentColor);
 
-            // Tile 1: Class Basic Attack [LMB / Space]
-            Rect t1 = new Rect(dockX + 10f, dockY + 10f, 178f, 62f);
+            // Tile 1: Class Basic Attack [LMB]
+            Rect t1 = new Rect(dockX + 10f, dockY + 10f, 168f, 62f);
             DrawRect(t1, new Color(0.12f, 0.14f, 0.21f, 0.92f));
             float priReady = 1f - p1.PrimaryCooldownNormalized;
             string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
@@ -670,8 +670,16 @@ namespace RelicFu.UI
             float atkBar = (cls.Archetype == AttackArchetype.RangedBow && p1.ChargeNormalized > 0.01f) ? p1.ChargeNormalized : priReady;
             DrawRect(new Rect(t1.x + 8, t1.y + 49, (t1.width - 16) * atkBar, 6), cls.AccentColor);
 
-            // Tile 2: Dash [Shift]
-            Rect t2 = new Rect(t1.xMax + 10f, dockY + 10f, 128f, 62f);
+            // Tile 2: Jump [Space]
+            Rect tj = new Rect(t1.xMax + 8f, dockY + 10f, 110f, 62f);
+            DrawRect(tj, new Color(0.12f, 0.14f, 0.21f, 0.92f));
+            GUI.Label(new Rect(tj.x + 4, tj.y + 4, tj.width - 8, 20), "[SPACE] JUMP", _smallStyle);
+            GUI.Label(new Rect(tj.x + 4, tj.y + 24, tj.width - 8, 22), p1.IsAirborne ? "AIRBORNE!" : "Flip / Hop", _smallStyle);
+            DrawRect(new Rect(tj.x + 8, tj.y + 49, tj.width - 16, 6), new Color(0.20f, 0.22f, 0.30f));
+            DrawRect(new Rect(tj.x + 8, tj.y + 49, (tj.width - 16) * (p1.IsAirborne ? 0.55f : 1f), 6), p1.IsAirborne ? new Color(1f, 0.91f, 0.44f) : new Color(0.54f, 0.91f, 0.72f));
+
+            // Tile 3: Dash [Shift]
+            Rect t2 = new Rect(tj.xMax + 8f, dockY + 10f, 118f, 62f);
             DrawRect(t2, new Color(0.12f, 0.14f, 0.21f, 0.92f));
             float dashReady = 1f - p1.DashCooldownNormalized;
             GUI.Label(new Rect(t2.x + 4, t2.y + 4, t2.width - 8, 20), "[SHIFT] DASH", _smallStyle);
@@ -679,8 +687,8 @@ namespace RelicFu.UI
             DrawRect(new Rect(t2.x + 8, t2.y + 49, t2.width - 16, 6), new Color(0.20f, 0.22f, 0.30f));
             DrawRect(new Rect(t2.x + 8, t2.y + 49, (t2.width - 16) * dashReady, 6), dashReady >= 0.99f ? new Color(0.65f, 0.92f, 1f) : new Color(0.45f, 0.50f, 0.62f));
 
-            // Tile 3: Signature Class Ability [RMB / E] — prominent, crystal-clear description & live status
-            Rect t3 = new Rect(t2.xMax + 10f, dockY + 8f, dockX + dockW - (t2.xMax + 20f), 66f);
+            // Tile 4: Signature Class Ability [RMB / E] — prominent, crystal-clear description & live status
+            Rect t3 = new Rect(t2.xMax + 8f, dockY + 8f, dockX + dockW - (t2.xMax + 18f), 66f);
             float abilReady = 1f - p1.AbilityCooldownNormalized;
             float activeRem = p1.AbilityActiveSecondsRemaining;
             bool isReady = abilReady >= 0.99f;

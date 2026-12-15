@@ -18,6 +18,7 @@ namespace RelicFu.Input
         public bool RecallPressed;
         public bool MeleePressed;
         public bool DashPressed;
+        public bool JumpPressed;
         public bool AbilityPressed;
     }
 
@@ -167,7 +168,8 @@ namespace RelicFu.Input
                     frame.ThrowHeld |= pad.buttonSouth.isPressed;
                     frame.RecallPressed |= pad.buttonSouth.wasPressedThisFrame;
                     frame.DashPressed |= pad.buttonEast.wasPressedThisFrame || pad.leftShoulder.wasPressedThisFrame || pad.leftTrigger.wasPressedThisFrame;
-                    frame.AbilityPressed |= pad.buttonNorth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
+                    frame.JumpPressed |= pad.buttonWest.wasPressedThisFrame;
+                    frame.AbilityPressed |= pad.buttonNorth.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
                 }
             }
 
@@ -184,8 +186,9 @@ namespace RelicFu.Input
                     if (kb.dKey.isPressed) move.x += 1f;
                     if (move.sqrMagnitude > 0.01f) frame.Move = move.normalized;
 
-                    frame.ThrowHeld |= kb.spaceKey.isPressed || kb.jKey.isPressed;
-                    frame.RecallPressed |= kb.spaceKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame;
+                    frame.ThrowHeld |= kb.jKey.isPressed;
+                    frame.RecallPressed |= kb.jKey.wasPressedThisFrame;
+                    frame.JumpPressed |= kb.spaceKey.wasPressedThisFrame;
                     frame.DashPressed |= kb.leftShiftKey.wasPressedThisFrame || kb.lKey.wasPressedThisFrame;
                     frame.AbilityPressed |= kb.eKey.wasPressedThisFrame || kb.qKey.wasPressedThisFrame || kb.uKey.wasPressedThisFrame || kb.kKey.wasPressedThisFrame;
                 }
@@ -200,7 +203,7 @@ namespace RelicFu.Input
 
                     frame.ThrowHeld |= kb.rightShiftKey.isPressed || kb.numpad1Key.isPressed || kb.slashKey.isPressed;
                     frame.RecallPressed |= kb.rightShiftKey.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame || kb.slashKey.wasPressedThisFrame;
-                    frame.MeleePressed |= kb.numpad2Key.wasPressedThisFrame || kb.periodKey.wasPressedThisFrame;
+                    frame.JumpPressed |= kb.numpad2Key.wasPressedThisFrame || kb.periodKey.wasPressedThisFrame;
                     frame.DashPressed |= kb.rightCtrlKey.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame;
                     frame.AbilityPressed |= kb.enterKey.wasPressedThisFrame || kb.numpad0Key.wasPressedThisFrame;
                 }
@@ -243,8 +246,9 @@ namespace RelicFu.Input
                 bool rmbDown = UnityEngine.Input.GetMouseButtonDown(1);
                 bool mmbDown = UnityEngine.Input.GetMouseButtonDown(2);
 
-                frame.ThrowHeld = UnityEngine.Input.GetKey(KeyCode.Space) || UnityEngine.Input.GetKey(KeyCode.J) || lmb;
-                frame.RecallPressed = UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.J) || UnityEngine.Input.GetMouseButtonDown(0);
+                frame.ThrowHeld = UnityEngine.Input.GetKey(KeyCode.J) || lmb;
+                frame.RecallPressed = UnityEngine.Input.GetKeyDown(KeyCode.J) || UnityEngine.Input.GetMouseButtonDown(0);
+                frame.JumpPressed = UnityEngine.Input.GetKeyDown(KeyCode.Space);
                 frame.DashPressed = UnityEngine.Input.GetKeyDown(KeyCode.LeftShift) || UnityEngine.Input.GetKeyDown(KeyCode.L);
                 frame.AbilityPressed = UnityEngine.Input.GetKeyDown(KeyCode.E) || UnityEngine.Input.GetKeyDown(KeyCode.Q) || UnityEngine.Input.GetKeyDown(KeyCode.U) || UnityEngine.Input.GetKeyDown(KeyCode.K) || rmbDown || mmbDown;
 
@@ -260,7 +264,7 @@ namespace RelicFu.Input
 
                 frame.ThrowHeld = UnityEngine.Input.GetKey(KeyCode.RightShift) || UnityEngine.Input.GetKey(KeyCode.Keypad1) || UnityEngine.Input.GetKey(KeyCode.Slash);
                 frame.RecallPressed = UnityEngine.Input.GetKeyDown(KeyCode.RightShift) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad1) || UnityEngine.Input.GetKeyDown(KeyCode.Slash);
-                frame.MeleePressed = UnityEngine.Input.GetKeyDown(KeyCode.Keypad2) || UnityEngine.Input.GetKeyDown(KeyCode.Period);
+                frame.JumpPressed = UnityEngine.Input.GetKeyDown(KeyCode.Keypad2) || UnityEngine.Input.GetKeyDown(KeyCode.Period);
                 frame.DashPressed = UnityEngine.Input.GetKeyDown(KeyCode.RightControl) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad3);
                 frame.AbilityPressed = UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad0);
             }
