@@ -1,26 +1,7 @@
 name: Build Windows x64
 
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-    paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
-      - 'setup-windows.ps1'
-      - '.github/workflows/build-windows.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
-      - 'setup-windows.ps1'
-      - '.github/workflows/build-windows.yml'
+  # Automatic Windows builds are disabled for now until Unity license secrets are configured.
   workflow_dispatch:
     inputs:
       unity_version:
