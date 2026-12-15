@@ -9,6 +9,7 @@ interface NoteEvent {
   dur: number;
   midi: number;
   vel: number;
+  graceMidi?: number;
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -44,107 +45,91 @@ function addSample(mix: Float32Array, rawIdx: number, val: number): void {
 }
 
 // ============================================================================
-// MEDIEVAL ACOUSTIC INSTRUMENT SYNTHESIZERS
+// PHYSICAL-MODELING MEDIEVAL ACOUSTIC SYNTHESIZERS
 // ============================================================================
 
 /**
- * Gut-string medieval lute / cittern pluck with wooden pick transient and body resonance.
+ * Fractional-delay Karplus-Strong physical waveguide plucked-string synthesizer.
+ * Models finger/plectrum pluck position, wooden soundboard resonance, and natural string damping.
  */
-function renderLutePluck(
+function renderKarplusString(
   mix: Float32Array,
   startBeat: number,
   durBeats: number,
   midi: number,
   amp: number,
   secPerBeat: number,
-  rng?: () => number
+  decaySec: number,
+  brightness: number,
+  pluckPos: number,
+  rng: () => number
 ): void {
   if (amp <= 0.0001) return;
   const freq = midiToFreq(midi);
+  const period = SAMPLE_RATE / freq;
+  const bufLen = Math.max(4, Math.floor(period));
+  const frac = period - bufLen;
+
+  const raw = new Float32Array(bufLen);
+  const delay = new Float32Array(bufLen);
+
+  let prevNoise = 0;
+  for (let k = 0; k < bufLen; k++) {
+    const white = rng() * 2 - 1;
+    const smooth = 0.65 * white + 0.35 * prevNoise;
+    prevNoise = white;
+    const arch = Math.sin(((k + 0.5) / bufLen) * Math.PI);
+    raw[k] = smooth * (0.45 + 0.55 * arch);
+  }
+
+  const pluckOffset = Math.max(1, Math.round(bufLen * pluckPos));
+  let mean = 0;
+  for (let k = 0; k < bufLen; k++) {
+    const notch = raw[(k + pluckOffset) % bufLen];
+    const v = raw[k] - notch * 0.55;
+    delay[k] = v;
+    mean += v;
+  }
+  mean /= bufLen;
+  for (let k = 0; k < bufLen; k++) {
+    delay[k] -= mean;
+  }
+
+  const decayFactor = clamp(Math.pow(0.001, 1 / Math.max(8, decaySec * freq)), 0.985, 0.9992);
   const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const count = Math.round(durBeats * secPerBeat * SAMPLE_RATE);
-  let lp = 0;
+  const noteSec = durBeats * secPerBeat + Math.min(0.6, decaySec * 0.25);
+  const count = Math.max(16, Math.round(noteSec * SAMPLE_RATE));
+  const attackSamples = Math.max(1, Math.round(0.0025 * SAMPLE_RATE));
+  const tailSamples = Math.max(1, Math.round(0.04 * SAMPLE_RATE));
+  const tailStart = Math.max(0, count - tailSamples);
+
+  let ptr = 0;
+  let prevSample = delay[bufLen - 1];
+  let bodyLp = 0;
 
   for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const env = clamp01(t / 0.003) * Math.exp(-t * 5.0);
-    const w = 2 * Math.PI * freq * t;
+    const nextPtr = ptr + 1 < bufLen ? ptr + 1 : 0;
+    const cur = delay[ptr];
+    const next = delay[nextPtr];
+    const interp = cur * (1 - frac) + next * frac;
+    const filtered = (interp * brightness + prevSample * (1 - brightness)) * decayFactor;
+    prevSample = filtered;
+    delay[ptr] = filtered;
+    ptr = nextPtr;
 
-    const raw =
-      Math.sin(w) * 0.56 +
-      Math.sin(w * 2) * 0.28 * Math.exp(-t * 11) +
-      Math.sin(w * 3) * 0.14 * Math.exp(-t * 19) +
-      Math.sin(w * 4) * 0.07 * Math.exp(-t * 28);
+    bodyLp += 0.22 * (interp - bodyLp);
+    const out = interp * 0.72 + bodyLp * 0.28;
+    const att = i < attackSamples ? i / attackSamples : 1;
+    const rel = i > tailStart ? (count - i) / tailSamples : 1;
 
-    const pickNoise = t < 0.0025 && rng ? (rng() * 2 - 1) * (1 - t / 0.0025) * 0.14 : 0;
-    const combined = raw + pickNoise;
-    lp += 0.34 * (combined - lp);
-
-    addSample(mix, start + i, (combined * 0.62 + lp * 0.38) * env * amp);
+    addSample(mix, start + i, out * att * rel * amp);
   }
 }
 
 /**
- * Rolled medieval lute chord strum staggering notes across ~18ms.
+ * Velvety finger-plucked Celtic / Medieval Lever Harp.
  */
-function renderLuteStrum(
-  mix: Float32Array,
-  startBeat: number,
-  durBeats: number,
-  midis: readonly number[],
-  amp: number,
-  secPerBeat: number,
-  rng?: () => number
-): void {
-  const staggerBeats = 0.018 / secPerBeat;
-  for (let i = 0; i < midis.length; i++) {
-    renderLutePluck(
-      mix,
-      startBeat + i * staggerBeats,
-      durBeats,
-      midis[i],
-      amp,
-      secPerBeat,
-      rng
-    );
-  }
-}
-
-/**
- * Wire-strung medieval harp / psaltery with subtle double-course shimmer.
- */
-function renderMedievalHarp(
-  mix: Float32Array,
-  startBeat: number,
-  durBeats: number,
-  midi: number,
-  amp: number,
-  secPerBeat: number
-): void {
-  if (amp <= 0.0001) return;
-  const freq = midiToFreq(midi);
-  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const count = Math.round(durBeats * secPerBeat * SAMPLE_RATE);
-
-  for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const env = clamp01(t / 0.004) * Math.exp(-t * 2.8);
-    const w1 = 2 * Math.PI * freq * t;
-    const w2 = 2 * Math.PI * (freq * 1.0022) * t;
-
-    const sample =
-      (Math.sin(w1) + Math.sin(w2)) * 0.38 +
-      Math.sin(w1 * 2) * 0.26 * Math.exp(-t * 7.5) +
-      Math.sin(w1 * 3) * 0.11 * Math.exp(-t * 14);
-
-    addSample(mix, start + i, sample * env * amp);
-  }
-}
-
-/**
- * Medieval wooden fipple recorder with breathy chiff onset and expressive vibrato.
- */
-function renderWoodenRecorder(
+function renderCelticHarp(
   mix: Float32Array,
   startBeat: number,
   durBeats: number,
@@ -153,126 +138,147 @@ function renderWoodenRecorder(
   secPerBeat: number,
   rng: () => number
 ): void {
+  renderKarplusString(mix, startBeat, durBeats, midi, amp, secPerBeat, 2.7, 0.5, 0.28, rng);
+}
+
+/**
+ * Lush sweeping rolled harp chord across 3-5 strings.
+ */
+function renderHarpRoll(
+  mix: Float32Array,
+  startBeat: number,
+  durBeats: number,
+  midis: readonly number[],
+  amp: number,
+  secPerBeat: number,
+  rng: () => number
+): void {
+  const staggerBeats = 0.042 / secPerBeat;
+  for (let i = 0; i < midis.length; i++) {
+    renderCelticHarp(mix, startBeat + i * staggerBeats, durBeats, midis[i], amp, secPerBeat, rng);
+  }
+}
+
+/**
+ * Crisp woody Renaissance / Medieval Lute.
+ */
+function renderMedievalLute(
+  mix: Float32Array,
+  startBeat: number,
+  durBeats: number,
+  midi: number,
+  amp: number,
+  secPerBeat: number,
+  rng: () => number
+): void {
+  renderKarplusString(mix, startBeat, durBeats, midi, amp, secPerBeat, 1.05, 0.64, 0.14, rng);
+}
+
+/**
+ * Breathy wooden Celtic flute / recorder with optional grace-note ornament.
+ */
+function renderMedievalFlute(
+  mix: Float32Array,
+  startBeat: number,
+  durBeats: number,
+  midi: number,
+  amp: number,
+  secPerBeat: number,
+  rng: () => number,
+  graceMidi?: number
+): void {
   if (amp <= 0.0001) return;
   const freq = midiToFreq(midi);
+  const graceFreq = graceMidi !== undefined ? midiToFreq(graceMidi) : freq;
   const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
   const noteDur = durBeats * secPerBeat;
-  const count = Math.round((noteDur + 0.07) * SAMPLE_RATE);
+  const count = Math.round((noteDur + 0.085) * SAMPLE_RATE);
   let phase = 0;
   let lp = 0;
   let hp = 0;
 
   for (let i = 0; i < count; i++) {
     const t = i / SAMPLE_RATE;
-    const attack = clamp01(t / 0.022);
-    const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.07) : 1;
-    const sustain = lerp(1, 0.8, clamp01(t / Math.max(0.15, noteDur)));
+    const attack = clamp01(t / 0.028);
+    const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.085) : 1;
+    const sustain = lerp(1, 0.84, clamp01(t / Math.max(0.18, noteDur)));
     const env = attack * release * sustain;
 
-    const vibDepth = clamp01((t - 0.12) / 0.16) * 0.0042;
-    const instFreq = freq * (1 + Math.sin(2 * Math.PI * 5.4 * t) * vibDepth);
+    const baseFreq =
+      graceMidi !== undefined && t < 0.045 ? lerp(graceFreq, freq, clamp01(t / 0.045)) : freq;
+    const vibDepth = clamp01((t - 0.15) / 0.18) * 0.004;
+    const instFreq = baseFreq * (1 + Math.sin(2 * Math.PI * 5.1 * t) * vibDepth);
     phase += (2 * Math.PI * instFreq) / SAMPLE_RATE;
 
     const tone =
-      Math.sin(phase) * 0.76 +
-      Math.sin(phase * 2) * 0.17 +
-      Math.sin(phase * 3) * 0.06 +
-      Math.sin(phase * 4) * 0.025;
+      Math.sin(phase) * 0.78 +
+      Math.sin(phase * 2) * 0.16 +
+      Math.sin(phase * 3) * 0.045 +
+      Math.sin(phase * 4) * 0.015;
 
     const white = rng() * 2 - 1;
-    lp += 0.35 * (white - lp);
-    hp += 0.12 * (lp - hp);
-    const chiff = (lp - hp) * Math.exp(-t * 42) * 0.12;
+    lp += 0.36 * (white - lp);
+    hp += 0.11 * (lp - hp);
+    const bandAir = lp - hp;
+    const breath = bandAir * (0.042 + 0.11 * Math.exp(-t * 38));
 
-    addSample(mix, start + i, (tone * env + chiff * release) * amp);
+    addSample(mix, start + i, (tone + breath) * env * amp);
   }
 }
 
 /**
- * Continuous medieval bowed hurdy-gurdy wheel drone with subtle crank swell.
+ * Warm acoustic medieval bowed string (cello when brightnessAlpha=0.12, folk fiddle when 0.26).
  */
-function renderHurdyGurdyDrone(
+function renderBowedVielle(
   mix: Float32Array,
   startBeat: number,
   durBeats: number,
   midi: number,
   amp: number,
-  secPerBeat: number
-): void {
-  if (amp <= 0.0001) return;
-  const freq = midiToFreq(midi);
-  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const totalSec = durBeats * secPerBeat;
-  const count = Math.round(totalSec * SAMPLE_RATE);
-  let phase = 0;
-  let lp = 0;
-
-  for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const attack = clamp01(t / 0.16);
-    const release = clamp01((totalSec - t) / 0.2);
-    const swell = 1 + 0.08 * Math.sin((2 * Math.PI * t) / (2 * secPerBeat));
-    const env = attack * release * swell;
-
-    const vib = 1 + Math.sin(2 * Math.PI * 3.8 * t) * 0.002;
-    phase = (phase + (freq * vib) / SAMPLE_RATE) % 1;
-    const w = 2 * Math.PI * phase;
-    const saw = phase * 2 - 1;
-    const raw = saw * 0.48 + Math.sin(w) * 0.38 + Math.sin(w * 2) * 0.14;
-    lp += 0.09 * (raw - lp);
-
-    addSample(mix, start + i, lp * env * amp);
-  }
-}
-
-/**
- * Medieval double-reed shawm / bagpipe chanter with nasal reedy harmonic bite.
- */
-function renderShawmLead(
-  mix: Float32Array,
-  startBeat: number,
-  durBeats: number,
-  midi: number,
-  amp: number,
-  secPerBeat: number
+  secPerBeat: number,
+  brightnessAlpha: number,
+  rng: () => number
 ): void {
   if (amp <= 0.0001) return;
   const freq = midiToFreq(midi);
   const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
   const noteDur = durBeats * secPerBeat;
-  const count = Math.round((noteDur + 0.055) * SAMPLE_RATE);
+  const count = Math.round((noteDur + 0.065) * SAMPLE_RATE);
+  const attackSec = brightnessAlpha > 0.2 ? 0.018 : 0.032;
+
   let phase = 0;
-  let lp = 0;
+  let bodyLp = 0;
+  let rosinLp = 0;
 
   for (let i = 0; i < count; i++) {
     const t = i / SAMPLE_RATE;
-    const attack = clamp01(t / 0.012);
-    const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.055) : 1;
-    const env = attack * release * lerp(1, 0.86, clamp01(t / Math.max(0.12, noteDur)));
+    const attack = clamp01(t / attackSec);
+    const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.065) : 1;
+    const env = attack * release * lerp(1, 0.85, clamp01(t / Math.max(0.14, noteDur)));
 
-    const vibDepth = clamp01((t - 0.08) / 0.12) * 0.0055;
-    const instFreq = freq * (1 + Math.sin(2 * Math.PI * 5.8 * t) * vibDepth);
-    phase += (2 * Math.PI * instFreq) / SAMPLE_RATE;
+    const vib = 1 + Math.sin(2 * Math.PI * 5.4 * t) * clamp01((t - 0.1) / 0.14) * 0.0045;
+    phase += (2 * Math.PI * freq * vib) / SAMPLE_RATE;
 
-    const raw =
+    const harmonicSum =
       Math.sin(phase) * 0.48 +
-      Math.sin(phase * 2) * 0.3 +
-      Math.sin(phase * 3) * 0.22 +
-      Math.sin(phase * 4) * 0.12 +
-      Math.sin(phase * 5) * 0.07 +
-      Math.sin(phase * 6) * 0.04;
+      Math.sin(phase * 2) * 0.24 +
+      Math.sin(phase * 3) * 0.14 +
+      Math.sin(phase * 4) * 0.08 +
+      Math.sin(phase * 5) * 0.045 +
+      Math.sin(phase * 6) * 0.025;
 
-    const alpha = 0.28 + 0.16 * Math.exp(-t * 5);
-    lp += alpha * (raw - lp);
+    rosinLp += 0.28 * ((rng() * 2 - 1) - rosinLp);
+    const raw = harmonicSum + rosinLp * 0.02;
+    bodyLp += brightnessAlpha * (raw - bodyLp);
 
-    addSample(mix, start + i, Math.tanh(lp * 1.2) * env * amp);
+    addSample(mix, start + i, bodyLp * env * amp);
   }
 }
 
 /**
- * Medieval heraldic natural trumpet / oliphant war horn with brass bloom.
+ * Noble medieval hunting / war horn with ensemble warmth.
  */
-function renderWarHorn(
+function renderMedievalHorn(
   mix: Float32Array,
   startBeat: number,
   durBeats: number,
@@ -290,68 +296,30 @@ function renderWarHorn(
 
   for (let i = 0; i < count; i++) {
     const t = i / SAMPLE_RATE;
-    const attack = clamp01(t / 0.022);
+    const attack = clamp01(t / 0.028);
     const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.075) : 1;
-    const env = attack * release * lerp(1, 0.84, clamp01(t / Math.max(0.14, noteDur)));
-    const bloom = clamp01(t / 0.03) * (0.55 + 0.45 * Math.exp(-t * 3.2));
+    const env = attack * release * lerp(1, 0.84, clamp01(t / Math.max(0.16, noteDur)));
+    const bloom = clamp01(t / 0.04) * (0.55 + 0.45 * Math.exp(-t * 3.0));
 
-    const vib = 1 + Math.sin(2 * Math.PI * 5.2 * t) * clamp01((t - 0.1) / 0.15) * 0.0038;
+    const vib = 1 + Math.sin(2 * Math.PI * 5.0 * t) * clamp01((t - 0.12) / 0.16) * 0.0036;
     p1 += (2 * Math.PI * freq * vib) / SAMPLE_RATE;
-    p2 += (2 * Math.PI * freq * 1.0025 * vib) / SAMPLE_RATE;
+    p2 += (2 * Math.PI * freq * 1.0018 * vib) / SAMPLE_RATE;
 
-    const fund = (Math.sin(p1) + Math.sin(p2)) * 0.28;
+    const fund = (Math.sin(p1) + Math.sin(p2)) * 0.29;
     const sample =
       fund +
-      Math.sin(p1 * 2) * (0.26 + 0.1 * bloom) +
-      Math.sin(p1 * 3) * (0.14 + 0.08 * bloom) +
-      Math.sin(p1 * 4) * (0.06 * bloom) +
-      Math.sin(p1 * 5) * (0.03 * bloom);
+      Math.sin(p1 * 2) * (0.26 + 0.08 * bloom) +
+      Math.sin(p1 * 3) * (0.12 + 0.06 * bloom) +
+      Math.sin(p1 * 4) * (0.04 * bloom);
 
-    addSample(mix, start + i, Math.tanh(sample * 1.15) * env * amp);
+    addSample(mix, start + i, Math.tanh(sample * 1.1) * env * amp);
   }
 }
 
 /**
- * Bowed medieval viola da gamba / bass viol for warm rhythmic low end.
+ * Warm goatskin bodhran frame drum (thumb thump or wooden rim tap).
  */
-function renderBassViol(
-  mix: Float32Array,
-  startBeat: number,
-  durBeats: number,
-  midi: number,
-  amp: number,
-  secPerBeat: number
-): void {
-  if (amp <= 0.0001) return;
-  const freq = midiToFreq(midi);
-  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const noteDur = durBeats * secPerBeat;
-  const count = Math.round((noteDur + 0.04) * SAMPLE_RATE);
-  let phase = 0;
-  let lp = 0;
-
-  for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const attack = clamp01(t / 0.01);
-    const release = t > noteDur ? clamp01(1 - (t - noteDur) / 0.04) : 1;
-    const env = attack * release * Math.exp(-t * 2.6);
-
-    phase = (phase + freq / SAMPLE_RATE) % 1;
-    const w = 2 * Math.PI * phase;
-    const saw = phase * 2 - 1;
-    const raw = saw * 0.45 + Math.sin(w) * 0.45 + Math.sin(w * 2) * 0.1;
-
-    const alpha = lerp(0.18, 0.07, clamp01(t / 0.12));
-    lp += alpha * (raw - lp);
-
-    addSample(mix, start + i, lp * env * amp);
-  }
-}
-
-/**
- * Medieval bodhran frame drum (warm thumb thump on accents, light wooden rim tap on off-beats).
- */
-function renderFrameDrum(
+function renderBodhran(
   mix: Float32Array,
   startBeat: number,
   isAccent: boolean,
@@ -360,27 +328,90 @@ function renderFrameDrum(
   rng: () => number
 ): void {
   const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const dur = isAccent ? 0.19 : 0.1;
+  const dur = isAccent ? 0.2 : 0.1;
   const count = Math.round(dur * SAMPLE_RATE);
   let phase = 0;
   let lp = 0;
 
   for (let i = 0; i < count; i++) {
     const t = i / SAMPLE_RATE;
-    const f = isAccent ? lerp(112, 56, clamp01(t / 0.07)) : lerp(215, 135, clamp01(t / 0.04));
+    const f = isAccent ? lerp(108, 55, clamp01(t / 0.075)) : lerp(210, 132, clamp01(t / 0.04));
     phase += (2 * Math.PI * f) / SAMPLE_RATE;
-    const skin = Math.sin(phase) * Math.exp(-t * (isAccent ? 18 : 34));
+    const skin = Math.sin(phase) * Math.exp(-t * (isAccent ? 17 : 34));
 
     const white = rng() * 2 - 1;
-    lp += 0.22 * (white - lp);
-    const tap = lp * Math.exp(-t * 48) * (isAccent ? 0.28 : 0.55);
+    lp += 0.2 * (white - lp);
+    const tap = lp * Math.exp(-t * 50) * (isAccent ? 0.24 : 0.52);
 
-    addSample(mix, start + i, (skin * 0.78 + tap) * clamp01(t / 0.003) * amp);
+    addSample(mix, start + i, (skin * 0.8 + tap) * clamp01(t / 0.003) * amp);
   }
 }
 
 /**
- * Medieval bronze-jingle timbrel (tambourine) shimmer.
+ * Deep calfskin medieval naker kettledrum.
+ */
+function renderNakerDrum(
+  mix: Float32Array,
+  startBeat: number,
+  startHz: number,
+  endHz: number,
+  amp: number,
+  secPerBeat: number,
+  rng: () => number
+): void {
+  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
+  const count = Math.round(0.25 * SAMPLE_RATE);
+  let phase = 0;
+  let lp = 0;
+
+  for (let i = 0; i < count; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = clamp01(t / 0.003) * Math.exp(-t * 13.5);
+    const freq = lerp(startHz, endHz, Math.pow(clamp01(t / 0.09), 0.7));
+    phase += (2 * Math.PI * freq) / SAMPLE_RATE;
+    const body = Math.tanh(Math.sin(phase) * 1.25);
+
+    const white = rng() * 2 - 1;
+    lp += 0.24 * (white - lp);
+    const beater = lp * Math.exp(-t * 60) * 0.38;
+
+    addSample(mix, start + i, (body * 0.88 + beater) * env * amp);
+  }
+}
+
+/**
+ * Wood-shell marching medieval field tabor with soft gut snare buzz.
+ */
+function renderFieldTabor(
+  mix: Float32Array,
+  startBeat: number,
+  amp: number,
+  secPerBeat: number,
+  rng: () => number
+): void {
+  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
+  const count = Math.round(0.15 * SAMPLE_RATE);
+  let lp = 0;
+  let hp = 0;
+  let phase = 0;
+
+  for (let i = 0; i < count; i++) {
+    const t = i / SAMPLE_RATE;
+    const shellFreq = lerp(198, 134, clamp01(t / 0.045));
+    phase += (2 * Math.PI * shellFreq) / SAMPLE_RATE;
+    const shell = Math.sin(phase) * Math.exp(-t * 23) * 0.64;
+
+    const white = rng() * 2 - 1;
+    lp += 0.44 * (white - lp);
+    hp += 0.16 * (lp - hp);
+    const gutBuzz = (lp - hp) * Math.exp(-t * 26) * 0.66;
+
+    addSample(mix, start + i, (shell + gutBuzz) * clamp01(t / 0.002) * amp);
+  }
+}
+
+/**
+ * Soft medieval bronze-jingle timbrel shimmer.
  */
 function renderTimbrel(
   mix: Float32Array,
@@ -396,90 +427,27 @@ function renderTimbrel(
 
   for (let i = 0; i < count; i++) {
     const t = i / SAMPLE_RATE;
-    const env = clamp01(t / 0.002) * Math.exp(-t * 42);
+    const env = clamp01(t / 0.0025) * Math.exp(-t * 40);
 
     const jingles =
-      Math.sin(2 * Math.PI * 3100 * t) * 0.28 +
-      Math.sin(2 * Math.PI * 4280 * t) * 0.24 +
-      Math.sin(2 * Math.PI * 5620 * t) * 0.18 +
-      Math.sin(2 * Math.PI * 6950 * t) * 0.12;
+      Math.sin(2 * Math.PI * 3080 * t) * 0.26 +
+      Math.sin(2 * Math.PI * 4260 * t) * 0.22 +
+      Math.sin(2 * Math.PI * 5590 * t) * 0.16 +
+      Math.sin(2 * Math.PI * 6910 * t) * 0.1;
 
     const white = rng() * 2 - 1;
-    lp += 0.72 * (white - lp);
+    lp += 0.7 * (white - lp);
     hp += 0.45 * (lp - hp);
-    const shimmer = (lp - hp) * 0.6;
+    const shimmer = (lp - hp) * 0.55;
 
     addSample(mix, start + i, (jingles + shimmer) * env * amp);
   }
 }
 
 /**
- * Deep calfskin medieval nakers / siege war drum with leather mallet impact.
+ * Resonant medieval abbey / castle bronze bell.
  */
-function renderWarDrum(
-  mix: Float32Array,
-  startBeat: number,
-  startHz: number,
-  endHz: number,
-  amp: number,
-  secPerBeat: number,
-  rng: () => number
-): void {
-  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const count = Math.round(0.24 * SAMPLE_RATE);
-  let phase = 0;
-  let lp = 0;
-
-  for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const env = clamp01(t / 0.003) * Math.exp(-t * 14);
-    const freq = lerp(startHz, endHz, Math.pow(clamp01(t / 0.085), 0.7));
-    phase += (2 * Math.PI * freq) / SAMPLE_RATE;
-    const body = Math.tanh(Math.sin(phase) * 1.35);
-
-    const white = rng() * 2 - 1;
-    lp += 0.26 * (white - lp);
-    const beater = lp * Math.exp(-t * 62) * 0.42;
-
-    addSample(mix, start + i, (body * 0.88 + beater) * env * amp);
-  }
-}
-
-/**
- * Marching wooden field tabor with single gut snare wire.
- */
-function renderTaborDrum(
-  mix: Float32Array,
-  startBeat: number,
-  amp: number,
-  secPerBeat: number,
-  rng: () => number
-): void {
-  const start = Math.round(startBeat * secPerBeat * SAMPLE_RATE);
-  const count = Math.round(0.15 * SAMPLE_RATE);
-  let lp = 0;
-  let hp = 0;
-  let phase = 0;
-
-  for (let i = 0; i < count; i++) {
-    const t = i / SAMPLE_RATE;
-    const shellFreq = lerp(205, 138, clamp01(t / 0.045));
-    phase += (2 * Math.PI * shellFreq) / SAMPLE_RATE;
-    const shell = Math.sin(phase) * Math.exp(-t * 24) * 0.62;
-
-    const white = rng() * 2 - 1;
-    lp += 0.48 * (white - lp);
-    hp += 0.16 * (lp - hp);
-    const gutBuzz = (lp - hp) * Math.exp(-t * 26) * 0.72;
-
-    addSample(mix, start + i, (shell + gutBuzz) * clamp01(t / 0.002) * amp);
-  }
-}
-
-/**
- * Solemn medieval bronze fortress bell with minor-third hum partial.
- */
-function renderCastleBell(
+function renderChapelBell(
   mix: Float32Array,
   startBeat: number,
   durBeats: number,
@@ -507,29 +475,81 @@ function renderCastleBell(
 }
 
 /**
- * Circular 3-tap medieval stone hall reverb preserving seamless loop boundaries.
+ * Schroeder 4-parallel damped comb + 2-series allpass stone-hall reverberation.
+ * Pre-warms on the final 1.8s of the loop so reverb tails wrap 100% seamlessly.
  */
-function applyStoneHallReverb(
-  mix: Float32Array,
-  delaySecA: number,
-  delaySecB: number,
-  delaySecC: number,
-  wet: number
-): void {
+function applyCathedralReverb(mix: Float32Array, wet: number): void {
   const n = mix.length;
-  const dA = Math.round(delaySecA * SAMPLE_RATE);
-  const dB = Math.round(delaySecB * SAMPLE_RATE);
-  const dC = Math.round(delaySecC * SAMPLE_RATE);
   const dry = new Float32Array(mix);
 
-  let lp = 0;
-  for (let i = 0; i < n; i++) {
-    const iA = (i - dA + n) % n;
-    const iB = (i - dB + n) % n;
-    const iC = (i - dC + n) % n;
-    const tap = dry[iA] * 0.5 + dry[iB] * 0.32 + dry[iC] * 0.18;
-    lp += 0.24 * (tap - lp);
-    mix[i] = dry[i] * (1 - wet * 0.36) + lp * wet;
+  const combLens = [1310, 1636, 1813, 1927];
+  const feedback = 0.74;
+  const damp = 0.36;
+  const dampInv = 1 - damp;
+
+  const c0 = new Float32Array(combLens[0]);
+  const c1 = new Float32Array(combLens[1]);
+  const c2 = new Float32Array(combLens[2]);
+  const c3 = new Float32Array(combLens[3]);
+  let p0 = 0;
+  let p1 = 0;
+  let p2 = 0;
+  let p3 = 0;
+  let lp0 = 0;
+  let lp1 = 0;
+  let lp2 = 0;
+  let lp3 = 0;
+
+  const apLen0 = 221;
+  const apLen1 = 75;
+  const apGain = 0.5;
+  const ap0 = new Float32Array(apLen0);
+  const ap1 = new Float32Array(apLen1);
+  let apPtr0 = 0;
+  let apPtr1 = 0;
+
+  const warmSamples = Math.min(n, Math.round(1.8 * SAMPLE_RATE));
+  const totalPass = warmSamples + n;
+
+  for (let step = 0; step < totalPass; step++) {
+    const idx = step < warmSamples ? n - warmSamples + step : step - warmSamples;
+    const x = dry[idx];
+
+    const y0 = c0[p0];
+    lp0 = y0 * dampInv + lp0 * damp;
+    c0[p0] = x + lp0 * feedback;
+    p0 = p0 + 1 < combLens[0] ? p0 + 1 : 0;
+
+    const y1 = c1[p1];
+    lp1 = y1 * dampInv + lp1 * damp;
+    c1[p1] = x + lp1 * feedback;
+    p1 = p1 + 1 < combLens[1] ? p1 + 1 : 0;
+
+    const y2 = c2[p2];
+    lp2 = y2 * dampInv + lp2 * damp;
+    c2[p2] = x + lp2 * feedback;
+    p2 = p2 + 1 < combLens[2] ? p2 + 1 : 0;
+
+    const y3 = c3[p3];
+    lp3 = y3 * dampInv + lp3 * damp;
+    c3[p3] = x + lp3 * feedback;
+    p3 = p3 + 1 < combLens[3] ? p3 + 1 : 0;
+
+    const combSum = (y0 + y1 + y2 + y3) * 0.25;
+
+    const bufA = ap0[apPtr0];
+    const outA = -combSum + bufA;
+    ap0[apPtr0] = combSum + bufA * apGain;
+    apPtr0 = apPtr0 + 1 < apLen0 ? apPtr0 + 1 : 0;
+
+    const bufB = ap1[apPtr1];
+    const outB = -outA + bufB;
+    ap1[apPtr1] = outA + bufB * apGain;
+    apPtr1 = apPtr1 + 1 < apLen1 ? apPtr1 + 1 : 0;
+
+    if (step >= warmSamples) {
+      mix[idx] = x * (1 - wet * 0.35) + outB * wet;
+    }
   }
 }
 
@@ -546,101 +566,84 @@ function normalizeAndSoftLimit(mix: Float32Array, targetPeak: number): void {
 }
 
 // ============================================================================
-// TRACK 1: MEDIEVAL TAVERN / MINSTREL LOBBY THEME ("The Bard's Hearth")
-// Key: D Dorian | Meter: 6/8 Saltarello (216 eighth-notes/min) | 16 Bars (96 steps)
+// TRACK 1: MENU / LOBBY THEME ("Harp of the Golden Keep")
+// Key: D Dorian | Meter: 6/8 Flowing Medieval Ballad (186 8ths/min) | 16 Bars (96 steps)
 // ============================================================================
 export function composeMedievalTavernLobbyTheme(): Float32Array {
-  const stepsPerMin = 216;
+  const stepsPerMin = 186;
   const totalSteps = 96;
   const secPerStep = 60 / stepsPerMin;
   const totalSamples = Math.round(totalSteps * secPerStep * SAMPLE_RATE);
   const mix = new Float32Array(totalSamples);
-  const rng = createRng(404);
+  const rng = createRng(1404);
 
-  // D Dorian 16-bar progression [root, fifth, octave, third]:
-  // Dm, C, Dm, Am | F, G, C, Am | F, C, G, Dm | F, G, C, Dm
+  // [lowRoot, lowFifth, midRoot, midThird, highFifth, highOct]
   const chords = [
-    [50, 57, 62, 65], // Dm
-    [48, 55, 60, 64], // C
-    [50, 57, 62, 65], // Dm
-    [45, 52, 57, 60], // Am
-    [41, 48, 53, 57], // F
-    [43, 50, 55, 59], // G (Dorian major IV)
-    [48, 55, 60, 64], // C
-    [45, 52, 57, 60], // Am
+    [50, 57, 62, 65, 69, 74], // 0: Dm
+    [48, 55, 60, 64, 67, 72], // 1: C
+    [50, 57, 62, 65, 69, 74], // 2: Dm
+    [45, 52, 57, 60, 64, 69], // 3: Am
+    [41, 48, 53, 57, 60, 65], // 4: F
+    [43, 50, 55, 59, 62, 67], // 5: G (Dorian IV)
+    [48, 55, 60, 64, 67, 72], // 6: C
+    [45, 52, 57, 60, 64, 69], // 7: Am
 
-    [41, 48, 53, 57], // F
-    [48, 55, 60, 64], // C
-    [43, 50, 55, 59], // G (Dorian IV)
-    [50, 57, 62, 65], // Dm
-    [41, 48, 53, 57], // F
-    [43, 50, 55, 59], // G
-    [48, 55, 60, 64], // C (modal bVII)
-    [50, 57, 62, 65], // Dm
+    [41, 48, 53, 57, 60, 65], // 8: F
+    [48, 55, 60, 64, 67, 72], // 9: C
+    [43, 50, 55, 59, 62, 67], // 10: G (Dorian IV)
+    [50, 57, 62, 65, 69, 74], // 11: Dm
+    [41, 48, 53, 57, 60, 65], // 12: F
+    [43, 50, 55, 59, 62, 67], // 13: G
+    [48, 55, 60, 64, 67, 72], // 14: C (modal bVII)
+    [50, 57, 62, 65, 69, 74], // 15: Dm
   ];
 
-  const harpDanceCycle = [1, 2, 3, 2, 1, 2];
+  // Sweeping 6/8 two-octave harp arpeggio contour: [root, 5th, oct, 3rd, high5th, oct]
+  const harpVels = [0.22, 0.16, 0.19, 0.21, 0.17, 0.15];
 
   for (let bar = 0; bar < 16; bar++) {
     const barStep = bar * 6;
     const ch = chords[bar];
 
-    // 1. Hurdy-gurdy open-fifth wheel drone
-    const droneRoot = ch[0] >= 48 ? ch[0] - 12 : ch[0];
-    renderHurdyGurdyDrone(mix, barStep, 6.0, droneRoot, 0.065, secPerStep);
-    renderHurdyGurdyDrone(mix, barStep, 6.0, droneRoot + 7, 0.042, secPerStep);
-
-    // 2. Lilting 6/8 Medieval Lute accompaniment & rolled downbeat chords
-    renderLutePluck(mix, barStep + 0, 2.2, ch[0], 0.2, secPerStep, rng);
-    renderLuteStrum(mix, barStep + 0, 1.8, [ch[1], ch[2], ch[3]], 0.1, secPerStep, rng);
-    renderLutePluck(mix, barStep + 2, 1.4, ch[2], 0.12, secPerStep, rng);
-    renderLutePluck(mix, barStep + 3, 1.8, ch[1], 0.15, secPerStep, rng);
-    renderLutePluck(mix, barStep + 3, 1.5, ch[3], 0.11, secPerStep, rng);
-    renderLutePluck(mix, barStep + 4, 1.3, ch[2], 0.095, secPerStep, rng);
-    renderLutePluck(mix, barStep + 5, 1.3, ch[3], 0.105, secPerStep, rng);
-
-    // 3. Medieval Harp / Psaltery sparkle
-    if (bar < 8) {
-      if (bar % 2 === 0) {
-        renderMedievalHarp(mix, barStep + 0.0, 2.4, ch[1] + 12, 0.08, secPerStep);
-        renderMedievalHarp(mix, barStep + 0.5, 2.2, ch[2] + 12, 0.08, secPerStep);
-        renderMedievalHarp(mix, barStep + 1.0, 2.0, ch[3] + 12, 0.08, secPerStep);
-      }
-    } else {
-      for (let s = 0; s < 6; s++) {
-        renderMedievalHarp(
-          mix,
-          barStep + s,
-          1.9,
-          ch[harpDanceCycle[s]] + 12,
-          s % 3 === 0 ? 0.095 : 0.075,
-          secPerStep
-        );
-      }
+    // 1. Celtic / Medieval Harp (Star Voice): rolled chord anchor + sweeping 6/8 arpeggio
+    renderHarpRoll(mix, barStep + 0.0, 5.5, [ch[0], ch[1], ch[2]], 0.14, secPerStep, rng);
+    for (let s = 0; s < 6; s++) {
+      renderCelticHarp(mix, barStep + s, 4.5, ch[s], harpVels[s], secPerStep, rng);
     }
 
-    // 4. Bodhran frame drum & bronze timbrel
-    renderFrameDrum(mix, barStep + 0.0, true, 0.19, secPerStep, rng);
-    renderFrameDrum(mix, barStep + 2.0, false, 0.09, secPerStep, rng);
-    renderFrameDrum(mix, barStep + 3.0, true, 0.13, secPerStep, rng);
-    renderFrameDrum(mix, barStep + 5.0, false, 0.095, secPerStep, rng);
-    if (bar === 7 || bar === 15) {
-      renderFrameDrum(mix, barStep + 5.5, false, 0.11, secPerStep, rng);
+    // Glistening upper-register harp chimes on Phrase A phrase rests
+    if (bar === 1 || bar === 3 || bar === 6 || bar === 7) {
+      renderCelticHarp(mix, barStep + 4.0, 3.8, ch[4] + 12, 0.13, secPerStep, rng);
+      renderCelticHarp(mix, barStep + 5.0, 3.5, ch[5] + 12, 0.11, secPerStep, rng);
     }
 
+    // 2. Warm bowed cello / vielle bass accompaniment
+    renderBowedVielle(mix, barStep + 0.0, 3.0, ch[0] - 12, 0.14, secPerStep, 0.12, rng);
+    renderBowedVielle(mix, barStep + 3.0, 2.8, ch[1] - 12, 0.11, secPerStep, 0.12, rng);
+
+    // 3. Delicate Renaissance lute counterpoint in Phrase B
     if (bar >= 8) {
-      renderTimbrel(mix, barStep + 0.0, 0.05, secPerStep, rng);
-      renderTimbrel(mix, barStep + 3.0, 0.08, secPerStep, rng);
+      renderMedievalLute(mix, barStep + 1.5, 1.5, ch[3], 0.11, secPerStep, rng);
+      renderMedievalLute(mix, barStep + 3.0, 1.8, ch[2], 0.12, secPerStep, rng);
+      renderMedievalLute(mix, barStep + 4.5, 1.4, ch[4], 0.1, secPerStep, rng);
+    }
+
+    // 4. Understated warm bodhran & soft timbrel
+    renderBodhran(mix, barStep + 0.0, true, 0.13, secPerStep, rng);
+    renderBodhran(mix, barStep + 3.0, false, 0.065, secPerStep, rng);
+    renderBodhran(mix, barStep + 5.0, false, 0.055, secPerStep, rng);
+    if (bar >= 8) {
+      renderTimbrel(mix, barStep + 3.0, 0.045, secPerStep, rng);
     }
   }
 
-  // 5. Wooden Recorder Minstrel Lead Melody (D Dorian)
+  // 5. Lyrical D Dorian Wooden Celtic Flute Melody with medieval grace ornaments
   const melody: NoteEvent[] = [
     // Bar 0 (Dm)
     { beat: 0.0, dur: 1.5, midi: 74, vel: 0.94 },
     { beat: 1.5, dur: 0.5, midi: 76, vel: 0.88 },
     { beat: 2.0, dur: 1.0, midi: 77, vel: 0.92 },
-    { beat: 3.0, dur: 2.0, midi: 81, vel: 0.98 },
+    { beat: 3.0, dur: 2.0, midi: 81, vel: 0.98, graceMidi: 79 },
     { beat: 5.0, dur: 1.0, midi: 79, vel: 0.9 },
 
     // Bar 1 (C)
@@ -657,7 +660,7 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     { beat: 17.0, dur: 1.0, midi: 74, vel: 0.86 },
 
     // Bar 3 (Am)
-    { beat: 18.0, dur: 3.0, midi: 76, vel: 0.94 },
+    { beat: 18.0, dur: 3.0, midi: 76, vel: 0.94, graceMidi: 77 },
     { beat: 21.0, dur: 2.0, midi: 72, vel: 0.86 },
     { beat: 23.0, dur: 1.0, midi: 74, vel: 0.88 },
 
@@ -667,8 +670,8 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     { beat: 27.0, dur: 2.0, midi: 77, vel: 0.92 },
     { beat: 29.0, dur: 1.0, midi: 81, vel: 0.94 },
 
-    // Bar 5 (G - Dorian natural B5=83!)
-    { beat: 30.0, dur: 2.0, midi: 83, vel: 0.98 },
+    // Bar 5 (G - Dorian natural B5=83)
+    { beat: 30.0, dur: 2.0, midi: 83, vel: 0.98, graceMidi: 81 },
     { beat: 32.0, dur: 1.0, midi: 81, vel: 0.92 },
     { beat: 33.0, dur: 2.0, midi: 79, vel: 0.94 },
     { beat: 35.0, dur: 1.0, midi: 81, vel: 0.92 },
@@ -685,9 +688,9 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     { beat: 45.0, dur: 2.0, midi: 76, vel: 0.88 },
     { beat: 47.0, dur: 1.0, midi: 79, vel: 0.9 },
 
-    // Phrase B: Merry Saltarello Dance
+    // Phrase B: Soaring Court Ballad
     // Bar 8 (F)
-    { beat: 48.0, dur: 2.0, midi: 84, vel: 1.0 },
+    { beat: 48.0, dur: 2.0, midi: 84, vel: 1.0, graceMidi: 81 },
     { beat: 50.0, dur: 1.0, midi: 81, vel: 0.94 },
     { beat: 51.0, dur: 1.5, midi: 77, vel: 0.92 },
     { beat: 52.5, dur: 0.5, midi: 79, vel: 0.88 },
@@ -702,7 +705,7 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     // Bar 10 (G)
     { beat: 60.0, dur: 1.5, midi: 83, vel: 0.98 },
     { beat: 61.5, dur: 0.5, midi: 84, vel: 0.94 },
-    { beat: 62.0, dur: 1.0, midi: 86, vel: 1.0 },
+    { beat: 62.0, dur: 1.0, midi: 86, vel: 1.0, graceMidi: 84 },
     { beat: 63.0, dur: 2.0, midi: 83, vel: 0.94 },
     { beat: 65.0, dur: 1.0, midi: 79, vel: 0.9 },
 
@@ -720,7 +723,7 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     // Bar 13 (G)
     { beat: 78.0, dur: 2.0, midi: 79, vel: 0.94 },
     { beat: 80.0, dur: 1.0, midi: 83, vel: 0.96 },
-    { beat: 81.0, dur: 2.0, midi: 86, vel: 1.0 },
+    { beat: 81.0, dur: 2.0, midi: 86, vel: 1.0, graceMidi: 83 },
     { beat: 83.0, dur: 1.0, midi: 83, vel: 0.94 },
 
     // Bar 14 (C)
@@ -730,33 +733,33 @@ export function composeMedievalTavernLobbyTheme(): Float32Array {
     { beat: 87.0, dur: 2.0, midi: 79, vel: 0.92 },
     { beat: 89.0, dur: 1.0, midi: 76, vel: 0.88 },
 
-    // Bar 15 (Dm - cozy minstrel cadence)
+    // Bar 15 (Dm - gentle modal resolve)
     { beat: 90.0, dur: 4.8, midi: 74, vel: 0.96 },
   ];
 
   for (const n of melody) {
-    renderWoodenRecorder(mix, n.beat, n.dur, n.midi, n.vel * 0.24, secPerStep, rng);
+    renderMedievalFlute(mix, n.beat, n.dur, n.midi, n.vel * 0.21, secPerStep, rng, n.graceMidi);
     if (n.beat >= 48 && n.beat % 3 === 0) {
-      renderMedievalHarp(mix, n.beat, Math.max(1.5, n.dur), n.midi - 12, n.vel * 0.08, secPerStep);
+      renderCelticHarp(mix, n.beat, Math.max(2.5, n.dur), n.midi, n.vel * 0.14, secPerStep, rng);
     }
   }
 
-  applyStoneHallReverb(mix, 0.083, 0.149, 0.237, 0.18);
-  normalizeAndSoftLimit(mix, 0.66);
+  applyCathedralReverb(mix, 0.24);
+  normalizeAndSoftLimit(mix, 0.68);
   return mix;
 }
 
 // ============================================================================
-// TRACK 2: MEDIEVAL SIEGE BATTLE THEME ("Siege of the Iron Keep")
-// Key: D Minor / Dorian | Meter: 4/4 War March & Gallop | 142 BPM | 16 Bars (64 Beats)
+// TRACK 2: IN-GAME BATTLE THEME ("Knights of the Sunstone")
+// Key: D Minor / Dorian | Meter: 4/4 Heroic Medieval Battle | 138 BPM | 16 Bars (64 Beats)
 // ============================================================================
 export function composeMedievalSiegeBattleTheme(): Float32Array {
-  const bpm = 142;
+  const bpm = 138;
   const totalBeats = 64;
   const secPerBeat = 60 / bpm;
   const totalSamples = Math.round(totalBeats * secPerBeat * SAMPLE_RATE);
   const mix = new Float32Array(totalSamples);
-  const rng = createRng(909);
+  const rng = createRng(1909);
 
   // [lowRoot, lowFifth, midRoot, midThird]
   const chords: number[][] = [
@@ -786,172 +789,158 @@ export function composeMedievalSiegeBattleTheme(): Float32Array {
     const isSplitBar = bar === 14;
     const ch2 = isSplitBar ? bar14SecondHalf : ch;
 
-    // 1. Hurdy-gurdy drone
-    if (isSplitBar) {
-      renderHurdyGurdyDrone(mix, barBeat + 0.0, 2.0, ch[0], 0.075, secPerBeat);
-      renderHurdyGurdyDrone(mix, barBeat + 0.0, 2.0, ch[1], 0.05, secPerBeat);
-      renderHurdyGurdyDrone(mix, barBeat + 2.0, 2.0, ch2[0], 0.075, secPerBeat);
-      renderHurdyGurdyDrone(mix, barBeat + 2.0, 2.0, ch2[1], 0.05, secPerBeat);
-    } else {
-      renderHurdyGurdyDrone(mix, barBeat, 4.0, ch[0], 0.075, secPerBeat);
-      renderHurdyGurdyDrone(mix, barBeat, 4.0, ch[1], 0.05, secPerBeat);
-    }
-
-    // 2. Bowed Bass Viol gallop
-    renderBassViol(mix, barBeat + 0.0, 0.85, ch[0], 0.22, secPerBeat);
-    renderBassViol(mix, barBeat + 1.0, 0.45, ch[0], 0.22, secPerBeat);
-    renderBassViol(mix, barBeat + 1.5, 0.45, ch[1], 0.22, secPerBeat);
-    renderBassViol(mix, barBeat + 2.0, 0.85, ch2[0], 0.22, secPerBeat);
-    renderBassViol(mix, barBeat + 3.0, 0.45, ch2[2], 0.22, secPerBeat);
-    renderBassViol(mix, barBeat + 3.5, 0.45, ch2[1], 0.22, secPerBeat);
-
-    // 3. Galloping medieval lute / cittern ostinato (3-3-2 accent)
+    // 1. Driving 8th-note Medieval Harp cascades across every bar!
     for (let step = 0; step < 8; step++) {
       const c = isSplitBar && step >= 4 ? ch2 : ch;
-      let note = c[2];
-      if (step === 1 || step === 4 || step === 7) note = c[3];
-      else if (step === 2 || step === 5) note = c[2] + 7;
-      else if (step === 3) note = c[2] + 12;
+      let harpNote = c[2] + 12;
+      if (step === 1 || step === 5) harpNote = c[3] + 12;
+      else if (step === 2 || step === 6) harpNote = c[2] + 19;
+      else if (step === 3) harpNote = c[2] + 24;
+      else if (step === 7) harpNote = c[3] + 12;
 
-      const accent = step === 0 || step === 3 || step === 6 ? 0.14 : 0.09;
-      renderLutePluck(mix, barBeat + step * 0.5, 0.68, note, accent, secPerBeat, rng);
+      const harpAmp = step % 2 === 0 ? 0.16 : 0.12;
+      renderCelticHarp(mix, barBeat + step * 0.5, 1.4, harpNote, harpAmp, secPerBeat, rng);
     }
 
-    // 4. Heraldic War Horn open-fifth swells
+    // 2. Vigorous Medieval Lute rhythmic gallop
+    for (let step = 0; step < 8; step++) {
+      const c = isSplitBar && step >= 4 ? ch2 : ch;
+      let luteNote = c[2];
+      if (step === 1 || step === 4 || step === 7) luteNote = c[3];
+      else if (step === 2 || step === 5) luteNote = c[2] + 7;
+      else if (step === 3) luteNote = c[2] + 12;
+
+      const luteAmp = step === 0 || step === 3 || step === 6 ? 0.16 : 0.105;
+      renderMedievalLute(mix, barBeat + step * 0.5, 0.75, luteNote, luteAmp, secPerBeat, rng);
+    }
+
+    // 3. Warm Bowed Cello bass ostinato
+    renderBowedVielle(mix, barBeat + 0.0, 0.9, ch[0], 0.22, secPerBeat, 0.12, rng);
+    renderBowedVielle(mix, barBeat + 1.0, 0.48, ch[0], 0.2, secPerBeat, 0.12, rng);
+    renderBowedVielle(mix, barBeat + 1.5, 0.48, ch[1], 0.19, secPerBeat, 0.12, rng);
+    renderBowedVielle(mix, barBeat + 2.0, 0.9, ch2[0], 0.22, secPerBeat, 0.12, rng);
+    renderBowedVielle(mix, barBeat + 3.0, 0.48, ch2[2], 0.2, secPerBeat, 0.12, rng);
+    renderBowedVielle(mix, barBeat + 3.5, 0.48, ch2[1], 0.19, secPerBeat, 0.12, rng);
+
+    // 4. Noble Hunting / War Horn open-fifth swells on strong downbeats
     if (bar >= 8 || bar % 2 === 0) {
-      const hornAmp = bar >= 8 ? 0.12 : 0.11;
-      renderWarHorn(mix, barBeat + 0.0, 1.4, ch[2], hornAmp, secPerBeat);
-      renderWarHorn(mix, barBeat + 0.0, 1.4, ch[2] + 7, hornAmp * 0.85, secPerBeat);
+      const hornAmp = bar >= 8 ? 0.13 : 0.11;
+      renderMedievalHorn(mix, barBeat + 0.0, 1.35, ch[2], hornAmp, secPerBeat);
+      renderMedievalHorn(mix, barBeat + 0.0, 1.35, ch[2] + 7, hornAmp * 0.82, secPerBeat);
       if (isSplitBar) {
-        renderWarHorn(mix, barBeat + 2.0, 1.4, ch2[2], hornAmp, secPerBeat);
-        renderWarHorn(mix, barBeat + 2.0, 1.4, ch2[2] + 7, hornAmp * 0.85, secPerBeat);
+        renderMedievalHorn(mix, barBeat + 2.0, 1.35, ch2[2], hornAmp, secPerBeat);
+        renderMedievalHorn(mix, barBeat + 2.0, 1.35, ch2[2] + 7, hornAmp * 0.82, secPerBeat);
       }
     }
 
-    // 5. Deep calfskin nakers / siege war drums
-    renderWarDrum(mix, barBeat + 0.0, 122, 48, 0.34, secPerBeat, rng);
-    renderWarDrum(mix, barBeat + 0.75, 108, 50, 0.2, secPerBeat, rng);
-    renderWarDrum(mix, barBeat + 1.5, 116, 48, 0.26, secPerBeat, rng);
-    renderWarDrum(mix, barBeat + 2.0, 126, 48, 0.32, secPerBeat, rng);
-    renderWarDrum(mix, barBeat + 3.0, 134, 52, 0.26, secPerBeat, rng);
+    // 5. Acoustic Medieval War Percussion (Nakers, Bodhran, Field Tabor, Timbrel)
+    renderNakerDrum(mix, barBeat + 0.0, 118, 48, 0.3, secPerBeat, rng);
+    renderNakerDrum(mix, barBeat + 0.75, 106, 50, 0.18, secPerBeat, rng);
+    renderNakerDrum(mix, barBeat + 1.5, 114, 48, 0.24, secPerBeat, rng);
+    renderNakerDrum(mix, barBeat + 2.0, 122, 48, 0.28, secPerBeat, rng);
+    renderNakerDrum(mix, barBeat + 3.0, 128, 52, 0.23, secPerBeat, rng);
 
-    // 6. Marching wooden field tabor
-    renderTaborDrum(mix, barBeat + 1.0, 0.19, secPerBeat, rng);
-    renderTaborDrum(mix, barBeat + 2.5, 0.13, secPerBeat, rng);
-    renderTaborDrum(mix, barBeat + 3.0, 0.21, secPerBeat, rng);
-    renderTaborDrum(mix, barBeat + 3.5, 0.15, secPerBeat, rng);
+    renderBodhran(mix, barBeat + 0.5, false, 0.09, secPerBeat, rng);
+    renderFieldTabor(mix, barBeat + 1.0, 0.16, secPerBeat, rng);
+    renderFieldTabor(mix, barBeat + 2.5, 0.12, secPerBeat, rng);
+    renderFieldTabor(mix, barBeat + 3.0, 0.18, secPerBeat, rng);
+    renderFieldTabor(mix, barBeat + 3.5, 0.13, secPerBeat, rng);
 
     if (bar % 4 === 3) {
-      renderTaborDrum(mix, barBeat + 3.25, 0.18, secPerBeat, rng);
-      renderTaborDrum(mix, barBeat + 3.5, 0.22, secPerBeat, rng);
-      renderWarDrum(mix, barBeat + 3.75, 138, 54, 0.3, secPerBeat, rng);
+      renderFieldTabor(mix, barBeat + 3.25, 0.16, secPerBeat, rng);
+      renderFieldTabor(mix, barBeat + 3.5, 0.2, secPerBeat, rng);
+      renderNakerDrum(mix, barBeat + 3.75, 134, 54, 0.27, secPerBeat, rng);
     }
 
-    // 7. Off-beat bronze timbrel
-    const timbrelAmp = bar >= 8 ? 0.095 : 0.055;
+    const timbrelAmp = bar >= 8 ? 0.08 : 0.048;
     renderTimbrel(mix, barBeat + 0.5, timbrelAmp, secPerBeat, rng);
     renderTimbrel(mix, barBeat + 1.5, timbrelAmp, secPerBeat, rng);
     renderTimbrel(mix, barBeat + 2.5, timbrelAmp, secPerBeat, rng);
     renderTimbrel(mix, barBeat + 3.5, timbrelAmp, secPerBeat, rng);
   }
 
-  // 8. Solemn Castle Bronze Bell tolls
-  renderCastleBell(mix, 32.0, 5.5, 62, 0.15, secPerBeat); // D4
-  renderCastleBell(mix, 48.0, 5.0, 67, 0.13, secPerBeat); // G4
-  renderCastleBell(mix, 60.0, 4.0, 62, 0.15, secPerBeat); // D4
+  // 6. Solemn Bronze Chapel Bell tolls at Phrase B peaks & turnaround
+  renderChapelBell(mix, 32.0, 5.5, 62, 0.14, secPerBeat); // D4 (bar 8)
+  renderChapelBell(mix, 48.0, 5.0, 67, 0.13, secPerBeat); // G4 (bar 12)
+  renderChapelBell(mix, 60.0, 4.0, 62, 0.15, secPerBeat); // D4 (bar 15)
 
-  // 9. Heroic Medieval Battle Melody (War Horn + Shawm)
+  // 7. Passionate Medieval Fiddle & Hunting Horn Heroic Battle Melody
   const melody: NoteEvent[] = [
     // Phrase A
-    // Bar 0 (Dm)
     { beat: 0.0, dur: 1.5, midi: 74, vel: 1.0 },
     { beat: 1.5, dur: 0.5, midi: 77, vel: 0.94 },
     { beat: 2.0, dur: 1.0, midi: 81, vel: 1.0 },
     { beat: 3.0, dur: 0.5, midi: 79, vel: 0.92 },
     { beat: 3.5, dur: 0.5, midi: 77, vel: 0.9 },
 
-    // Bar 1 (Dm)
     { beat: 4.0, dur: 1.5, midi: 81, vel: 1.0 },
     { beat: 5.5, dur: 0.5, midi: 79, vel: 0.92 },
     { beat: 6.0, dur: 1.0, midi: 77, vel: 0.96 },
     { beat: 7.0, dur: 1.0, midi: 74, vel: 0.94 },
 
-    // Bar 2 (C)
     { beat: 8.0, dur: 1.5, midi: 79, vel: 0.98 },
     { beat: 9.5, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 10.0, dur: 1.0, midi: 79, vel: 0.96 },
     { beat: 11.0, dur: 0.5, midi: 76, vel: 0.9 },
     { beat: 11.5, dur: 0.5, midi: 72, vel: 0.88 },
 
-    // Bar 3 (Dm)
     { beat: 12.0, dur: 2.0, midi: 74, vel: 0.98 },
     { beat: 14.0, dur: 1.0, midi: 77, vel: 0.94 },
     { beat: 15.0, dur: 1.0, midi: 81, vel: 0.98 },
 
-    // Bar 4 (Bb)
     { beat: 16.0, dur: 1.5, midi: 82, vel: 1.0 },
     { beat: 17.5, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 18.0, dur: 1.0, midi: 82, vel: 0.98 },
     { beat: 19.0, dur: 1.0, midi: 86, vel: 1.0 },
 
-    // Bar 5 (C)
     { beat: 20.0, dur: 1.5, midi: 84, vel: 1.0 },
     { beat: 21.5, dur: 0.5, midi: 82, vel: 0.94 },
     { beat: 22.0, dur: 1.0, midi: 81, vel: 0.96 },
     { beat: 23.0, dur: 1.0, midi: 79, vel: 0.92 },
 
-    // Bar 6 (Gm)
     { beat: 24.0, dur: 1.0, midi: 79, vel: 0.96 },
     { beat: 25.0, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 25.5, dur: 0.5, midi: 82, vel: 0.98 },
     { beat: 26.0, dur: 1.0, midi: 86, vel: 1.0 },
     { beat: 27.0, dur: 1.0, midi: 82, vel: 0.94 },
 
-    // Bar 7 (A)
     { beat: 28.0, dur: 2.0, midi: 81, vel: 1.0 },
     { beat: 30.0, dur: 0.5, midi: 76, vel: 0.9 },
     { beat: 30.5, dur: 0.5, midi: 79, vel: 0.94 },
     { beat: 31.0, dur: 1.0, midi: 81, vel: 0.98 },
 
     // Phrase B: Climax
-    // Bar 8 (Bb)
     { beat: 32.0, dur: 1.5, midi: 82, vel: 1.0 },
     { beat: 33.5, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 34.0, dur: 1.0, midi: 82, vel: 0.98 },
     { beat: 35.0, dur: 1.0, midi: 86, vel: 1.0 },
 
-    // Bar 9 (C)
     { beat: 36.0, dur: 1.5, midi: 84, vel: 1.0 },
     { beat: 37.5, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 38.0, dur: 1.0, midi: 79, vel: 0.96 },
     { beat: 39.0, dur: 1.0, midi: 84, vel: 0.98 },
 
-    // Bar 10 (Dm)
     { beat: 40.0, dur: 1.0, midi: 86, vel: 1.0 },
     { beat: 41.0, dur: 0.5, midi: 84, vel: 0.96 },
     { beat: 41.5, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 42.0, dur: 1.0, midi: 86, vel: 1.0 },
     { beat: 43.0, dur: 1.0, midi: 89, vel: 1.0 },
 
-    // Bar 11 (F)
     { beat: 44.0, dur: 2.0, midi: 84, vel: 1.0 },
     { beat: 46.0, dur: 1.0, midi: 81, vel: 0.96 },
     { beat: 47.0, dur: 1.0, midi: 77, vel: 0.92 },
 
-    // Bar 12 (Gm)
     { beat: 48.0, dur: 1.0, midi: 79, vel: 0.98 },
     { beat: 49.0, dur: 0.5, midi: 81, vel: 0.94 },
     { beat: 49.5, dur: 0.5, midi: 82, vel: 0.98 },
     { beat: 50.0, dur: 1.0, midi: 86, vel: 1.0 },
     { beat: 51.0, dur: 1.0, midi: 82, vel: 0.94 },
 
-    // Bar 13 (Dm)
     { beat: 52.0, dur: 1.5, midi: 81, vel: 0.98 },
     { beat: 53.5, dur: 0.5, midi: 79, vel: 0.94 },
     { beat: 54.0, dur: 1.0, midi: 77, vel: 0.96 },
     { beat: 55.0, dur: 1.0, midi: 74, vel: 0.94 },
 
-    // Bar 14 (C -> A)
     { beat: 56.0, dur: 0.5, midi: 76, vel: 0.94 },
     { beat: 56.5, dur: 0.5, midi: 79, vel: 0.96 },
     { beat: 57.0, dur: 1.0, midi: 84, vel: 1.0 },
@@ -959,23 +948,22 @@ export function composeMedievalSiegeBattleTheme(): Float32Array {
     { beat: 58.5, dur: 0.5, midi: 83, vel: 0.98 },
     { beat: 59.0, dur: 1.0, midi: 85, vel: 1.0 },
 
-    // Bar 15 (Dm)
     { beat: 60.0, dur: 3.0, midi: 86, vel: 1.0 },
     { beat: 63.0, dur: 1.0, midi: 81, vel: 0.96 },
   ];
 
   for (const n of melody) {
     if (n.beat < 32) {
-      renderWarHorn(mix, n.beat, n.dur, n.midi, n.vel * 0.21, secPerBeat);
-      renderShawmLead(mix, n.beat, n.dur, n.midi, n.vel * 0.095, secPerBeat);
+      renderBowedVielle(mix, n.beat, n.dur, n.midi, n.vel * 0.24, secPerBeat, 0.26, rng);
+      renderMedievalHorn(mix, n.beat, n.dur, n.midi - 12, n.vel * 0.14, secPerBeat);
     } else {
-      renderWarHorn(mix, n.beat, n.dur, n.midi, n.vel * 0.18, secPerBeat);
-      renderShawmLead(mix, n.beat, n.dur, n.midi, n.vel * 0.16, secPerBeat);
-      renderWarHorn(mix, n.beat, n.dur, n.midi - 12, n.vel * 0.11, secPerBeat);
+      renderBowedVielle(mix, n.beat, n.dur, n.midi, n.vel * 0.26, secPerBeat, 0.26, rng);
+      renderMedievalHorn(mix, n.beat, n.dur, n.midi - 12, n.vel * 0.18, secPerBeat);
+      renderCelticHarp(mix, n.beat, Math.max(1.5, n.dur), n.midi, n.vel * 0.11, secPerBeat, rng);
     }
   }
 
-  applyStoneHallReverb(mix, 0.071, 0.131, 0.211, 0.16);
+  applyCathedralReverb(mix, 0.2);
   normalizeAndSoftLimit(mix, 0.74);
   return mix;
 }
