@@ -163,7 +163,7 @@ export function createDefaultConfig(): GameConfigData {
       hitStopDuration: 0.065,
       screenShakeIntensity: 0.45,
       botCount: 3,
-      botDifficulty: 0.391,
+      botDifficulty: 0.25,
       teamMode: false,
       friendlyFire: false,
       enableRelicShrines: true,

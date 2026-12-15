@@ -190,7 +190,7 @@ namespace RelicFu.Config
         public float hitStopDuration = 0.065f;
         public float screenShakeIntensity = 0.45f;
         public int botCount = 3;
-        public float botDifficulty = 0.391f;
+        public float botDifficulty = 0.25f;
         public bool teamMode = false;
         public bool friendlyFire = false;
         public bool enableRelicShrines = true;

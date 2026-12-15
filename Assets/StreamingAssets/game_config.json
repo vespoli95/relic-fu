@@ -9,7 +9,7 @@
         "hitStopDuration": 0.06499999761581421,
         "screenShakeIntensity": 0.44999998807907107,
         "botCount": 3,
-        "botDifficulty": 0.39100000262260439,
+        "botDifficulty": 0.25,
         "teamMode": false,
         "friendlyFire": false,
         "enableRelicShrines": true,

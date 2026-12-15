@@ -30,7 +30,7 @@ class ClassPortraitStudioImpl {
         alpha: false,
         powerPreference: 'high-performance',
       });
-      this.renderer.setSize(256, 256, false);
+      this.renderer.setSize(384, 384, false);
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } catch {
       this.renderer = null;
@@ -102,8 +102,8 @@ class ClassPortraitStudioImpl {
     camera.lookAt(0, 1.02, 0);
 
     const offscreenCanvas = document.createElement('canvas');
-    offscreenCanvas.width = 256;
-    offscreenCanvas.height = 256;
+    offscreenCanvas.width = 384;
+    offscreenCanvas.height = 384;
     const offscreenCtx = offscreenCanvas.getContext('2d')!;
 
     return { id: def.id, scene, camera, turntable, offscreenCanvas, offscreenCtx };
@@ -125,7 +125,7 @@ class ClassPortraitStudioImpl {
       const yawDeg = Math.sin(time * 0.95 + idx * 1.1) * 34;
       stage.turntable.rotation.y = (yawDeg * Math.PI) / 180;
       this.renderer.render(stage.scene, stage.camera);
-      stage.offscreenCtx.drawImage(this.renderer.domElement, 0, 0, 256, 256);
+      stage.offscreenCtx.drawImage(this.renderer.domElement, 0, 0, 384, 384);
       idx++;
     }
   }

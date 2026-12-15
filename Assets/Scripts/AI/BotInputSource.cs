@@ -7,18 +7,23 @@ using UnityEngine;
 namespace RelicFu.AI
 {
     /// <summary>
-    /// Archetype-aware party AI bot:
-    /// - Melee bots (Templar, Shadowblade) close distance, flank, deflect incoming shots, and land 1-shot melee kills.
-    /// - Ranged bots (Ranger, Pyromancer, Necromancer) kite at ideal spacing and fire bows, fireballs, or soul bolts.
+    /// Archetype-aware party AI bot with human-like reaction timers, aim tracking lag,
+    /// and readable windups scaled cleanly by botDifficulty.
     /// </summary>
     public class BotInputSource : IInputSource
     {
         private float _decisionTimer;
+        private float _attackThinkCooldown = 0.6f;
+        private float _dodgeThinkCooldown = 0.4f;
+        private float _abilityThinkCooldown = 2.4f;
+        private float _hesitationTimer;
+        private float _meleeWindupTimer;
+        private float _aimOffsetDeg;
+        private Vector2 _smoothedAim = Vector2.up;
         private float _chargeGoal;
         private bool _chargingBow;
         private float _chargeElapsed;
         private float _strafeSign = 1f;
-        private float _abilityThinkCooldown = 1.6f;
 
         public FighterInputFrame PollInput(FighterController self)
         {
@@ -30,38 +35,54 @@ namespace RelicFu.AI
             float diff = Mathf.Clamp(ConfigManager.Current.match.botDifficulty, 0.1f, 1f);
 
             _decisionTimer -= dt;
+            _attackThinkCooldown -= dt;
+            _dodgeThinkCooldown -= dt;
             _abilityThinkCooldown -= dt;
+            if (_hesitationTimer > 0f) _hesitationTimer -= dt;
+
+            bool decisionTick = false;
             if (_decisionTimer <= 0f)
             {
-                _decisionTimer = Random.Range(0.28f, 0.65f);
+                decisionTick = true;
+                _decisionTimer = Random.Range(0.45f, 0.90f);
                 if (Random.value < 0.35f) _strafeSign = -_strafeSign;
+                float maxErr = (1f - diff) * 32f;
+                _aimOffsetDeg = Random.Range(-maxErr, maxErr);
+                if (Random.value < (1f - diff) * 0.28f)
+                {
+                    _hesitationTimer = Random.Range(0.22f, 0.45f);
+                }
             }
 
-            // 1. Dodge or deflect incoming enemy projectiles
-            CombatProjectile threat = FindIncomingThreat(self);
-            if (threat != null)
+            // 1. Occasional dodge or deflect of close incoming projectiles
+            if (_dodgeThinkCooldown <= 0f)
             {
-                Vector3 perp = Vector3.Cross(Vector3.up, threat.Velocity.normalized) * _strafeSign;
-                frame.Move = new Vector2(perp.x, perp.z);
-
-                if (Random.value < diff * 0.80f)
+                CombatProjectile threat = FindIncomingThreat(self);
+                if (threat != null)
                 {
-                    if (self.ClassDef.Id == ClassId.Templar && self.AbilityCooldownNormalized <= 0f)
+                    _dodgeThinkCooldown = 0.50f + (1f - diff) * 0.65f;
+                    if (Random.value < 0.30f + diff * 0.55f)
                     {
-                        frame.AbilityPressed = true;
-                    }
-                    else
-                    {
-                        frame.DashPressed = true;
+                        Vector3 perp = Vector3.Cross(Vector3.up, threat.Velocity.normalized) * _strafeSign;
+                        frame.Move = new Vector2(perp.x, perp.z);
+
+                        if (Random.value < diff * 0.30f)
+                        {
+                            if (self.ClassDef.Id == ClassId.Templar && self.AbilityCooldownNormalized <= 0f)
+                                frame.AbilityPressed = true;
+                            else
+                                frame.DashPressed = true;
+                        }
+                        return frame;
                     }
                 }
-                return frame;
             }
 
             // 2. Find nearest visible enemy
             FighterController target = FindTarget(self);
             if (target == null)
             {
+                _meleeWindupTimer = 0f;
                 Vector3 toCenter = -self.transform.position;
                 if (toCenter.magnitude > 2f)
                     frame.Move = new Vector2(toCenter.x, toCenter.z).normalized;
@@ -73,27 +94,34 @@ namespace RelicFu.AI
             float distToTarget = toTarget.magnitude;
             Vector3 dirToTarget = distToTarget > 0.01f ? toTarget / distToTarget : Vector3.forward;
 
-            // Aim with slight inaccuracy inversely scaled by difficulty
-            float aimJitter = (1f - diff) * 16f;
-            Vector3 aimDir = Quaternion.Euler(0f, Mathf.Sin(Time.time * 3f + self.SlotIndex) * aimJitter, 0f) * dirToTarget;
-            frame.Aim = new Vector2(aimDir.x, aimDir.z);
-
-            // 3. Movement tailored to Melee (rush/flank) vs Ranged (kite/mid-range)
-            Vector3 strafe = Vector3.Cross(Vector3.up, dirToTarget) * _strafeSign;
-            Vector3 move;
-            if (self.ClassDef.IsMelee)
-            {
-                move = dirToTarget * 1.0f + strafe * 0.42f;
-                if (distToTarget > 5.5f && distToTarget < 11f && self.DashCooldownNormalized <= 0f && Random.value < diff * 0.03f)
-                {
-                    frame.DashPressed = true;
-                }
-            }
+            // Aim with difficulty-scaled offset and smoothed tracking lag
+            Vector3 desiredDir = Quaternion.Euler(0f, _aimOffsetDeg, 0f) * dirToTarget;
+            float trackRate = Mathf.Min(1f, (3.0f + diff * 7.0f) * dt);
+            _smoothedAim = Vector2.Lerp(_smoothedAim, new Vector2(desiredDir.x, desiredDir.z), trackRate);
+            if (_smoothedAim.sqrMagnitude > 0.0001f)
+                frame.Aim = _smoothedAim.normalized;
             else
+                frame.Aim = new Vector2(desiredDir.x, desiredDir.z);
+
+            // 3. Movement tailored to Melee vs Ranged
+            Vector3 strafe = Vector3.Cross(Vector3.up, dirToTarget) * _strafeSign;
+            Vector3 move = Vector3.zero;
+            if (_hesitationTimer <= 0f)
             {
-                move = strafe * 0.72f;
-                if (distToTarget > 10.5f) move += dirToTarget * 0.75f;
-                else if (distToTarget < 4.8f) move -= dirToTarget * 0.70f;
+                if (self.ClassDef.IsMelee)
+                {
+                    move = dirToTarget * 1.0f + strafe * 0.45f;
+                    if (decisionTick && distToTarget > 6.0f && distToTarget < 11f && self.DashCooldownNormalized <= 0f && Random.value < diff * 0.08f)
+                    {
+                        frame.DashPressed = true;
+                    }
+                }
+                else
+                {
+                    move = strafe * 0.65f;
+                    if (distToTarget > 10.5f) move += dirToTarget * 0.72f;
+                    else if (distToTarget < 3.4f) move -= dirToTarget * 0.60f;
+                }
             }
 
             // Stay inside sudden death ring
@@ -105,18 +133,41 @@ namespace RelicFu.AI
             if (move.sqrMagnitude > 0.01f)
             {
                 move.Normalize();
-                frame.Move = new Vector2(move.x, move.z);
+                float moveScale = 0.68f + diff * 0.28f;
+                frame.Move = new Vector2(move.x, move.z) * moveScale;
             }
 
             // 4. Class-specific Primary Attack
             var cCfg = ConfigManager.Current.combat;
             if (self.ClassDef.IsMelee)
             {
-                float strikeRange = cCfg.meleeRange * 1.25f;
-                if (distToTarget <= strikeRange && Random.value < (0.12f + diff * 0.30f))
+                float strikeRange = cCfg.meleeRange * 1.15f;
+                if (distToTarget <= strikeRange)
                 {
-                    frame.ThrowPressed = true;
-                    frame.ThrowHeld = true;
+                    if (_attackThinkCooldown <= 0f)
+                    {
+                        if (_meleeWindupTimer <= 0f)
+                        {
+                            _meleeWindupTimer = 0.18f + (1f - diff) * 0.28f;
+                        }
+                        else
+                        {
+                            _meleeWindupTimer -= dt;
+                            if (_meleeWindupTimer <= 0f)
+                            {
+                                if (Random.value < 0.45f + diff * 0.45f)
+                                {
+                                    frame.ThrowPressed = true;
+                                    frame.ThrowHeld = true;
+                                }
+                                _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    _meleeWindupTimer = 0f;
                 }
             }
             else if (self.ClassDef.Archetype == AttackArchetype.RangedBow)
@@ -124,11 +175,19 @@ namespace RelicFu.AI
                 float engageDist = Mathf.Max(15f, ConfigManager.Current.arena.arenaWidth * 0.62f);
                 if (!_chargingBow)
                 {
-                    if (distToTarget < engageDist && Random.value < (0.04f + diff * 0.08f))
+                    if (_attackThinkCooldown <= 0f && distToTarget < engageDist)
                     {
-                        _chargingBow = true;
-                        _chargeElapsed = 0f;
-                        _chargeGoal = Random.Range(0.18f, cCfg.arrowMaxChargeTime * 0.95f);
+                        if (Random.value < 0.45f + diff * 0.45f)
+                        {
+                            _chargingBow = true;
+                            _chargeElapsed = 0f;
+                            float maxG = cCfg.arrowMaxChargeTime * (0.55f + diff * 0.35f);
+                            _chargeGoal = Random.Range(0.15f, Mathf.Max(0.20f, maxG));
+                        }
+                        else
+                        {
+                            _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                        }
                     }
                 }
                 else
@@ -142,46 +201,54 @@ namespace RelicFu.AI
                     {
                         _chargingBow = false;
                         frame.ThrowReleased = true;
+                        _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
                     }
                 }
             }
             else
             {
                 float engageDist = Mathf.Max(14f, ConfigManager.Current.arena.arenaWidth * 0.56f);
-                if (distToTarget < engageDist && Random.value < (0.035f + diff * 0.075f))
+                if (_attackThinkCooldown <= 0f && distToTarget < engageDist)
                 {
-                    frame.ThrowPressed = true;
-                    frame.ThrowHeld = true;
+                    if (Random.value < 0.45f + diff * 0.45f)
+                    {
+                        frame.ThrowPressed = true;
+                        frame.ThrowHeld = true;
+                    }
+                    _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
                 }
             }
 
             // 5. Tactical Class Ability usage
-            if (_abilityThinkCooldown <= 0f && self.AbilityCooldownNormalized <= 0f)
+            if (_abilityThinkCooldown <= 0f)
             {
-                bool shouldCast = false;
-                switch (self.ClassDef.Id)
+                _abilityThinkCooldown = 2.2f + (1f - diff) * 3.0f + Random.Range(0f, 1.4f);
+                if (self.AbilityCooldownNormalized <= 0f)
                 {
-                    case ClassId.Templar:
-                        shouldCast = distToTarget < 6.0f;
-                        break;
-                    case ClassId.Ranger:
-                        shouldCast = distToTarget > 3.5f && distToTarget < 14f;
-                        break;
-                    case ClassId.Necromancer:
-                        shouldCast = distToTarget < 4.5f || (distToTarget > 6f && distToTarget < 12f);
-                        break;
-                    case ClassId.Pyromancer:
-                        shouldCast = distToTarget < self.Tuning.abilityRadius * 1.15f;
-                        break;
-                    case ClassId.Shadowblade:
-                        shouldCast = distToTarget > 3.5f && distToTarget < 11f;
-                        break;
-                }
+                    bool shouldCast = false;
+                    switch (self.ClassDef.Id)
+                    {
+                        case ClassId.Templar:
+                            shouldCast = distToTarget < 5.5f;
+                            break;
+                        case ClassId.Ranger:
+                            shouldCast = distToTarget > 3.5f && distToTarget < 14f;
+                            break;
+                        case ClassId.Necromancer:
+                            shouldCast = distToTarget < 4.5f || (distToTarget > 6f && distToTarget < 12f);
+                            break;
+                        case ClassId.Pyromancer:
+                            shouldCast = distToTarget < self.Tuning.abilityRadius * 1.05f;
+                            break;
+                        case ClassId.Shadowblade:
+                            shouldCast = distToTarget > 3.5f && distToTarget < 10.5f;
+                            break;
+                    }
 
-                if (shouldCast && Random.value < diff * 0.65f)
-                {
-                    frame.AbilityPressed = true;
-                    _abilityThinkCooldown = Random.Range(1.2f, 2.5f);
+                    if (shouldCast && Random.value < 0.15f + diff * 0.35f)
+                    {
+                        frame.AbilityPressed = true;
+                    }
                 }
             }
 
@@ -223,9 +290,9 @@ namespace RelicFu.AI
                 Vector3 toSelf = self.transform.position - p.transform.position;
                 toSelf.y = 0f;
                 float dist = toSelf.magnitude;
-                if (dist > 4.8f || dist < 0.05f) continue;
+                if (dist > 3.5f || dist < 0.05f) continue;
 
-                if (Vector3.Dot(p.Velocity.normalized, toSelf / dist) > 0.75f)
+                if (Vector3.Dot(p.Velocity.normalized, toSelf / dist) > 0.82f)
                 {
                     return p;
                 }

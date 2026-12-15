@@ -21,11 +21,18 @@ export class BotInputSource implements IInputSource {
   readonly kind = 'bot' as const;
 
   private decisionTimer = 0;
+  private attackThinkCooldown = 0.6;
+  private dodgeThinkCooldown = 0.4;
+  private abilityThinkCooldown = 2.4;
+  private hesitationTimer = 0;
+  private meleeWindupTimer = 0;
+  private aimOffsetDeg = 0;
+  private smoothedAimX = 0;
+  private smoothedAimZ = 1;
   private chargeGoal = 0;
   private chargingBow = false;
   private chargeElapsed = 0;
   private strafeSign = 1;
-  private abilityThinkCooldown = 1.6;
   private readonly getWorld: () => BotWorldSnapshot;
 
   constructor(getWorld: () => BotWorldSnapshot) {
@@ -40,35 +47,53 @@ export class BotInputSource implements IInputSource {
     const diff = Math.max(0.1, Math.min(1, ConfigManager.current.match.botDifficulty));
 
     this.decisionTimer -= dt;
+    this.attackThinkCooldown -= dt;
+    this.dodgeThinkCooldown -= dt;
     this.abilityThinkCooldown -= dt;
+    if (this.hesitationTimer > 0) this.hesitationTimer -= dt;
+
+    let decisionTick = false;
     if (this.decisionTimer <= 0) {
-      this.decisionTimer = 0.28 + Math.random() * (0.65 - 0.28);
+      decisionTick = true;
+      this.decisionTimer = 0.45 + Math.random() * 0.45;
       if (Math.random() < 0.35) this.strafeSign = -this.strafeSign;
+      // Refresh random aim inaccuracy offset
+      const maxErrDeg = (1 - diff) * 32;
+      this.aimOffsetDeg = (Math.random() * 2 - 1) * maxErrDeg;
+      // Occasional human-like hesitation / pause
+      if (Math.random() < (1 - diff) * 0.28) {
+        this.hesitationTimer = 0.22 + Math.random() * 0.23;
+      }
     }
 
-    // 1. Dodge or deflect incoming projectiles
-    const threat = this.findIncomingThreat(self, world.projectiles);
-    if (threat) {
-      const spd = Math.hypot(threat.velocityX, threat.velocityZ) || 1;
-      const vx = threat.velocityX / spd;
-      const vz = threat.velocityZ / spd;
-      // Perpendicular in XZ: cross((0,1,0), (vx, 0, vz)) = (vz, 0, -vx)
-      frame.moveX = vz * this.strafeSign;
-      frame.moveZ = -vx * this.strafeSign;
+    // 1. Occasional dodge or deflect of close incoming projectiles
+    if (this.dodgeThinkCooldown <= 0) {
+      const threat = this.findIncomingThreat(self, world.projectiles);
+      if (threat) {
+        this.dodgeThinkCooldown = 0.5 + (1 - diff) * 0.65;
+        if (Math.random() < 0.3 + diff * 0.55) {
+          const spd = Math.hypot(threat.velocityX, threat.velocityZ) || 1;
+          const vx = threat.velocityX / spd;
+          const vz = threat.velocityZ / spd;
+          frame.moveX = vz * this.strafeSign;
+          frame.moveZ = -vx * this.strafeSign;
 
-      if (Math.random() < diff * 0.8) {
-        if (self.classDef.id === ClassId.Templar && self.abilityCooldownNormalized <= 0) {
-          frame.abilityPressed = true;
-        } else {
-          frame.dashPressed = true;
+          if (Math.random() < diff * 0.3) {
+            if (self.classDef.id === ClassId.Templar && self.abilityCooldownNormalized <= 0) {
+              frame.abilityPressed = true;
+            } else {
+              frame.dashPressed = true;
+            }
+          }
+          return frame;
         }
       }
-      return frame;
     }
 
     // 2. Find nearest visible enemy
     const target = this.findTarget(self, world.fighters);
     if (!target) {
+      this.meleeWindupTimer = 0;
       const distFromCenter = Math.hypot(self.position.x, self.position.z);
       if (distFromCenter > 2) {
         frame.moveX = -self.position.x / distFromCenter;
@@ -83,41 +108,48 @@ export class BotInputSource implements IInputSource {
     const dirX = distToTarget > 0.01 ? tx / distToTarget : 0;
     const dirZ = distToTarget > 0.01 ? tz / distToTarget : 1;
 
-    // Aim with difficulty-scaled jitter
-    const aimJitterDeg = (1 - diff) * 16;
-    const yawDeg = Math.sin(world.elapsedTime * 3 + self.slotIndex) * aimJitterDeg;
-    const yawRad = (yawDeg * Math.PI) / 180;
+    // Aim with difficulty-scaled offset and smoothed tracking lag
+    const yawRad = (this.aimOffsetDeg * Math.PI) / 180;
     const cos = Math.cos(yawRad);
     const sin = Math.sin(yawRad);
-    frame.aimX = dirX * cos + dirZ * sin;
-    frame.aimZ = -dirX * sin + dirZ * cos;
+    const desiredAimX = dirX * cos + dirZ * sin;
+    const desiredAimZ = -dirX * sin + dirZ * cos;
+    const trackRate = Math.min(1, (3.0 + diff * 7.0) * dt);
+    this.smoothedAimX += (desiredAimX - this.smoothedAimX) * trackRate;
+    this.smoothedAimZ += (desiredAimZ - this.smoothedAimZ) * trackRate;
+    const aimLen = Math.hypot(this.smoothedAimX, this.smoothedAimZ) || 1;
+    frame.aimX = this.smoothedAimX / aimLen;
+    frame.aimZ = this.smoothedAimZ / aimLen;
 
-    // 3. Movement tailored to Melee vs Ranged
+    // 3. Movement tailored to Melee vs Ranged (slower / hesitating at low diff)
     const strafeX = dirZ * this.strafeSign;
     const strafeZ = -dirX * this.strafeSign;
     let mx = 0;
     let mz = 0;
 
-    if (self.classDef.isMelee) {
-      mx = dirX + strafeX * 0.42;
-      mz = dirZ + strafeZ * 0.42;
-      if (
-        distToTarget > 5.5 &&
-        distToTarget < 11 &&
-        self.dashCooldownNormalized <= 0 &&
-        Math.random() < diff * 0.03
-      ) {
-        frame.dashPressed = true;
-      }
-    } else {
-      mx = strafeX * 0.72;
-      mz = strafeZ * 0.72;
-      if (distToTarget > 10.5) {
-        mx += dirX * 0.75;
-        mz += dirZ * 0.75;
-      } else if (distToTarget < 4.8) {
-        mx -= dirX * 0.7;
-        mz -= dirZ * 0.7;
+    if (this.hesitationTimer <= 0) {
+      if (self.classDef.isMelee) {
+        mx = dirX + strafeX * 0.45;
+        mz = dirZ + strafeZ * 0.45;
+        if (
+          decisionTick &&
+          distToTarget > 6.0 &&
+          distToTarget < 11 &&
+          self.dashCooldownNormalized <= 0 &&
+          Math.random() < diff * 0.08
+        ) {
+          frame.dashPressed = true;
+        }
+      } else {
+        mx = strafeX * 0.65;
+        mz = strafeZ * 0.65;
+        if (distToTarget > 10.5) {
+          mx += dirX * 0.72;
+          mz += dirZ * 0.72;
+        } else if (distToTarget < 3.4) {
+          mx -= dirX * 0.6;
+          mz -= dirZ * 0.6;
+        }
       }
     }
 
@@ -131,25 +163,49 @@ export class BotInputSource implements IInputSource {
 
     const moveLen = Math.hypot(mx, mz);
     if (moveLen > 0.01) {
-      frame.moveX = mx / moveLen;
-      frame.moveZ = mz / moveLen;
+      const moveScale = 0.68 + diff * 0.28;
+      frame.moveX = (mx / moveLen) * moveScale;
+      frame.moveZ = (mz / moveLen) * moveScale;
     }
 
-    // 4. Class-specific Primary Attack
+    // 4. Class-specific Primary Attack (cooldown-gated, readable melee windup)
     const cCfg = ConfigManager.current.combat;
+    const resetAttackThink = () => {
+      this.attackThinkCooldown = (0.55 + (1 - diff) * 0.95) * (0.75 + Math.random() * 0.5);
+    };
+
     if (self.classDef.isMelee) {
-      const strikeRange = cCfg.meleeRange * 1.25;
-      if (distToTarget <= strikeRange && Math.random() < 0.12 + diff * 0.3) {
-        frame.throwPressed = true;
-        frame.throwHeld = true;
+      const strikeRange = cCfg.meleeRange * 1.15;
+      if (distToTarget <= strikeRange) {
+        if (this.attackThinkCooldown <= 0) {
+          if (this.meleeWindupTimer <= 0) {
+            this.meleeWindupTimer = 0.18 + (1 - diff) * 0.28;
+          } else {
+            this.meleeWindupTimer -= dt;
+            if (this.meleeWindupTimer <= 0) {
+              if (Math.random() < 0.45 + diff * 0.45) {
+                frame.throwPressed = true;
+                frame.throwHeld = true;
+              }
+              resetAttackThink();
+            }
+          }
+        }
+      } else {
+        this.meleeWindupTimer = 0;
       }
     } else if (self.classDef.archetype === AttackArchetype.RangedBow) {
       const engageDist = Math.max(15, ConfigManager.current.arena.arenaWidth * 0.62);
       if (!this.chargingBow) {
-        if (distToTarget < engageDist && Math.random() < 0.04 + diff * 0.08) {
-          this.chargingBow = true;
-          this.chargeElapsed = 0;
-          this.chargeGoal = 0.18 + Math.random() * (cCfg.arrowMaxChargeTime * 0.95 - 0.18);
+        if (this.attackThinkCooldown <= 0 && distToTarget < engageDist) {
+          if (Math.random() < 0.45 + diff * 0.45) {
+            this.chargingBow = true;
+            this.chargeElapsed = 0;
+            const maxG = cCfg.arrowMaxChargeTime * (0.55 + diff * 0.35);
+            this.chargeGoal = 0.15 + Math.random() * Math.max(0.05, maxG - 0.15);
+          } else {
+            resetAttackThink();
+          }
         }
       } else {
         this.chargeElapsed += dt;
@@ -158,40 +214,46 @@ export class BotInputSource implements IInputSource {
         } else {
           this.chargingBow = false;
           frame.throwReleased = true;
+          resetAttackThink();
         }
       }
     } else {
       const engageDist = Math.max(14, ConfigManager.current.arena.arenaWidth * 0.56);
-      if (distToTarget < engageDist && Math.random() < 0.035 + diff * 0.075) {
-        frame.throwPressed = true;
-        frame.throwHeld = true;
+      if (this.attackThinkCooldown <= 0 && distToTarget < engageDist) {
+        if (Math.random() < 0.45 + diff * 0.45) {
+          frame.throwPressed = true;
+          frame.throwHeld = true;
+        }
+        resetAttackThink();
       }
     }
 
-    // 5. Tactical Class Ability usage
-    if (this.abilityThinkCooldown <= 0 && self.abilityCooldownNormalized <= 0) {
-      let shouldCast = false;
-      switch (self.classDef.id) {
-        case ClassId.Templar:
-          shouldCast = distToTarget < 6.0;
-          break;
-        case ClassId.Ranger:
-          shouldCast = distToTarget > 3.5 && distToTarget < 14;
-          break;
-        case ClassId.Necromancer:
-          shouldCast = distToTarget < 4.5 || (distToTarget > 6 && distToTarget < 12);
-          break;
-        case ClassId.Pyromancer:
-          shouldCast = distToTarget < self.tuning.abilityRadius * 1.15;
-          break;
-        case ClassId.Shadowblade:
-          shouldCast = distToTarget > 3.5 && distToTarget < 11;
-          break;
-      }
+    // 5. Tactical Class Ability usage (always reset think timer)
+    if (this.abilityThinkCooldown <= 0) {
+      this.abilityThinkCooldown = 2.2 + (1 - diff) * 3.0 + Math.random() * 1.4;
+      if (self.abilityCooldownNormalized <= 0) {
+        let shouldCast = false;
+        switch (self.classDef.id) {
+          case ClassId.Templar:
+            shouldCast = distToTarget < 5.5;
+            break;
+          case ClassId.Ranger:
+            shouldCast = distToTarget > 3.5 && distToTarget < 14;
+            break;
+          case ClassId.Necromancer:
+            shouldCast = distToTarget < 4.5 || (distToTarget > 6 && distToTarget < 12);
+            break;
+          case ClassId.Pyromancer:
+            shouldCast = distToTarget < self.tuning.abilityRadius * 1.05;
+            break;
+          case ClassId.Shadowblade:
+            shouldCast = distToTarget > 3.5 && distToTarget < 10.5;
+            break;
+        }
 
-      if (shouldCast && Math.random() < diff * 0.65) {
-        frame.abilityPressed = true;
-        this.abilityThinkCooldown = 1.2 + Math.random() * 1.3;
+        if (shouldCast && Math.random() < 0.15 + diff * 0.35) {
+          frame.abilityPressed = true;
+        }
       }
     }
 
@@ -231,12 +293,12 @@ export class BotInputSource implements IInputSource {
       const dx = self.position.x - p.positionX;
       const dz = self.position.z - p.positionZ;
       const dist = Math.hypot(dx, dz);
-      if (dist > 4.8 || dist < 0.05) continue;
+      if (dist > 3.5 || dist < 0.05) continue;
 
       const pSpd = Math.hypot(p.velocityX, p.velocityZ);
       if (pSpd < 0.01) continue;
       const dot = (p.velocityX / pSpd) * (dx / dist) + (p.velocityZ / pSpd) * (dz / dist);
-      if (dot > 0.75) {
+      if (dot > 0.82) {
         return p;
       }
     }

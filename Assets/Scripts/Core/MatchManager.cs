@@ -158,6 +158,14 @@ namespace RelicFu.Core
             OnStateChanged?.Invoke();
         }
 
+        public void SetSlotClass(int slotIndex, ClassId classId)
+        {
+            if (slotIndex < 0 || slotIndex >= Slots.Count) return;
+            if (Slots[slotIndex].SelectedClass == classId) return;
+            Slots[slotIndex].SelectedClass = classId;
+            OnStateChanged?.Invoke();
+        }
+
         public void ToggleSlotTeam(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;

@@ -158,6 +158,13 @@ class MatchManagerImpl {
     this.emitStateChanged();
   }
 
+  setSlotClass(slotIndex: number, classId: ClassId): void {
+    if (slotIndex < 0 || slotIndex >= this.slots.length) return;
+    if (this.slots[slotIndex].selectedClass === classId) return;
+    this.slots[slotIndex].selectedClass = classId;
+    this.emitStateChanged();
+  }
+
   toggleSlotTeam(slotIndex: number): void {
     if (slotIndex < 0 || slotIndex >= this.slots.length) return;
     this.slots[slotIndex].teamIndex = 1 - this.slots[slotIndex].teamIndex;

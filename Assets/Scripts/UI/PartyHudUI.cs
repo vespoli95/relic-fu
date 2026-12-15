@@ -32,7 +32,11 @@ namespace RelicFu.UI
         private GUIStyle _centerBannerStyle;
         private GUIStyle _buttonStyle;
         private GUIStyle _accentButtonStyle;
+        private GUIStyle _codexNameStyle;
+        private GUIStyle _codexBodyStyle;
+        private GUIStyle _codexSubStyle;
         private bool _stylesReady;
+        private int _focusedSlotIndex;
 
         private void Awake()
         {
@@ -72,8 +76,10 @@ namespace RelicFu.UI
 
         private void HandleLobbyShortcuts()
         {
-            if (WasLeftPressed()) MatchManager.Instance.CycleSlotClass(0, -1);
-            if (WasRightPressed()) MatchManager.Instance.CycleSlotClass(0, 1);
+            var slots = MatchManager.Instance.Slots;
+            int targetSlot = (_focusedSlotIndex >= 0 && _focusedSlotIndex < slots.Count && slots[_focusedSlotIndex].IsJoined) ? _focusedSlotIndex : 0;
+            if (WasLeftPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, -1);
+            if (WasRightPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, 1);
             if (WasConfirmPressed()) MatchManager.Instance.StartNewMatch();
         }
 
@@ -222,6 +228,33 @@ namespace RelicFu.UI
                 fontStyle = FontStyle.Bold
             };
             _accentButtonStyle.normal.textColor = new Color(1f, 0.95f, 0.72f);
+
+            _codexNameStyle = new GUIStyle(GUI.skin.label)
+            {
+                font = font,
+                fontSize = 28,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            _codexNameStyle.normal.textColor = new Color(1f, 0.96f, 0.86f);
+
+            _codexSubStyle = new GUIStyle(GUI.skin.label)
+            {
+                font = font,
+                fontSize = 14,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            _codexSubStyle.normal.textColor = Color.white;
+
+            _codexBodyStyle = new GUIStyle(GUI.skin.label)
+            {
+                font = font,
+                fontSize = 14,
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft
+            };
+            _codexBodyStyle.normal.textColor = new Color(0.90f, 0.92f, 0.97f);
         }
 
         private void OnGUI()
@@ -260,29 +293,22 @@ namespace RelicFu.UI
         private void DrawLobby()
         {
             var cfg = ConfigManager.Current;
-            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(0.05f, 0.06f, 0.10f, 0.84f));
+            var slots = MatchManager.Instance.Slots;
+            if (_focusedSlotIndex < 0 || _focusedSlotIndex >= slots.Count || !slots[_focusedSlotIndex].IsJoined)
+                _focusedSlotIndex = 0;
 
-            GUI.Label(new Rect(0, 10, RefWidth, 44), "RELIC FU", _titleStyle);
-            GUI.Label(new Rect(0, 52, RefWidth, 22), "MYSTICAL MEDIEVAL ARENA BRAWLER  •  1-SHOT MELEE STRIKES & UNIQUE RANGED CLASSES", _subtitleStyle);
+            var focusedSlot = slots[_focusedSlotIndex];
+            var focusedDef = ClassCatalog.Get(focusedSlot.SelectedClass);
+            var focusedTuning = focusedDef.Tuning;
 
-#if UNITY_STANDALONE
-            string fsLabel = Screen.fullScreen ? "WINDOWED (F11)" : "FULLSCREEN (F11)";
-            if (GUI.Button(new Rect(RefWidth - 266, 18, 142, 30), fsLabel, _buttonStyle))
-            {
-                ToggleFullscreen();
-            }
-#if !UNITY_EDITOR
-            if (GUI.Button(new Rect(RefWidth - 116, 18, 96, 30), "QUIT", _buttonStyle))
-            {
-                Application.Quit();
-            }
-#endif
-#endif
+            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(0.05f, 0.06f, 0.10f, 0.86f));
 
-            // Top Match Rule Quick-Toggles Bar
-            float barY = 78f;
-            string modeTxt = cfg.match.teamMode ? "MODE: TEAMS (SUN vs MOON)" : "MODE: FREE-FOR-ALL";
-            if (GUI.Button(new Rect(150, barY, 260, 32), modeTxt, _buttonStyle))
+            // 1. Single-Row Top Bar (y: 12..56)
+            DrawRect(new Rect(18, 12, RefWidth - 36, 46), new Color(0.09f, 0.11f, 0.17f, 0.94f));
+            GUI.Label(new Rect(30, 13, 210, 44), "RELIC FU", _titleStyle);
+
+            string modeTxt = cfg.match.teamMode ? "MODE: TEAMS (SUN/MOON)" : "MODE: FREE-FOR-ALL";
+            if (GUI.Button(new Rect(248, 19, 184, 32), modeTxt, _buttonStyle))
             {
                 cfg.match.teamMode = !cfg.match.teamMode;
                 ConfigManager.NotifyLiveEdit();
@@ -291,147 +317,191 @@ namespace RelicFu.UI
             string arenaTxt = cfg.arena.arenaPreset == 0
                 ? "ARENA: ROTATE ALL 4"
                 : $"ARENA: {ArenaBuilder.GetThemeName(cfg.arena.arenaPreset).ToUpper()}";
-            if (GUI.Button(new Rect(425, barY, 300, 32), arenaTxt, _buttonStyle))
+            if (GUI.Button(new Rect(440, 19, 240, 32), arenaTxt, _buttonStyle))
             {
                 cfg.arena.arenaPreset = (cfg.arena.arenaPreset + 1) % 5;
                 ConfigManager.NotifyLiveEdit();
                 ArenaBuilder.Instance?.BuildArena(1);
             }
 
-            string shrineTxt = cfg.match.enableRelicShrines ? "RELIC SHRINES: ON" : "RELIC SHRINES: OFF";
-            if (GUI.Button(new Rect(740, barY, 210, 32), shrineTxt, _buttonStyle))
+            string shrineTxt = cfg.match.enableRelicShrines ? "SHRINES: ON" : "SHRINES: OFF";
+            if (GUI.Button(new Rect(688, 19, 122, 32), shrineTxt, _buttonStyle))
             {
                 cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
                 ConfigManager.NotifyLiveEdit();
             }
 
             string ptsTxt = $"WIN SCORE: {cfg.match.pointsToWin}";
-            if (GUI.Button(new Rect(965, barY, 165, 32), ptsTxt, _buttonStyle))
+            if (GUI.Button(new Rect(818, 19, 126, 32), ptsTxt, _buttonStyle))
             {
                 cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 3 : cfg.match.pointsToWin + 1;
                 ConfigManager.NotifyLiveEdit();
             }
 
-            // 6 Fighter Slots Row (with Live 3D Character Designs!)
-            var slots = MatchManager.Instance.Slots;
-            float cardW = 196f;
-            float cardH = 424f;
-            float gap = 12f;
-            float startX = (RefWidth - (cardW * slots.Count + gap * (slots.Count - 1))) * 0.5f;
-            float startY = 116f;
+#if UNITY_STANDALONE
+            string fsLabel = Screen.fullScreen ? "WINDOWED" : "FULLSCREEN";
+            if (GUI.Button(new Rect(960, 19, 132, 32), fsLabel, _buttonStyle))
+            {
+                ToggleFullscreen();
+            }
+#if !UNITY_EDITOR
+            if (GUI.Button(new Rect(1100, 19, 140, 32), "QUIT", _buttonStyle))
+            {
+                Application.Quit();
+            }
+#endif
+#endif
 
+            // 2. Left Champion Spotlight & Codex Panel (x: 20, y: 68, w: 790, h: 556)
+            Rect spotRect = new Rect(20, 68, 790, 556);
+            DrawRect(spotRect, new Color(0.08f, 0.10f, 0.16f, 0.94f));
+            DrawRect(new Rect(spotRect.x, spotRect.y, spotRect.width, 4f), focusedDef.AccentColor);
+
+            // Top 5 Champion Crest Picker Bar
+            var allClasses = ClassCatalog.All;
+            float crestGap = 8f;
+            float crestW = (spotRect.width - 28f - crestGap * (allClasses.Count - 1)) / allClasses.Count;
+            for (int c = 0; c < allClasses.Count; c++)
+            {
+                var def = allClasses[c];
+                bool isSel = def.Id == focusedDef.Id;
+                Rect cRect = new Rect(spotRect.x + 14 + c * (crestW + crestGap), spotRect.y + 12, crestW, 38);
+                Color prevBg = GUI.backgroundColor;
+                if (isSel) GUI.backgroundColor = Color.Lerp(Color.white, def.AccentColor, 0.55f);
+                if (GUI.Button(cRect, $"{def.Tuning.displayName.ToUpper()} ({(def.IsMelee ? "M" : "R")})", _buttonStyle))
+                {
+                    MatchManager.Instance.SetSlotClass(_focusedSlotIndex, def.Id);
+                }
+                GUI.backgroundColor = prevBg;
+            }
+
+            // Large 3D Portrait Stage
+            Rect bigPort = new Rect(spotRect.x + 16, spotRect.y + 62, 286, 476);
+            DrawRect(new Rect(bigPort.x - 2, bigPort.y - 2, bigPort.width + 4, bigPort.height + 4), focusedDef.AccentColor);
+            DrawRect(bigPort, new Color(0.06f, 0.08f, 0.13f, 1f));
+            Texture bigTex = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(focusedSlot.SelectedClass) : null;
+            if (bigTex != null)
+            {
+                GUI.DrawTexture(new Rect(bigPort.x + 6, bigPort.y + 44, bigPort.width - 12, bigPort.height - 96), bigTex, ScaleMode.ScaleAndCrop);
+            }
+            DrawRect(new Rect(bigPort.x + 8, bigPort.y + 8, bigPort.width - 16, 28), new Color(0.05f, 0.06f, 0.10f, 0.85f));
+            GUI.Label(new Rect(bigPort.x + 8, bigPort.y + 8, bigPort.width - 16, 28), $"EDITING: {focusedSlot.Name.ToUpper()}", _smallStyle);
+
+            Color archCol = focusedDef.IsMelee ? new Color(0.84f, 0.22f, 0.20f, 0.92f) : new Color(0.16f, 0.56f, 0.34f, 0.92f);
+            DrawRect(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), archCol);
+            GUI.Label(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), focusedDef.IsMelee ? "MELEE • 1-SHOT KO STRIKES" : "RANGED • 3-HP TACTICAL", _smallStyle);
+
+            // Codex Details Right Side
+            float cx = bigPort.xMax + 18f;
+            float cw = spotRect.xMax - cx - 16f;
+            float cy = spotRect.y + 62f;
+
+            GUI.Label(new Rect(cx, cy, cw, 34), focusedTuning.displayName.ToUpper(), _codexNameStyle);
+            Color prevCol = GUI.color;
+            GUI.color = focusedDef.AccentColor;
+            GUI.Label(new Rect(cx, cy + 34, cw, 22), focusedTuning.title.ToUpper(), _codexSubStyle);
+            GUI.color = prevCol;
+            GUI.Label(new Rect(cx, cy + 58, cw, 48), focusedDef.LoreBlurb, _codexBodyStyle);
+
+            // Weapon & Stats Box
+            DrawRect(new Rect(cx, cy + 110, cw, 54), new Color(0.06f, 0.08f, 0.13f, 0.92f));
+            GUI.Label(new Rect(cx + 12, cy + 114, cw - 24, 22), $"WEAPON: {focusedTuning.weaponName}", _codexSubStyle);
+            GUI.Label(new Rect(cx + 12, cy + 137, cw - 24, 22), $"Move: {focusedTuning.moveSpeedMultiplier:0.00}x   •   Tempo: {focusedTuning.attackSpeedMultiplier:0.00}x   •   Cooldown: {focusedTuning.abilityCooldown:0.0}s", _smallStyle);
+
+            // Primary Attack Box
+            DrawRect(new Rect(cx, cy + 174, cw, 134), new Color(0.07f, 0.09f, 0.14f, 0.94f));
+            GUI.Label(new Rect(cx + 14, cy + 182, cw - 28, 24), $"[LMB / SPACE]  {focusedDef.BasicAttackName.ToUpper()}", _codexSubStyle);
+            GUI.Label(new Rect(cx + 14, cy + 212, cw - 28, 86), focusedDef.BasicAttackSummary, _codexBodyStyle);
+
+            // Signature Ability Box
+            DrawRect(new Rect(cx, cy + 318, cw, 158), new Color(focusedDef.AccentColor.r * 0.14f, focusedDef.AccentColor.g * 0.14f, focusedDef.AccentColor.b * 0.14f, 0.94f));
+            DrawRect(new Rect(cx, cy + 318, cw, 4f), focusedDef.AccentColor);
+            GUI.Label(new Rect(cx + 14, cy + 328, cw - 28, 24), $"[RMB / E]  {focusedTuning.abilityName.ToUpper()}  •  {focusedDef.AbilityRoleTag}", _codexSubStyle);
+            GUI.Label(new Rect(cx + 14, cy + 358, cw - 28, 108), focusedTuning.abilityDescription, _codexBodyStyle);
+
+            // 3. Right Party Roster Panel (x: 826, y: 68, w: 434, h: 556)
+            Rect rosterRect = new Rect(826, 68, 434, 556);
+            DrawRect(rosterRect, new Color(0.08f, 0.10f, 0.16f, 0.94f));
+            int joinedCount = 0;
+            for (int i = 0; i < slots.Count; i++) if (slots[i].IsJoined) joinedCount++;
+            GUI.Label(new Rect(rosterRect.x + 14, rosterRect.y + 8, rosterRect.width - 28, 26), $"PARTY ROSTER  ({joinedCount} / 6 FIGHTERS)", _headerStyle);
+
+            float rowY = rosterRect.y + 40f;
+            float rowH = 80f;
+            float rowGap = 6f;
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
-                Rect card = new Rect(startX + i * (cardW + gap), startY, cardW, cardH);
-                DrawRect(card, new Color(0.11f, 0.13f, 0.19f, 0.96f));
+                var cls = ClassCatalog.Get(slot.SelectedClass);
+                Rect r = new Rect(rosterRect.x + 12, rowY + i * (rowH + rowGap), rosterRect.width - 24, rowH);
 
-                var classDef = ClassCatalog.Get(slot.SelectedClass);
-                var tuning = classDef.Tuning;
-                Color bannerCol = slot.IsJoined ? classDef.AccentColor : new Color(0.30f, 0.32f, 0.38f);
-                DrawRect(new Rect(card.x, card.y, card.width, 6f), bannerCol);
+                if (!slot.IsJoined)
+                {
+                    if (GUI.Button(r, $"+ ADD FIGHTER (SLOT {i + 1})", _buttonStyle))
+                    {
+                        MatchManager.Instance.ToggleSlotMode(i);
+                        _focusedSlotIndex = i;
+                    }
+                    continue;
+                }
 
-                GUI.Label(new Rect(card.x + 6, card.y + 8, card.width - 12, 22), slot.Name, _headerStyle);
+                bool isFocus = i == _focusedSlotIndex;
+                DrawRect(r, isFocus ? new Color(0.14f, 0.18f, 0.28f, 0.98f) : new Color(0.11f, 0.13f, 0.20f, 0.94f));
+                DrawRect(new Rect(r.x, r.y, 5f, r.height), cls.AccentColor);
+
+                // Thumbnail portrait (click to focus)
+                Rect thumbR = new Rect(r.x + 12, r.y + 10, 60, 60);
+                Texture tTex = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(slot.SelectedClass) : null;
+                if (tTex != null) GUI.DrawTexture(thumbR, tTex, ScaleMode.ScaleAndCrop);
+                if (GUI.Button(new Rect(r.x + 8, r.y + 6, 150, 32), $"{slot.Name}{(i == 0 ? " (HOST)" : "")}", _buttonStyle))
+                {
+                    _focusedSlotIndex = i;
+                }
 
                 if (i > 0)
                 {
-                    string modeLabel = !slot.IsJoined ? "JOIN (OFF)" : (slot.IsBot ? "AI BOT" : "HUMAN");
-                    if (GUI.Button(new Rect(card.x + 24, card.y + 32, card.width - 48, 22), modeLabel, _buttonStyle))
+                    if (GUI.Button(new Rect(r.x + 164, r.y + 8, 76, 26), slot.IsBot ? "AI BOT" : "HUMAN", _buttonStyle))
                     {
                         MatchManager.Instance.ToggleSlotMode(i);
                     }
                 }
-                else
-                {
-                    GUI.Label(new Rect(card.x + 6, card.y + 33, card.width - 12, 20), "HOST (MOUSE + WASD)", _smallStyle);
-                }
 
-                if (!slot.IsJoined)
-                {
-                    GUI.Label(new Rect(card.x + 12, card.y + 180, card.width - 24, 60), "Click JOIN above\nfor Bot or\nSwitch Joy-Con", _bodyStyle);
-                    continue;
-                }
-
-                // Team badge in Team Mode
-                float curY = card.y + 58f;
                 if (cfg.match.teamMode)
                 {
-                    string tName = slot.TeamIndex == 0 ? "SUN TEAM (GOLD)" : "MOON TEAM (AZURE)";
-                    Color prevBg = GUI.backgroundColor;
+                    Color prevTeamBg = GUI.backgroundColor;
                     GUI.backgroundColor = slot.TeamIndex == 0 ? new Color(1f, 0.8f, 0.25f) : new Color(0.3f, 0.75f, 1f);
-                    if (GUI.Button(new Rect(card.x + 14, curY, card.width - 28, 20), tName, _buttonStyle))
+                    if (GUI.Button(new Rect(r.x + 246, r.y + 8, 70, 26), slot.TeamIndex == 0 ? "SUN" : "MOON", _buttonStyle))
                     {
                         MatchManager.Instance.ToggleSlotTeam(i);
                     }
-                    GUI.backgroundColor = prevBg;
-                    curY += 23f;
+                    GUI.backgroundColor = prevTeamBg;
                 }
 
-                // Class switcher row
-                if (GUI.Button(new Rect(card.x + 8, curY, 26, 26), "<", _buttonStyle))
+                if (GUI.Button(new Rect(r.x + 80, r.y + 42, 34, 28), "<", _buttonStyle))
+                {
+                    _focusedSlotIndex = i;
                     MatchManager.Instance.CycleSlotClass(i, -1);
-
-                DrawRect(new Rect(card.x + 36, curY, card.width - 72, 26), new Color(classDef.PrimaryColor.r * 0.45f, classDef.PrimaryColor.g * 0.45f, classDef.PrimaryColor.b * 0.45f, 0.92f));
-                GUI.Label(new Rect(card.x + 36, curY, card.width - 72, 26), tuning.displayName.ToUpper(), _headerStyle);
-
-                if (GUI.Button(new Rect(card.x + card.width - 34, curY, 26, 26), ">", _buttonStyle))
+                }
+                GUI.Label(new Rect(r.x + 118, r.y + 42, 160, 28), cls.Tuning.displayName.ToUpper(), _headerStyle);
+                if (GUI.Button(new Rect(r.x + 282, r.y + 42, 34, 28), ">", _buttonStyle))
+                {
+                    _focusedSlotIndex = i;
                     MatchManager.Instance.CycleSlotClass(i, 1);
-
-                curY += 30f;
-
-                // LIVE 3D Character Design Portrait!
-                float portH = cfg.match.teamMode ? 116f : 134f;
-                Rect portRect = new Rect(card.x + 12, curY, card.width - 24, portH);
-                DrawRect(new Rect(portRect.x - 1, portRect.y - 1, portRect.width + 2, portRect.height + 2), classDef.AccentColor);
-                Texture portrait = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(slot.SelectedClass) : null;
-                if (portrait != null)
-                {
-                    GUI.DrawTexture(portRect, portrait, ScaleMode.ScaleAndCrop);
                 }
-                else
-                {
-                    DrawRect(portRect, new Color(0.08f, 0.09f, 0.14f, 1f));
-                }
-
-                // Archetype pill overlaid at bottom of portrait (MELEE 1-SHOT vs RANGED)
-                string archTag = classDef.IsMelee ? "MELEE • 1-SHOT KO" : "RANGED • UNIQUE SHOT";
-                Color archCol = classDef.IsMelee ? new Color(0.86f, 0.24f, 0.22f, 0.90f) : new Color(0.18f, 0.56f, 0.36f, 0.90f);
-                DrawRect(new Rect(portRect.x, portRect.yMax - 19f, portRect.width, 19f), archCol);
-                GUI.Label(new Rect(portRect.x, portRect.yMax - 19f, portRect.width, 19f), archTag, _smallStyle);
-
-                curY = portRect.yMax + 4f;
-
-                // Weapon & Basic Attack Box
-                DrawRect(new Rect(card.x + 8, curY, card.width - 16, 62f), new Color(0.08f, 0.09f, 0.15f, 0.92f));
-                GUI.Label(new Rect(card.x + 10, curY + 2, card.width - 20, 18), $"[LMB] {classDef.BasicAttackName}", _smallStyle);
-                GUI.Label(new Rect(card.x + 12, curY + 19, card.width - 24, 42), classDef.BasicAttackSummary, _bodyStyle);
-
-                curY += 66f;
-
-                // Signature Ability Box
-                float abilH = Mathf.Max(82f, (card.y + cardH - 6f) - curY);
-                DrawRect(new Rect(card.x + 8, curY, card.width - 16, abilH), new Color(0.07f, 0.08f, 0.13f, 0.92f));
-                DrawRect(new Rect(card.x + 14, curY + 4, card.width - 28, 17), new Color(classDef.AccentColor.r * 0.36f, classDef.AccentColor.g * 0.36f, classDef.AccentColor.b * 0.36f, 0.92f));
-                GUI.Label(new Rect(card.x + 14, curY + 4, card.width - 28, 17), $"[E] {tuning.abilityName.ToUpper()} • {classDef.AbilityRoleTag}", _smallStyle);
-                GUI.Label(new Rect(card.x + 12, curY + 23, card.width - 24, abilH - 25), tuning.abilityDescription, _bodyStyle);
             }
 
-            // Bottom Action Buttons
-            if (GUI.Button(new Rect(RefWidth * 0.5f - 230, 550, 220, 46), "START BRAWL", _accentButtonStyle))
-            {
-                MatchManager.Instance.StartNewMatch();
-            }
-            if (GUI.Button(new Rect(RefWidth * 0.5f + 10, 550, 220, 46), "CONFIG SLIDERS (F1)", _buttonStyle))
+            // 4. Bottom Action Bar (y: 636..704)
+            DrawRect(new Rect(20, 636, RefWidth - 40, 68), new Color(0.09f, 0.11f, 0.17f, 0.94f));
+            GUI.Label(new Rect(36, 644, 710, 52), "WASD Move  •  Mouse Aim  •  LMB/Space Attack  •  RMB/E Ability  •  Shift Dash  •  A/D Switch Champ", _smallStyle);
+
+            if (GUI.Button(new Rect(760, 646, 210, 48), "CONFIG SLIDERS (F1)", _buttonStyle))
             {
                 _sliderDrawer?.Toggle();
             }
-
-            DrawRect(new Rect(48, 606, RefWidth - 96, 98), new Color(0.09f, 0.10f, 0.15f, 0.92f));
-            string controls =
-                "PC (P1):  WASD = Move  |  Mouse Cursor = Aim  |  LMB / Space = Class Basic Attack  |  RMB / E = Class Ability  |  Shift = Dash  |  F1 = Sliders\n" +
-                "SWITCH / GAMEPAD:  Stick = Move/Aim  |  South (B/A) = Basic Attack  |  North / West / ZR = Class Ability  |  East / ZL = Dash  |  + = Sliders\n" +
-                "COMBAT: Melee heroes (Templar, Shadowblade) 1-SHOT KO up close! Ranged heroes (Ranger Bow, Pyromancer Fireball, Necromancer Soul Bolt) chip down 3-HP rivals from afar!";
-            GUI.Label(new Rect(64, 614, RefWidth - 128, 84), controls, _smallStyle);
+            if (GUI.Button(new Rect(986, 644, 256, 52), "START BRAWL (ENTER)", _accentButtonStyle))
+            {
+                MatchManager.Instance.StartNewMatch();
+            }
         }
 
         private void DrawInMatchHud()

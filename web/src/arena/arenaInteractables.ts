@@ -67,19 +67,28 @@ export function getBlessingDisplayName(type: RelicBlessingType): string {
   }
 }
 
+export interface CrateStyle {
+  woodColor?: RgbaColor;
+  bandColor?: RgbaColor;
+  burstColor?: RgbaColor;
+}
+
 export class DestructibleCrate {
   readonly mesh: THREE.Mesh;
   readonly position: THREE.Vector3;
+  private readonly burstColor: RgbaColor;
   private shattered = false;
   private onShatterCallback: (crate: DestructibleCrate) => void;
 
   private constructor(
     mesh: THREE.Mesh,
     pos: THREE.Vector3,
+    burstColor: RgbaColor,
     onShatter: (crate: DestructibleCrate) => void
   ) {
     this.mesh = mesh;
     this.position = pos.clone();
+    this.burstColor = burstColor;
     this.onShatterCallback = onShatter;
   }
 
@@ -87,10 +96,15 @@ export class DestructibleCrate {
     parent: THREE.Object3D,
     pos: THREE.Vector3,
     name: string,
-    onShatter: (crate: DestructibleCrate) => void
+    onShatter: (crate: DestructibleCrate) => void,
+    style: CrateStyle = {}
   ): DestructibleCrate {
-    const woodMat = VisualFactory.createLitMaterial(rgb(0.56, 0.36, 0.18), 0.05, 0.25);
-    const bandMat = VisualFactory.createLitMaterial(rgb(0.28, 0.29, 0.33), 0.72, 0.55);
+    const woodCol = style.woodColor ?? rgb(0.56, 0.36, 0.18);
+    const bandCol = style.bandColor ?? rgb(0.28, 0.29, 0.33);
+    const burstCol = style.burstColor ?? rgb(0.58, 0.38, 0.2);
+
+    const woodMat = VisualFactory.createLitMaterial(woodCol, 0.05, 0.25);
+    const bandMat = VisualFactory.createLitMaterial(bandCol, 0.72, 0.55);
 
     const crate = VisualFactory.createPrimitiveVisual(
       'cube',
@@ -120,7 +134,7 @@ export class DestructibleCrate {
       false
     );
 
-    return new DestructibleCrate(crate, new THREE.Vector3(pos.x, 0.65, pos.z), onShatter);
+    return new DestructibleCrate(crate, new THREE.Vector3(pos.x, 0.65, pos.z), burstCol, onShatter);
   }
 
   get isShattered(): boolean {
@@ -130,7 +144,7 @@ export class DestructibleCrate {
   shatter(): void {
     if (this.shattered) return;
     this.shattered = true;
-    VisualFactory.spawnBurst(this.position, rgb(0.58, 0.38, 0.2), 12, 8, 0.35, 0.22);
+    VisualFactory.spawnBurst(this.position, this.burstColor, 12, 8, 0.35, 0.22);
     SoundFX.play(SfxType.CrateBreak, 0.9);
     this.mesh.parent?.remove(this.mesh);
     this.onShatterCallback(this);
@@ -142,12 +156,22 @@ export class RunicPortal {
   readonly portalColor: RgbaColor;
   readonly position: THREE.Vector3;
   private spinRing: THREE.Mesh;
+  private innerGlyph: THREE.Mesh;
+  private floatingOrb: THREE.Mesh;
   private cooldowns = new WeakMap<object, number>();
 
-  private constructor(pos: THREE.Vector3, color: RgbaColor, spinRing: THREE.Mesh) {
+  private constructor(
+    pos: THREE.Vector3,
+    color: RgbaColor,
+    spinRing: THREE.Mesh,
+    innerGlyph: THREE.Mesh,
+    floatingOrb: THREE.Mesh
+  ) {
     this.position = pos;
     this.portalColor = color;
     this.spinRing = spinRing;
+    this.innerGlyph = innerGlyph;
+    this.floatingOrb = floatingOrb;
   }
 
   static createPair(
@@ -181,6 +205,8 @@ export class RunicPortal {
       0.8,
       rgb(color.r * 1.4, color.g * 1.4, color.b * 1.4)
     );
+    const stoneMat = VisualFactory.createLitMaterial(rgb(0.24, 0.2, 0.36), 0.2, 0.45);
+    const goldMat = VisualFactory.createLitMaterial(rgb(0.95, 0.78, 0.28), 0.65, 0.78);
     const coreMat = VisualFactory.createTransparentMaterial(rgb(color.r, color.g, color.b, 0.45));
 
     const ring = VisualFactory.createPrimitiveVisual(
@@ -188,7 +214,7 @@ export class RunicPortal {
       group,
       'PortalRim',
       [0, 0, 0],
-      [2.0, 0.08, 2.0],
+      [2.15, 0.08, 2.15],
       rimMat,
       false
     );
@@ -197,12 +223,59 @@ export class RunicPortal {
       group,
       'PortalCore',
       [0, 0.03, 0],
-      [1.55, 0.09, 1.55],
+      [1.65, 0.09, 1.65],
       coreMat,
       false
     );
+    const innerGlyph = VisualFactory.createPrimitiveVisual(
+      'cube',
+      group,
+      'PortalInnerGlyph',
+      [0, 0.045, 0],
+      [1.05, 0.03, 1.05],
+      rimMat,
+      false
+    );
 
-    return new RunicPortal(new THREE.Vector3(pos.x, 0.08, pos.z), color, ring);
+    // Flanking celestial arch pylons (cosmetic rim ornaments)
+    for (const side of [-1, 1]) {
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        `ArchPylon_${side > 0 ? 'R' : 'L'}`,
+        [side * 1.08, 0.36, 0],
+        [0.24, 0.72, 0.24],
+        stoneMat,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        `ArchCap_${side > 0 ? 'R' : 'L'}`,
+        [side * 1.08, 0.76, 0],
+        [0.3, 0.1, 0.3],
+        goldMat,
+        false
+      );
+    }
+
+    const floatingOrb = VisualFactory.createPrimitiveVisual(
+      'sphere',
+      group,
+      'PortalBeaconOrb',
+      [0, 0.68, 0],
+      [0.24, 0.24, 0.24],
+      rimMat,
+      false
+    );
+
+    return new RunicPortal(
+      new THREE.Vector3(pos.x, 0.08, pos.z),
+      color,
+      ring,
+      innerGlyph,
+      floatingOrb
+    );
   }
 
   update(
@@ -213,6 +286,8 @@ export class RunicPortal {
     projectiles: readonly ArenaProjectileRef[]
   ): void {
     this.spinRing.rotation.y += ((120 * Math.PI) / 180) * dt;
+    this.innerGlyph.rotation.y -= ((95 * Math.PI) / 180) * dt;
+    this.floatingOrb.position.y = 0.66 + Math.sin(nowSec * 3.8 + this.position.x) * 0.12;
     if (!this.linkedPortal || !gameplayActive) return;
 
     for (const f of fighters) {
@@ -257,15 +332,38 @@ export class RunicPortal {
   }
 }
 
+export interface MoatStyle {
+  waterColor?: RgbaColor;
+  waterEmissive?: RgbaColor;
+  rimColor?: RgbaColor;
+  foamColor?: RgbaColor;
+}
+
 export class MoatWaterHazard {
   private center: THREE.Vector3;
   private halfExtentsX: number;
   private halfExtentsZ: number;
+  private waterMesh: THREE.Mesh;
+  private waterMat: THREE.MeshStandardMaterial;
+  private foamStrips: THREE.Mesh[];
+  private baseEmissive: RgbaColor;
 
-  private constructor(center: THREE.Vector3, width: number, depth: number) {
+  private constructor(
+    center: THREE.Vector3,
+    width: number,
+    depth: number,
+    waterMesh: THREE.Mesh,
+    waterMat: THREE.MeshStandardMaterial,
+    foamStrips: THREE.Mesh[],
+    baseEmissive: RgbaColor
+  ) {
     this.center = center;
     this.halfExtentsX = width * 0.5 - 0.25;
     this.halfExtentsZ = depth * 0.5 - 0.25;
+    this.waterMesh = waterMesh;
+    this.waterMat = waterMat;
+    this.foamStrips = foamStrips;
+    this.baseEmissive = baseEmissive;
   }
 
   static create(
@@ -273,44 +371,114 @@ export class MoatWaterHazard {
     center: THREE.Vector3,
     width: number,
     depth: number,
-    name: string
+    name: string,
+    style: MoatStyle = {}
   ): MoatWaterHazard {
     const group = new THREE.Group();
     group.name = name;
     group.position.set(center.x, 0.02, center.z);
     parent.add(group);
 
-    const waterMat = VisualFactory.createLitMaterial(
-      rgb(0.08, 0.36, 0.56),
-      0.2,
-      0.85,
-      rgb(0.05, 0.22, 0.38)
-    );
-    const rimMat = VisualFactory.createLitMaterial(rgb(0.28, 0.3, 0.34), 0.1, 0.3);
+    const waterCol = style.waterColor ?? rgb(0.08, 0.44, 0.66);
+    const waterEm = style.waterEmissive ?? rgb(0.06, 0.26, 0.44);
+    const rimCol = style.rimColor ?? rgb(0.32, 0.36, 0.42);
+    const foamCol = style.foamColor ?? rgb(0.68, 0.92, 1.0);
 
+    const waterMat = VisualFactory.createUniqueLitMaterial(waterCol, 0.22, 0.9, waterEm);
+    const rimMat = VisualFactory.createLitMaterial(rimCol, 0.14, 0.35);
+    const brassMat = VisualFactory.createLitMaterial(rgb(0.76, 0.54, 0.24), 0.6, 0.7);
+    const foamMat = VisualFactory.createLitMaterial(foamCol, 0.05, 0.7, rgb(0.28, 0.52, 0.65));
+
+    // Outer stepped stone canal coping
     VisualFactory.createPrimitiveVisual(
       'cube',
       group,
-      'MoatRim',
-      [0, 0.01, 0],
-      [width + 0.35, 0.05, depth + 0.35],
+      'MoatOuterCoping',
+      [0, 0.005, 0],
+      [width + 0.55, 0.04, depth + 0.55],
       rimMat,
       false
     );
     VisualFactory.createPrimitiveVisual(
       'cube',
       group,
+      'MoatRim',
+      [0, 0.015, 0],
+      [width + 0.32, 0.055, depth + 0.32],
+      rimMat,
+      false
+    );
+    const waterMesh = VisualFactory.createPrimitiveVisual(
+      'cube',
+      group,
       'MoatWater',
-      [0, 0.03, 0],
+      [0, 0.032, 0],
       [width, 0.06, depth],
       waterMat,
       false
     );
 
-    return new MoatWaterHazard(new THREE.Vector3(center.x, 0.02, center.z), width, depth);
+    // 4 Corner nautical copper mooring bollards
+    const corners: Array<[number, number]> = [
+      [-width * 0.5 - 0.12, -depth * 0.5 - 0.12],
+      [width * 0.5 + 0.12, -depth * 0.5 - 0.12],
+      [-width * 0.5 - 0.12, depth * 0.5 + 0.12],
+      [width * 0.5 + 0.12, depth * 0.5 + 0.12],
+    ];
+    for (let i = 0; i < corners.length; i++) {
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        `MoatBollard_${i}`,
+        [corners[i][0], 0.16, corners[i][1]],
+        [0.24, 0.16, 0.24],
+        brassMat,
+        false
+      );
+    }
+
+    // Floating sea-foam / ripple strips
+    const foamStrips: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const fz = ((i - 1) / 3) * (depth * 0.7);
+      const strip = VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        `MoatFoam_${i}`,
+        [0, 0.065, fz],
+        [width * 0.62, 0.015, 0.16],
+        foamMat,
+        false
+      );
+      foamStrips.push(strip);
+    }
+
+    return new MoatWaterHazard(
+      new THREE.Vector3(center.x, 0.02, center.z),
+      width,
+      depth,
+      waterMesh,
+      waterMat,
+      foamStrips,
+      waterEm
+    );
   }
 
-  update(gameplayActive: boolean, fighters: readonly ArenaFighterRef[]): void {
+  update(elapsedScaled: number, gameplayActive: boolean, fighters: readonly ArenaFighterRef[]): void {
+    // Gentle tidal shimmer
+    const wave = Math.sin(elapsedScaled * 2.6 + this.center.x);
+    this.waterMesh.position.y = 0.032 + wave * 0.006;
+    const pulse = 0.85 + 0.25 * Math.sin(elapsedScaled * 3.1 + this.center.z);
+    this.waterMat.emissive.setRGB(
+      this.baseEmissive.r * pulse,
+      this.baseEmissive.g * pulse,
+      this.baseEmissive.b * pulse
+    );
+    for (let i = 0; i < this.foamStrips.length; i++) {
+      const s = this.foamStrips[i];
+      s.position.x = Math.sin(elapsedScaled * 1.6 + i * 1.9 + this.center.x) * (this.halfExtentsX * 0.24);
+    }
+
     if (!gameplayActive) return;
 
     for (const f of fighters) {
@@ -332,9 +500,22 @@ export class MoatWaterHazard {
   }
 }
 
+export interface FountainStyle {
+  rimColor?: RgbaColor;
+  stoneColor?: RgbaColor;
+  waterColor?: RgbaColor;
+  waterEmissive?: RgbaColor;
+  crystalColor?: RgbaColor;
+  crystalEmissive?: RgbaColor;
+  cooldownColor?: RgbaColor;
+  chargeColor?: RgbaColor;
+  calloutText?: string;
+  wardColor?: RgbaColor;
+}
+
 /**
- * Interactive Central Solar Well on Sunstone Courtyard:
- * Standing inside charges the fountain over 1.6s, erupting in a Solar Pulse that grants Aegis Ward
+ * Interactive Central Sanctum Well / Fountain:
+ * Standing inside charges the well over 1.6s, erupting in a Pulse that grants Aegis Ward
  * and blasts nearby rivals outward before entering a 9s recharge.
  */
 export class SunstoneFountain {
@@ -344,6 +525,11 @@ export class SunstoneFountain {
   private readonly chargeRing: THREE.Mesh;
   private readonly chargeMat: THREE.MeshBasicMaterial;
   private readonly waterRing: THREE.Mesh;
+  private readonly readyColor: RgbaColor;
+  private readonly readyEmissive: RgbaColor;
+  private readonly cooldownColor: RgbaColor;
+  private readonly calloutText: string;
+  private readonly wardColor: RgbaColor;
 
   private charge = 0;
   private cooldown = 0;
@@ -355,7 +541,8 @@ export class SunstoneFountain {
     crystalMat: THREE.MeshStandardMaterial,
     chargeRing: THREE.Mesh,
     chargeMat: THREE.MeshBasicMaterial,
-    waterRing: THREE.Mesh
+    waterRing: THREE.Mesh,
+    style: FountainStyle
   ) {
     this.center = center;
     this.crystal = crystal;
@@ -363,31 +550,38 @@ export class SunstoneFountain {
     this.chargeRing = chargeRing;
     this.chargeMat = chargeMat;
     this.waterRing = waterRing;
+    this.readyColor = style.crystalColor ?? rgb(1.0, 0.85, 0.25);
+    this.readyEmissive = style.crystalEmissive ?? rgb(1.0, 0.78, 0.2);
+    this.cooldownColor = style.cooldownColor ?? rgb(0.28, 0.65, 0.85);
+    this.calloutText = style.calloutText ?? 'SOLAR WARD!';
+    this.wardColor = style.wardColor ?? rgb(1, 0.88, 0.25);
   }
 
-  static create(parent: THREE.Object3D, center: THREE.Vector3): SunstoneFountain {
+  static create(
+    parent: THREE.Object3D,
+    center: THREE.Vector3,
+    style: FountainStyle = {}
+  ): SunstoneFountain {
     const group = new THREE.Group();
     group.name = 'SunstoneFountain';
     group.position.set(center.x, 0, center.z);
     parent.add(group);
 
-    const goldMat = VisualFactory.createLitMaterial(rgb(0.95, 0.76, 0.24), 0.65, 0.78);
-    const stoneMat = VisualFactory.createLitMaterial(rgb(0.86, 0.78, 0.62), 0.12, 0.4);
-    const waterMat = VisualFactory.createLitMaterial(
-      rgb(0.14, 0.78, 0.92),
-      0.15,
-      0.92,
-      rgb(0.12, 0.56, 0.78)
-    );
-    const crystalMat = VisualFactory.createUniqueLitMaterial(
-      rgb(1.0, 0.85, 0.25),
-      0.35,
-      0.9,
-      rgb(1.3, 0.98, 0.25)
-    );
-    const chargeMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.86, 0.22, 0.55));
+    const rimCol = style.rimColor ?? rgb(0.95, 0.76, 0.24);
+    const stoneCol = style.stoneColor ?? rgb(0.86, 0.78, 0.62);
+    const waterCol = style.waterColor ?? rgb(0.14, 0.78, 0.92);
+    const waterEm = style.waterEmissive ?? rgb(0.12, 0.56, 0.78);
+    const crystalCol = style.crystalColor ?? rgb(1.0, 0.85, 0.25);
+    const crystalEm = style.crystalEmissive ?? rgb(1.3, 0.98, 0.25);
+    const chargeCol = style.chargeColor ?? rgb(1.0, 0.86, 0.22, 0.55);
 
-    // Walkable recessed turquoise basin & royal gold rim
+    const goldMat = VisualFactory.createLitMaterial(rimCol, 0.65, 0.78);
+    const stoneMat = VisualFactory.createLitMaterial(stoneCol, 0.12, 0.4);
+    const waterMat = VisualFactory.createLitMaterial(waterCol, 0.15, 0.92, waterEm);
+    const crystalMat = VisualFactory.createUniqueLitMaterial(crystalCol, 0.35, 0.9, crystalEm);
+    const chargeMat = VisualFactory.createTransparentMaterial(chargeCol);
+
+    // Walkable recessed basin & rim
     VisualFactory.createPrimitiveVisual(
       'cylinder',
       group,
@@ -416,7 +610,6 @@ export class SunstoneFountain {
       false
     );
 
-    // 4 low golden corner spout inlays
     const spouts: Array<[number, number]> = [
       [-1.75, 0],
       [1.75, 0],
@@ -435,7 +628,6 @@ export class SunstoneFountain {
       );
     }
 
-    // Hovering solar prism ornament (high enough not to clutter ground combat)
     const crystal = VisualFactory.createPrimitiveVisual(
       'cube',
       group,
@@ -464,7 +656,8 @@ export class SunstoneFountain {
       crystalMat,
       chargeRing,
       chargeMat,
-      waterRing
+      waterRing,
+      style
     );
   }
 
@@ -475,8 +668,12 @@ export class SunstoneFountain {
     if (this.cooldown > 0) {
       this.cooldown = Math.max(0, this.cooldown - dt);
       this.crystal.position.y = 0.34 + Math.sin(elapsedScaled * 2.5) * 0.05;
-      this.crystalMat.color.setRGB(0.28, 0.65, 0.85);
-      this.crystalMat.emissive.setRGB(0.12, 0.35, 0.55);
+      this.crystalMat.color.setRGB(this.cooldownColor.r, this.cooldownColor.g, this.cooldownColor.b);
+      this.crystalMat.emissive.setRGB(
+        this.cooldownColor.r * 0.45,
+        this.cooldownColor.g * 0.45,
+        this.cooldownColor.b * 0.45
+      );
       this.crystalMat.emissiveIntensity = 0.45;
       this.chargeRing.visible = false;
       this.charge = 0;
@@ -484,8 +681,8 @@ export class SunstoneFountain {
     }
 
     this.crystal.position.y = 0.54 + Math.sin(elapsedScaled * 3.8) * 0.09;
-    this.crystalMat.color.setRGB(1.0, 0.85, 0.25);
-    this.crystalMat.emissive.setRGB(1.0, 0.78, 0.2);
+    this.crystalMat.color.setRGB(this.readyColor.r, this.readyColor.g, this.readyColor.b);
+    this.crystalMat.emissive.setRGB(this.readyEmissive.r, this.readyEmissive.g, this.readyEmissive.b);
     this.crystalMat.emissiveIntensity = 0.85 + Math.sin(elapsedScaled * 4.5) * 0.2;
 
     if (!gameplayActive) {
@@ -518,7 +715,6 @@ export class SunstoneFountain {
         this.erupt(occupant, fighters);
       }
     } else if (occupantCount > 1) {
-      // Contested — pause charge gently
       this.chargeRing.visible = this.charge > 0.02;
     } else {
       this.chargingFighter = null;
@@ -538,11 +734,17 @@ export class SunstoneFountain {
     this.chargeRing.visible = false;
 
     champion.grantAegisWard(2.5);
-    FloatingTextOverlay.spawn(champion.position, 'SOLAR WARD!', rgb(1, 0.88, 0.25), 1.15);
-    VisualFactory.spawnRingPulse(this.center, rgb(1, 0.86, 0.22, 0.9), 0.6, 5.5, 0.42);
+    FloatingTextOverlay.spawn(champion.position, this.calloutText, this.wardColor, 1.15);
+    VisualFactory.spawnRingPulse(
+      this.center,
+      rgb(this.wardColor.r, this.wardColor.g, this.wardColor.b, 0.9),
+      0.6,
+      5.5,
+      0.42
+    );
     VisualFactory.spawnBurst(
       new THREE.Vector3(this.center.x, 0.85, this.center.z),
-      rgb(1, 0.84, 0.24),
+      this.wardColor,
       18,
       10,
       0.42,
@@ -562,7 +764,7 @@ export class SunstoneFountain {
         f.applyKnockback(new THREE.Vector3(nx * 13.0, 0, nz * 13.0));
         VisualFactory.spawnBurst(
           new THREE.Vector3(f.position.x, 0.6, f.position.z),
-          rgb(1, 0.86, 0.3),
+          this.wardColor,
           8,
           6,
           0.25,
@@ -573,71 +775,137 @@ export class SunstoneFountain {
   }
 }
 
+export type LaunchPadShapeStyle = 'wind_rune' | 'arcane_glyph' | 'spore_cap';
+
+export interface LaunchPadStyle {
+  rimColor?: RgbaColor;
+  baseColor?: RgbaColor;
+  runeColor?: RgbaColor;
+  runeEmissive?: RgbaColor;
+  calloutText?: string;
+  launchSpeed?: number;
+  projectileBoost?: number;
+  shapeStyle?: LaunchPadShapeStyle;
+}
+
 /**
- * Quadrant Wind-Rune Boost Pad on Sunstone Courtyard:
+ * Quadrant Boost Pad / Bounce Shroom:
  * Launches fighters along their facing direction and supercharges passing projectiles!
  */
 export class SunstoneLaunchPad {
   private readonly position: THREE.Vector3;
   private readonly spinRune: THREE.Mesh;
   private readonly runeMat: THREE.MeshStandardMaterial;
+  private readonly shapeStyle: LaunchPadShapeStyle;
+  private readonly readyColor: RgbaColor;
+  private readonly calloutText: string;
+  private readonly launchSpeed: number;
+  private readonly projectileBoost: number;
   private cooldown = 0;
+  private bounceAnim = 0;
   private projectileCooldowns = new WeakMap<object, number>();
 
   private constructor(
     position: THREE.Vector3,
     spinRune: THREE.Mesh,
-    runeMat: THREE.MeshStandardMaterial
+    runeMat: THREE.MeshStandardMaterial,
+    style: LaunchPadStyle
   ) {
     this.position = position;
     this.spinRune = spinRune;
     this.runeMat = runeMat;
+    this.shapeStyle = style.shapeStyle ?? 'wind_rune';
+    this.readyColor = style.runeColor ?? rgb(0.26, 0.96, 0.88);
+    this.calloutText = style.calloutText ?? 'WIND BOOST!';
+    this.launchSpeed = style.launchSpeed ?? 16.5;
+    this.projectileBoost = style.projectileBoost ?? 1.38;
   }
 
-  static create(parent: THREE.Object3D, pos: THREE.Vector3, name: string): SunstoneLaunchPad {
+  static create(
+    parent: THREE.Object3D,
+    pos: THREE.Vector3,
+    name: string,
+    style: LaunchPadStyle = {}
+  ): SunstoneLaunchPad {
     const group = new THREE.Group();
     group.name = name;
     group.position.set(pos.x, 0.025, pos.z);
     parent.add(group);
 
-    const rimMat = VisualFactory.createLitMaterial(rgb(0.92, 0.74, 0.25), 0.6, 0.75);
-    const baseMat = VisualFactory.createLitMaterial(rgb(0.14, 0.56, 0.72), 0.25, 0.75);
-    const runeMat = VisualFactory.createUniqueLitMaterial(
-      rgb(0.26, 0.96, 0.88),
-      0.3,
-      0.85,
-      rgb(0.28, 1.15, 0.98)
-    );
+    const shapeStyle = style.shapeStyle ?? 'wind_rune';
+    const rimCol = style.rimColor ?? rgb(0.92, 0.74, 0.25);
+    const baseCol = style.baseColor ?? rgb(0.14, 0.56, 0.72);
+    const runeCol = style.runeColor ?? rgb(0.26, 0.96, 0.88);
+    const runeEm = style.runeEmissive ?? rgb(0.28, 1.15, 0.98);
 
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'PadRim',
-      [0, 0, 0],
-      [2.1, 0.025, 2.1],
-      rimMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'PadBase',
-      [0, 0.015, 0],
-      [1.75, 0.025, 1.75],
-      baseMat,
-      false
-    );
-    const spinRune = VisualFactory.createPrimitiveVisual(
-      'cube',
-      group,
-      'WindRuneCross',
-      [0, 0.032, 0],
-      [1.05, 0.02, 1.05],
-      runeMat,
-      false
-    );
+    const rimMat = VisualFactory.createLitMaterial(rimCol, 0.6, 0.75);
+    const baseMat = VisualFactory.createLitMaterial(baseCol, 0.25, 0.75);
+    const runeMat = VisualFactory.createUniqueLitMaterial(runeCol, 0.3, 0.85, runeEm);
 
-    return new SunstoneLaunchPad(new THREE.Vector3(pos.x, 0.05, pos.z), spinRune, runeMat);
+    let spinRune: THREE.Mesh;
+    if (shapeStyle === 'spore_cap') {
+      // Wildwood bioluminescent bounce-shroom
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        'MossRing',
+        [0, 0, 0],
+        [2.1, 0.03, 2.1],
+        rimMat,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        'ShroomStem',
+        [0, 0.08, 0],
+        [0.95, 0.14, 0.95],
+        baseMat,
+        false
+      );
+      spinRune = VisualFactory.createPrimitiveVisual(
+        'sphere',
+        group,
+        'SporeCap',
+        [0, 0.16, 0],
+        [1.85, 0.42, 1.85],
+        runeMat,
+        false
+      );
+    } else {
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        'PadRim',
+        [0, 0, 0],
+        [2.1, 0.025, 2.1],
+        rimMat,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        'PadBase',
+        [0, 0.015, 0],
+        [1.75, 0.025, 1.75],
+        baseMat,
+        false
+      );
+      spinRune = VisualFactory.createPrimitiveVisual(
+        'cube',
+        group,
+        'WindRuneCross',
+        [0, 0.032, 0],
+        shapeStyle === 'arcane_glyph' ? [1.22, 0.022, 1.22] : [1.05, 0.02, 1.05],
+        runeMat,
+        false
+      );
+      if (shapeStyle === 'arcane_glyph') {
+        setUnityEuler(spinRune, 0, 45, 0);
+      }
+    }
+
+    return new SunstoneLaunchPad(new THREE.Vector3(pos.x, 0.05, pos.z), spinRune, runeMat, style);
   }
 
   update(
@@ -648,28 +916,48 @@ export class SunstoneLaunchPad {
     projectiles: readonly ArenaProjectileRef[]
   ): void {
     const ready = this.cooldown <= 0;
-    this.spinRune.rotation.y += (((ready ? 135 : 30) * Math.PI) / 180) * dt;
+    if (this.shapeStyle === 'spore_cap') {
+      if (this.bounceAnim > 0) {
+        this.bounceAnim = Math.max(0, this.bounceAnim - dt * 3.5);
+        const s = 1 + Math.sin(this.bounceAnim * Math.PI) * 0.28;
+        this.spinRune.scale.set(1.85 * s, 0.42 * (1.25 - 0.25 * s), 1.85 * s);
+      } else {
+        const breathe = 1 + Math.sin(nowSec * 3.2 + this.position.x) * 0.04;
+        this.spinRune.scale.set(1.85 * breathe, 0.42, 1.85 * breathe);
+      }
+    } else {
+      this.spinRune.rotation.y += (((ready ? 135 : 30) * Math.PI) / 180) * dt;
+    }
 
     if (this.cooldown > 0) {
       this.cooldown = Math.max(0, this.cooldown - dt);
-      this.runeMat.color.setRGB(0.22, 0.42, 0.48);
+      this.runeMat.color.setRGB(
+        this.readyColor.r * 0.42,
+        this.readyColor.g * 0.42,
+        this.readyColor.b * 0.42
+      );
       this.runeMat.emissiveIntensity = 0.2;
     } else {
-      this.runeMat.color.setRGB(0.26, 0.96, 0.88);
+      this.runeMat.color.setRGB(this.readyColor.r, this.readyColor.g, this.readyColor.b);
       this.runeMat.emissiveIntensity = 0.85;
     }
 
     if (!gameplayActive) return;
 
-    // Supercharge airborne projectiles passing over the wind rune
     for (const p of projectiles) {
       const readyAt = this.projectileCooldowns.get(p) ?? 0;
       if (nowSec < readyAt) continue;
       const dist = Math.hypot(p.position.x - this.position.x, p.position.z - this.position.z);
       if (dist <= 1.35) {
         this.projectileCooldowns.set(p, nowSec + 0.6);
-        p.boostSpeed(1.38);
-        VisualFactory.spawnRingPulse(this.position, rgb(0.28, 0.98, 0.9, 0.85), 0.25, 1.5, 0.24);
+        p.boostSpeed(this.projectileBoost);
+        VisualFactory.spawnRingPulse(
+          this.position,
+          rgb(this.readyColor.r, this.readyColor.g, this.readyColor.b, 0.85),
+          0.25,
+          1.5,
+          0.24
+        );
         SoundFX.play(SfxType.ShrinePickup, 0.42, 0.14);
       }
     }
@@ -685,18 +973,25 @@ export class SunstoneLaunchPad {
         if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
         dir.normalize();
 
-        f.applyKnockback(dir.multiplyScalar(16.5));
+        f.applyKnockback(dir.multiplyScalar(this.launchSpeed));
         this.cooldown = 2.8;
+        this.bounceAnim = 1.0;
         VisualFactory.spawnBurst(
           new THREE.Vector3(this.position.x, 0.5, this.position.z),
-          rgb(0.26, 0.96, 0.88),
+          this.readyColor,
           12,
           8,
           0.3,
           0.18
         );
-        VisualFactory.spawnRingPulse(this.position, rgb(1, 0.86, 0.28, 0.9), 0.3, 2.0, 0.28);
-        FloatingTextOverlay.spawn(f.position, 'WIND BOOST!', rgb(0.32, 0.96, 0.9), 0.85);
+        VisualFactory.spawnRingPulse(
+          this.position,
+          rgb(this.readyColor.r, this.readyColor.g, this.readyColor.b, 0.9),
+          0.3,
+          2.0,
+          0.28
+        );
+        FloatingTextOverlay.spawn(f.position, this.calloutText, this.readyColor, 0.85);
         SoundFX.play(SfxType.Dash, 0.85, 0.12);
         break;
       }
@@ -711,8 +1006,19 @@ export interface BarrelCallbacks {
   smashCrates(cx: number, cz: number, radius: number, instigator: AllyComparable | null): void;
 }
 
+export type BarrelShapeStyle = 'barrel' | 'spore_pod';
+
+export interface BarrelStyle {
+  bodyColor?: RgbaColor;
+  hoopColor?: RgbaColor;
+  sparkColor?: RgbaColor;
+  warningColor?: RgbaColor;
+  sourceLabel?: string;
+  shapeStyle?: BarrelShapeStyle;
+}
+
 /**
- * Volatile Crimson-Gold Alchemist Barrel on Sunstone Courtyard:
+ * Volatile Alchemist Barrel / Naval Powder Keg / Thorn-Pod:
  * Striking or shooting it ignites the fuse and launches it sliding & ricocheting across the arena
  * before detonating for 1 damage + knockback, shattering nearby crates, and chain-igniting neighbors!
  */
@@ -728,6 +1034,8 @@ export class AlchemistBarrel {
   private readonly warningRing: THREE.Mesh;
   private readonly warningMat: THREE.MeshBasicMaterial;
   private readonly callbacks: BarrelCallbacks;
+  private readonly baseScale: [number, number, number];
+  private readonly sourceLabel: string;
 
   private alive = true;
   private ignited = false;
@@ -745,7 +1053,9 @@ export class AlchemistBarrel {
     fuseSpark: THREE.Mesh,
     warningRing: THREE.Mesh,
     warningMat: THREE.MeshBasicMaterial,
-    callbacks: BarrelCallbacks
+    callbacks: BarrelCallbacks,
+    baseScale: [number, number, number],
+    sourceLabel: string
   ) {
     this.homePos = homePos.clone();
     this.position = homePos.clone();
@@ -757,65 +1067,111 @@ export class AlchemistBarrel {
     this.warningRing = warningRing;
     this.warningMat = warningMat;
     this.callbacks = callbacks;
+    this.baseScale = baseScale;
+    this.sourceLabel = sourceLabel;
   }
 
   static create(
     parent: THREE.Object3D,
     pos: THREE.Vector3,
     name: string,
-    callbacks: BarrelCallbacks
+    callbacks: BarrelCallbacks,
+    style: BarrelStyle = {}
   ): AlchemistBarrel {
     const group = new THREE.Group();
     group.name = name;
     group.position.set(pos.x, 0, pos.z);
     parent.add(group);
 
-    const bodyMat = VisualFactory.createUniqueLitMaterial(rgb(0.76, 0.16, 0.14), 0.12, 0.35);
-    const hoopMat = VisualFactory.createLitMaterial(rgb(0.92, 0.72, 0.22), 0.72, 0.68);
+    const shapeStyle = style.shapeStyle ?? 'barrel';
+    const bodyCol = style.bodyColor ?? rgb(0.76, 0.16, 0.14);
+    const hoopCol = style.hoopColor ?? rgb(0.92, 0.72, 0.22);
+    const sparkCol = style.sparkColor ?? rgb(1.0, 0.56, 0.12);
+    const warningCol = style.warningColor ?? rgb(1.0, 0.42, 0.1, 0.45);
+    const sourceLabel = style.sourceLabel ?? 'Alchemist Barrel';
+
+    const bodyMat = VisualFactory.createUniqueLitMaterial(bodyCol, 0.12, 0.35);
+    const hoopMat = VisualFactory.createLitMaterial(hoopCol, 0.72, 0.68);
     const sealMat = VisualFactory.createLitMaterial(
-      rgb(1.0, 0.56, 0.12),
+      sparkCol,
       0.2,
       0.8,
-      rgb(1.4, 0.68, 0.12)
+      rgb(sparkCol.r * 1.35, sparkCol.g * 1.35, sparkCol.b * 1.35)
     );
-    const warningMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.42, 0.1, 0.45));
+    const warningMat = VisualFactory.createTransparentMaterial(warningCol);
 
-    const bodyMesh = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'BarrelBody',
-      [0, 0.68, 0],
-      [1.08, 0.68, 1.08],
-      bodyMat,
-      true
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      bodyMesh,
-      'BrassHoopTop',
-      [0, 0.55, 0],
-      [1.06, 0.12, 1.06],
-      hoopMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      bodyMesh,
-      'BrassHoopBot',
-      [0, -0.55, 0],
-      [1.06, 0.12, 1.06],
-      hoopMat,
-      false
-    );
-    const fuseSpark = VisualFactory.createPrimitiveVisual(
-      'sphere',
-      bodyMesh,
-      'FuseSpark',
-      [0, 1.15, 0],
-      [0.26, 0.26, 0.26],
-      sealMat,
-      false
-    );
+    let bodyMesh: THREE.Mesh;
+    let baseScale: [number, number, number];
+    let fuseSpark: THREE.Mesh;
+
+    if (shapeStyle === 'spore_pod') {
+      baseScale = [1.18, 1.18, 1.18];
+      bodyMesh = VisualFactory.createPrimitiveVisual(
+        'sphere',
+        group,
+        'SporePodBody',
+        [0, 0.62, 0],
+        baseScale,
+        bodyMat,
+        true
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        bodyMesh,
+        'PodVineCollar',
+        [0, -0.35, 0],
+        [1.04, 0.12, 1.04],
+        hoopMat,
+        false
+      );
+      fuseSpark = VisualFactory.createPrimitiveVisual(
+        'sphere',
+        bodyMesh,
+        'FuseSpark',
+        [0, 0.55, 0],
+        [0.28, 0.28, 0.28],
+        sealMat,
+        false
+      );
+    } else {
+      baseScale = [1.08, 0.68, 1.08];
+      bodyMesh = VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        group,
+        'BarrelBody',
+        [0, 0.68, 0],
+        baseScale,
+        bodyMat,
+        true
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        bodyMesh,
+        'BrassHoopTop',
+        [0, 0.55, 0],
+        [1.06, 0.12, 1.06],
+        hoopMat,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        bodyMesh,
+        'BrassHoopBot',
+        [0, -0.55, 0],
+        [1.06, 0.12, 1.06],
+        hoopMat,
+        false
+      );
+      fuseSpark = VisualFactory.createPrimitiveVisual(
+        'sphere',
+        bodyMesh,
+        'FuseSpark',
+        [0, 1.15, 0],
+        [0.26, 0.26, 0.26],
+        sealMat,
+        false
+      );
+    }
 
     const warningRing = VisualFactory.createPrimitiveVisual(
       'cylinder',
@@ -837,7 +1193,9 @@ export class AlchemistBarrel {
       fuseSpark,
       warningRing,
       warningMat,
-      callbacks
+      callbacks,
+      baseScale,
+      sourceLabel
     );
   }
 
@@ -950,7 +1308,11 @@ export class AlchemistBarrel {
     // Visual swell & flash before detonation
     const pulse = 0.5 + 0.5 * Math.sin(elapsedScaled * 34);
     const swell = 1.0 + (1 - Math.max(0, this.fuseTimer) / 0.55) * 0.22;
-    this.bodyMesh.scale.set(1.08 * swell, 0.68 * swell, 1.08 * swell);
+    this.bodyMesh.scale.set(
+      this.baseScale[0] * swell,
+      this.baseScale[1] * swell,
+      this.baseScale[2] * swell
+    );
     this.bodyMat.emissive.setRGB(1.0, 0.36, 0.05);
     this.bodyMat.emissiveIntensity = 0.35 + pulse * 0.9;
     this.warningMat.opacity = 0.28 + pulse * 0.34;
@@ -1012,7 +1374,7 @@ export class AlchemistBarrel {
       if (dist <= r) {
         const pushDir =
           dist > 0.01 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
-        f.receiveHit(this.instigator, pushDir, 1, 'Alchemist Barrel');
+        f.receiveHit(this.instigator, pushDir, 1, this.sourceLabel);
       }
     }
   }
@@ -1023,7 +1385,7 @@ export class AlchemistBarrel {
     this.slideVel.set(0, 0, 0);
     this.position.copy(this.homePos);
     this.group.position.copy(this.homePos);
-    this.bodyMesh.scale.set(1.08, 0.68, 1.08);
+    this.bodyMesh.scale.set(this.baseScale[0], this.baseScale[1], this.baseScale[2]);
     this.bodyMat.emissive.setRGB(0, 0, 0);
     this.bodyMat.emissiveIntensity = 0;
     this.warningRing.visible = false;
@@ -1033,9 +1395,17 @@ export class AlchemistBarrel {
   }
 }
 
+export type FoliageShapeStyle = 'flower_bush' | 'sea_reeds' | 'crystal_fern' | 'autumn_bramble';
+
+export interface FoliageStyle {
+  leafDarkColor?: RgbaColor;
+  leafBrightColor?: RgbaColor;
+  shapeStyle?: FoliageShapeStyle;
+}
+
 /**
- * Reactive Courtyard Flower Bed & Fern Cluster:
- * Springs away when fighters or projectiles brush through it and scatters colorful petals!
+ * Reactive Courtyard Flower Bed / Coastal Reeds / Crystal Fern / Autumn Bramble:
+ * Springs away when fighters or projectiles brush through it and scatters colorful petals/sparks!
  */
 export class InteractiveFoliage {
   private readonly position: THREE.Vector3;
@@ -1057,7 +1427,8 @@ export class InteractiveFoliage {
     parent: THREE.Object3D,
     pos: THREE.Vector3,
     petalColor: RgbaColor,
-    name: string
+    name: string,
+    style: FoliageStyle = {}
   ): InteractiveFoliage {
     const group = new THREE.Group();
     group.name = name;
@@ -1067,45 +1438,128 @@ export class InteractiveFoliage {
     const swayGroup = new THREE.Group();
     group.add(swayGroup);
 
-    const leafDark = VisualFactory.createLitMaterial(rgb(0.14, 0.48, 0.2), 0.05, 0.3);
-    const leafBright = VisualFactory.createLitMaterial(rgb(0.24, 0.64, 0.28), 0.05, 0.35);
-    const blossomMat = VisualFactory.createLitMaterial(petalColor, 0.05, 0.45);
+    const shapeStyle = style.shapeStyle ?? 'flower_bush';
+    const leafDarkCol = style.leafDarkColor ?? rgb(0.14, 0.48, 0.2);
+    const leafBrightCol = style.leafBrightColor ?? rgb(0.24, 0.64, 0.28);
 
-    VisualFactory.createPrimitiveVisual(
-      'sphere',
-      swayGroup,
-      'BushBase',
-      [0, 0.28, 0],
-      [1.15, 0.56, 1.15],
-      leafDark,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'sphere',
-      swayGroup,
-      'BushCrown',
-      [0.14, 0.38, -0.1],
-      [0.78, 0.46, 0.78],
-      leafBright,
-      false
+    const leafDark = VisualFactory.createLitMaterial(leafDarkCol, 0.05, 0.3);
+    const leafBright = VisualFactory.createLitMaterial(leafBrightCol, 0.05, 0.35);
+    const blossomMat = VisualFactory.createLitMaterial(
+      petalColor,
+      0.15,
+      0.55,
+      shapeStyle === 'crystal_fern'
+        ? rgb(petalColor.r * 0.9, petalColor.g * 0.9, petalColor.b * 0.9)
+        : undefined
     );
 
-    const flowers: Array<[number, number, number]> = [
-      [-0.26, 0.52, 0.16],
-      [0.24, 0.56, -0.18],
-      [0.04, 0.58, 0.26],
-      [-0.12, 0.5, -0.24],
-    ];
-    for (let i = 0; i < flowers.length; i++) {
+    if (shapeStyle === 'sea_reeds') {
+      // Tall swaying coastal reeds & cattails
       VisualFactory.createPrimitiveVisual(
         'sphere',
         swayGroup,
-        `Flower_${i}`,
-        flowers[i],
-        [0.22, 0.18, 0.22],
-        blossomMat,
+        'ReedMound',
+        [0, 0.16, 0],
+        [1.05, 0.32, 1.05],
+        leafDark,
         false
       );
+      const stalks: Array<[number, number, number, number]> = [
+        [-0.22, 0.52, 0.12, 0.1],
+        [0.18, 0.6, -0.14, -0.08],
+        [-0.04, 0.56, -0.2, 0.06],
+        [0.12, 0.48, 0.22, -0.1],
+      ];
+      for (let i = 0; i < stalks.length; i++) {
+        const [sx, sy, sz, tilt] = stalks[i];
+        const stalk = VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          swayGroup,
+          `ReedStalk_${i}`,
+          [sx, sy * 0.55, sz],
+          [0.1, sy, 0.1],
+          leafBright,
+          false
+        );
+        setUnityEuler(stalk, tilt * 60, i * 40, tilt * 40);
+        VisualFactory.createPrimitiveVisual(
+          'capsule',
+          swayGroup,
+          `Cattail_${i}`,
+          [sx, sy + 0.06, sz],
+          [0.14, 0.14, 0.14],
+          blossomMat,
+          false
+        );
+      }
+    } else if (shapeStyle === 'crystal_fern') {
+      // Faceted arcane crystal fern fronds
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        swayGroup,
+        'CrystalBase',
+        [0, 0.12, 0],
+        [0.95, 0.12, 0.95],
+        leafDark,
+        false
+      );
+      const shards: Array<[number, number, number, number, number]> = [
+        [0, 0.46, 0, 0, 0],
+        [-0.26, 0.36, 0.16, 20, -18],
+        [0.24, 0.38, -0.18, -18, 22],
+        [0.12, 0.34, 0.24, 24, 15],
+      ];
+      for (let i = 0; i < shards.length; i++) {
+        const [cx, cy, cz, rx, rz] = shards[i];
+        const shard = VisualFactory.createPrimitiveVisual(
+          'cone',
+          swayGroup,
+          `CrystalFrond_${i}`,
+          [cx, cy, cz],
+          [0.32, 0.72, 0.32],
+          i === 0 ? blossomMat : leafBright,
+          false
+        );
+        setUnityEuler(shard, rx, i * 45, rz);
+      }
+    } else {
+      // Flower bush (Map 1) or Autumn Bramble & Glow-Caps (Map 4)
+      VisualFactory.createPrimitiveVisual(
+        'sphere',
+        swayGroup,
+        'BushBase',
+        [0, 0.28, 0],
+        [1.15, 0.56, 1.15],
+        leafDark,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'sphere',
+        swayGroup,
+        'BushCrown',
+        [0.14, 0.38, -0.1],
+        [0.78, 0.46, 0.78],
+        leafBright,
+        false
+      );
+
+      const flowers: Array<[number, number, number]> = [
+        [-0.26, 0.52, 0.16],
+        [0.24, 0.56, -0.18],
+        [0.04, 0.58, 0.26],
+        [-0.12, 0.5, -0.24],
+      ];
+      for (let i = 0; i < flowers.length; i++) {
+        VisualFactory.createPrimitiveVisual(
+          'sphere',
+          swayGroup,
+          `Flower_${i}`,
+          flowers[i],
+          shapeStyle === 'autumn_bramble' ? [0.26, 0.2, 0.26] : [0.22, 0.18, 0.22],
+          blossomMat,
+          false
+        );
+      }
     }
 
     return new InteractiveFoliage(pos.clone(), swayGroup, petalColor);
@@ -1179,6 +1633,278 @@ export class InteractiveFoliage {
 
     this.swayGroup.rotation.x = this.tiltX;
     this.swayGroup.rotation.z = this.tiltZ;
+  }
+}
+
+export interface GeyserStyle {
+  rimColor?: RgbaColor;
+  grateColor?: RgbaColor;
+  waterColor?: RgbaColor;
+  burstColor?: RgbaColor;
+  cycleDuration?: number;
+  phaseOffset?: number;
+  knockbackForce?: number;
+  radius?: number;
+}
+
+/**
+ * Interactive Tidal Geyser Vent (Sunken Moat Keep):
+ * Bubbles softly, rumbles with an expanding froth warning ring for 0.9s (either on cycle or when stepped on),
+ * then erupts in a tall sea-spray column that blasts nearby fighters outward!
+ */
+export class GeyserVent {
+  private readonly position: THREE.Vector3;
+  private readonly grateMesh: THREE.Mesh;
+  private readonly waterCore: THREE.Mesh;
+  private readonly waterMat: THREE.MeshStandardMaterial;
+  private readonly warningRing: THREE.Mesh;
+  private readonly warningMat: THREE.MeshBasicMaterial;
+  private readonly plumeMesh: THREE.Mesh;
+  private readonly plumeMat: THREE.MeshBasicMaterial;
+
+  private readonly cycleDuration: number;
+  private readonly knockbackForce: number;
+  private readonly radius: number;
+  private readonly burstColor: RgbaColor;
+
+  private state: 'idle' | 'warning' | 'erupting' = 'idle';
+  private timer: number;
+  private plumeTimer = 0;
+
+  private constructor(
+    position: THREE.Vector3,
+    grateMesh: THREE.Mesh,
+    waterCore: THREE.Mesh,
+    waterMat: THREE.MeshStandardMaterial,
+    warningRing: THREE.Mesh,
+    warningMat: THREE.MeshBasicMaterial,
+    plumeMesh: THREE.Mesh,
+    plumeMat: THREE.MeshBasicMaterial,
+    style: GeyserStyle
+  ) {
+    this.position = position;
+    this.grateMesh = grateMesh;
+    this.waterCore = waterCore;
+    this.waterMat = waterMat;
+    this.warningRing = warningRing;
+    this.warningMat = warningMat;
+    this.plumeMesh = plumeMesh;
+    this.plumeMat = plumeMat;
+    this.cycleDuration = style.cycleDuration ?? 6.5;
+    this.knockbackForce = style.knockbackForce ?? 15.5;
+    this.radius = style.radius ?? 2.65;
+    this.burstColor = style.burstColor ?? rgb(0.55, 0.92, 1.0);
+    this.timer = (style.phaseOffset ?? 0) % this.cycleDuration;
+    if (this.timer < 0) this.timer += this.cycleDuration;
+  }
+
+  static create(
+    parent: THREE.Object3D,
+    pos: THREE.Vector3,
+    name: string,
+    style: GeyserStyle = {}
+  ): GeyserVent {
+    const group = new THREE.Group();
+    group.name = name;
+    group.position.set(pos.x, 0.02, pos.z);
+    parent.add(group);
+
+    const rimCol = style.rimColor ?? rgb(0.72, 0.52, 0.24);
+    const grateCol = style.grateColor ?? rgb(0.24, 0.28, 0.34);
+    const waterCol = style.waterColor ?? rgb(0.2, 0.82, 0.96);
+
+    const rimMat = VisualFactory.createLitMaterial(rimCol, 0.65, 0.72);
+    const grateMat = VisualFactory.createLitMaterial(grateCol, 0.35, 0.45);
+    const waterMat = VisualFactory.createUniqueLitMaterial(
+      waterCol,
+      0.2,
+      0.9,
+      rgb(waterCol.r * 0.8, waterCol.g * 0.8, waterCol.b * 0.8)
+    );
+    const warningMat = VisualFactory.createTransparentMaterial(rgb(0.45, 0.94, 1.0, 0.48));
+    const plumeMat = VisualFactory.createTransparentMaterial(rgb(0.72, 0.96, 1.0, 0.68));
+
+    VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      group,
+      'GeyserRim',
+      [0, 0, 0],
+      [2.15, 0.03, 2.15],
+      rimMat,
+      false
+    );
+    const grateMesh = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      group,
+      'GeyserGrate',
+      [0, 0.015, 0],
+      [1.72, 0.028, 1.72],
+      grateMat,
+      false
+    );
+    const waterCore = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      group,
+      'GeyserWaterCore',
+      [0, 0.026, 0],
+      [1.22, 0.03, 1.22],
+      waterMat,
+      false
+    );
+    const warningRing = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      group,
+      'GeyserWarningRing',
+      [0, 0.04, 0],
+      [0.6, 0.02, 0.6],
+      warningMat,
+      false
+    );
+    warningRing.visible = false;
+
+    const plumeMesh = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      group,
+      'GeyserPlume',
+      [0, 1.35, 0],
+      [1.25, 1.35, 1.25],
+      plumeMat,
+      false
+    );
+    plumeMesh.visible = false;
+
+    return new GeyserVent(
+      new THREE.Vector3(pos.x, 0.02, pos.z),
+      grateMesh,
+      waterCore,
+      waterMat,
+      warningRing,
+      warningMat,
+      plumeMesh,
+      plumeMat,
+      style
+    );
+  }
+
+  update(
+    dt: number,
+    elapsedScaled: number,
+    gameplayActive: boolean,
+    fighters: readonly ArenaFighterRef[]
+  ): void {
+    if (this.state === 'erupting') {
+      this.plumeTimer -= dt;
+      const frac = Math.max(0, this.plumeTimer / 0.45);
+      this.plumeMesh.visible = frac > 0;
+      this.plumeMesh.scale.set(1.25 * (1 + (1 - frac) * 0.4), 1.45 * frac, 1.25 * (1 + (1 - frac) * 0.4));
+      this.plumeMesh.position.y = 1.4 * frac;
+      this.plumeMat.opacity = 0.68 * frac;
+      if (this.plumeTimer <= 0) {
+        this.state = 'idle';
+        this.timer = 0;
+        this.plumeMesh.visible = false;
+      }
+      return;
+    }
+
+    if (!gameplayActive) {
+      this.warningRing.visible = false;
+      this.plumeMesh.visible = false;
+      const shimmer = 1 + Math.sin(elapsedScaled * 3 + this.position.x) * 0.05;
+      this.waterCore.scale.set(1.22 * shimmer, 0.03, 1.22 * shimmer);
+      return;
+    }
+
+    if (this.state === 'idle') {
+      this.timer += dt;
+      const shimmer = 1 + Math.sin(elapsedScaled * 4.5 + this.position.x) * 0.08;
+      this.waterCore.scale.set(1.22 * shimmer, 0.03, 1.22 * shimmer);
+      this.waterMat.emissiveIntensity = 0.55;
+
+      // Trigger early if a fighter steps directly onto the ready vent
+      let steppedOn = false;
+      if (this.timer >= 1.8) {
+        for (const f of fighters) {
+          if (!f.isAlive) continue;
+          const d = Math.hypot(f.position.x - this.position.x, f.position.z - this.position.z);
+          if (d <= 1.15) {
+            steppedOn = true;
+            break;
+          }
+        }
+      }
+
+      if (steppedOn || this.timer >= this.cycleDuration - 0.9) {
+        this.state = 'warning';
+        this.timer = 0.9;
+        this.warningRing.visible = true;
+      }
+      return;
+    }
+
+    // Warning state (0.9s telegraph)
+    this.timer -= dt;
+    const progress = 1 - Math.max(0, this.timer) / 0.9;
+    const ringScale = 0.9 + progress * (this.radius * 2 - 0.9);
+    this.warningRing.visible = true;
+    this.warningRing.scale.set(ringScale, 0.02, ringScale);
+    this.warningMat.opacity = 0.28 + progress * 0.45;
+    this.waterMat.emissiveIntensity = 0.8 + progress * 0.9;
+    this.grateMesh.position.y = 0.015 + Math.sin(elapsedScaled * 42) * 0.015;
+
+    if (this.timer <= 0) {
+      this.erupt(fighters);
+    }
+  }
+
+  private erupt(fighters: readonly ArenaFighterRef[]): void {
+    this.state = 'erupting';
+    this.plumeTimer = 0.45;
+    this.warningRing.visible = false;
+    this.grateMesh.position.y = 0.015;
+    this.plumeMesh.visible = true;
+
+    VisualFactory.spawnBurst(
+      new THREE.Vector3(this.position.x, 0.8, this.position.z),
+      this.burstColor,
+      18,
+      10.5,
+      0.42,
+      0.22
+    );
+    VisualFactory.spawnRingPulse(
+      this.position,
+      rgb(this.burstColor.r, this.burstColor.g, this.burstColor.b, 0.9),
+      0.4,
+      this.radius * 1.15,
+      0.34
+    );
+    SoundFX.play(SfxType.Dash, 0.9, -0.18);
+    CameraRig.addShake(0.32, 0.09);
+
+    for (const f of fighters) {
+      if (!f.isAlive) continue;
+      const dx = f.position.x - this.position.x;
+      const dz = f.position.z - this.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= this.radius) {
+        let nx = 0;
+        let nz = 1;
+        if (dist > 0.08) {
+          nx = dx / dist;
+          nz = dz / dist;
+        } else {
+          const dir = f.facingDirection;
+          const len = Math.hypot(dir.x, dir.z);
+          if (len > 0.01) {
+            nx = dir.x / len;
+            nz = dir.z / len;
+          }
+        }
+        f.applyKnockback(new THREE.Vector3(nx * this.knockbackForce, 0, nz * this.knockbackForce));
+        FloatingTextOverlay.spawn(f.position, 'GEYSER BLAST!', this.burstColor, 0.9);
+      }
+    }
   }
 }
 

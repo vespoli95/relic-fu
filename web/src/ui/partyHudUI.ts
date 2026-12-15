@@ -41,6 +41,7 @@ class PartyHudUIImpl {
   private dockAbilHintEl: HTMLElement | null = null;
   private dockAbilBarEl: HTMLElement | null = null;
   private dockAbilTileEl: HTMLElement | null = null;
+  private focusedSlotIndex = 0;
 
   attach(root: HTMLElement): void {
     this.root = root;
@@ -64,11 +65,14 @@ class PartyHudUIImpl {
     if (ConfigSliderDrawer.isOpen) return;
 
     if (MatchManager.state === MatchState.Lobby) {
+      const targetSlot = MatchManager.slots[this.focusedSlotIndex]?.isJoined
+        ? this.focusedSlotIndex
+        : 0;
       if (BrowserInput.wasKeyPressed('KeyA') || BrowserInput.wasKeyPressed('ArrowLeft')) {
-        MatchManager.cycleSlotClass(0, -1);
+        MatchManager.cycleSlotClass(targetSlot, -1);
       }
       if (BrowserInput.wasKeyPressed('KeyD') || BrowserInput.wasKeyPressed('ArrowRight')) {
-        MatchManager.cycleSlotClass(0, 1);
+        MatchManager.cycleSlotClass(targetSlot, 1);
       }
       if (BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
         MatchManager.startNewMatch();
@@ -271,53 +275,46 @@ class PartyHudUIImpl {
     if (!this.root) return;
     const cfg = ConfigManager.current;
 
+    // Ensure focusedSlotIndex points to a valid joined slot
+    if (!MatchManager.slots[this.focusedSlotIndex]?.isJoined) {
+      this.focusedSlotIndex = 0;
+    }
+    const focusedSlot = MatchManager.slots[this.focusedSlotIndex];
+    const focusedDef = ClassCatalog.get(focusedSlot.selectedClass);
+    const focusedTuning = focusedDef.tuning;
+    const focusedAccent = toCssRgba(focusedDef.accentColor);
+    const focusedAccentSoft = toCssRgba(focusedDef.accentColor, 0.16);
+
     const lobby = document.createElement('div');
     lobby.className = 'lobby-screen';
 
-    // Top-right Fullscreen & Audio buttons
-    const topRight = document.createElement('div');
-    topRight.className = 'lobby-top-actions';
-    const audioBtn = document.createElement('button');
-    audioBtn.className = 'rf-btn';
-    audioBtn.textContent = AudioEngine.isMuted ? 'AUDIO: MUTED' : 'AUDIO: ON';
-    audioBtn.onclick = () => {
-      AudioEngine.toggleMuted();
-      audioBtn.textContent = AudioEngine.isMuted ? 'AUDIO: MUTED' : 'AUDIO: ON';
-    };
-    topRight.appendChild(audioBtn);
+    const shell = document.createElement('div');
+    shell.className = 'lobby-shell';
 
-    const fsBtn = document.createElement('button');
-    fsBtn.className = 'rf-btn';
-    fsBtn.textContent = document.fullscreenElement ? 'WINDOWED (F11)' : 'FULLSCREEN (F11)';
-    fsBtn.onclick = () => this.toggleFullscreen();
-    topRight.appendChild(fsBtn);
-    lobby.appendChild(topRight);
+    // 1. Single-Row Medieval Top Bar
+    const topBar = document.createElement('div');
+    topBar.className = 'lobby-topbar';
 
-    // Title
-    const header = document.createElement('div');
-    header.className = 'lobby-header';
-    header.innerHTML = `
+    const brand = document.createElement('div');
+    brand.className = 'lobby-brand';
+    brand.innerHTML = `
       <h1 class="lobby-title">RELIC FU</h1>
-      <div class="lobby-subtitle">MYSTICAL MEDIEVAL ARENA BRAWLER &nbsp;•&nbsp; 1-SHOT MELEE STRIKES &amp; UNIQUE RANGED CLASSES</div>
+      <span class="lobby-subtitle">MEDIEVAL ARENA BRAWLER</span>
     `;
-    lobby.appendChild(header);
 
-    // Rule Bar
     const ruleBar = document.createElement('div');
     ruleBar.className = 'lobby-rule-bar';
 
     const modeBtn = document.createElement('button');
-    modeBtn.className = 'rf-btn';
-    modeBtn.textContent = cfg.match.teamMode
-      ? 'MODE: TEAMS (SUN vs MOON)'
-      : 'MODE: FREE-FOR-ALL';
+    modeBtn.className = 'rf-btn lobby-rule-pill';
+    modeBtn.textContent = cfg.match.teamMode ? 'MODE: TEAMS (SUN vs MOON)' : 'MODE: FREE-FOR-ALL';
     modeBtn.onclick = () => {
       cfg.match.teamMode = !cfg.match.teamMode;
       ConfigManager.notifyLiveEdit();
     };
 
     const arenaBtn = document.createElement('button');
-    arenaBtn.className = 'rf-btn';
+    arenaBtn.className = 'rf-btn lobby-rule-pill';
     arenaBtn.textContent =
       cfg.arena.arenaPreset === 0
         ? 'ARENA: ROTATE ALL 4'
@@ -329,184 +326,330 @@ class PartyHudUIImpl {
     };
 
     const shrineBtn = document.createElement('button');
-    shrineBtn.className = 'rf-btn';
-    shrineBtn.textContent = cfg.match.enableRelicShrines
-      ? 'RELIC SHRINES: ON'
-      : 'RELIC SHRINES: OFF';
+    shrineBtn.className = 'rf-btn lobby-rule-pill';
+    shrineBtn.textContent = cfg.match.enableRelicShrines ? 'SHRINES: ON' : 'SHRINES: OFF';
     shrineBtn.onclick = () => {
       cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
       ConfigManager.notifyLiveEdit();
     };
 
     const ptsBtn = document.createElement('button');
-    ptsBtn.className = 'rf-btn';
+    ptsBtn.className = 'rf-btn lobby-rule-pill';
     ptsBtn.textContent = `WIN SCORE: ${cfg.match.pointsToWin}`;
     ptsBtn.onclick = () => {
       cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 3 : cfg.match.pointsToWin + 1;
       ConfigManager.notifyLiveEdit();
     };
-
     ruleBar.append(modeBtn, arenaBtn, shrineBtn, ptsBtn);
-    lobby.appendChild(ruleBar);
 
-    // 6 Fighter Cards Grid
-    const grid = document.createElement('div');
-    grid.className = 'lobby-cards-grid';
+    const utilityBtns = document.createElement('div');
+    utilityBtns.className = 'lobby-top-actions';
+
+    const slidersBtn = document.createElement('button');
+    slidersBtn.className = 'rf-btn';
+    slidersBtn.textContent = 'SLIDERS (F1)';
+    slidersBtn.onclick = () => ConfigSliderDrawer.toggle();
+
+    const audioBtn = document.createElement('button');
+    audioBtn.className = 'rf-btn';
+    audioBtn.textContent = AudioEngine.isMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+    audioBtn.onclick = () => {
+      AudioEngine.toggleMuted();
+      audioBtn.textContent = AudioEngine.isMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+    };
+
+    const fsBtn = document.createElement('button');
+    fsBtn.className = 'rf-btn';
+    fsBtn.textContent = document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN';
+    fsBtn.onclick = () => this.toggleFullscreen();
+
+    utilityBtns.append(slidersBtn, audioBtn, fsBtn);
+    topBar.append(brand, ruleBar, utilityBtns);
+    shell.appendChild(topBar);
+
+    // 2. Main Two-Column Full-Screen Workspace
+    const workspace = document.createElement('div');
+    workspace.className = 'lobby-workspace';
+
+    // LEFT: Champion Spotlight & Codex Panel
+    const spotlight = document.createElement('section');
+    spotlight.className = 'lobby-spotlight';
+    spotlight.style.borderColor = toCssRgba(focusedDef.accentColor, 0.48);
+
+    // Top 5 Champion Crest Picker Bar
+    const pickerBar = document.createElement('div');
+    pickerBar.className = 'champ-picker-bar';
+    for (const def of ClassCatalog.all) {
+      const isActive = def.id === focusedDef.id;
+      const btn = document.createElement('button');
+      btn.className = `champ-crest-btn ${isActive ? 'active' : ''}`;
+      const colCss = toCssRgba(def.accentColor);
+      btn.style.setProperty('--crest-col', colCss);
+      if (isActive) {
+        btn.style.borderColor = colCss;
+        btn.style.background = `linear-gradient(180deg, ${toCssRgba(def.accentColor, 0.24)} 0%, rgba(22, 26, 40, 0.96) 100%)`;
+      }
+      btn.innerHTML = `
+        <span class="champ-crest-dot" style="background:${colCss}"></span>
+        <span class="champ-crest-name">${def.tuning.displayName.toUpperCase()}</span>
+        <span class="champ-crest-type ${def.isMelee ? 'melee' : 'ranged'}">${def.isMelee ? 'MELEE' : 'RANGED'}</span>
+      `;
+      btn.onclick = () => MatchManager.setSlotClass(this.focusedSlotIndex, def.id);
+      pickerBar.appendChild(btn);
+    }
+    spotlight.appendChild(pickerBar);
+
+    // Spotlight Two-Pane Body (Large 3D Portrait Left, Spacious Codex Right)
+    const spotlightBody = document.createElement('div');
+    spotlightBody.className = 'spotlight-body';
+
+    const portraitPane = document.createElement('div');
+    portraitPane.className = 'spotlight-portrait-pane';
+    portraitPane.style.borderColor = toCssRgba(focusedDef.accentColor, 0.65);
+    portraitPane.style.boxShadow = `inset 0 0 42px ${focusedAccentSoft}`;
+
+    const slotBadge = document.createElement('div');
+    slotBadge.className = 'spotlight-editing-pill';
+    slotBadge.textContent = `EDITING: ${focusedSlot.name.toUpperCase()}${this.focusedSlotIndex === 0 ? ' • HOST' : ''}`;
+    portraitPane.appendChild(slotBadge);
+
+    const bigCanvas = document.createElement('canvas');
+    bigCanvas.width = 384;
+    bigCanvas.height = 384;
+    bigCanvas.className = 'portrait-canvas spotlight-canvas';
+    bigCanvas.dataset.portraitClass = String(focusedSlot.selectedClass);
+    portraitPane.appendChild(bigCanvas);
+
+    const archPill = document.createElement('div');
+    archPill.className = `spotlight-arch-pill ${focusedDef.isMelee ? 'melee' : 'ranged'}`;
+    archPill.textContent = focusedDef.isMelee
+      ? 'MELEE • 1-SHOT KO STRIKES'
+      : 'RANGED • 3-HP TACTICAL';
+    portraitPane.appendChild(archPill);
+
+    // Codex Pane
+    const codexPane = document.createElement('div');
+    codexPane.className = 'spotlight-codex';
+
+    const movePct = Math.round(Math.min(100, Math.max(20, (focusedTuning.moveSpeedMultiplier - 0.85) * 320)));
+    const atkPct = Math.round(Math.min(100, Math.max(20, (focusedTuning.attackSpeedMultiplier - 0.85) * 260)));
+    const cdPct = Math.round(Math.min(100, Math.max(25, (6.2 - focusedTuning.abilityCooldown) * 34)));
+
+    codexPane.innerHTML = `
+      <div class="codex-header">
+        <div class="codex-name-row">
+          <h2 class="codex-champ-name">${focusedTuning.displayName.toUpperCase()}</h2>
+          <span class="codex-champ-title" style="color:${focusedAccent}">${focusedTuning.title}</span>
+        </div>
+        <p class="codex-lore">${focusedDef.loreBlurb}</p>
+      </div>
+
+      <div class="codex-stats-strip">
+        <div class="codex-weapon-pill">
+          <span class="codex-stat-k">WEAPON</span>
+          <span class="codex-weapon-v">${focusedTuning.weaponName}</span>
+        </div>
+        <div class="codex-stat-bars">
+          <div class="codex-stat-item">
+            <span>SPEED</span>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${movePct}%;background:${focusedAccent}"></div></div>
+          </div>
+          <div class="codex-stat-item">
+            <span>TEMPO</span>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${atkPct}%;background:${focusedAccent}"></div></div>
+          </div>
+          <div class="codex-stat-item">
+            <span>RECHARGE</span>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${cdPct}%;background:${focusedAccent}"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="codex-skill-card">
+        <div class="codex-skill-head">
+          <kbd class="codex-keycap">LMB / SPACE</kbd>
+          <span class="codex-skill-name">${focusedDef.basicAttackName}</span>
+          <span class="codex-skill-badge">${focusedDef.isMelee ? 'PRIMARY MELEE' : 'PRIMARY SHOT'}</span>
+        </div>
+        <p class="codex-skill-desc">${focusedDef.basicAttackSummary}</p>
+      </div>
+
+      <div class="codex-skill-card signature" style="border-color:${toCssRgba(focusedDef.accentColor, 0.55)};background:linear-gradient(135deg, ${toCssRgba(focusedDef.accentColor, 0.14)} 0%, rgba(15, 18, 30, 0.94) 100%)">
+        <div class="codex-skill-head">
+          <kbd class="codex-keycap accent" style="border-color:${focusedAccent};color:${focusedAccent}">RMB / E</kbd>
+          <span class="codex-skill-name">${focusedTuning.abilityName}</span>
+          <span class="codex-skill-badge" style="background:${toCssRgba(focusedDef.accentColor, 0.25)};color:${focusedAccent}">${focusedDef.abilityRoleTag}</span>
+          <span class="codex-cd-pill">${focusedTuning.abilityCooldown.toFixed(1)}s CD</span>
+        </div>
+        <p class="codex-skill-desc">${focusedTuning.abilityDescription}</p>
+      </div>
+    `;
+
+    spotlightBody.append(portraitPane, codexPane);
+    spotlight.appendChild(spotlightBody);
+
+    // RIGHT: Clean 6-Slot Party Roster
+    const roster = document.createElement('aside');
+    roster.className = 'lobby-roster';
+
+    const joinedCount = MatchManager.slots.filter((s) => s.isJoined).length;
+    const rosterHead = document.createElement('div');
+    rosterHead.className = 'roster-header';
+    rosterHead.innerHTML = `
+      <span class="roster-title">PARTY ROSTER</span>
+      <span class="roster-count">${joinedCount} / 6 FIGHTERS</span>
+    `;
+    roster.appendChild(rosterHead);
+
+    const rosterList = document.createElement('div');
+    rosterList.className = 'roster-list';
 
     for (let i = 0; i < MatchManager.slots.length; i++) {
       const slot = MatchManager.slots[i];
-      const classDef = ClassCatalog.get(slot.selectedClass);
-      const tuning = classDef.tuning;
-      const accentCss = slot.isJoined
-        ? toCssRgba(classDef.accentColor)
-        : '#4d5261';
+      const cls = ClassCatalog.get(slot.selectedClass);
+      const colCss = slot.isJoined ? toCssRgba(cls.accentColor) : '#4d5261';
+      const isFocused = i === this.focusedSlotIndex && slot.isJoined;
 
-      const card = document.createElement('div');
-      card.className = 'lobby-card';
-
-      const topStripe = document.createElement('div');
-      topStripe.className = 'lobby-card-stripe';
-      topStripe.style.backgroundColor = accentCss;
-      card.appendChild(topStripe);
-
-      const nameEl = document.createElement('div');
-      nameEl.className = 'lobby-card-name';
-      nameEl.textContent = slot.name;
-      card.appendChild(nameEl);
-
-      if (i > 0) {
-        const modeLabel = !slot.isJoined ? 'JOIN (OFF)' : slot.isBot ? 'AI BOT' : 'HUMAN';
-        const toggleBtn = document.createElement('button');
-        toggleBtn.className = 'rf-btn lobby-slot-btn';
-        toggleBtn.textContent = modeLabel;
-        toggleBtn.onclick = () => MatchManager.toggleSlotMode(i);
-        card.appendChild(toggleBtn);
-      } else {
-        const hostTag = document.createElement('div');
-        hostTag.className = 'lobby-host-tag';
-        hostTag.textContent = 'HOST (MOUSE + WASD)';
-        card.appendChild(hostTag);
+      const row = document.createElement('div');
+      row.className = `roster-row ${slot.isJoined ? 'joined' : 'open'} ${isFocused ? 'focused' : ''}`;
+      if (isFocused) {
+        row.style.borderColor = colCss;
+        row.style.background = `linear-gradient(90deg, ${toCssRgba(cls.accentColor, 0.18)} 0%, rgba(25, 30, 46, 0.96) 100%)`;
       }
 
       if (!slot.isJoined) {
-        const openHint = document.createElement('div');
-        openHint.className = 'lobby-open-hint';
-        openHint.innerHTML = 'Click JOIN above<br/>for Bot or<br/>Gamepad';
-        card.appendChild(openHint);
-        grid.appendChild(card);
+        const addBtn = document.createElement('button');
+        addBtn.className = 'roster-add-btn';
+        addBtn.innerHTML = `<span>+ ADD FIGHTER (SLOT ${i + 1})</span><small>Click to add Bot or Local Player</small>`;
+        addBtn.onclick = () => {
+          MatchManager.toggleSlotMode(i);
+          this.focusedSlotIndex = i;
+        };
+        row.appendChild(addBtn);
+        rosterList.appendChild(row);
         continue;
+      }
+
+      row.onclick = () => {
+        if (this.focusedSlotIndex !== i) {
+          this.focusedSlotIndex = i;
+          this.render();
+        }
+      };
+
+      const stripe = document.createElement('div');
+      stripe.className = 'roster-stripe';
+      stripe.style.backgroundColor = colCss;
+      row.appendChild(stripe);
+
+      const thumb = document.createElement('canvas');
+      thumb.width = 72;
+      thumb.height = 72;
+      thumb.className = 'portrait-canvas roster-thumb';
+      thumb.dataset.portraitClass = String(slot.selectedClass);
+      thumb.style.borderColor = colCss;
+      row.appendChild(thumb);
+
+      const info = document.createElement('div');
+      info.className = 'roster-info';
+
+      const topMeta = document.createElement('div');
+      topMeta.className = 'roster-top-meta';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'roster-player-name';
+      nameEl.textContent = slot.name;
+      topMeta.appendChild(nameEl);
+
+      if (i === 0) {
+        const hostPill = document.createElement('span');
+        hostPill.className = 'roster-pill host';
+        hostPill.textContent = 'HOST';
+        topMeta.appendChild(hostPill);
+      } else {
+        const modeBtnRow = document.createElement('button');
+        modeBtnRow.className = `rf-btn roster-pill-btn ${slot.isBot ? 'bot' : 'human'}`;
+        modeBtnRow.textContent = slot.isBot ? 'AI BOT' : 'HUMAN';
+        modeBtnRow.onclick = (e) => {
+          e.stopPropagation();
+          MatchManager.toggleSlotMode(i);
+        };
+        topMeta.appendChild(modeBtnRow);
       }
 
       if (cfg.match.teamMode) {
         const teamBtn = document.createElement('button');
-        teamBtn.className = `rf-btn lobby-team-btn ${slot.teamIndex === 0 ? 'sun' : 'moon'}`;
-        teamBtn.textContent = slot.teamIndex === 0 ? 'SUN TEAM (GOLD)' : 'MOON TEAM (AZURE)';
-        teamBtn.onclick = () => MatchManager.toggleSlotTeam(i);
-        card.appendChild(teamBtn);
+        teamBtn.className = `rf-btn roster-pill-btn ${slot.teamIndex === 0 ? 'sun' : 'moon'}`;
+        teamBtn.textContent = slot.teamIndex === 0 ? 'SUN' : 'MOON';
+        teamBtn.onclick = (e) => {
+          e.stopPropagation();
+          MatchManager.toggleSlotTeam(i);
+        };
+        topMeta.appendChild(teamBtn);
       }
 
-      // Class Switcher
       const switcher = document.createElement('div');
-      switcher.className = 'lobby-class-switcher';
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'rf-btn lobby-arrow-btn';
-      prevBtn.textContent = '<';
-      prevBtn.onclick = () => MatchManager.cycleSlotClass(i, -1);
+      switcher.className = 'roster-class-switcher';
 
-      const classLabel = document.createElement('div');
-      classLabel.className = 'lobby-class-label';
-      classLabel.textContent = tuning.displayName.toUpperCase();
-      classLabel.style.backgroundColor = toCssRgba(
-        {
-          r: classDef.primaryColor.r * 0.45,
-          g: classDef.primaryColor.g * 0.45,
-          b: classDef.primaryColor.b * 0.45,
-        },
-        0.92
-      );
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'rf-btn roster-arrow-btn';
+      prevBtn.textContent = '<';
+      prevBtn.onclick = (e) => {
+        e.stopPropagation();
+        this.focusedSlotIndex = i;
+        MatchManager.cycleSlotClass(i, -1);
+      };
+
+      const clsLabel = document.createElement('span');
+      clsLabel.className = 'roster-champ-label';
+      clsLabel.textContent = cls.tuning.displayName.toUpperCase();
+      clsLabel.style.color = colCss;
 
       const nextBtn = document.createElement('button');
-      nextBtn.className = 'rf-btn lobby-arrow-btn';
+      nextBtn.className = 'rf-btn roster-arrow-btn';
       nextBtn.textContent = '>';
-      nextBtn.onclick = () => MatchManager.cycleSlotClass(i, 1);
+      nextBtn.onclick = (e) => {
+        e.stopPropagation();
+        this.focusedSlotIndex = i;
+        MatchManager.cycleSlotClass(i, 1);
+      };
 
-      switcher.append(prevBtn, classLabel, nextBtn);
-      card.appendChild(switcher);
+      switcher.append(prevBtn, clsLabel, nextBtn);
+      info.append(topMeta, switcher);
+      row.appendChild(info);
 
-      // Live 3D Portrait Canvas
-      const portBox = document.createElement('div');
-      portBox.className = 'lobby-portrait-box';
-      portBox.style.borderColor = toCssRgba(classDef.accentColor);
-      const canvas = document.createElement('canvas');
-      canvas.width = 200;
-      canvas.height = 140;
-      canvas.className = 'portrait-canvas';
-      canvas.dataset.portraitClass = String(slot.selectedClass);
-      portBox.appendChild(canvas);
-
-      const archPill = document.createElement('div');
-      archPill.className = `lobby-arch-pill ${classDef.isMelee ? 'melee' : 'ranged'}`;
-      archPill.textContent = classDef.isMelee ? 'MELEE • 1-SHOT KO' : 'RANGED • UNIQUE SHOT';
-      portBox.appendChild(archPill);
-      card.appendChild(portBox);
-
-      // Basic Attack Box
-      const atkBox = document.createElement('div');
-      atkBox.className = 'lobby-info-box';
-      atkBox.innerHTML = `
-        <div class="lobby-info-title">[LMB] ${classDef.basicAttackName}</div>
-        <div class="lobby-info-body">${classDef.basicAttackSummary}</div>
-      `;
-      card.appendChild(atkBox);
-
-      // Signature Ability Box
-      const abilBox = document.createElement('div');
-      abilBox.className = 'lobby-info-box lobby-abil-box';
-      const tagBg = toCssRgba(
-        {
-          r: classDef.accentColor.r * 0.36,
-          g: classDef.accentColor.g * 0.36,
-          b: classDef.accentColor.b * 0.36,
-        },
-        0.92
-      );
-      abilBox.innerHTML = `
-        <div class="lobby-abil-tag" style="background:${tagBg}">[E] ${tuning.abilityName.toUpperCase()} • ${classDef.abilityRoleTag}</div>
-        <div class="lobby-info-body">${tuning.abilityDescription}</div>
-      `;
-      card.appendChild(abilBox);
-
-      grid.appendChild(card);
+      rosterList.appendChild(row);
     }
+    roster.appendChild(rosterList);
 
-    lobby.appendChild(grid);
+    workspace.append(spotlight, roster);
+    shell.appendChild(workspace);
 
-    // Bottom Actions
-    const actions = document.createElement('div');
-    actions.className = 'lobby-bottom-actions';
+    // 3. Clean Bottom Action Footer
+    const footer = document.createElement('div');
+    footer.className = 'lobby-footer';
+
+    const controlsStrip = document.createElement('div');
+    controlsStrip.className = 'lobby-controls-strip';
+    controlsStrip.innerHTML = `
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Mouse</kbd> Aim</span>
+      <span><kbd>LMB / Space</kbd> Attack</span>
+      <span><kbd>RMB / E</kbd> Ability</span>
+      <span><kbd>Shift</kbd> Dash</span>
+      <span><kbd>A / D</kbd> Switch Champ</span>
+      <span class="controls-gamepad-note">Gamepad Supported</span>
+    `;
+
     const startBtn = document.createElement('button');
     startBtn.className = 'rf-btn rf-btn-accent lobby-start-btn';
-    startBtn.textContent = 'START BRAWL';
+    startBtn.textContent = 'START BRAWL  (ENTER)';
     startBtn.onclick = () => MatchManager.startNewMatch();
 
-    const slidersBtn = document.createElement('button');
-    slidersBtn.className = 'rf-btn lobby-sliders-btn';
-    slidersBtn.textContent = 'CONFIG SLIDERS (F1)';
-    slidersBtn.onclick = () => ConfigSliderDrawer.toggle();
+    footer.append(controlsStrip, startBtn);
+    shell.appendChild(footer);
 
-    actions.append(startBtn, slidersBtn);
-    lobby.appendChild(actions);
-
-    // Controls Footer
-    const footer = document.createElement('div');
-    footer.className = 'lobby-controls-footer';
-    footer.innerHTML = `
-      <div>PC (P1): WASD = Move | Mouse Cursor = Aim | LMB / Space = Class Basic Attack | RMB / E = Class Ability | Shift = Dash | F1 = Sliders</div>
-      <div>GAMEPAD / P2: Stick / Arrows = Move &amp; Aim | South (A/B) / R-Shift = Attack | North/West / Enter = Ability | East/ZL / R-Ctrl = Dash</div>
-      <div>COMBAT: Melee heroes (Templar, Shadowblade) 1-SHOT KO up close! Ranged heroes (Ranger Bow, Pyromancer Fireball, Necromancer Soul Bolt) chip down 3-HP rivals from afar!</div>
-    `;
-    lobby.appendChild(footer);
-
+    lobby.appendChild(shell);
     this.root.appendChild(lobby);
     ClassPortraitStudio.blitToCanvases(this.root);
   }

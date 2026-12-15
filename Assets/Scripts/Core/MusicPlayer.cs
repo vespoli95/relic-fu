@@ -313,8 +313,8 @@ namespace RelicFu.Core
         }
 
         // =========================================================================
-        // TRACK 2: IN-GAME BATTLE THEME ("Knights of the Sunstone")
-        // Key: D Minor / Dorian | Meter: 4/4 Heroic Medieval Battle | 138 BPM | 16 Bars (64 Beats)
+        // TRACK 2: IN-GAME BATTLE THEME ("Tourney of the Iron Crown")
+        // Key: D Dorian | Meter: 4/4 Energetic Medieval Battle Dance | 138 BPM | 16 Bars (64 Beats)
         // =========================================================================
         private static AudioClip ComposeMedievalSiegeBattleTheme()
         {
@@ -329,198 +329,214 @@ namespace RelicFu.Core
             {
                 new[] { 38, 45, 50, 53 }, // 0: Dm
                 new[] { 38, 45, 50, 53 }, // 1: Dm
-                new[] { 36, 43, 48, 52 }, // 2: C
+                new[] { 36, 43, 48, 52 }, // 2: C (bVII)
                 new[] { 38, 45, 50, 53 }, // 3: Dm
-                new[] { 34, 41, 46, 50 }, // 4: Bb
-                new[] { 36, 43, 48, 52 }, // 5: C
-                new[] { 43, 50, 55, 58 }, // 6: Gm
-                new[] { 45, 52, 57, 61 }, // 7: A
+                new[] { 43, 50, 55, 59 }, // 4: G (Dorian IV with natural B)
+                new[] { 41, 48, 53, 57 }, // 5: F
+                new[] { 36, 43, 48, 52 }, // 6: C
+                new[] { 38, 45, 50, 53 }, // 7: Dm
 
-                new[] { 34, 41, 46, 50 }, // 8: Bb
+                new[] { 41, 48, 53, 57 }, // 8: F
                 new[] { 36, 43, 48, 52 }, // 9: C
-                new[] { 38, 45, 50, 53 }, // 10: Dm
-                new[] { 41, 48, 53, 57 }, // 11: F
-                new[] { 43, 50, 55, 58 }, // 12: Gm
-                new[] { 38, 45, 50, 53 }, // 13: Dm
-                new[] { 36, 43, 48, 52 }, // 14: C -> splits to A on beat 2
+                new[] { 43, 50, 55, 59 }, // 10: G (Dorian IV)
+                new[] { 38, 45, 50, 53 }, // 11: Dm
+                new[] { 41, 48, 53, 57 }, // 12: F
+                new[] { 43, 50, 55, 59 }, // 13: G
+                new[] { 36, 43, 48, 52 }, // 14: C
                 new[] { 38, 45, 50, 53 }, // 15: Dm
             };
-            int[] bar14SecondHalf = { 45, 52, 57, 61 }; // A
+
+            // 1. Continuous Hurdy-Gurdy D2+A2 open-fifth modal drone
+            RenderHurdyGurdyDrone(mix, 0.0f, 32.0f, 38, 0.11f, secPerBeat, rng);
+            RenderHurdyGurdyDrone(mix, 32.0f, 32.0f, 38, 0.145f, secPerBeat, rng);
 
             for (int bar = 0; bar < 16; bar++)
             {
                 float barBeat = bar * 4f;
                 int[] ch = chords[bar];
-                bool isSplitBar = bar == 14;
-                int[] ch2 = isSplitBar ? bar14SecondHalf : ch;
 
-                // 1. Driving 8th-note Medieval Harp cascades across every bar
-                for (int step = 0; step < 8; step++)
+                // 2. Energetic Medieval Lute "Tourdion / Saltarello" open-fifth strum & arpeggio
+                for (int s = 0; s < 8; s++)
                 {
-                    int[] c = (isSplitBar && step >= 4) ? ch2 : ch;
-                    int harpNote = c[2] + 12;
-                    if (step == 1 || step == 5) harpNote = c[3] + 12;
-                    else if (step == 2 || step == 6) harpNote = c[2] + 19;
-                    else if (step == 3) harpNote = c[2] + 24;
-                    else if (step == 7) harpNote = c[3] + 12;
-
-                    float harpAmp = step % 2 == 0 ? 0.16f : 0.12f;
-                    RenderCelticHarp(mix, barBeat + step * 0.5f, 1.4f, harpNote, harpAmp, secPerBeat, rng);
-                }
-
-                // 2. Vigorous Medieval Lute rhythmic gallop
-                for (int step = 0; step < 8; step++)
-                {
-                    int[] c = (isSplitBar && step >= 4) ? ch2 : ch;
-                    int luteNote = c[2];
-                    if (step == 1 || step == 4 || step == 7) luteNote = c[3];
-                    else if (step == 2 || step == 5) luteNote = c[2] + 7;
-                    else if (step == 3) luteNote = c[2] + 12;
-
-                    float luteAmp = (step == 0 || step == 3 || step == 6) ? 0.16f : 0.105f;
-                    RenderMedievalLute(mix, barBeat + step * 0.5f, 0.75f, luteNote, luteAmp, secPerBeat, rng);
-                }
-
-                // 3. Warm Bowed Cello bass ostinato
-                RenderBowedVielle(mix, barBeat + 0.0f, 0.90f, ch[0], 0.22f, secPerBeat, 0.12f, rng);
-                RenderBowedVielle(mix, barBeat + 1.0f, 0.48f, ch[0], 0.20f, secPerBeat, 0.12f, rng);
-                RenderBowedVielle(mix, barBeat + 1.5f, 0.48f, ch[1], 0.19f, secPerBeat, 0.12f, rng);
-                RenderBowedVielle(mix, barBeat + 2.0f, 0.90f, ch2[0], 0.22f, secPerBeat, 0.12f, rng);
-                RenderBowedVielle(mix, barBeat + 3.0f, 0.48f, ch2[2], 0.20f, secPerBeat, 0.12f, rng);
-                RenderBowedVielle(mix, barBeat + 3.5f, 0.48f, ch2[1], 0.19f, secPerBeat, 0.12f, rng);
-
-                // 4. Noble Hunting / War Horn open-fifth swells
-                if (bar >= 8 || bar % 2 == 0)
-                {
-                    float hornAmp = bar >= 8 ? 0.13f : 0.11f;
-                    RenderMedievalHorn(mix, barBeat + 0.0f, 1.35f, ch[2], hornAmp, secPerBeat);
-                    RenderMedievalHorn(mix, barBeat + 0.0f, 1.35f, ch[2] + 7, hornAmp * 0.82f, secPerBeat);
-                    if (isSplitBar)
+                    float b = barBeat + s * 0.5f;
+                    int note = ch[2];
+                    if (s == 1 || s == 5) note = ch[2] + 7;
+                    else if (s == 2 || s == 6) note = ch[2] + 12;
+                    else if (s == 3 || s == 7) note = ch[3] + 12;
+                    float amp = (s == 0 || s == 3 || s == 6) ? 0.165f : 0.11f;
+                    RenderMedievalLute(mix, b, 0.85f, note, amp, secPerBeat, rng);
+                    if (s == 0 || s == 4)
                     {
-                        RenderMedievalHorn(mix, barBeat + 2.0f, 1.35f, ch2[2], hornAmp, secPerBeat);
-                        RenderMedievalHorn(mix, barBeat + 2.0f, 1.35f, ch2[2] + 7, hornAmp * 0.82f, secPerBeat);
+                        RenderMedievalLute(mix, b + 0.02f, 1.0f, ch[2] + 7, 0.10f, secPerBeat, rng);
                     }
                 }
 
-                // 5. Acoustic Medieval War Percussion
-                RenderNakerDrum(mix, barBeat + 0.0f, 118f, 48f, 0.30f, secPerBeat, rng);
-                RenderNakerDrum(mix, barBeat + 0.75f, 106f, 50f, 0.18f, secPerBeat, rng);
-                RenderNakerDrum(mix, barBeat + 1.5f, 114f, 48f, 0.24f, secPerBeat, rng);
-                RenderNakerDrum(mix, barBeat + 2.0f, 122f, 48f, 0.28f, secPerBeat, rng);
-                RenderNakerDrum(mix, barBeat + 3.0f, 128f, 52f, 0.23f, secPerBeat, rng);
+                // 3. Hammered Dulcimer sparkling medieval ostinato on off-beats & 8ths
+                for (int s = 0; s < 8; s++)
+                {
+                    if (s == 1 || s == 3 || s == 4 || s == 6 || s == 7)
+                    {
+                        int dNote = s == 4 ? ch[2] + 19 : (s == 7 ? ch[3] + 12 : ch[2] + 12);
+                        RenderHammeredDulcimer(mix, barBeat + s * 0.5f, 1.1f, dNote, 0.095f, secPerBeat, rng);
+                    }
+                }
 
-                RenderBodhran(mix, barBeat + 0.5f, false, 0.09f, secPerBeat, rng);
-                RenderFieldTabor(mix, barBeat + 1.0f, 0.16f, secPerBeat, rng);
-                RenderFieldTabor(mix, barBeat + 2.5f, 0.12f, secPerBeat, rng);
-                RenderFieldTabor(mix, barBeat + 3.0f, 0.18f, secPerBeat, rng);
-                RenderFieldTabor(mix, barBeat + 3.5f, 0.13f, secPerBeat, rng);
+                // 4. Celtic Harp rolled modal chords on phrase entrances
+                if (bar == 0 || bar == 4 || bar == 8 || bar == 12 || bar == 14)
+                {
+                    RenderHarpRoll(mix, barBeat, 2.5f, ch[2], ch[2] + 7, ch[2] + 12, 0.135f, secPerBeat, rng);
+                }
+
+                // 5. Bowed Cello / Vielle open-fifth medieval bass ostinato
+                RenderBowedVielle(mix, barBeat + 0.0f, 0.90f, ch[0], 0.19f, secPerBeat, 0.12f, rng);
+                RenderBowedVielle(mix, barBeat + 1.0f, 0.45f, ch[1], 0.16f, secPerBeat, 0.12f, rng);
+                RenderBowedVielle(mix, barBeat + 1.5f, 0.45f, ch[0], 0.17f, secPerBeat, 0.12f, rng);
+                RenderBowedVielle(mix, barBeat + 2.0f, 0.90f, ch[0], 0.19f, secPerBeat, 0.12f, rng);
+                RenderBowedVielle(mix, barBeat + 3.0f, 0.45f, ch[1], 0.17f, secPerBeat, 0.12f, rng);
+                RenderBowedVielle(mix, barBeat + 3.5f, 0.45f, ch[2], 0.16f, secPerBeat, 0.12f, rng);
+
+                // 6. Noble Hunting Horn open-fifth fanfare swells on phrase entrances
+                if (bar == 0 || bar == 4 || bar == 8 || bar == 10 || bar == 12 || bar == 14)
+                {
+                    float hornAmp = bar >= 8 ? 0.135f : 0.11f;
+                    RenderMedievalHorn(mix, barBeat, 1.4f, ch[2], hornAmp, secPerBeat);
+                    RenderMedievalHorn(mix, barBeat, 1.4f, ch[2] + 7, hornAmp * 0.80f, secPerBeat);
+                }
+
+                // 7. Authentic Medieval Dance/March Percussion
+                RenderNakerDrum(mix, barBeat + 0.0f, 118f, 48f, 0.25f, secPerBeat, rng);
+                RenderBodhran(mix, barBeat + 0.0f, true, 0.21f, secPerBeat, rng);
+                RenderBodhran(mix, barBeat + 0.75f, false, 0.11f, secPerBeat, rng);
+                RenderNakerDrum(mix, barBeat + 1.5f, 114f, 50f, 0.20f, secPerBeat, rng);
+                RenderNakerDrum(mix, barBeat + 2.0f, 122f, 48f, 0.23f, secPerBeat, rng);
+                RenderBodhran(mix, barBeat + 2.5f, false, 0.12f, secPerBeat, rng);
+                RenderNakerDrum(mix, barBeat + 3.25f, 128f, 52f, 0.18f, secPerBeat, rng);
+
+                RenderFieldTabor(mix, barBeat + 1.0f, 0.15f, secPerBeat, rng);
+                RenderFieldTabor(mix, barBeat + 1.5f, 0.11f, secPerBeat, rng);
+                RenderFieldTabor(mix, barBeat + 2.75f, 0.13f, secPerBeat, rng);
+                RenderFieldTabor(mix, barBeat + 3.0f, 0.16f, secPerBeat, rng);
 
                 if (bar % 4 == 3)
                 {
-                    RenderFieldTabor(mix, barBeat + 3.25f, 0.16f, secPerBeat, rng);
-                    RenderFieldTabor(mix, barBeat + 3.5f, 0.20f, secPerBeat, rng);
-                    RenderNakerDrum(mix, barBeat + 3.75f, 134f, 54f, 0.27f, secPerBeat, rng);
+                    RenderFieldTabor(mix, barBeat + 3.25f, 0.15f, secPerBeat, rng);
+                    RenderFieldTabor(mix, barBeat + 3.5f, 0.19f, secPerBeat, rng);
+                    RenderNakerDrum(mix, barBeat + 3.75f, 134f, 54f, 0.24f, secPerBeat, rng);
                 }
 
-                float timbrelAmp = bar >= 8 ? 0.080f : 0.048f;
+                float timbrelAmp = bar >= 8 ? 0.088f : 0.055f;
                 RenderTimbrel(mix, barBeat + 0.5f, timbrelAmp, secPerBeat, rng);
                 RenderTimbrel(mix, barBeat + 1.5f, timbrelAmp, secPerBeat, rng);
                 RenderTimbrel(mix, barBeat + 2.5f, timbrelAmp, secPerBeat, rng);
                 RenderTimbrel(mix, barBeat + 3.5f, timbrelAmp, secPerBeat, rng);
+                if (bar >= 8)
+                {
+                    RenderTimbrel(mix, barBeat + 3.75f, timbrelAmp * 0.85f, secPerBeat, rng);
+                }
             }
 
-            // 6. Solemn Bronze Chapel Bell tolls
-            RenderChapelBell(mix, 32.0f, 5.5f, 62, 0.14f, secPerBeat); // D4
-            RenderChapelBell(mix, 48.0f, 5.0f, 67, 0.13f, secPerBeat); // G4
-            RenderChapelBell(mix, 60.0f, 4.0f, 62, 0.15f, secPerBeat); // D4
+            // 8. Solemn Bronze Chapel Bell tolls
+            RenderChapelBell(mix, 32.0f, 5.5f, 62, 0.13f, secPerBeat); // D4
+            RenderChapelBell(mix, 48.0f, 5.0f, 69, 0.12f, secPerBeat); // A4
+            RenderChapelBell(mix, 60.0f, 4.0f, 62, 0.14f, secPerBeat); // D4
 
-            // 7. Passionate Medieval Fiddle & Hunting Horn Heroic Battle Melody
+            // 9. Ornamented D Dorian Medieval Battle Dance Melody
             NoteEvent[] melody =
             {
-                // Phrase A
-                new NoteEvent(0.0f, 1.5f, 74, 1.00f),
-                new NoteEvent(1.5f, 0.5f, 77, 0.94f),
-                new NoteEvent(2.0f, 1.0f, 81, 1.00f),
-                new NoteEvent(3.0f, 0.5f, 79, 0.92f),
+                // Phrase A (Bars 0-7)
+                new NoteEvent(0.0f, 1.0f, 74, 0.98f, 72),
+                new NoteEvent(1.0f, 0.5f, 77, 0.92f),
+                new NoteEvent(1.5f, 0.5f, 79, 0.94f),
+                new NoteEvent(2.0f, 1.0f, 81, 1.00f, 79),
+                new NoteEvent(3.0f, 0.5f, 79, 0.90f),
                 new NoteEvent(3.5f, 0.5f, 77, 0.90f),
 
-                new NoteEvent(4.0f, 1.5f, 81, 1.00f),
-                new NoteEvent(5.5f, 0.5f, 79, 0.92f),
-                new NoteEvent(6.0f, 1.0f, 77, 0.96f),
-                new NoteEvent(7.0f, 1.0f, 74, 0.94f),
+                new NoteEvent(4.0f, 0.5f, 76, 0.92f),
+                new NoteEvent(4.5f, 0.5f, 77, 0.94f),
+                new NoteEvent(5.0f, 1.0f, 74, 0.98f),
+                new NoteEvent(6.0f, 1.0f, 81, 1.00f, 79),
+                new NoteEvent(7.0f, 1.0f, 74, 0.92f),
 
-                new NoteEvent(8.0f, 1.5f, 79, 0.98f),
-                new NoteEvent(9.5f, 0.5f, 81, 0.94f),
-                new NoteEvent(10.0f, 1.0f, 79, 0.96f),
-                new NoteEvent(11.0f, 0.5f, 76, 0.90f),
-                new NoteEvent(11.5f, 0.5f, 72, 0.88f),
+                new NoteEvent(8.0f, 1.0f, 79, 0.98f, 77),
+                new NoteEvent(9.0f, 0.5f, 76, 0.90f),
+                new NoteEvent(9.5f, 0.5f, 79, 0.94f),
+                new NoteEvent(10.0f, 1.0f, 84, 1.00f, 83),
+                new NoteEvent(11.0f, 0.5f, 83, 0.94f),
+                new NoteEvent(11.5f, 0.5f, 81, 0.92f),
 
-                new NoteEvent(12.0f, 2.0f, 74, 0.98f),
-                new NoteEvent(14.0f, 1.0f, 77, 0.94f),
-                new NoteEvent(15.0f, 1.0f, 81, 0.98f),
+                new NoteEvent(12.0f, 1.5f, 79, 0.96f, 81),
+                new NoteEvent(13.5f, 0.5f, 77, 0.92f),
+                new NoteEvent(14.0f, 1.0f, 76, 0.94f),
+                new NoteEvent(15.0f, 1.0f, 74, 0.98f),
 
-                new NoteEvent(16.0f, 1.5f, 82, 1.00f),
-                new NoteEvent(17.5f, 0.5f, 81, 0.94f),
-                new NoteEvent(18.0f, 1.0f, 82, 0.98f),
-                new NoteEvent(19.0f, 1.0f, 86, 1.00f),
+                new NoteEvent(16.0f, 1.0f, 83, 1.00f, 81),
+                new NoteEvent(17.0f, 0.5f, 81, 0.94f),
+                new NoteEvent(17.5f, 0.5f, 79, 0.92f),
+                new NoteEvent(18.0f, 1.0f, 83, 1.00f),
+                new NoteEvent(19.0f, 1.0f, 86, 1.00f, 84),
 
-                new NoteEvent(20.0f, 1.5f, 84, 1.00f),
-                new NoteEvent(21.5f, 0.5f, 82, 0.94f),
-                new NoteEvent(22.0f, 1.0f, 81, 0.96f),
-                new NoteEvent(23.0f, 1.0f, 79, 0.92f),
+                new NoteEvent(20.0f, 1.0f, 84, 0.98f),
+                new NoteEvent(21.0f, 0.5f, 81, 0.94f),
+                new NoteEvent(21.5f, 0.5f, 79, 0.92f),
+                new NoteEvent(22.0f, 1.5f, 77, 0.96f, 79),
+                new NoteEvent(23.5f, 0.5f, 79, 0.92f),
 
-                new NoteEvent(24.0f, 1.0f, 79, 0.96f),
-                new NoteEvent(25.0f, 0.5f, 81, 0.94f),
-                new NoteEvent(25.5f, 0.5f, 82, 0.98f),
-                new NoteEvent(26.0f, 1.0f, 86, 1.00f),
-                new NoteEvent(27.0f, 1.0f, 82, 0.94f),
+                new NoteEvent(24.0f, 0.5f, 79, 0.94f),
+                new NoteEvent(24.5f, 0.5f, 81, 0.96f),
+                new NoteEvent(25.0f, 1.0f, 83, 0.98f),
+                new NoteEvent(26.0f, 1.0f, 84, 1.00f, 83),
+                new NoteEvent(27.0f, 1.0f, 79, 0.94f),
 
-                new NoteEvent(28.0f, 2.0f, 81, 1.00f),
-                new NoteEvent(30.0f, 0.5f, 76, 0.90f),
-                new NoteEvent(30.5f, 0.5f, 79, 0.94f),
-                new NoteEvent(31.0f, 1.0f, 81, 0.98f),
+                new NoteEvent(28.0f, 1.5f, 81, 1.00f, 79),
+                new NoteEvent(29.5f, 0.5f, 77, 0.92f),
+                new NoteEvent(30.0f, 1.0f, 76, 0.94f),
+                new NoteEvent(31.0f, 1.0f, 74, 0.98f),
 
-                // Phrase B: Climax
-                new NoteEvent(32.0f, 1.5f, 82, 1.00f),
-                new NoteEvent(33.5f, 0.5f, 81, 0.94f),
-                new NoteEvent(34.0f, 1.0f, 82, 0.98f),
-                new NoteEvent(35.0f, 1.0f, 86, 1.00f),
+                // Phrase B (Bars 8-15)
+                new NoteEvent(32.0f, 1.0f, 86, 1.00f, 84),
+                new NoteEvent(33.0f, 0.5f, 84, 0.94f),
+                new NoteEvent(33.5f, 0.5f, 81, 0.92f),
+                new NoteEvent(34.0f, 1.0f, 84, 0.98f),
+                new NoteEvent(35.0f, 1.0f, 81, 0.96f),
 
-                new NoteEvent(36.0f, 1.5f, 84, 1.00f),
-                new NoteEvent(37.5f, 0.5f, 81, 0.94f),
-                new NoteEvent(38.0f, 1.0f, 79, 0.96f),
-                new NoteEvent(39.0f, 1.0f, 84, 0.98f),
+                new NoteEvent(36.0f, 1.0f, 79, 0.98f, 81),
+                new NoteEvent(37.0f, 0.5f, 76, 0.92f),
+                new NoteEvent(37.5f, 0.5f, 79, 0.94f),
+                new NoteEvent(38.0f, 1.5f, 84, 1.00f, 83),
+                new NoteEvent(39.5f, 0.5f, 83, 0.94f),
 
-                new NoteEvent(40.0f, 1.0f, 86, 1.00f),
+                new NoteEvent(40.0f, 1.0f, 83, 1.00f),
                 new NoteEvent(41.0f, 0.5f, 84, 0.96f),
-                new NoteEvent(41.5f, 0.5f, 81, 0.94f),
-                new NoteEvent(42.0f, 1.0f, 86, 1.00f),
-                new NoteEvent(43.0f, 1.0f, 89, 1.00f),
+                new NoteEvent(41.5f, 0.5f, 86, 1.00f),
+                new NoteEvent(42.0f, 1.0f, 83, 0.98f, 84),
+                new NoteEvent(43.0f, 1.0f, 79, 0.94f),
 
-                new NoteEvent(44.0f, 2.0f, 84, 1.00f),
-                new NoteEvent(46.0f, 1.0f, 81, 0.96f),
-                new NoteEvent(47.0f, 1.0f, 77, 0.92f),
+                new NoteEvent(44.0f, 1.5f, 81, 1.00f, 79),
+                new NoteEvent(45.5f, 0.5f, 77, 0.92f),
+                new NoteEvent(46.0f, 1.0f, 79, 0.94f),
+                new NoteEvent(47.0f, 1.0f, 81, 0.98f),
 
-                new NoteEvent(48.0f, 1.0f, 79, 0.98f),
-                new NoteEvent(49.0f, 0.5f, 81, 0.94f),
-                new NoteEvent(49.5f, 0.5f, 82, 0.98f),
-                new NoteEvent(50.0f, 1.0f, 86, 1.00f),
-                new NoteEvent(51.0f, 1.0f, 82, 0.94f),
+                new NoteEvent(48.0f, 0.5f, 81, 0.96f),
+                new NoteEvent(48.5f, 0.5f, 84, 0.98f),
+                new NoteEvent(49.0f, 1.0f, 86, 1.00f, 84),
+                new NoteEvent(50.0f, 1.0f, 84, 0.96f),
+                new NoteEvent(51.0f, 1.0f, 81, 0.94f),
 
-                new NoteEvent(52.0f, 1.5f, 81, 0.98f),
-                new NoteEvent(53.5f, 0.5f, 79, 0.94f),
-                new NoteEvent(54.0f, 1.0f, 77, 0.96f),
-                new NoteEvent(55.0f, 1.0f, 74, 0.94f),
+                new NoteEvent(52.0f, 1.0f, 83, 1.00f, 81),
+                new NoteEvent(53.0f, 0.5f, 81, 0.94f),
+                new NoteEvent(53.5f, 0.5f, 79, 0.92f),
+                new NoteEvent(54.0f, 1.0f, 83, 0.98f),
+                new NoteEvent(55.0f, 1.0f, 86, 1.00f),
 
-                new NoteEvent(56.0f, 0.5f, 76, 0.94f),
-                new NoteEvent(56.5f, 0.5f, 79, 0.96f),
-                new NoteEvent(57.0f, 1.0f, 84, 1.00f),
-                new NoteEvent(58.0f, 0.5f, 81, 0.98f),
-                new NoteEvent(58.5f, 0.5f, 83, 0.98f),
-                new NoteEvent(59.0f, 1.0f, 85, 1.00f),
+                new NoteEvent(56.0f, 1.0f, 84, 1.00f, 86),
+                new NoteEvent(57.0f, 0.5f, 83, 0.96f),
+                new NoteEvent(57.5f, 0.5f, 81, 0.94f),
+                new NoteEvent(58.0f, 1.0f, 79, 0.98f),
+                new NoteEvent(59.0f, 1.0f, 84, 1.00f),
 
-                new NoteEvent(60.0f, 3.0f, 86, 1.00f),
-                new NoteEvent(63.0f, 1.0f, 81, 0.96f),
+                new NoteEvent(60.0f, 2.5f, 86, 1.00f, 84),
+                new NoteEvent(62.5f, 0.5f, 81, 0.94f),
+                new NoteEvent(63.0f, 1.0f, 79, 0.92f),
             };
 
             for (int i = 0; i < melody.Length; i++)
@@ -528,21 +544,23 @@ namespace RelicFu.Core
                 var n = melody[i];
                 if (n.Beat < 32f)
                 {
-                    RenderBowedVielle(mix, n.Beat, n.DurationBeats, n.Midi, n.Velocity * 0.24f, secPerBeat, 0.26f, rng);
-                    RenderMedievalHorn(mix, n.Beat, n.DurationBeats, n.Midi - 12, n.Velocity * 0.14f, secPerBeat);
+                    RenderMedievalFlute(mix, n.Beat, n.DurationBeats, n.Midi, n.Velocity * 0.21f, secPerBeat, rng, n.GraceMidi);
+                    RenderHammeredDulcimer(mix, n.Beat, Mathf.Max(0.8f, n.DurationBeats), n.Midi, n.Velocity * 0.12f, secPerBeat, rng);
+                    RenderBowedVielle(mix, n.Beat, n.DurationBeats, n.Midi - 12, n.Velocity * 0.11f, secPerBeat, 0.24f, rng);
                 }
                 else
                 {
-                    RenderBowedVielle(mix, n.Beat, n.DurationBeats, n.Midi, n.Velocity * 0.26f, secPerBeat, 0.26f, rng);
-                    RenderMedievalHorn(mix, n.Beat, n.DurationBeats, n.Midi - 12, n.Velocity * 0.18f, secPerBeat);
-                    RenderCelticHarp(mix, n.Beat, Mathf.Max(1.5f, n.DurationBeats), n.Midi, n.Velocity * 0.11f, secPerBeat, rng);
+                    int graceBelow = n.GraceMidi >= 0 ? n.GraceMidi - 12 : -1;
+                    RenderMedievalShawm(mix, n.Beat, n.DurationBeats, n.Midi - 12, n.Velocity * 0.14f, secPerBeat, rng, graceBelow);
+                    RenderMedievalFlute(mix, n.Beat, n.DurationBeats, n.Midi, n.Velocity * 0.19f, secPerBeat, rng, n.GraceMidi);
+                    RenderBowedVielle(mix, n.Beat, n.DurationBeats, n.Midi, n.Velocity * 0.16f, secPerBeat, 0.26f, rng);
                 }
             }
 
-            ApplyCathedralReverb(mix, 0.20f);
+            ApplyCathedralReverb(mix, 0.22f);
             NormalizeAndSoftLimit(mix, 0.82f);
 
-            var clip = AudioClip.Create("RelicFu_BattleTheme_KnightsOfSunstone", totalSamples, 1, SampleRate, false);
+            var clip = AudioClip.Create("RelicFu_BattleTheme_MedievalTourney", totalSamples, 1, SampleRate, false);
             clip.SetData(mix, 0);
             return clip;
         }
@@ -875,6 +893,85 @@ namespace RelicFu.Core
 
                 AddSample(mix, start + i, bell * attack * amp);
             }
+        }
+
+        private static void RenderHurdyGurdyDrone(float[] mix, float startBeat, float durBeats, int rootMidi, float amp, float secPerBeat, System.Random rng)
+        {
+            if (amp <= 0.0001f) return;
+            float f1 = MidiToFreq(rootMidi);
+            float f5 = MidiToFreq(rootMidi + 7);
+            int start = Mathf.RoundToInt(startBeat * secPerBeat * SampleRate);
+            float noteDur = durBeats * secPerBeat;
+            int count = Mathf.RoundToInt((noteDur + 0.08f) * SampleRate);
+            float p1 = 0f, p5 = 0f, lp = 0f, rosinLp = 0f;
+
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)SampleRate;
+                float attack = Mathf.Clamp01(t / 0.045f);
+                float release = t > noteDur ? Mathf.Clamp01(1f - (t - noteDur) / 0.08f) : 1f;
+                float beatPos = t / secPerBeat;
+                float trompette = 1f + Mathf.Max(0f, Mathf.Sin(Mathf.PI * beatPos * 2f)) * 0.14f;
+
+                p1 += (2f * Mathf.PI * f1) / SampleRate;
+                p5 += (2f * Mathf.PI * f5) / SampleRate;
+
+                float rootHarm = Mathf.Sin(p1) * 0.45f + Mathf.Sin(p1 * 2f) * 0.28f + Mathf.Sin(p1 * 3f) * 0.16f + Mathf.Sin(p1 * 4f) * 0.08f;
+                float fifthHarm = Mathf.Sin(p5) * 0.34f + Mathf.Sin(p5 * 2f) * 0.16f + Mathf.Sin(p5 * 3f) * 0.07f;
+
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                rosinLp += 0.22f * (white - rosinLp);
+                float raw = (rootHarm + fifthHarm * 0.72f) * trompette + rosinLp * 0.03f;
+                lp += 0.14f * (raw - lp);
+
+                AddSample(mix, start + i, lp * attack * release * amp);
+            }
+        }
+
+        private static void RenderMedievalShawm(float[] mix, float startBeat, float durBeats, int midi, float amp, float secPerBeat, System.Random rng, int graceMidi = -1)
+        {
+            if (amp <= 0.0001f) return;
+            float freq = MidiToFreq(midi);
+            float graceFreq = graceMidi >= 0 ? MidiToFreq(graceMidi) : freq;
+            int start = Mathf.RoundToInt(startBeat * secPerBeat * SampleRate);
+            float noteDur = durBeats * secPerBeat;
+            int count = Mathf.RoundToInt((noteDur + 0.06f) * SampleRate);
+            float phase = 0f, bodyLp = 0f, bodyHp = 0f, reedLp = 0f;
+
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)SampleRate;
+                float attack = Mathf.Clamp01(t / 0.016f);
+                float release = t > noteDur ? Mathf.Clamp01(1f - (t - noteDur) / 0.06f) : 1f;
+                float env = attack * release * Mathf.Lerp(1f, 0.88f, Mathf.Clamp01(t / Mathf.Max(0.14f, noteDur)));
+
+                float baseFreq = (graceMidi >= 0 && t < 0.036f)
+                    ? Mathf.Lerp(graceFreq, freq, Mathf.Clamp01(t / 0.036f))
+                    : freq;
+                float vib = 1f + Mathf.Sin(2f * Mathf.PI * 5.6f * t) * Mathf.Clamp01((t - 0.12f) / 0.15f) * 0.0042f;
+                phase += (2f * Mathf.PI * baseFreq * vib) / SampleRate;
+
+                float reed = Mathf.Sin(phase) * 0.34f
+                           + Mathf.Sin(phase * 2f) * 0.36f
+                           + Mathf.Sin(phase * 3f) * 0.25f
+                           + Mathf.Sin(phase * 4f) * 0.15f
+                           + Mathf.Sin(phase * 5f) * 0.08f;
+
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                reedLp += 0.30f * (white - reedLp);
+                float raw = reed + reedLp * (0.03f + 0.06f * Mathf.Exp(-t * 36f));
+                bodyLp += 0.32f * (raw - bodyLp);
+                bodyHp += 0.04f * (bodyLp - bodyHp);
+                float shaped = (float)Math.Tanh((bodyLp - bodyHp * 0.35f) * 1.15f);
+
+                AddSample(mix, start + i, shaped * env * amp);
+            }
+        }
+
+        private static void RenderHammeredDulcimer(float[] mix, float startBeat, float durBeats, int midi, float amp, float secPerBeat, System.Random rng)
+        {
+            RenderKarplusString(mix, startBeat, durBeats, midi, amp * 0.78f, secPerBeat, 1.55f, 0.76f, 0.18f, rng);
+            RenderKarplusString(mix, startBeat + 0.008f, durBeats, midi + 12, amp * 0.32f, secPerBeat, 1.15f, 0.80f, 0.22f, rng);
         }
 
         private static void ApplyCathedralReverb(float[] mix, float wet)
