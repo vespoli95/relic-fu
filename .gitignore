@@ -44,3 +44,9 @@ crashlytics-build.properties
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Browser port (web/)
+web/node_modules/
+web/dist/
+web/.vite/
+

@@ -1,0 +1,1090 @@
+import * as THREE from 'three';
+import { ArenaBuilder } from '../arena/arenaBuilder';
+import { ArenaFighterRef, RelicBlessingType } from '../arena/arenaInteractables';
+import { SfxType, SoundFX } from '../audio/soundFX';
+import { AbilityVisuals, OrbitRigHandle } from '../classes/abilityVisuals';
+import { AbilityFighterContext, ClassAbilityRunner } from '../classes/classAbilityRunner';
+import { ClassDefinition } from '../classes/classCatalog';
+import { CharacterVisualRig, ClassVisualBuilder } from '../classes/classVisualBuilder';
+import { ConfigManager } from '../config/configManager';
+import { AttackArchetype, ClassId, ClassTuning, CombatConfig, getClassTuning } from '../config/types';
+import { CameraRig, CameraTarget } from '../core/cameraRig';
+import { rgb, setUnityEuler, VisualFactory } from '../core/visualFactory';
+import { AllyComparable, FighterInputFrame, FighterInputView, IInputSource } from '../input/types';
+import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
+import { CombatProjectile, ProjectileKind } from './combatProjectile';
+
+export interface FighterMatchHooks {
+  getFighters(): readonly FighterController[];
+  triggerHitStop(scale: number): void;
+  recordDeflect(slotIndex: number): void;
+  onFighterEliminated(
+    victim: FighterController,
+    attacker: FighterController | null,
+    sourceLabel: string
+  ): void;
+}
+
+function moveTowardsScalar(cur: number, target: number, maxDelta: number): number {
+  if (Math.abs(target - cur) <= maxDelta) return target;
+  return cur + Math.sign(target - cur) * maxDelta;
+}
+
+function moveTowardsVecXZ(v: THREE.Vector3, tx: number, tz: number, maxDelta: number): void {
+  const dx = tx - v.x;
+  const dz = tz - v.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist <= maxDelta || dist < 1e-8) {
+    v.x = tx;
+    v.z = tz;
+    return;
+  }
+  const s = maxDelta / dist;
+  v.x += dx * s;
+  v.z += dz * s;
+}
+
+function lerpAngleY(cur: number, target: number, t: number): number {
+  let diff = target - cur;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return cur + diff * Math.min(1, Math.max(0, t));
+}
+
+export class FighterController
+  implements FighterInputView, ArenaFighterRef, AbilityFighterContext, CameraTarget
+{
+  readonly slotIndex: number;
+  readonly teamIndex: number;
+  readonly displayName: string;
+  readonly isBot: boolean;
+  readonly classDef: ClassDefinition;
+
+  private readonly scene: THREE.Scene;
+  private readonly input: IInputSource;
+  private readonly matchHooks: FighterMatchHooks;
+  private readonly root = new THREE.Group();
+  private readonly rig: CharacterVisualRig;
+  private readonly abilityRunner: ClassAbilityRunner;
+
+  private aimLine: THREE.Mesh;
+  private chargeRing: THREE.Mesh;
+  private aegisRig: OrbitRigHandle;
+  private shadowMistRig: OrbitRigHandle;
+  private empoweredAura: THREE.Mesh;
+  private mouseReticle: OrbitRigHandle | null = null;
+  private ownedTransparentMats: THREE.Material[] = [];
+
+  maxHealth = 3;
+  currentHealth = 3;
+  isAlive = true;
+  fighterScale = 1;
+  activeBlessing: RelicBlessingType = RelicBlessingType.None;
+  hasCursorTarget = false;
+  readonly cursorTargetWorldPos = new THREE.Vector3();
+
+  private velocity = new THREE.Vector3();
+  private knockbackVel = new THREE.Vector3();
+  private facing = new THREE.Vector3(0, 0, 1);
+
+  private isDrawingBow = false;
+  private bowChargeTime = 0;
+  private primaryCooldownTimer = 0;
+  private lastPrimaryCooldownMax = 0.5;
+  private dashTimer = 0;
+  private dashCooldownTimer = 0;
+  private invulnTimer = 0;
+  private dashDir = new THREE.Vector3(0, 0, 1);
+
+  private abilityCooldownTimer = 0;
+  private walkAnimPhase = 0;
+  private attackAnimTimer = 0;
+  private attackAnimDuration = 0.22;
+  private hitFlashTimer = 0;
+
+  private aegisTimer = 0;
+  private shieldCharges = 0;
+  private stealthTimer = 0;
+  private shadowStrikeEmpowered = false;
+  private slowTimer = 0;
+  private slowFactor = 1;
+  private snarePopupCooldown = 0;
+  private unscaledClock = 0;
+  private muzzleTmp = new THREE.Vector3();
+
+  constructor(
+    scene: THREE.Scene,
+    slotIndex: number,
+    displayName: string,
+    classDef: ClassDefinition,
+    inputSource: IInputSource,
+    isBot: boolean,
+    spawnPos: THREE.Vector3,
+    teamIndex: number,
+    matchHooks: FighterMatchHooks
+  ) {
+    this.scene = scene;
+    this.slotIndex = slotIndex;
+    this.displayName = displayName;
+    this.classDef = classDef;
+    this.input = inputSource;
+    this.isBot = isBot;
+    this.teamIndex = teamIndex;
+    this.matchHooks = matchHooks;
+
+    this.maxHealth = Math.max(1, Math.min(6, Math.round(ConfigManager.current.combat.fighterMaxHealth)));
+    this.currentHealth = this.maxHealth;
+
+    this.root.name = `Fighter_Slot${slotIndex}_${ClassId[classDef.id]}`;
+    this.root.position.set(spawnPos.x, 0, spawnPos.z);
+    this.scene.add(this.root);
+
+    this.rig = ClassVisualBuilder.buildCharacterMesh(this.root, classDef, true);
+
+    if (teamIndex >= 0) {
+      const teamCol = teamIndex === 0 ? rgb(1, 0.78, 0.2) : rgb(0.25, 0.72, 1);
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        this.rig.root,
+        'TeamBannerRing',
+        [0, 0.055, 0],
+        [1.46, 0.025, 1.46],
+        VisualFactory.createLitMaterial(
+          teamCol,
+          0.2,
+          0.7,
+          rgb(teamCol.r * 0.7, teamCol.g * 0.7, teamCol.b * 0.7)
+        ),
+        false
+      );
+    }
+
+    const arrowMat = VisualFactory.createLitMaterial(
+      classDef.accentColor,
+      0.25,
+      0.85,
+      rgb(
+        classDef.accentColor.r * 0.9,
+        classDef.accentColor.g * 0.9,
+        classDef.accentColor.b * 0.9
+      )
+    );
+    const chevL = VisualFactory.createPrimitiveVisual(
+      'cube',
+      this.rig.root,
+      'FacingChevronL',
+      [-0.14, 0.07, 0.86],
+      [0.11, 0.04, 0.36],
+      arrowMat,
+      false
+    );
+    setUnityEuler(chevL, 0, 35, 0);
+    const chevR = VisualFactory.createPrimitiveVisual(
+      'cube',
+      this.rig.root,
+      'FacingChevronR',
+      [0.14, 0.07, 0.86],
+      [0.11, 0.04, 0.36],
+      arrowMat,
+      false
+    );
+    setUnityEuler(chevR, 0, -35, 0);
+
+    const aimMat = VisualFactory.createTransparentMaterial(
+      rgb(classDef.accentColor.r, classDef.accentColor.g, classDef.accentColor.b, 0.65)
+    );
+    this.aimLine = VisualFactory.createPrimitiveVisual(
+      'cube',
+      this.root,
+      'BowAimLine',
+      [0, 0.12, 1.5],
+      [0.12, 0.04, 2.5],
+      aimMat,
+      false
+    );
+    this.aimLine.visible = false;
+
+    const chargeMat = VisualFactory.createTransparentMaterial(rgb(1, 0.92, 0.45, 0.45));
+    this.chargeRing = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      this.root,
+      'BowChargeRing',
+      [0, 0.07, 0],
+      [1.5, 0.03, 1.5],
+      chargeMat,
+      false
+    );
+    this.chargeRing.visible = false;
+
+    this.aegisRig = AbilityVisuals.createAegisWardRig(this.root);
+    this.aegisRig.root.visible = false;
+
+    this.shadowMistRig = AbilityVisuals.createShadowMistRig(this.root);
+    this.shadowMistRig.root.visible = false;
+
+    const empMat = VisualFactory.createTransparentMaterial(rgb(0.32, 0.95, 1, 0.45));
+    this.empoweredAura = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      this.root,
+      'EmpoweredAura',
+      [0, 0.09, 0],
+      [1.85, 0.04, 1.85],
+      empMat,
+      false
+    );
+    this.empoweredAura.visible = false;
+    this.ownedTransparentMats.push(aimMat, chargeMat, empMat);
+
+    if (!isBot && slotIndex === 0) {
+      this.mouseReticle = AbilityVisuals.createMouseReticle(this.scene, classDef.accentColor);
+    }
+
+    this.applyFighterScale(ConfigManager.current.arena.fighterScale);
+
+    this.abilityRunner = new ClassAbilityRunner(
+      this.scene,
+      this,
+      () => this.matchHooks.getFighters(),
+      { triggerHitStop: (s) => this.matchHooks.triggerHitStop(s) }
+    );
+
+    this.shieldCharges = Math.max(0, this.tuning.startingShieldCharges);
+  }
+
+  get tuning(): ClassTuning {
+    return getClassTuning(ConfigManager.current, this.classDef.id);
+  }
+
+  get position(): THREE.Vector3 {
+    return this.root.position;
+  }
+
+  get rotationY(): number {
+    return this.root.rotation.y;
+  }
+
+  get isDashing(): boolean {
+    return this.dashTimer > 0;
+  }
+
+  get isInvulnerable(): boolean {
+    return this.invulnTimer > 0;
+  }
+
+  get isStealthed(): boolean {
+    return this.stealthTimer > 0;
+  }
+
+  get isShadowStrikeEmpowered(): boolean {
+    return this.shadowStrikeEmpowered;
+  }
+
+  get hasAegisWard(): boolean {
+    return this.aegisTimer > 0 || this.shieldCharges > 0;
+  }
+
+  get dashCooldownNormalized(): number {
+    return Math.max(0, Math.min(1, this.dashCooldownTimer / Math.max(0.01, this.effectiveDashCooldown())));
+  }
+
+  get primaryCooldownNormalized(): number {
+    return Math.max(
+      0,
+      Math.min(1, this.primaryCooldownTimer / Math.max(0.01, this.lastPrimaryCooldownMax))
+    );
+  }
+
+  get abilityCooldownNormalized(): number {
+    return Math.max(
+      0,
+      Math.min(1, this.abilityCooldownTimer / Math.max(0.01, this.tuning.abilityCooldown))
+    );
+  }
+
+  get abilityCooldownSecondsRemaining(): number {
+    return Math.max(0, this.abilityCooldownTimer);
+  }
+
+  get abilityActiveSecondsRemaining(): number {
+    if (this.aegisTimer > 0) return this.aegisTimer;
+    if (this.stealthTimer > 0) return this.stealthTimer;
+    return 0;
+  }
+
+  get chargeNormalized(): number {
+    return this.isDrawingBow
+      ? Math.max(
+          0,
+          Math.min(1, this.bowChargeTime / Math.max(0.05, ConfigManager.current.combat.arrowMaxChargeTime))
+        )
+      : 0;
+  }
+
+  get facingDirection(): THREE.Vector3 {
+    return this.facing.clone();
+  }
+
+  get muzzleWorldPosition(): THREE.Vector3 {
+    this.root.updateMatrixWorld(true);
+    this.rig.weaponMuzzle.getWorldPosition(this.muzzleTmp);
+    return this.muzzleTmp.clone();
+  }
+
+  isProtectedAlly(other: AllyComparable): boolean {
+    if (!other || other === this) return false;
+    if (!ConfigManager.current.match.teamMode) return false;
+    if (ConfigManager.current.match.friendlyFire) return false;
+    return this.teamIndex >= 0 && this.teamIndex === other.teamIndex;
+  }
+
+  private effectiveDashCooldown(): number {
+    let cd = ConfigManager.current.movement.dashCooldown;
+    if (this.activeBlessing === RelicBlessingType.HasteRune) cd *= 0.5;
+    return cd;
+  }
+
+  private effectiveAttackCooldown(baseCd: number): number {
+    let mult = Math.max(0.4, this.tuning.attackSpeedMultiplier);
+    if (this.activeBlessing === RelicBlessingType.HasteRune) mult *= 1.35;
+    return baseCd / mult;
+  }
+
+  private applyFighterScale(scale: number): void {
+    this.fighterScale = Math.max(0.45, Math.min(1.4, scale));
+    this.rig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
+    this.aegisRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
+    this.shadowMistRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
+    this.empoweredAura.scale.set(1.85 * this.fighterScale, 0.04, 1.85 * this.fighterScale);
+  }
+
+  update(dt: number, unscaledDt: number, gameplayActive: boolean): void {
+    this.unscaledClock += unscaledDt;
+
+    if (!this.isAlive || !gameplayActive) {
+      this.aimLine.visible = false;
+      this.chargeRing.visible = false;
+      if (this.mouseReticle) this.mouseReticle.root.visible = false;
+      if (this.aegisRig.root.visible) this.aegisRig.update(unscaledDt, this.unscaledClock);
+      if (this.shadowMistRig.root.visible) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
+      return;
+    }
+
+    this.updateTimers(dt, unscaledDt);
+
+    const frame = this.input.pollInput(this, dt);
+    this.hasCursorTarget = frame.hasCursorWorldPos;
+    this.cursorTargetWorldPos.set(frame.cursorWorldX, 0, frame.cursorWorldZ);
+
+    if (this.mouseReticle) {
+      this.mouseReticle.root.visible = frame.hasCursorWorldPos;
+      if (frame.hasCursorWorldPos) {
+        this.mouseReticle.root.position.set(frame.cursorWorldX, 0.02, frame.cursorWorldZ);
+        this.mouseReticle.update(unscaledDt, this.unscaledClock);
+      }
+    }
+
+    const aimMagSq = frame.aimX * frame.aimX + frame.aimZ * frame.aimZ;
+    const useAimX = aimMagSq > 0.04 ? frame.aimX : frame.moveX;
+    const useAimZ = aimMagSq > 0.04 ? frame.aimZ : frame.moveZ;
+    const useLen = Math.hypot(useAimX, useAimZ);
+    if (useLen > 0.2) {
+      this.facing.set(useAimX / useLen, 0, useAimZ / useLen);
+      const targetYaw = Math.atan2(this.facing.x, this.facing.z);
+      const turnStep = !this.isBot ? Math.min(1, unscaledDt * 24) : Math.min(1, dt * 18);
+      this.root.rotation.y = lerpAngleY(this.root.rotation.y, targetYaw, turnStep);
+    }
+
+    this.handleDashInput(frame);
+    this.handleAbilityInput(frame);
+    this.handlePrimaryAttackInput(frame, dt);
+    this.updateMovement(frame, dt);
+    this.updateVisualStates(dt, unscaledDt);
+  }
+
+  private updateTimers(dt: number, unscaledDt: number): void {
+    if (this.dashTimer > 0) this.dashTimer -= dt;
+    if (this.dashCooldownTimer > 0) this.dashCooldownTimer -= dt;
+    if (this.invulnTimer > 0) this.invulnTimer -= dt;
+    if (this.primaryCooldownTimer > 0) this.primaryCooldownTimer -= dt;
+    if (this.abilityCooldownTimer > 0) this.abilityCooldownTimer -= dt;
+    if (this.aegisTimer > 0) this.aegisTimer -= dt;
+    if (this.attackAnimTimer > 0) this.attackAnimTimer -= dt;
+    if (this.snarePopupCooldown > 0) this.snarePopupCooldown -= dt;
+
+    if (this.hitFlashTimer > 0) {
+      this.hitFlashTimer -= unscaledDt;
+      if (this.hitFlashTimer <= 0) this.restoreMaterialColors();
+    }
+
+    if (this.stealthTimer > 0) {
+      this.stealthTimer -= dt;
+      if (this.stealthTimer <= 0) this.setStealthVisual(false);
+    }
+
+    if (this.slowTimer > 0) {
+      this.slowTimer -= dt;
+      if (this.slowTimer <= 0) this.slowFactor = 1;
+    }
+  }
+
+  private handleDashInput(frame: FighterInputFrame): void {
+    if (!frame.dashPressed || this.dashCooldownTimer > 0 || this.dashTimer > 0) return;
+
+    const moveCfg = ConfigManager.current.movement;
+    const moveLen = Math.hypot(frame.moveX, frame.moveZ);
+    if (moveLen > 0.2) {
+      this.dashDir.set(frame.moveX / moveLen, 0, frame.moveZ / moveLen);
+    } else {
+      this.dashDir.copy(this.facing);
+    }
+
+    this.dashTimer = moveCfg.dashDuration;
+    this.dashCooldownTimer = this.effectiveDashCooldown();
+    this.invulnTimer = Math.max(this.invulnTimer, moveCfg.dashInvulnDuration);
+    this.isDrawingBow = false;
+
+    VisualFactory.spawnBurst(
+      new THREE.Vector3(this.position.x, 0.6 * this.fighterScale, this.position.z),
+      this.classDef.accentColor,
+      7,
+      5,
+      0.24,
+      0.14
+    );
+    SoundFX.play(SfxType.Dash, 0.75);
+  }
+
+  private handleAbilityInput(frame: FighterInputFrame): void {
+    if (!frame.abilityPressed || this.abilityCooldownTimer > 0) return;
+    if (this.abilityRunner.tryActivate()) {
+      this.abilityCooldownTimer = this.tuning.abilityCooldown;
+    }
+  }
+
+  private handlePrimaryAttackInput(frame: FighterInputFrame, dt: number): void {
+    const cCfg = ConfigManager.current.combat;
+
+    switch (this.classDef.archetype) {
+      case AttackArchetype.MeleeOneShot:
+        if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
+          this.executeMeleeOneShotStrike(cCfg);
+        }
+        break;
+      case AttackArchetype.RangedBow:
+        this.handleRangerBowInput(frame, dt, cCfg);
+        break;
+      case AttackArchetype.RangedFireball:
+        if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
+          this.firePyromancerFireball(cCfg);
+        }
+        break;
+      case AttackArchetype.RangedSoulBolt:
+        if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
+          this.fireNecromancerSoulBolt(cCfg);
+        }
+        break;
+    }
+  }
+
+  private executeMeleeOneShotStrike(cCfg: CombatConfig): void {
+    const isTemplar = this.classDef.id === ClassId.Templar;
+    const empoweredLunge = this.shadowStrikeEmpowered;
+    this.shadowStrikeEmpowered = false;
+    this.breakStealth();
+
+    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.12 : 0.85));
+    this.lastPrimaryCooldownMax = cd;
+    this.primaryCooldownTimer = cd;
+    this.attackAnimDuration = isTemplar ? 0.28 : 0.2;
+    this.attackAnimTimer = this.attackAnimDuration;
+
+    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.95 : 1.15);
+    if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
+    this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
+
+    let reach = cCfg.meleeRange * (isTemplar ? 1.12 : 0.96);
+    if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
+    const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 1.08 : cCfg.meleeArcDegrees * 0.92) * 0.5;
+
+    SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92);
+
+    const slashCenter = new THREE.Vector3(
+      this.position.x + this.facing.x * (reach * 0.55),
+      0,
+      this.position.z + this.facing.z * (reach * 0.55)
+    );
+    const slashCol = this.classDef.accentColor;
+    VisualFactory.spawnBurst(
+      new THREE.Vector3(slashCenter.x, 0.85 * this.fighterScale, slashCenter.z),
+      slashCol,
+      isTemplar ? 12 : 10,
+      7.5,
+      0.24,
+      0.16
+    );
+    VisualFactory.spawnRingPulse(
+      new THREE.Vector3(
+        this.position.x + this.facing.x * (0.75 * this.fighterScale),
+        0,
+        this.position.z + this.facing.z * (0.75 * this.fighterScale)
+      ),
+      rgb(slashCol.r, slashCol.g, slashCol.b, 0.78),
+      0.35,
+      reach * 0.95,
+      0.22
+    );
+
+    if (this.activeBlessing === RelicBlessingType.SplitRelic) {
+      CombatProjectile.spawn(
+        this.scene,
+        this,
+        ProjectileKind.Arrow,
+        this.muzzleWorldPosition,
+        this.facing,
+        20,
+        8,
+        1,
+        'Relic Wave',
+        { triggerHitStop: (s) => this.matchHooks.triggerHitStop(s) }
+      );
+    }
+
+    ArenaBuilder.smashCratesInCircle(slashCenter.x, slashCenter.z, reach * 0.65);
+
+    const fighters = this.matchHooks.getFighters();
+    const attackLabel = this.classDef.basicAttackName;
+    for (const other of fighters) {
+      if (!other.isAlive || other === this || this.isProtectedAlly(other)) continue;
+      const dx = other.position.x - this.position.x;
+      const dz = other.position.z - this.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= reach) {
+        let angleDeg = 0;
+        if (dist > 0.01) {
+          const dot = Math.max(
+            -1,
+            Math.min(1, (this.facing.x * dx + this.facing.z * dz) / dist)
+          );
+          angleDeg = (Math.acos(dot) * 180) / Math.PI;
+        }
+        if (angleDeg <= halfArcDeg || dist < 1.15) {
+          other.receiveHit(this, this.facing, other.maxHealth, attackLabel, true);
+        }
+      }
+    }
+  }
+
+  private handleRangerBowInput(frame: FighterInputFrame, dt: number, cCfg: CombatConfig): void {
+    if (this.primaryCooldownTimer > 0) {
+      this.isDrawingBow = false;
+      this.bowChargeTime = 0;
+      return;
+    }
+
+    if (frame.throwHeld) {
+      this.isDrawingBow = true;
+      this.bowChargeTime = Math.min(this.bowChargeTime + dt, cCfg.arrowMaxChargeTime);
+    } else if (this.isDrawingBow || frame.throwReleased) {
+      const ratio = Math.max(
+        0,
+        Math.min(1, this.bowChargeTime / Math.max(0.05, cCfg.arrowMaxChargeTime))
+      );
+      const isFullDraw = ratio >= 0.75;
+      const speed = cCfg.arrowMinSpeed + (cCfg.arrowMaxSpeed - cCfg.arrowMinSpeed) * ratio;
+      const range = cCfg.arrowRange * (0.72 + (1.18 - 0.72) * ratio);
+      const dmg = isFullDraw ? 2 : 1;
+      const kind = isFullDraw ? ProjectileKind.ChargedArrow : ProjectileKind.Arrow;
+      const label = isFullDraw ? 'Power Arrow' : 'Longbow Arrow';
+
+      this.fireRangedVolley(kind, speed, range, dmg, label);
+      SoundFX.play(SfxType.BowRelease, isFullDraw ? 0.95 : 0.78);
+
+      const cd = this.effectiveAttackCooldown(cCfg.arrowCooldown);
+      this.lastPrimaryCooldownMax = cd;
+      this.primaryCooldownTimer = cd;
+      this.attackAnimDuration = 0.18;
+      this.attackAnimTimer = this.attackAnimDuration;
+      this.isDrawingBow = false;
+      this.bowChargeTime = 0;
+    }
+  }
+
+  private firePyromancerFireball(cCfg: CombatConfig): void {
+    this.fireRangedVolley(
+      ProjectileKind.Fireball,
+      cCfg.fireballSpeed,
+      cCfg.fireballRange,
+      1,
+      'Fireball'
+    );
+    SoundFX.play(SfxType.FireballCast, 0.88);
+    VisualFactory.spawnBurst(this.muzzleWorldPosition, rgb(1, 0.55, 0.12), 5, 4, 0.18, 0.12);
+
+    const cd = this.effectiveAttackCooldown(cCfg.fireballCooldown);
+    this.lastPrimaryCooldownMax = cd;
+    this.primaryCooldownTimer = cd;
+    this.attackAnimDuration = 0.22;
+    this.attackAnimTimer = this.attackAnimDuration;
+  }
+
+  private fireNecromancerSoulBolt(cCfg: CombatConfig): void {
+    this.fireRangedVolley(
+      ProjectileKind.SoulBolt,
+      cCfg.soulBoltSpeed,
+      cCfg.soulBoltRange,
+      1,
+      'Soul Bolt'
+    );
+    SoundFX.play(SfxType.SoulBoltCast, 0.85);
+    VisualFactory.spawnBurst(this.muzzleWorldPosition, rgb(0.72, 0.36, 1), 5, 4, 0.2, 0.12);
+
+    const cd = this.effectiveAttackCooldown(cCfg.soulBoltCooldown);
+    this.lastPrimaryCooldownMax = cd;
+    this.primaryCooldownTimer = cd;
+    this.attackAnimDuration = 0.22;
+    this.attackAnimTimer = this.attackAnimDuration;
+  }
+
+  private fireRangedVolley(
+    kind: ProjectileKind,
+    speed: number,
+    range: number,
+    damage: number,
+    label: string
+  ): void {
+    this.breakStealth();
+    const origin = this.muzzleWorldPosition;
+    const hooks = { triggerHitStop: (s: number) => this.matchHooks.triggerHitStop(s) };
+
+    if (this.activeBlessing === RelicBlessingType.SplitRelic) {
+      for (const deg of [-10, 10]) {
+        const rad = (deg * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const dir = new THREE.Vector3(
+          this.facing.x * cos + this.facing.z * sin,
+          0,
+          -this.facing.x * sin + this.facing.z * cos
+        );
+        CombatProjectile.spawn(this.scene, this, kind, origin, dir, speed, range, damage, label, hooks);
+      }
+    } else {
+      CombatProjectile.spawn(
+        this.scene,
+        this,
+        kind,
+        origin,
+        this.facing,
+        speed,
+        range,
+        damage,
+        label,
+        hooks
+      );
+    }
+  }
+
+  private updateMovement(frame: FighterInputFrame, dt: number): void {
+    const moveCfg = ConfigManager.current.movement;
+
+    if (this.dashTimer > 0) {
+      this.velocity.copy(this.dashDir).multiplyScalar(moveCfg.dashSpeed);
+    } else {
+      let ix = frame.moveX;
+      let iz = frame.moveZ;
+      const mag = Math.hypot(ix, iz);
+      if (mag > 1) {
+        ix /= mag;
+        iz /= mag;
+      }
+
+      let speed = moveCfg.baseMoveSpeed * this.tuning.moveSpeedMultiplier * this.slowFactor;
+      if (this.activeBlessing === RelicBlessingType.HasteRune) speed *= 1.3;
+      if (this.isDrawingBow) speed *= 0.65;
+      if (this.isStealthed) speed *= 1.32;
+
+      moveTowardsVecXZ(this.velocity, ix * speed, iz * speed, moveCfg.acceleration * dt);
+    }
+
+    moveTowardsVecXZ(this.knockbackVel, 0, 0, 28 * dt);
+
+    const nextX = this.root.position.x + (this.velocity.x + this.knockbackVel.x) * dt;
+    const nextZ = this.root.position.z + (this.velocity.z + this.knockbackVel.z) * dt;
+    const resolved = ArenaBuilder.resolveCircleObstacles(nextX, nextZ, 0.52 * this.fighterScale);
+
+    this.root.position.set(resolved.x, 0, resolved.z);
+  }
+
+  applySeparationOffset(dx: number, dz: number): void {
+    if (!this.isAlive) return;
+    const resolved = ArenaBuilder.resolveCircleObstacles(
+      this.root.position.x + dx,
+      this.root.position.z + dz,
+      0.52 * this.fighterScale
+    );
+    this.root.position.set(resolved.x, 0, resolved.z);
+  }
+
+  private updateVisualStates(dt: number, unscaledDt: number): void {
+    const cfgScale = Math.max(0.45, Math.min(1.4, ConfigManager.current.arena.fighterScale));
+    if (Math.abs(this.fighterScale - cfgScale) > 0.001) {
+      this.applyFighterScale(cfgScale);
+    }
+
+    const planarSpeed = Math.hypot(this.velocity.x, this.velocity.z);
+    if (planarSpeed > 0.5 && !this.isDashing) {
+      this.walkAnimPhase += dt * (9.5 + planarSpeed * 0.5);
+      const bobY = Math.abs(Math.sin(this.walkAnimPhase)) * 0.1 * this.fighterScale;
+      const tiltZDeg = Math.sin(this.walkAnimPhase) * 5.5;
+      this.rig.root.position.set(0, bobY, 0);
+      setUnityEuler(this.rig.root, this.isDrawingBow ? -5 : 4, 0, tiltZDeg);
+
+      const stride = Math.sin(this.walkAnimPhase) * 0.18;
+      this.rig.leftFoot.position.set(-0.21, 0.16 + Math.max(0, stride * 0.35), 0.04 + stride);
+      this.rig.rightFoot.position.set(0.21, 0.16 + Math.max(0, -stride * 0.35), 0.04 - stride);
+    } else {
+      const lerpAmt = Math.min(1, dt * 12);
+      this.rig.root.position.lerp(new THREE.Vector3(0, 0, 0), lerpAmt);
+      this.rig.root.quaternion.slerp(new THREE.Quaternion(), lerpAmt);
+      this.rig.leftFoot.position.lerp(new THREE.Vector3(-0.21, 0.16, 0.04), lerpAmt);
+      this.rig.rightFoot.position.lerp(new THREE.Vector3(0.21, 0.16, 0.04), lerpAmt);
+    }
+
+    if (this.attackAnimTimer > 0) {
+      const swing = Math.sin(
+        (this.attackAnimTimer / Math.max(0.05, this.attackAnimDuration)) * Math.PI
+      );
+      const tmp = new THREE.Object3D();
+      if (this.classDef.id === ClassId.Templar) {
+        setUnityEuler(tmp, 25 * swing, -105 * swing, 0);
+        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
+      } else if (this.classDef.id === ClassId.Shadowblade) {
+        setUnityEuler(tmp, 35 * swing, -70 * swing, 0);
+        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
+        setUnityEuler(tmp, 35 * swing, 70 * swing, 0);
+        this.rig.leftArm.quaternion.copy(this.rig.leftArmRestQuat).multiply(tmp.quaternion);
+      } else {
+        setUnityEuler(tmp, 38 * swing, 0, 0);
+        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
+      }
+    } else if (this.isDrawingBow && this.classDef.id === ClassId.Ranger) {
+      const pull = this.chargeNormalized;
+      this.rig.rightArm.position.set(
+        this.rig.rightArmRestPos.x,
+        this.rig.rightArmRestPos.y,
+        this.rig.rightArmRestPos.z - 0.26 * pull
+      );
+      this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat);
+      this.rig.leftArm.quaternion.copy(this.rig.leftArmRestQuat);
+    } else {
+      const lerpAmt = Math.min(1, dt * 14);
+      this.rig.rightArm.position.lerp(this.rig.rightArmRestPos, lerpAmt);
+      this.rig.rightArm.quaternion.slerp(this.rig.rightArmRestQuat, lerpAmt);
+      this.rig.leftArm.quaternion.slerp(this.rig.leftArmRestQuat, lerpAmt);
+    }
+
+    if (this.rig.nockedArrow) {
+      this.rig.nockedArrow.visible = this.primaryCooldownTimer <= 0.1;
+      const pull = this.isDrawingBow ? -0.32 * this.chargeNormalized : 0;
+      this.rig.nockedArrow.position.set(0.06, 0.02, 0.05 + pull);
+    }
+
+    const showBowGuides = this.isDrawingBow && this.classDef.archetype === AttackArchetype.RangedBow;
+    this.aimLine.visible = showBowGuides;
+    this.chargeRing.visible = showBowGuides;
+    if (showBowGuides) {
+      const cNorm = this.chargeNormalized;
+      const len = 2.2 + (7.0 - 2.2) * cNorm;
+      this.aimLine.scale.set(0.11 * this.fighterScale, 0.04, len);
+      this.aimLine.position.set(0, 0.12 * this.fighterScale, len * 0.5 + 0.55 * this.fighterScale);
+
+      const r = (1.25 + (2.05 - 1.25) * cNorm) * this.fighterScale;
+      this.chargeRing.scale.set(r, 0.03, r);
+    }
+
+    this.aegisRig.root.visible = this.hasAegisWard;
+    if (this.hasAegisWard) this.aegisRig.update(unscaledDt, this.unscaledClock);
+
+    this.shadowMistRig.root.visible = this.isStealthed;
+    if (this.isStealthed) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
+
+    this.empoweredAura.visible = this.shadowStrikeEmpowered;
+  }
+
+  grantRoundBlessing(blessing: RelicBlessingType): void {
+    this.activeBlessing = blessing;
+    const names: Record<RelicBlessingType, string> = {
+      [RelicBlessingType.None]: '',
+      [RelicBlessingType.SplitRelic]: 'MULTISHOT RUNE!',
+      [RelicBlessingType.PhantomBlade]: 'SPECTRAL STRIKE!',
+      [RelicBlessingType.GiantRelic]: 'TITAN FORCE!',
+      [RelicBlessingType.HasteRune]: 'HASTE RUNE!',
+    };
+    FloatingTextOverlay.spawn(this.position, names[blessing], rgb(1, 1, 0), 1.25);
+  }
+
+  recordDeflect(): void {
+    this.matchHooks.recordDeflect(this.slotIndex);
+  }
+
+  tryDeflectProjectile(incoming: CombatProjectile): boolean {
+    if (this.hasAegisWard) {
+      const backDir = incoming.owner
+        ? new THREE.Vector3(
+            incoming.owner.position.x - this.position.x,
+            0,
+            incoming.owner.position.z - this.position.z
+          ).normalize()
+        : incoming.velocityVec.clone().multiplyScalar(-1).normalize();
+
+      incoming.deflect(this, backDir, this.tuning.abilityPower);
+      this.consumeWardOrShield();
+      FloatingTextOverlay.spawn(this.position, 'AEGIS REFLECT!', rgb(1, 0.85, 0.25));
+      return true;
+    }
+    return false;
+  }
+
+  applyKnockback(impulse: THREE.Vector3): void {
+    this.knockbackVel.x += impulse.x;
+    this.knockbackVel.z += impulse.z;
+  }
+
+  receiveLethalHit(
+    attacker: ArenaFighterRef | null,
+    hitDir: THREE.Vector3,
+    sourceLabel: string
+  ): void {
+    this.receiveHit(
+      attacker as FighterController | null,
+      hitDir,
+      this.maxHealth,
+      sourceLabel,
+      true
+    );
+  }
+
+  receiveHit(
+    attacker: AllyComparable | null,
+    hitDir: THREE.Vector3,
+    damage: number,
+    sourceLabel: string,
+    isLethalOneShot = false
+  ): void {
+    if (!this.isAlive || this.isInvulnerable) return;
+    const attackerFighter = attacker instanceof FighterController ? attacker : null;
+    if (attackerFighter && attackerFighter.isProtectedAlly(this)) return;
+
+    if (this.hasAegisWard) {
+      this.consumeWardOrShield();
+      VisualFactory.spawnRingPulse(
+        this.position,
+        rgb(1, 0.85, 0.2, 0.85),
+        0.5,
+        this.tuning.abilityRadius,
+        0.3
+      );
+      FloatingTextOverlay.spawn(this.position, 'AEGIS BLOCK!', rgb(1, 0.85, 0.25));
+      SoundFX.play(SfxType.Clash, 0.9);
+      CameraRig.addShake(0.55, 0.12);
+      return;
+    }
+
+    if (!this.isBot && ConfigManager.current.match.devUnkillablePlayer) {
+      this.invulnTimer = Math.max(this.invulnTimer, 0.45);
+      VisualFactory.spawnRingPulse(
+        this.position,
+        rgb(0.35, 0.95, 1, 0.8),
+        0.3 * this.fighterScale,
+        1.5 * this.fighterScale,
+        0.28
+      );
+      FloatingTextOverlay.spawn(this.position, 'IMMORTAL (DEV)', rgb(0.45, 0.95, 1), 0.8);
+      SoundFX.play(SfxType.Clash, 0.5, 0.1);
+      return;
+    }
+
+    const appliedDmg = isLethalOneShot ? this.currentHealth : Math.max(1, damage);
+    this.currentHealth = Math.max(0, this.currentHealth - appliedDmg);
+
+    if (this.currentHealth > 0) {
+      this.invulnTimer = Math.max(this.invulnTimer, ConfigManager.current.combat.hitInvulnDuration);
+      const dir = hitDir.clone();
+      dir.y = 0;
+      if (dir.lengthSq() > 0.001) dir.normalize();
+      this.applyKnockback(
+        dir.multiplyScalar(ConfigManager.current.movement.knockbackForce * 0.75)
+      );
+      this.triggerHitFlash();
+
+      const dmgText = appliedDmg >= 2 ? `CRIT -${appliedDmg}!` : `-${appliedDmg}`;
+      const dmgCol = appliedDmg >= 2 ? rgb(1, 0.88, 0.25) : rgb(1, 0.42, 0.35);
+      FloatingTextOverlay.spawn(this.position, dmgText, dmgCol, 0.85);
+      VisualFactory.spawnBurst(
+        new THREE.Vector3(this.position.x, 0.85 * this.fighterScale, this.position.z),
+        this.classDef.accentColor,
+        10,
+        7,
+        0.28,
+        0.16
+      );
+      SoundFX.play(SfxType.HitDamage, 0.88);
+      CameraRig.addShake(0.45, 0.1);
+      this.matchHooks.triggerHitStop(0.55);
+      return;
+    }
+
+    // Lethal KO!
+    this.isAlive = false;
+    this.isDrawingBow = false;
+    this.aimLine.visible = false;
+    this.chargeRing.visible = false;
+    this.aegisRig.root.visible = false;
+    this.shadowMistRig.root.visible = false;
+    this.empoweredAura.visible = false;
+    if (this.mouseReticle) this.mouseReticle.root.visible = false;
+
+    if (isLethalOneShot && attackerFighter && attackerFighter.classDef.isMelee) {
+      FloatingTextOverlay.spawn(this.position, '1-SHOT KO!', rgb(1, 0.85, 0.25), 1.05);
+    }
+
+    VisualFactory.spawnBurst(
+      new THREE.Vector3(this.position.x, 0.9 * this.fighterScale, this.position.z),
+      this.classDef.primaryColor,
+      20,
+      11,
+      0.48,
+      0.24
+    );
+    VisualFactory.spawnRingPulse(
+      this.position,
+      rgb(
+        this.classDef.accentColor.r,
+        this.classDef.accentColor.g,
+        this.classDef.accentColor.b,
+        0.8
+      ),
+      0.3,
+      2.4,
+      0.3
+    );
+    SoundFX.play(SfxType.Kill, 1.0);
+    CameraRig.addShake(1.05, 0.2);
+    this.matchHooks.triggerHitStop(1.0);
+
+    this.rig.root.visible = false;
+    this.matchHooks.onFighterEliminated(this, attackerFighter, sourceLabel);
+  }
+
+  private triggerHitFlash(): void {
+    this.hitFlashTimer = 0.14;
+    for (const mat of this.rig.instanceMaterials) {
+      mat.color.setRGB(1, 1, 1);
+    }
+  }
+
+  private restoreMaterialColors(): void {
+    for (let i = 0; i < this.rig.instanceMaterials.length; i++) {
+      const mat = this.rig.instanceMaterials[i];
+      const orig = this.rig.originalColors[i];
+      mat.color.copy(orig);
+      mat.transparent = this.isStealthed;
+      mat.opacity = this.isStealthed ? 0.28 : 1;
+    }
+  }
+
+  private consumeWardOrShield(): void {
+    if (this.aegisTimer > 0) this.aegisTimer = 0;
+    else if (this.shieldCharges > 0) this.shieldCharges--;
+  }
+
+  grantAegisWard(duration: number): void {
+    this.aegisTimer = Math.max(this.aegisTimer, duration);
+  }
+
+  activateStealth(duration: number): void {
+    this.stealthTimer = duration;
+    this.shadowStrikeEmpowered = true;
+    this.setStealthVisual(true);
+  }
+
+  breakStealth(): void {
+    if (this.stealthTimer > 0) {
+      this.stealthTimer = 0;
+      this.setStealthVisual(false);
+    }
+  }
+
+  private setStealthVisual(stealthed: boolean): void {
+    for (const mesh of this.rig.bodyMeshes) {
+      mesh.visible = !stealthed || !this.isBot;
+    }
+    for (let i = 0; i < this.rig.instanceMaterials.length; i++) {
+      const mat = this.rig.instanceMaterials[i];
+      mat.color.copy(this.rig.originalColors[i]);
+      mat.transparent = stealthed;
+      mat.opacity = stealthed ? 0.28 : 1;
+      mat.needsUpdate = true;
+    }
+  }
+
+  applySlow(factor: number, duration: number): void {
+    const wasSlowed = this.slowTimer > 0;
+    this.slowFactor = Math.max(0.15, Math.min(1, factor));
+    this.slowTimer = Math.max(this.slowTimer, duration);
+
+    if (!wasSlowed && this.snarePopupCooldown <= 0) {
+      this.snarePopupCooldown = 1.4;
+      FloatingTextOverlay.spawn(this.position, 'SNARED!', rgb(0.42, 0.95, 0.45), 0.75);
+      VisualFactory.spawnRingPulse(
+        this.position,
+        rgb(0.32, 0.92, 0.38, 0.7),
+        0.25 * this.fighterScale,
+        1.15 * this.fighterScale,
+        0.28
+      );
+    }
+  }
+
+  teleportTo(x: number, z: number): void {
+    this.root.position.set(x, 0, z);
+    this.invulnTimer = Math.max(this.invulnTimer, 0.22);
+  }
+
+  dispose(): void {
+    this.root.parent?.remove(this.root);
+    if (this.mouseReticle) {
+      this.mouseReticle.root.parent?.remove(this.mouseReticle.root);
+    }
+    for (const m of this.rig.instanceMaterials) m.dispose();
+    for (const m of this.ownedTransparentMats) m.dispose();
+  }
+}
+
+export function resolveFighterSeparation(fighters: readonly FighterController[]): void {
+  const count = fighters.length;
+  for (let i = 0; i < count; i++) {
+    const a = fighters[i];
+    if (!a.isAlive) continue;
+    for (let j = i + 1; j < count; j++) {
+      const b = fighters[j];
+      if (!b.isAlive) continue;
+
+      const minDist = (a.fighterScale + b.fighterScale) * 0.52;
+      const dx = b.position.x - a.position.x;
+      const dz = b.position.z - a.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < minDist) {
+        const push = (minDist - dist) * 0.5;
+        const nx = dist > 0.001 ? dx / dist : 1;
+        const nz = dist > 0.001 ? dz / dist : 0;
+        a.applySeparationOffset(-nx * push, -nz * push);
+        b.applySeparationOffset(nx * push, nz * push);
+      }
+    }
+  }
+}
+
+export function clampSmoothMoveTowards(cur: number, target: number, maxDelta: number): number {
+  return moveTowardsScalar(cur, target, maxDelta);
+}

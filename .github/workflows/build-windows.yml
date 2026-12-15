@@ -6,9 +6,21 @@ on:
       - main
     tags:
       - 'v*'
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - 'setup-windows.ps1'
+      - '.github/workflows/build-windows.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - 'setup-windows.ps1'
+      - '.github/workflows/build-windows.yml'
   workflow_dispatch:
     inputs:
       unity_version:

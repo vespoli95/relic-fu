@@ -1,8 +1,42 @@
-# Relic Fu (Unity MVP)
+# Relic Fu
 
-A Boomerang Fu-inspired couch party brawler set in mystical medieval lore, designed for **Nintendo Switch** (single sideways Joy-Con, paired Joy-Cons, or Pro Controller) and PC local multiplayer. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A Boomerang Fu-inspired couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and future QR-code phone controllers) and as the preserved **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
-## Running Locally on Windows
+## Running the Browser Version (Recommended for Quick Testing)
+
+The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API) and leaves the Unity Desktop / Switch project untouched.
+
+### Prerequisites
+- **Node.js 20+** and **npm**
+
+### Dev Server (Instant Hot-Reload)
+```bash
+cd web
+npm install
+npm run dev
+```
+Open the printed local URL (default `http://localhost:5173`) in your browser.
+
+### Production Build & Preview
+```bash
+cd web
+npm run typecheck
+npm run build
+npm run preview
+```
+
+### Browser Controls & Tuning
+- **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `F1 / Tab` Live Config Sliders | `F11` Fullscreen
+- **Player 2 (Local Keyboard)**: `Arrow Keys` Move | `R-Shift / Numpad 1` Attack | `Enter / Numpad 0` Class Ability | `R-Ctrl / Numpad 3` Dash
+- **Gamepads**: Up to 6 connected controllers via the Browser Gamepad API.
+- **Config Sliders (`F1`)**: Edit values live, save to browser `localStorage`, or click **EXPORT `game_config.json`** to download your tuned config for syncing back to Unity later.
+
+### Future Plan: 6-Player QR-Code Phone Controllers
+See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md) for the full architecture and Phase 2 plan (scanning a Lobby QR code to turn up to 6 phones into horizontal virtual WASD + Attack/Ability/Dash controllers).
+
+---
+
+## Running Locally on Windows (Unity Desktop / Switch)
 
 ### Prerequisites
 - **Unity Hub** + **Unity `2022.3 LTS`** (`2022.3.40f1` recommended, or Unity `6000.0 LTS`) with the **Windows Build Support** module installed.
@@ -37,10 +71,10 @@ Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
 - **`F1` / `Tab`**: Open live Config Sliders drawer.
 - **`QUIT` button** (top-right in standalone Lobby): Exit the game.
 
-### Automated Windows Builds (GitHub Actions)
-This repository includes a CI/CD pipeline in [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) powered by `game-ci/unity-builder@v4` that builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) on `push` to `main`, pull requests to `main`, `v*` tags, and manual `workflow_dispatch` runs.
-- On every run, it uploads the **`RelicFu-Windows-x64`** build artifact.
-- On version tags (e.g. `v1.0.0`), it also packages **`RelicFu-Windows-x64-<tag>.zip`** and attaches it to a GitHub Release.
+### Automated CI/CD Pipelines (Browser & Windows)
+This repository keeps the Browser and Unity Windows pipelines cleanly separated so browser changes do not trigger Unity builds:
+- **Browser CI & GitHub Pages ([`.github/workflows/build-web.yml`](.github/workflows/build-web.yml))**: Triggers on `push` / `pull_request` to `main` touching `web/**` (plus `workflow_dispatch`), runs `npm ci`, `npm run typecheck`, and `npm run build`, uploads the **`RelicFu-Web`** artifact, and automatically deploys `web/dist` to **GitHub Pages** on `push` to `main` / manual runs (enable once under **Settings → Pages → Source: GitHub Actions**).
+- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Triggers only on `push` / `pull_request` to `main` touching Unity files (`Assets/**`, `Packages/**`, `ProjectSettings/**`, `setup-windows.ps1`), `v*` tags, or manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v4`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
 
 #### One-Time GitHub Secrets Setup (Unity Personal License)
 Add the following repository secrets under **Settings → Secrets and variables → Actions**:
