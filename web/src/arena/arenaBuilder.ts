@@ -266,17 +266,22 @@ class ArenaBuilderImpl {
     );
     this.suddenDeathRing.visible = false;
 
-    // 6 Symmetric Spawn Points
+    // 8 Symmetric Spawn Points (4 corners + 4 cardinal midpoints)
     const sx = w * 0.36;
     const sz = d * 0.33;
-    this.spawnPoints.push(
+    const rawSpawns = [
       new THREE.Vector3(-sx, 0, -sz),
       new THREE.Vector3(sx, 0, sz),
       new THREE.Vector3(-sx, 0, sz),
       new THREE.Vector3(sx, 0, -sz),
       new THREE.Vector3(0, 0, -sz * 0.95),
-      new THREE.Vector3(0, 0, sz * 0.95)
-    );
+      new THREE.Vector3(0, 0, sz * 0.95),
+      new THREE.Vector3(-sx * 1.02, 0, 0),
+      new THREE.Vector3(sx * 1.02, 0, 0),
+    ];
+    for (const sp of rawSpawns) {
+      this.spawnPoints.push(this.clampToSafeArenaPoint(sp));
+    }
   }
 
   // =========================================================================

@@ -18,6 +18,9 @@ export interface FighterMatchHooks {
   getFighters(): readonly FighterController[];
   triggerHitStop(scale: number): void;
   recordDeflect(slotIndex: number): void;
+  onFighterHit?(victim: FighterController, attacker: FighterController | null, damage: number): void;
+  onFighterDash?(fighter: FighterController): void;
+  onFighterAbility?(fighter: FighterController): void;
   onFighterEliminated(
     victim: FighterController,
     attacker: FighterController | null,
@@ -493,6 +496,7 @@ export class FighterController
       0.14
     );
     SoundFX.play(SfxType.Dash, 0.75);
+    this.matchHooks.onFighterDash?.(this);
   }
 
   private handleJumpInput(frame: FighterInputFrame): void {
@@ -529,6 +533,7 @@ export class FighterController
     if (!frame.abilityPressed || this.abilityCooldownTimer > 0) return;
     if (this.abilityRunner.tryActivate()) {
       this.abilityCooldownTimer = this.tuning.abilityCooldown;
+      this.matchHooks.onFighterAbility?.(this);
     }
   }
 
@@ -1073,6 +1078,7 @@ export class FighterController
       SoundFX.play(SfxType.HitDamage, 0.88);
       CameraRig.addShake(0.45, 0.1);
       this.matchHooks.triggerHitStop(0.55);
+      this.matchHooks.onFighterHit?.(this, attackerFighter, appliedDmg);
       return;
     }
 

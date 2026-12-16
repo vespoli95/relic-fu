@@ -11,6 +11,8 @@ import { ClassId } from '../config/types';
 import { BotInputSource } from '../input/botInputSource';
 import { BrowserInput, HumanInputSource } from '../input/humanInputSource';
 import { IInputSource } from '../input/types';
+import { PhoneRoomHost } from '../net/phoneRoomHost';
+import { MAX_PLAYERS, sanitizePlayerName } from '../net/protocol';
 import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
 import { CameraRig } from './cameraRig';
 import { VisualFactory } from './visualFactory';
@@ -23,9 +25,12 @@ export enum MatchState {
   MatchOver = 'MatchOver',
 }
 
+export type SlotControlType = 'human' | 'bot' | 'phone';
+
 export interface PlayerSlotSetup {
   slotIndex: number;
   name: string;
+  controlType: SlotControlType;
   isBot: boolean;
   isJoined: boolean;
   teamIndex: number;
@@ -33,6 +38,9 @@ export interface PlayerSlotSetup {
   score: number;
   matchKills: number;
   matchDeflects: number;
+  phoneClientId?: string;
+  phoneConnected?: boolean;
+  phoneReady?: boolean;
 }
 
 class MatchManagerImpl {
@@ -101,7 +109,7 @@ class MatchManagerImpl {
   initializeDefaultSlots(): void {
     this.slots.length = 0;
     const botCount = ConfigManager.current.match.botCount;
-    const totalPlayers = Math.max(2, Math.min(6, 1 + botCount));
+    const totalPlayers = Math.max(2, Math.min(MAX_PLAYERS, 1 + botCount));
 
     const defaults: ClassId[] = [
       ClassId.Ranger,
@@ -110,15 +118,18 @@ class MatchManagerImpl {
       ClassId.Necromancer,
       ClassId.Shadowblade,
       ClassId.Ranger,
+      ClassId.Templar,
+      ClassId.Pyromancer,
     ];
 
     const pads = HumanInputSource.connectedGamepadCount;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < MAX_PLAYERS; i++) {
       const isHuman = i === 0 || i < pads;
       const joined = i < totalPlayers || isHuman;
       this.slots.push({
         slotIndex: i,
-        name: isHuman ? `Player ${i + 1}` : `Bot ${i}`,
+        name: isHuman ? `Player ${i + 1}` : joined ? `Bot ${i}` : 'Open Slot',
+        controlType: isHuman ? 'human' : 'bot',
         isBot: !isHuman,
         isJoined: joined,
         teamIndex: i % 2,
@@ -160,8 +171,15 @@ class MatchManagerImpl {
 
   setSlotClass(slotIndex: number, classId: ClassId): void {
     if (slotIndex < 0 || slotIndex >= this.slots.length) return;
-    if (this.slots[slotIndex].selectedClass === classId) return;
-    this.slots[slotIndex].selectedClass = classId;
+    const clamped = ((Math.round(classId) % ClassCatalog.all.length) + ClassCatalog.all.length) % ClassCatalog.all.length;
+    if (this.slots[slotIndex].selectedClass === clamped) return;
+    this.slots[slotIndex].selectedClass = clamped as ClassId;
+    this.emitStateChanged();
+  }
+
+  setSlotName(slotIndex: number, name: string): void {
+    if (slotIndex < 0 || slotIndex >= this.slots.length) return;
+    this.slots[slotIndex].name = sanitizePlayerName(name, `Player ${slotIndex + 1}`);
     this.emitStateChanged();
   }
 
@@ -172,27 +190,198 @@ class MatchManagerImpl {
   }
 
   toggleSlotMode(slotIndex: number): void {
-    if (slotIndex <= 0 || slotIndex >= this.slots.length) return;
+    if (slotIndex < 0 || slotIndex >= this.slots.length) return;
     const slot = this.slots[slotIndex];
+    if (slot.controlType === 'phone') {
+      PhoneRoomHost.kickSlot(slotIndex);
+      return;
+    }
+
+    if (slotIndex === 0) {
+      // Allow Host (Slot 1) to toggle between Local Keyboard/Mouse and Open (for all-phone TV play!)
+      if (slot.isJoined && slot.controlType === 'human') {
+        slot.isJoined = false;
+        slot.controlType = 'bot';
+        slot.isBot = true;
+        slot.name = 'Open Slot';
+      } else {
+        slot.isJoined = true;
+        slot.controlType = 'human';
+        slot.isBot = false;
+        slot.name = 'Player 1';
+      }
+      this.emitStateChanged();
+      return;
+    }
+
     if (!slot.isJoined) {
       slot.isJoined = true;
+      slot.controlType = 'bot';
       slot.isBot = true;
       slot.name = `Bot ${slotIndex}`;
-    } else if (slot.isBot) {
+    } else if (slot.controlType === 'bot') {
+      slot.controlType = 'human';
       slot.isBot = false;
       slot.name = `Player ${slotIndex + 1}`;
     } else {
       slot.isJoined = false;
+      slot.controlType = 'bot';
+      slot.isBot = true;
       slot.name = 'Open Slot';
     }
     this.emitStateChanged();
   }
 
+  /**
+   * Frees all non-phone slots (including Slot 1) so up to 8 phones can join directly on a TV/monitor.
+   */
+  enableAllPhonesMode(): void {
+    for (const slot of this.slots) {
+      if (slot.controlType === 'phone' && slot.isJoined) continue;
+      slot.isJoined = false;
+      slot.controlType = 'bot';
+      slot.isBot = true;
+      slot.name = 'Open Slot';
+      slot.phoneClientId = undefined;
+      slot.phoneConnected = undefined;
+      slot.phoneReady = undefined;
+    }
+    this.emitStateChanged();
+  }
+
+  assignPhoneToSlot(clientId: string, preferredName?: string): number | null {
+    // 1. Reconnect to existing slot owned by this clientId
+    const existing = this.slots.find((s) => s.phoneClientId === clientId);
+    if (existing) {
+      existing.phoneConnected = true;
+      existing.isJoined = true;
+      existing.controlType = 'phone';
+      existing.isBot = false;
+      if (preferredName && preferredName.trim().length > 0) {
+        existing.name = sanitizePlayerName(preferredName, existing.name);
+      }
+      this.emitStateChanged();
+      return existing.slotIndex;
+    }
+
+    // 2. Find best available slot:
+    //    Priority A: First open (unjoined) slot (starts at P1 when Slot 0 is open, or P2..P8 when Host KB occupies Slot 0)
+    //    Priority B: AI Bot slot (prefer 1..7 first, then 0)
+    //    Priority C: Disconnected phone slot
+    let target: PlayerSlotSetup | undefined =
+      this.slots.find((s) => !s.isJoined) ??
+      this.slots.find((s) => s.controlType === 'bot' && s.slotIndex > 0) ??
+      this.slots.find((s) => s.controlType === 'bot') ??
+      this.slots.find((s) => s.controlType === 'phone' && !s.phoneConnected);
+
+    // Priority D: If 7 phones already occupy slots 1..7 and an 8th phone scans the QR code,
+    // allow it to take Slot 0 in Lobby so up to 8 phones can always play together!
+    if (!target && this.state === MatchState.Lobby) {
+      const slot0 = this.slots[0];
+      if (slot0 && slot0.controlType === 'human') {
+        target = slot0;
+      }
+    }
+
+    if (!target) return null;
+
+    const fallbackName = `Phone P${target.slotIndex + 1}`;
+    target.isJoined = true;
+    target.controlType = 'phone';
+    target.isBot = false;
+    target.phoneClientId = clientId;
+    target.phoneConnected = true;
+    target.phoneReady = false;
+    target.name = preferredName ? sanitizePlayerName(preferredName, fallbackName) : fallbackName;
+
+    this.emitStateChanged();
+    return target.slotIndex;
+  }
+
+  setPhoneConnectionState(clientId: string, connected: boolean): void {
+    const slot = this.slots.find((s) => s.phoneClientId === clientId);
+    if (!slot) return;
+    slot.phoneConnected = connected;
+    this.emitStateChanged();
+  }
+
+  togglePhoneReady(slotIndex: number): void {
+    const slot = this.slots[slotIndex];
+    if (!slot || slot.controlType !== 'phone') return;
+    slot.phoneReady = !slot.phoneReady;
+    this.emitStateChanged();
+  }
+
+  releasePhoneSlot(clientId: string): void {
+    const slot = this.slots.find((s) => s.phoneClientId === clientId);
+    if (!slot) return;
+    this.forceClearPhoneSlot(slot.slotIndex);
+  }
+
+  forceClearPhoneSlot(slotIndex: number): void {
+    const slot = this.slots[slotIndex];
+    if (!slot) return;
+    slot.phoneClientId = undefined;
+    slot.phoneConnected = undefined;
+    slot.phoneReady = undefined;
+    if (slotIndex === 0 && !this.slots.some((s) => s.isJoined && s.slotIndex !== 0)) {
+      slot.isJoined = true;
+      slot.controlType = 'human';
+      slot.isBot = false;
+      slot.name = 'Player 1';
+    } else {
+      slot.isJoined = false;
+      slot.controlType = 'bot';
+      slot.isBot = true;
+      slot.name = 'Open Slot';
+    }
+    this.emitStateChanged();
+  }
+
+  releaseAllPhoneSlots(): void {
+    let changed = false;
+    for (const slot of this.slots) {
+      if (slot.controlType === 'phone') {
+        slot.phoneClientId = undefined;
+        slot.phoneConnected = undefined;
+        slot.phoneReady = undefined;
+        if (slot.slotIndex === 0) {
+          slot.isJoined = true;
+          slot.controlType = 'human';
+          slot.isBot = false;
+          slot.name = 'Player 1';
+        } else {
+          slot.isJoined = false;
+          slot.controlType = 'bot';
+          slot.isBot = true;
+          slot.name = 'Open Slot';
+        }
+        changed = true;
+      }
+    }
+    if (changed) this.emitStateChanged();
+  }
+
   startNewMatch(): void {
+    const joined = this.slots.filter((s) => s.isJoined);
+    if (joined.length < 2) {
+      // Ensure at least 1 bot joins if only 1 player is ready so a match can start cleanly
+      const open = this.slots.find((s) => !s.isJoined);
+      if (open) {
+        open.isJoined = true;
+        open.controlType = 'bot';
+        open.isBot = true;
+        open.name = `Bot ${open.slotIndex || 1}`;
+      }
+    }
+
     for (const s of this.slots) {
       s.score = 0;
       s.matchKills = 0;
       s.matchDeflects = 0;
+      if (s.controlType === 'phone') {
+        s.phoneReady = false;
+      }
     }
     this.roundNumber = 0;
     this.startNextRound();
@@ -206,6 +395,11 @@ class MatchManagerImpl {
     this.state = MatchState.Lobby;
     this.statusBanner = 'CHOOSE YOUR MYSTICAL CLASS';
     this.killFeedText = '';
+    for (const s of this.slots) {
+      if (s.controlType === 'phone') {
+        s.phoneReady = false;
+      }
+    }
     this.emitStateChanged();
   }
 
@@ -242,14 +436,21 @@ class MatchManagerImpl {
     for (const slot of this.slots) {
       if (!slot.isJoined) continue;
       const classDef = ClassCatalog.get(slot.selectedClass);
-      const input: IInputSource = slot.isBot
-        ? new BotInputSource(() => ({
-            fighters: this.fighters,
-            projectiles: CombatProjectile.allActive,
-            suddenDeathRadius: this.currentSuddenDeathRadius,
-            elapsedTime: this.elapsedScaled,
-          }))
-        : new HumanInputSource(slot.slotIndex);
+      let input: IInputSource;
+      if (slot.controlType === 'bot') {
+        input = new BotInputSource(() => ({
+          fighters: this.fighters,
+          projectiles: CombatProjectile.allActive,
+          suddenDeathRadius: this.currentSuddenDeathRadius,
+          elapsedTime: this.elapsedScaled,
+        }));
+      } else if (slot.controlType === 'phone') {
+        const phoneSrc = PhoneRoomHost.getInputSourceForSlot(slot.slotIndex);
+        phoneSrc.reset();
+        input = phoneSrc;
+      } else {
+        input = new HumanInputSource(slot.slotIndex);
+      }
 
       const spawn = ArenaBuilder.getSpawnPoint(spawnCursor);
       spawnCursor++;
@@ -261,13 +462,25 @@ class MatchManagerImpl {
         slot.name,
         classDef,
         input,
-        slot.isBot,
+        slot.controlType === 'bot',
         spawn,
         team,
         {
           getFighters: () => this.fighters,
           triggerHitStop: (s) => this.triggerHitStop(s),
           recordDeflect: (idx) => this.recordDeflect(idx),
+          onFighterHit: (victim, attacker) => {
+            PhoneRoomHost.sendHaptic(victim.slotIndex, 'hit');
+            if (attacker && attacker !== victim) {
+              PhoneRoomHost.sendHaptic(attacker.slotIndex, 'deflect');
+            }
+          },
+          onFighterDash: (f) => {
+            PhoneRoomHost.sendHaptic(f.slotIndex, 'dash');
+          },
+          onFighterAbility: (f) => {
+            PhoneRoomHost.sendHaptic(f.slotIndex, 'ability');
+          },
           onFighterEliminated: (v, a, lbl) => this.onFighterEliminated(v, a, lbl),
         }
       );
@@ -299,6 +512,7 @@ class MatchManagerImpl {
   recordDeflect(slotIndex: number): void {
     if (slotIndex >= 0 && slotIndex < this.slots.length) {
       this.slots[slotIndex].matchDeflects++;
+      PhoneRoomHost.sendHaptic(slotIndex, 'deflect');
     }
   }
 
@@ -321,8 +535,10 @@ class MatchManagerImpl {
     this.killFeedTimer = 2.8;
 
     BrowserInput.pulseRumble(victim.slotIndex, 0.6, 0.8, 0.18);
+    PhoneRoomHost.sendHaptic(victim.slotIndex, 'ko');
     if (attacker && !attacker.isBot) {
       BrowserInput.pulseRumble(attacker.slotIndex, 0.2, 0.5, 0.1);
+      PhoneRoomHost.sendHaptic(attacker.slotIndex, 'kill');
     }
 
     this.checkRoundEndCondition();
@@ -373,6 +589,7 @@ class MatchManagerImpl {
       for (const s of this.slots) {
         if (s.isJoined && s.teamIndex === winningTeam) {
           s.score++;
+          PhoneRoomHost.sendHaptic(s.slotIndex, 'round_win');
           if (s.score >= ConfigManager.current.match.pointsToWin) {
             matchFinished = true;
             winnerHeadline = `${teamLabel} CLAIMS THE RELIC CROWN!`;
@@ -382,6 +599,7 @@ class MatchManagerImpl {
     } else if (winner) {
       const slot = this.slots[winner.slotIndex];
       slot.score++;
+      PhoneRoomHost.sendHaptic(slot.slotIndex, 'round_win');
       this.statusBanner = `${slot.name} (${winner.classDef.tuning.displayName}) WINS ROUND ${this.roundNumber}!`;
       SoundFX.play(SfxType.RoundWin, 0.95);
 
@@ -457,6 +675,7 @@ class MatchManagerImpl {
         SoundFX.play(SfxType.Ability, 0.65);
         this.state = MatchState.Playing;
         this.statusBanner = '';
+        PhoneRoomHost.broadcastHaptic('round_start');
         this.emitStateChanged();
       }
     } else if (this.state === MatchState.RoundOver && !this.isTuningMenuOpen) {

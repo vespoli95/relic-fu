@@ -8,6 +8,7 @@ import { CameraRig } from './core/cameraRig';
 import { MatchManager, MatchState } from './core/matchManager';
 import { VisualFactory } from './core/visualFactory';
 import { BrowserInput } from './input/humanInputSource';
+import { PhoneRoomHost } from './net/phoneRoomHost';
 import './styles.css';
 import { ClassPortraitStudio } from './ui/classPortraitStudio';
 import { ConfigSliderDrawer } from './ui/configSliderDrawer';
@@ -85,6 +86,7 @@ async function bootstrap(): Promise<void> {
   ArenaBuilder.buildArena(1);
 
   MatchManager.init(scene);
+  PhoneRoomHost.init();
   ClassPortraitStudio.init();
   FloatingTextOverlay.attach(floatingRoot);
   ConfigSliderDrawer.attach(slidersRoot);
@@ -107,6 +109,7 @@ async function bootstrap(): Promise<void> {
     PartyHudUI.handleShortcuts();
     ConfigSliderDrawer.update(unscaledDt);
     MatchManager.update(unscaledDt);
+    PhoneRoomHost.update(unscaledDt);
     CameraRig.update(unscaledDt);
     MusicPlayer.update(unscaledDt, MatchManager.inBattleMusicMode, MatchManager.isPaused);
     ClassPortraitStudio.update(unscaledDt, MatchManager.state === MatchState.Lobby);

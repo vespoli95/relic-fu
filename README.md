@@ -28,11 +28,15 @@ npm run preview
 ### Browser Controls & Tuning
 - **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `F1 / Tab` Live Config Sliders | `F11` Fullscreen
 - **Player 2 (Local Keyboard)**: `Arrow Keys` Move | `R-Shift / Numpad 1` Attack | `Enter / Numpad 0` Class Ability | `R-Ctrl / Numpad 3` Dash
-- **Gamepads**: Up to 6 connected controllers via the Browser Gamepad API.
+- **Gamepads**: Connected controllers via the Browser Gamepad API.
+- **Phone Controllers (Up to 8 Players via QR Code)**:
+  - Click **`PHONE QR (UP TO 8)`** (or **`+ SCAN QR`**) in the Lobby to open a live room and display a scannable QR code + 4-character Room Code.
+  - Up to **8 friends** scan the QR code with their phone camera to turn their phone into a lightweight horizontal landscape controller (`controller.html`, zero Three.js download) with a floating virtual analog stick, drag-to-aim Attack button, live cooldown rings for Ability/Dash/Jump, class selector, Ready button, and haptic feedback.
+  - Works automatically on both **GitHub Pages** (direct P2P WebRTC via PeerJS) and **local Wi-Fi `npm run dev` / `npm run preview`** (built-in ultra-low-latency LAN WebSocket relay with automatic LAN IP detection).
+  - Click **`ALL-PHONES TV MODE`** in the QR modal to clear bots and free all 8 slots (`P1`–`P8`) for couch/TV play.
 - **Config Sliders (`F1`)**: Edit values live, save to browser `localStorage`, or click **EXPORT `game_config.json`** to download your tuned config for syncing back to Unity later.
 
-### Future Plan: 6-Player QR-Code Phone Controllers
-See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md) for the full architecture and Phase 2 plan (scanning a Lobby QR code to turn up to 6 phones into horizontal virtual WASD + Attack/Ability/Dash controllers).
+See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md) for the architecture details.
 
 ---
 

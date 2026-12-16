@@ -181,7 +181,7 @@ class ConfigManagerImpl {
 
     cfg.match.pointsToWin = clamp(Math.round(cfg.match.pointsToWin), 1, 15);
     cfg.match.roundTimeSeconds = clamp(cfg.match.roundTimeSeconds, 15, 180);
-    cfg.match.botCount = clamp(Math.round(cfg.match.botCount), 0, 5);
+    cfg.match.botCount = clamp(Math.round(cfg.match.botCount), 0, 7);
     cfg.match.botDifficulty = clamp01(cfg.match.botDifficulty);
     cfg.match.shrineSpawnInterval = clamp(cfg.match.shrineSpawnInterval, 3, 30);
     cfg.match.finalKillSlowMoScale = clamp(cfg.match.finalKillSlowMoScale, 0.1, 1);
@@ -260,7 +260,7 @@ class ConfigManagerImpl {
         category: 'Match',
         label: 'Bot Count',
         min: 0,
-        max: 5,
+        max: 7,
         wholeNumbers: true,
         isToggle: false,
         getter: (c) => c.match.botCount,

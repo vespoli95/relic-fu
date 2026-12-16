@@ -9,12 +9,15 @@ import { AttackArchetype, ClassId } from '../config/types';
 import { MatchManager, MatchState } from '../core/matchManager';
 import { toCssRgba } from '../core/visualFactory';
 import { BrowserInput, HumanInputSource } from '../input/humanInputSource';
+import { PhoneRoomHost } from '../net/phoneRoomHost';
+import { MAX_PLAYERS } from '../net/protocol';
 import { ClassPortraitStudio } from './classPortraitStudio';
 import { ConfigSliderDrawer } from './configSliderDrawer';
 
 interface FighterHudRefs {
   fighter: FighterController;
   cardEl: HTMLElement;
+  nameLabelEl: HTMLElement;
   hpTagEl: HTMLElement;
   blessingEl: HTMLElement;
   abilFillEl: HTMLElement;
@@ -44,13 +47,31 @@ class PartyHudUIImpl {
   private dockAbilBarEl: HTMLElement | null = null;
   private dockAbilTileEl: HTMLElement | null = null;
   private focusedSlotIndex = 0;
+  private qrModalOpen = false;
+  private copyToastText = '';
 
   attach(root: HTMLElement): void {
     this.root = root;
-    MatchManager.onStateChanged(() => this.render());
+    MatchManager.onStateChanged(() => {
+      if (MatchManager.state !== MatchState.Lobby) {
+        this.qrModalOpen = false;
+      }
+      this.render();
+    });
     ConfigManager.onConfigChanged(() => {
       if (MatchManager.state === MatchState.Lobby) this.render();
     });
+    PhoneRoomHost.onChanged(() => {
+      if (MatchManager.state === MatchState.Lobby) this.render();
+    });
+    this.render();
+  }
+
+  private openPhoneQrModal(): void {
+    this.qrModalOpen = true;
+    if (PhoneRoomHost.status === 'idle' || PhoneRoomHost.status === 'error') {
+      void PhoneRoomHost.openRoom();
+    }
     this.render();
   }
 
@@ -67,9 +88,16 @@ class PartyHudUIImpl {
     if (ConfigSliderDrawer.isOpen) return;
 
     if (MatchManager.state === MatchState.Lobby) {
+      if (this.qrModalOpen) {
+        if (BrowserInput.wasKeyPressed('Escape')) {
+          this.qrModalOpen = false;
+          this.render();
+        }
+        return;
+      }
       const targetSlot = MatchManager.slots[this.focusedSlotIndex]?.isJoined
         ? this.focusedSlotIndex
-        : 0;
+        : (MatchManager.slots.find((s) => s.isJoined)?.slotIndex ?? 0);
       if (BrowserInput.wasKeyPressed('KeyA') || BrowserInput.wasKeyPressed('ArrowLeft')) {
         MatchManager.cycleSlotClass(targetSlot, -1);
       }
@@ -135,9 +163,10 @@ class PartyHudUIImpl {
       const f = ref.fighter;
       ref.cardEl.classList.toggle('ko', !f.isAlive);
       const hpTag = f.isAlive ? `${f.currentHealth}/${f.maxHealth}HP` : 'KO';
-      const devTag = !f.isBot && ConfigManager.current.match.devUnkillablePlayer ? ' [GOD]' : '';
+      const devTag = !f.isBot && ConfigManager.current.match.devUnkillablePlayer ? ' ★' : '';
       const slot = MatchManager.slots[f.slotIndex];
-      ref.hpTagEl.textContent = `${slot.name} (${f.classDef.tuning.displayName}) ${hpTag}${devTag}`;
+      ref.nameLabelEl.textContent = `${slot.name} (${f.classDef.tuning.displayName})`;
+      ref.hpTagEl.textContent = `${hpTag}${devTag}`;
 
       ref.blessingEl.textContent =
         f.activeBlessing !== RelicBlessingType.None
@@ -183,9 +212,13 @@ class PartyHudUIImpl {
       }
     }
 
-    // Player 1 Action Dock
+    // Player 1 Action Dock (local keyboard/gamepad host only)
     if (this.actionDockEl) {
-      const p1 = MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0);
+      const slot0 = MatchManager.slots[0];
+      const p1 =
+        slot0 && slot0.controlType === 'human'
+          ? MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0)
+          : undefined;
       if (!showWorldBars || !p1 || !p1.isAlive) {
         this.actionDockEl.style.display = 'none';
       } else {
@@ -283,9 +316,9 @@ class PartyHudUIImpl {
     if (!this.root) return;
     const cfg = ConfigManager.current;
 
-    // Ensure focusedSlotIndex points to a valid joined slot
+    // Ensure focusedSlotIndex points to a valid joined slot (or slot 0 if none joined yet)
     if (!MatchManager.slots[this.focusedSlotIndex]?.isJoined) {
-      this.focusedSlotIndex = 0;
+      this.focusedSlotIndex = MatchManager.slots.find((s) => s.isJoined)?.slotIndex ?? 0;
     }
     const focusedSlot = MatchManager.slots[this.focusedSlotIndex];
     const focusedDef = ClassCatalog.get(focusedSlot.selectedClass);
@@ -353,6 +386,15 @@ class PartyHudUIImpl {
     const utilityBtns = document.createElement('div');
     utilityBtns.className = 'lobby-top-actions';
 
+    const phoneCount = PhoneRoomHost.connectedPhoneCount;
+    const phoneQrBtn = document.createElement('button');
+    phoneQrBtn.className = `rf-btn phone-qr-trigger-btn ${PhoneRoomHost.status === 'open' ? 'live' : ''}`;
+    phoneQrBtn.textContent =
+      PhoneRoomHost.status === 'open'
+        ? `PHONES ${phoneCount}/${MAX_PLAYERS} • ${PhoneRoomHost.roomCode}`
+        : 'PHONE QR (UP TO 8)';
+    phoneQrBtn.onclick = () => this.openPhoneQrModal();
+
     const slidersBtn = document.createElement('button');
     slidersBtn.className = 'rf-btn';
     slidersBtn.textContent = 'SLIDERS (F1)';
@@ -371,7 +413,7 @@ class PartyHudUIImpl {
     fsBtn.textContent = document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN';
     fsBtn.onclick = () => this.toggleFullscreen();
 
-    utilityBtns.append(slidersBtn, audioBtn, fsBtn);
+    utilityBtns.append(phoneQrBtn, slidersBtn, audioBtn, fsBtn);
     topBar.append(brand, ruleBar, utilityBtns);
     shell.appendChild(topBar);
 
@@ -496,7 +538,7 @@ class PartyHudUIImpl {
     spotlightBody.append(portraitPane, codexPane);
     spotlight.appendChild(spotlightBody);
 
-    // RIGHT: Clean 6-Slot Party Roster
+    // RIGHT: Clean 8-Slot Party Roster
     const roster = document.createElement('aside');
     roster.className = 'lobby-roster';
 
@@ -505,8 +547,15 @@ class PartyHudUIImpl {
     rosterHead.className = 'roster-header';
     rosterHead.innerHTML = `
       <span class="roster-title">PARTY ROSTER</span>
-      <span class="roster-count">${joinedCount} / 6 FIGHTERS</span>
+      <span class="roster-count">${joinedCount} / ${MAX_PLAYERS} FIGHTERS</span>
     `;
+
+    const rosterQrQuickBtn = document.createElement('button');
+    rosterQrQuickBtn.className = `rf-btn roster-qr-btn ${PhoneRoomHost.status === 'open' ? 'live' : ''}`;
+    rosterQrQuickBtn.textContent =
+      PhoneRoomHost.status === 'open' ? `QR • ${PhoneRoomHost.roomCode}` : '+ SCAN QR';
+    rosterQrQuickBtn.onclick = () => this.openPhoneQrModal();
+    rosterHead.appendChild(rosterQrQuickBtn);
     roster.appendChild(rosterHead);
 
     const rosterList = document.createElement('div');
@@ -519,7 +568,7 @@ class PartyHudUIImpl {
       const isFocused = i === this.focusedSlotIndex && slot.isJoined;
 
       const row = document.createElement('div');
-      row.className = `roster-row ${slot.isJoined ? 'joined' : 'open'} ${isFocused ? 'focused' : ''}`;
+      row.className = `roster-row ${slot.isJoined ? 'joined' : 'open'} ${isFocused ? 'focused' : ''} ${slot.controlType === 'phone' ? 'is-phone' : ''}`;
       if (isFocused) {
         row.style.borderColor = colCss;
         row.style.background = `linear-gradient(90deg, ${toCssRgba(cls.accentColor, 0.18)} 0%, rgba(25, 30, 46, 0.96) 100%)`;
@@ -528,7 +577,7 @@ class PartyHudUIImpl {
       if (!slot.isJoined) {
         const addBtn = document.createElement('button');
         addBtn.className = 'roster-add-btn';
-        addBtn.innerHTML = `<span>+ ADD FIGHTER (SLOT ${i + 1})</span><small>Click to add Bot or Local Player</small>`;
+        addBtn.innerHTML = `<span>+ SLOT ${i + 1} OPEN</span><small>${i === 0 ? 'Click for Host KB or Scan QR' : 'Click to add Bot / Human or Scan QR'}</small>`;
         addBtn.onclick = () => {
           MatchManager.toggleSlotMode(i);
           this.focusedSlotIndex = i;
@@ -569,11 +618,38 @@ class PartyHudUIImpl {
       nameEl.textContent = slot.name;
       topMeta.appendChild(nameEl);
 
-      if (i === 0) {
-        const hostPill = document.createElement('span');
-        hostPill.className = 'roster-pill host';
-        hostPill.textContent = 'HOST';
-        topMeta.appendChild(hostPill);
+      if (slot.controlType === 'phone') {
+        const phonePill = document.createElement('span');
+        phonePill.className = `roster-pill phone ${slot.phoneConnected ? 'online' : 'reconnecting'}`;
+        phonePill.textContent = slot.phoneConnected ? 'PHONE' : 'RECONN...';
+        topMeta.appendChild(phonePill);
+
+        if (slot.phoneReady) {
+          const readyPill = document.createElement('span');
+          readyPill.className = 'roster-pill ready';
+          readyPill.textContent = 'READY';
+          topMeta.appendChild(readyPill);
+        }
+
+        const kickBtn = document.createElement('button');
+        kickBtn.className = 'rf-btn roster-pill-btn kick';
+        kickBtn.textContent = '×';
+        kickBtn.title = 'Disconnect phone from slot';
+        kickBtn.onclick = (e) => {
+          e.stopPropagation();
+          PhoneRoomHost.kickSlot(i);
+        };
+        topMeta.appendChild(kickBtn);
+      } else if (i === 0) {
+        const hostBtn = document.createElement('button');
+        hostBtn.className = 'rf-btn roster-pill-btn host';
+        hostBtn.textContent = 'HOST KB';
+        hostBtn.title = 'Click to free Slot 1 for a phone player';
+        hostBtn.onclick = (e) => {
+          e.stopPropagation();
+          MatchManager.toggleSlotMode(i);
+        };
+        topMeta.appendChild(hostBtn);
       } else {
         const modeBtnRow = document.createElement('button');
         modeBtnRow.className = `rf-btn roster-pill-btn ${slot.isBot ? 'bot' : 'human'}`;
@@ -646,8 +722,7 @@ class PartyHudUIImpl {
       <span><kbd>Space</kbd> Jump / Flip</span>
       <span><kbd>RMB / E</kbd> Ability</span>
       <span><kbd>Shift</kbd> Dash</span>
-      <span><kbd>A / D</kbd> Switch Champ</span>
-      <span class="controls-gamepad-note">Gamepad Supported</span>
+      <span class="controls-gamepad-note">Up to 8 Phones (QR) & Gamepads</span>
     `;
 
     const startBtn = document.createElement('button');
@@ -659,8 +734,250 @@ class PartyHudUIImpl {
     shell.appendChild(footer);
 
     lobby.appendChild(shell);
+    if (this.qrModalOpen) {
+      lobby.appendChild(this.buildPhoneQrModal());
+    }
     this.root.appendChild(lobby);
     ClassPortraitStudio.blitToCanvases(this.root);
+  }
+
+  private buildPhoneQrModal(): HTMLElement {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'phone-qr-backdrop';
+    backdrop.onclick = (e) => {
+      if (e.target === backdrop) {
+        this.qrModalOpen = false;
+        this.render();
+      }
+    };
+
+    const modal = document.createElement('div');
+    modal.className = 'phone-qr-modal';
+
+    const header = document.createElement('div');
+    header.className = 'phone-qr-header';
+    header.innerHTML = `
+      <div>
+        <h2 class="phone-qr-title">PHONE CONTROLLERS — SCAN TO JOIN</h2>
+        <div class="phone-qr-sub">Up to ${MAX_PLAYERS} friends turn their phones into horizontal arcade controllers — no app install needed.</div>
+      </div>
+    `;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'rf-btn';
+    closeBtn.textContent = 'CLOSE (ESC)';
+    closeBtn.onclick = () => {
+      this.qrModalOpen = false;
+      this.render();
+    };
+    header.appendChild(closeBtn);
+    modal.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'phone-qr-body';
+
+    // Left: QR Card
+    const qrCol = document.createElement('div');
+    qrCol.className = 'phone-qr-left';
+
+    const qrBox = document.createElement('div');
+    qrBox.className = 'phone-qr-frame';
+    if (PhoneRoomHost.status === 'open' && PhoneRoomHost.qrDataUrl) {
+      const img = document.createElement('img');
+      img.src = PhoneRoomHost.qrDataUrl;
+      img.alt = 'Scan QR code to join Relic Fu with your phone';
+      img.className = 'phone-qr-img';
+      qrBox.appendChild(img);
+    } else if (PhoneRoomHost.status === 'starting') {
+      qrBox.innerHTML = `<div class="phone-qr-placeholder">Opening Room...</div>`;
+    } else {
+      qrBox.innerHTML = `<div class="phone-qr-placeholder error">${PhoneRoomHost.statusMessage || 'Room Closed'}</div>`;
+    }
+    qrCol.appendChild(qrBox);
+
+    const codeCard = document.createElement('div');
+    codeCard.className = 'phone-room-code-box';
+    codeCard.innerHTML = `
+      <span class="phone-code-label">ROOM CODE</span>
+      <span class="phone-code-val">${PhoneRoomHost.roomCode || '----'}</span>
+    `;
+    qrCol.appendChild(codeCard);
+
+    if (PhoneRoomHost.joinUrl) {
+      const urlRow = document.createElement('div');
+      urlRow.className = 'phone-url-row';
+
+      const urlText = document.createElement('div');
+      urlText.className = 'phone-url-text';
+      urlText.textContent = PhoneRoomHost.joinUrl;
+      urlText.title = PhoneRoomHost.joinUrl;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'rf-btn';
+      copyBtn.textContent = this.copyToastText || 'COPY LINK';
+      copyBtn.onclick = () => {
+        void navigator.clipboard?.writeText(PhoneRoomHost.joinUrl);
+        this.copyToastText = 'COPIED!';
+        this.render();
+        setTimeout(() => {
+          this.copyToastText = '';
+          if (this.qrModalOpen) this.render();
+        }, 1600);
+      };
+
+      const testTabBtn = document.createElement('button');
+      testTabBtn.className = 'rf-btn';
+      testTabBtn.textContent = 'TEST IN TAB';
+      testTabBtn.title = 'Open a phone controller right here in a new browser tab';
+      testTabBtn.onclick = () => {
+        window.open(PhoneRoomHost.localTestUrl || PhoneRoomHost.joinUrl, '_blank', 'noopener');
+      };
+
+      urlRow.append(urlText, copyBtn, testTabBtn);
+      qrCol.appendChild(urlRow);
+    }
+
+    body.appendChild(qrCol);
+
+    // Right: Connected phones, TV mode & transport controls
+    const infoCol = document.createElement('div');
+    infoCol.className = 'phone-qr-right';
+
+    const statusBadge = document.createElement('div');
+    statusBadge.className = `phone-status-pill ${PhoneRoomHost.status}`;
+    statusBadge.textContent = PhoneRoomHost.statusMessage || 'Ready to connect phones';
+    infoCol.appendChild(statusBadge);
+
+    // LAN IP warning if localhost without detected LAN IP
+    const isLoopback =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (PhoneRoomHost.status === 'open' && isLoopback && PhoneRoomHost.lanIps.length === 0) {
+      const warn = document.createElement('div');
+      warn.className = 'phone-qr-warn';
+      warn.textContent =
+        'Running on localhost without a detected LAN IP. Open the game using your computer’s Wi-Fi IP (e.g. http://192.168.x.x:5173) or switch to GitHub Pages so phones can reach the URL.';
+      infoCol.appendChild(warn);
+    }
+
+    // Connected phones list (8 slots preview)
+    const connectedPhones = MatchManager.slots.filter((s) => s.controlType === 'phone' && s.isJoined);
+    const listTitle = document.createElement('div');
+    listTitle.className = 'phone-list-title';
+    listTitle.textContent = `CONNECTED PHONES (${connectedPhones.length} / ${MAX_PLAYERS})`;
+    infoCol.appendChild(listTitle);
+
+    const slotGrid = document.createElement('div');
+    slotGrid.className = 'phone-slot-grid';
+    for (let i = 0; i < MAX_PLAYERS; i++) {
+      const slot = MatchManager.slots[i];
+      const cell = document.createElement('div');
+      const cls = ClassCatalog.get(slot.selectedClass);
+      const isPhone = slot.controlType === 'phone' && slot.isJoined;
+      cell.className = `phone-slot-cell ${isPhone ? 'connected' : slot.isJoined ? 'occupied' : 'open'}`;
+      if (isPhone) {
+        cell.style.borderColor = toCssRgba(cls.accentColor, 0.8);
+      }
+      const statusLabel = isPhone
+        ? slot.phoneReady
+          ? 'READY'
+          : slot.phoneConnected
+            ? cls.tuning.displayName.toUpperCase()
+            : 'RECONN...'
+        : slot.isJoined
+          ? slot.controlType === 'human'
+            ? 'HOST KB'
+            : 'AI BOT'
+          : 'OPEN FOR QR';
+
+      cell.innerHTML = `
+        <span class="phone-slot-num">P${i + 1}</span>
+        <span class="phone-slot-name">${isPhone ? slot.name : slot.isJoined ? slot.name : 'Empty Slot'}</span>
+        <span class="phone-slot-tag ${isPhone && slot.phoneReady ? 'ready' : ''}">${statusLabel}</span>
+      `;
+      slotGrid.appendChild(cell);
+    }
+    infoCol.appendChild(slotGrid);
+
+    // Quick Mode & Transport Actions
+    const actions = document.createElement('div');
+    actions.className = 'phone-qr-actions';
+
+    const tvModeBtn = document.createElement('button');
+    tvModeBtn.className = 'rf-btn rf-btn-accent';
+    tvModeBtn.textContent = 'ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)';
+    tvModeBtn.onclick = () => MatchManager.enableAllPhonesMode();
+    actions.appendChild(tvModeBtn);
+
+    if (PhoneRoomHost.lanRelayAvailable) {
+      const transportRow = document.createElement('div');
+      transportRow.className = 'phone-transport-row';
+
+      const wsBtn = document.createElement('button');
+      wsBtn.className = `rf-btn ${PhoneRoomHost.transport === 'ws' ? 'rf-btn-accent' : ''}`;
+      wsBtn.textContent = 'LAN WI-FI RELAY (FASTEST)';
+      wsBtn.onclick = () => void PhoneRoomHost.switchTransport('ws');
+
+      const rtcBtn = document.createElement('button');
+      rtcBtn.className = `rf-btn ${PhoneRoomHost.transport === 'webrtc' ? 'rf-btn-accent' : ''}`;
+      rtcBtn.textContent = 'ONLINE P2P (WEBRTC)';
+      rtcBtn.onclick = () => void PhoneRoomHost.switchTransport('webrtc');
+
+      transportRow.append(wsBtn, rtcBtn);
+      actions.appendChild(transportRow);
+    }
+
+    if (PhoneRoomHost.lanIps.length > 1 && PhoneRoomHost.transport === 'ws') {
+      const ipRow = document.createElement('div');
+      ipRow.className = 'phone-ip-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = 'Wi-Fi IP:';
+      const select = document.createElement('select');
+      select.className = 'phone-ip-select';
+      for (const ip of PhoneRoomHost.lanIps) {
+        const opt = document.createElement('option');
+        opt.value = ip;
+        opt.textContent = ip;
+        opt.selected = ip === PhoneRoomHost.selectedLanIp;
+        select.appendChild(opt);
+      }
+      select.onchange = () => void PhoneRoomHost.setSelectedLanIp(select.value);
+      ipRow.append(lbl, select);
+      actions.appendChild(ipRow);
+    }
+
+    const footerBtns = document.createElement('div');
+    footerBtns.className = 'phone-qr-footer-btns';
+
+    const reopenBtn = document.createElement('button');
+    reopenBtn.className = 'rf-btn';
+    reopenBtn.textContent = 'NEW ROOM CODE';
+    reopenBtn.onclick = () => void PhoneRoomHost.openRoom(PhoneRoomHost.transport);
+
+    const closeRoomBtn = document.createElement('button');
+    closeRoomBtn.className = 'rf-btn';
+    closeRoomBtn.textContent = 'CLOSE ROOM';
+    closeRoomBtn.onclick = () => {
+      PhoneRoomHost.closeRoom(true);
+      this.qrModalOpen = false;
+      this.render();
+    };
+
+    const startMatchBtn = document.createElement('button');
+    startMatchBtn.className = 'rf-btn rf-btn-accent';
+    startMatchBtn.textContent = 'START BRAWL';
+    startMatchBtn.onclick = () => {
+      this.qrModalOpen = false;
+      MatchManager.startNewMatch();
+    };
+
+    footerBtns.append(reopenBtn, closeRoomBtn, startMatchBtn);
+    actions.appendChild(footerBtns);
+    infoCol.appendChild(actions);
+
+    body.appendChild(infoCol);
+    modal.appendChild(body);
+    backdrop.appendChild(modal);
+    return backdrop;
   }
 
   private renderInMatchHud(): void {
@@ -680,7 +997,7 @@ class PartyHudUIImpl {
     topBar.className = 'hud-top-bar';
 
     const cardsRow = document.createElement('div');
-    cardsRow.className = 'hud-fighter-cards';
+    cardsRow.className = `hud-fighter-cards ${MatchManager.fighters.length > 6 ? 'compact' : ''}`;
 
     const targetScore = ConfigManager.current.match.pointsToWin;
     for (const f of MatchManager.fighters) {
@@ -696,10 +1013,16 @@ class PartyHudUIImpl {
             : toCssRgba(f.classDef.accentColor);
       card.style.borderLeft = `6px solid ${stripeCol}`;
 
-      const hpTagEl = document.createElement('div');
-      hpTagEl.className = 'hud-fighter-name';
-      hpTagEl.textContent = `${slot.name} (${f.classDef.tuning.displayName}) ${f.currentHealth}/${f.maxHealth}HP`;
-      card.appendChild(hpTagEl);
+      const headerRow = document.createElement('div');
+      headerRow.className = 'hud-fighter-header';
+      const nameLabelEl = document.createElement('span');
+      nameLabelEl.className = 'hud-fighter-name';
+      nameLabelEl.textContent = `${slot.name} (${f.classDef.tuning.displayName})`;
+      const hpTagEl = document.createElement('span');
+      hpTagEl.className = 'hud-fighter-hp';
+      hpTagEl.textContent = `${f.currentHealth}/${f.maxHealth}HP`;
+      headerRow.append(nameLabelEl, hpTagEl);
+      card.appendChild(headerRow);
 
       const pips = document.createElement('div');
       pips.className = 'hud-score-pips';
@@ -745,6 +1068,7 @@ class PartyHudUIImpl {
       this.fighterHudRefs.push({
         fighter: f,
         cardEl: card,
+        nameLabelEl,
         hpTagEl,
         blessingEl,
         abilFillEl: abilFill,
@@ -802,8 +1126,12 @@ class PartyHudUIImpl {
     this.killFeedEl = killFeed;
     hud.appendChild(killFeed);
 
-    // Bottom Player Action Dock (P1)
-    const p1 = MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0);
+    // Bottom Player Action Dock (local keyboard/gamepad P1 only)
+    const slot0 = MatchManager.slots[0];
+    const p1 =
+      slot0 && slot0.controlType === 'human'
+        ? MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0)
+        : undefined;
     if (p1) {
       const cls = p1.classDef;
       const tuning = cls.tuning;
