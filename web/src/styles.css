@@ -86,6 +86,35 @@ body,
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.88), -1px -1px 0 rgba(0, 0, 0, 0.6);
 }
 
+.floating-callout-inner {
+  display: inline-block;
+}
+
+.floating-callout.death-yell .floating-callout-inner {
+  font-size: 20px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(12, 15, 24, 0.82);
+  border: 2px solid currentColor;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  animation: death-yell-pop 0.18s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+@keyframes death-yell-pop {
+  0% {
+    transform: scale(0.55);
+  }
+  65% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Lobby Screen (Full-Viewport Champion Spotlight + Party Roster) */
 .lobby-screen {
   position: absolute;

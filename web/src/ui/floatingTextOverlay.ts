@@ -17,18 +17,29 @@ class FloatingTextOverlayImpl {
     this.container = container;
   }
 
-  spawn(worldPos: THREE.Vector3, text: string, color: RgbaColor, duration = 0.95): void {
+  spawn(
+    worldPos: THREE.Vector3,
+    text: string,
+    color: RgbaColor,
+    duration = 0.95,
+    options?: { className?: string; yOffset?: number }
+  ): void {
     if (!this.container || !text) return;
     const scale = Math.max(0.55, Math.min(1.4, ConfigManager.current.arena.fighterScale));
     const el = document.createElement('div');
     el.className = 'floating-callout';
-    el.textContent = text;
+    if (options?.className) el.classList.add(options.className);
+    const inner = document.createElement('span');
+    inner.className = 'floating-callout-inner';
+    inner.textContent = text;
+    el.appendChild(inner);
     el.style.color = toCssRgba(color, 1);
     this.container.appendChild(el);
 
+    const yOffset = options?.yOffset ?? 1.9;
     this.entries.push({
       el,
-      worldPos: new THREE.Vector3(worldPos.x, worldPos.y + 1.9 * scale, worldPos.z),
+      worldPos: new THREE.Vector3(worldPos.x, worldPos.y + yOffset * scale, worldPos.z),
       elapsed: 0,
       duration: Math.max(0.3, duration),
     });

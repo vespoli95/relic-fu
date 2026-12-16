@@ -1121,7 +1121,9 @@ export class FighterController
       this.setStealthVisual(false);
     }
 
-    if (isLethalOneShot && attackerFighter && attackerFighter.classDef.isMelee) {
+    const showOneShotCallout =
+      isLethalOneShot && Boolean(attackerFighter && attackerFighter.classDef.isMelee);
+    if (showOneShotCallout) {
       FloatingTextOverlay.spawn(this.position, '1-SHOT KO!', rgb(1, 0.85, 0.25), 1.15);
     }
 
@@ -1146,9 +1148,19 @@ export class FighterController
       mat.emissiveIntensity = 1.3;
     }
 
-    // Play class-unique death sound layered with crisp impact punch!
-    SoundFX.play(this.getClassDeathSfx(), 1.0, 0.04);
-    SoundFX.play(SfxType.Kill, 0.42, 0.04);
+    // Play expressive class death yell prominently layered with crisp spectacle & impact punch!
+    const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 1.25, 0.055);
+    if (deathYellText) {
+      FloatingTextOverlay.spawn(
+        this.position,
+        deathYellText,
+        this.classDef.accentColor,
+        1.35,
+        { className: 'death-yell', yOffset: showOneShotCallout ? 2.65 : 2.1 }
+      );
+    }
+    SoundFX.play(this.getClassDeathSfx(), 0.56, 0.04);
+    SoundFX.play(SfxType.Kill, 0.32, 0.04);
     CameraRig.addShake(1.25, 0.28);
     this.matchHooks.triggerHitStop(1.15);
 

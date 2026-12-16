@@ -1,5 +1,10 @@
 import { ConfigManager } from '../config/configManager';
+import { ClassId } from '../config/types';
 import { AudioEngine } from './audioEngine';
+import {
+  CLASS_DEATH_VOICE_CALLOUTS,
+  synthesizeAllClassDeathVoices,
+} from './classDeathVoices';
 
 export enum SfxType {
   BowRelease = 'BowRelease',
@@ -692,6 +697,9 @@ function synthDeathShadowblade(duration: number, seed: number): Float32Array {
 
 class SoundFXImpl {
   private buffers = new Map<SfxType, AudioBuffer>();
+  private deathVoiceBanks = new Map<ClassId, Array<{ callout: string; buffer: AudioBuffer }>>();
+  private lastVoiceVariant = new Map<ClassId, number>();
+  private lastDeathYellScheduledSec = 0;
   private lastPlayedMs = new Map<SfxType, number>();
   private initialized = false;
 
@@ -737,6 +745,17 @@ class SoundFXImpl {
       buf.getChannelData(0).set(samples);
       this.buffers.set(type, buf);
     }
+
+    const voiceMap = synthesizeAllClassDeathVoices();
+    for (const [classId, variants] of voiceMap) {
+      const bank: Array<{ callout: string; buffer: AudioBuffer }> = [];
+      for (const variant of variants) {
+        const buf = ctx.createBuffer(1, variant.samples.length, SAMPLE_RATE);
+        buf.getChannelData(0).set(variant.samples);
+        bank.push({ callout: variant.callout, buffer: buf });
+      }
+      this.deathVoiceBanks.set(classId, bank);
+    }
   }
 
   play(type: SfxType, volumeScale = 1, pitchJitter = 0.05): void {
@@ -767,6 +786,62 @@ class SoundFXImpl {
     src.connect(gain);
     gain.connect(ctx.destination);
     src.start();
+  }
+
+  /**
+   * Plays a funny class-authentic vocal death yell with no-immediate-repeat randomization
+   * and multi-kill cascade staggering. Always returns the matching comic callout text.
+   */
+  playClassDeathYell(classId: ClassId, volumeScale = 1.25, pitchJitter = 0.055): string {
+    const callouts = CLASS_DEATH_VOICE_CALLOUTS[classId] ?? CLASS_DEATH_VOICE_CALLOUTS[ClassId.Templar];
+    const count = callouts.length;
+    const prevIdx = this.lastVoiceVariant.get(classId);
+
+    let idx = 0;
+    if (count > 1) {
+      if (prevIdx !== undefined && prevIdx >= 0 && prevIdx < count) {
+        const offset = 1 + Math.floor(Math.random() * (count - 1));
+        idx = (prevIdx + offset) % count;
+      } else {
+        idx = Math.floor(Math.random() * count);
+      }
+    }
+    this.lastVoiceVariant.set(classId, idx);
+    const callout = callouts[idx];
+
+    if (AudioEngine.isMuted || !AudioEngine.isUnlocked) return callout;
+    const ctx = AudioEngine.context;
+    if (!ctx || ctx.state !== 'running') return callout;
+
+    if (!this.initialized) this.init();
+
+    const master = ConfigManager.current.audio?.masterVolume ?? 0.65;
+    if (master <= 0.001) return callout;
+
+    const bank = this.deathVoiceBanks.get(classId);
+    const entry = bank?.[idx];
+    if (!entry) return callout;
+
+    const nowSec = ctx.currentTime;
+    const rawStartSec =
+      nowSec < this.lastDeathYellScheduledSec + 0.085
+        ? this.lastDeathYellScheduledSec + 0.085
+        : nowSec;
+    const startSec = Math.min(rawStartSec, nowSec + 0.35);
+    this.lastDeathYellScheduledSec = startSec;
+
+    const src = ctx.createBufferSource();
+    src.buffer = entry.buffer;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
+
+    const gain = ctx.createGain();
+    gain.gain.value = clamp01(master * volumeScale);
+
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(startSec);
+
+    return callout;
   }
 }
 
