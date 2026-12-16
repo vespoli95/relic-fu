@@ -59,6 +59,7 @@ function lerpAngleY(cur: number, target: number, t: number): number {
 const JUMP_VELOCITY = 12.8;
 const GRAVITY = 42.0;
 const FLIP_DURATION = 0.48;
+const sharedHumanHaloGeo = new THREE.RingGeometry(0.45, 0.56, 32);
 
 export class FighterController
   implements FighterInputView, ArenaFighterRef, AbilityFighterContext, CameraTarget
@@ -187,22 +188,35 @@ export class FighterController
       );
     }
 
-    const arrowMat = VisualFactory.createLitMaterial(
-      classDef.accentColor,
-      0.25,
-      0.85,
-      rgb(
-        classDef.accentColor.r * 0.9,
-        classDef.accentColor.g * 0.9,
-        classDef.accentColor.b * 0.9
-      )
-    );
+    if (!isBot) {
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xfff4c2,
+        side: THREE.DoubleSide,
+      });
+      const halo = new THREE.Mesh(sharedHumanHaloGeo, haloMat);
+      halo.name = 'HumanHaloRing';
+      halo.position.set(0, 0.052, 0);
+      halo.rotation.x = -Math.PI / 2;
+      halo.castShadow = false;
+      halo.receiveShadow = false;
+      this.rig.root.add(halo);
+      this.rig.bodyMeshes.push(halo);
+      this.ownedTransparentMats.push(haloMat);
+    }
+
+    const arrowMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(
+        classDef.accentColor.r,
+        classDef.accentColor.g,
+        classDef.accentColor.b
+      ),
+    });
     const chevL = VisualFactory.createPrimitiveVisual(
       'cube',
       this.rig.root,
       'FacingChevronL',
-      [-0.14, 0.07, 0.86],
-      [0.11, 0.04, 0.36],
+      [-0.15, 0.075, 0.92],
+      [0.14, 0.05, 0.42],
       arrowMat,
       false
     );
@@ -211,12 +225,14 @@ export class FighterController
       'cube',
       this.rig.root,
       'FacingChevronR',
-      [0.14, 0.07, 0.86],
-      [0.11, 0.04, 0.36],
+      [0.15, 0.075, 0.92],
+      [0.14, 0.05, 0.42],
       arrowMat,
       false
     );
     setUnityEuler(chevR, 0, -35, 0);
+    this.rig.bodyMeshes.push(chevL, chevR);
+    this.ownedTransparentMats.push(arrowMat);
 
     const aimMat = VisualFactory.createTransparentMaterial(
       rgb(classDef.accentColor.r, classDef.accentColor.g, classDef.accentColor.b, 0.65)
@@ -262,13 +278,13 @@ export class FighterController
     );
     this.empoweredAura.visible = false;
 
-    const shadowMat = VisualFactory.createTransparentMaterial(rgb(0.05, 0.06, 0.1, 0.42));
+    const shadowMat = VisualFactory.createTransparentMaterial(rgb(0.04, 0.05, 0.09, 0.62));
     this.groundShadow = VisualFactory.createPrimitiveVisual(
       'cylinder',
       this.root,
       'GroundShadow',
       [0, 0.03, 0],
-      [1.2, 0.015, 1.2],
+      [1.48, 0.015, 1.48],
       shadowMat,
       false
     );
@@ -900,7 +916,7 @@ export class FighterController
 
     const airHeight = Math.max(0, this.posY - this.groundY);
     if (this.groundShadow) {
-      const shScale = Math.max(0.52, 1 - airHeight * 0.22) * this.fighterScale * 1.2;
+      const shScale = Math.max(0.58, 1 - airHeight * 0.22) * this.fighterScale * 1.48;
       this.groundShadow.position.set(0, this.groundY - this.posY + 0.03, 0);
       this.groundShadow.scale.set(shScale, 0.015, shScale);
       this.groundShadow.visible = this.isAlive;
@@ -1282,6 +1298,9 @@ export class FighterController
     for (const mesh of this.rig.bodyMeshes) {
       mesh.visible = !stealthed || !this.isBot;
     }
+    for (const outline of this.rig.outlineMeshes) {
+      outline.visible = !stealthed;
+    }
     for (let i = 0; i < this.rig.instanceMaterials.length; i++) {
       const mat = this.rig.instanceMaterials[i];
       mat.color.copy(this.rig.originalColors[i]);
@@ -1327,6 +1346,8 @@ export class FighterController
       this.mouseReticle.root.parent?.remove(this.mouseReticle.root);
     }
     for (const m of this.rig.instanceMaterials) m.dispose();
+    for (const m of this.rig.ringMaterials) m.dispose();
+    this.rig.outlineMaterial?.dispose();
     for (const m of this.ownedTransparentMats) m.dispose();
   }
 }

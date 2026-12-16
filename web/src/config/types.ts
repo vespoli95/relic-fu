@@ -209,7 +209,7 @@ export function createDefaultConfig(): GameConfigData {
       arenaDepth: 22.0,
       pillarCount: 8,
       destructibleCrateCount: 8,
-      fighterScale: 0.72,
+      fighterScale: 0.86,
       cameraTiltDegrees: 58.0,
       cameraZoomPadding: 7.0,
     },

@@ -1085,16 +1085,32 @@ class PartyHudUIImpl {
 
       cardsRow.appendChild(card);
 
-      // World HP Bar
+      // World HP Bar + Overhead Tag
       const worldBar = document.createElement('div');
-      worldBar.className = 'world-hp-bar';
+      worldBar.className = f.isBot ? 'world-hp-bar' : 'world-hp-bar human';
+
+      const worldTag = document.createElement('div');
+      worldTag.className = 'world-hp-tag';
+      const slotInfo = MatchManager.slots[f.slotIndex];
+      const rawTag = !f.isBot
+        ? slotInfo?.name && !slotInfo.name.startsWith('Player ')
+          ? slotInfo.name
+          : `P${f.slotIndex + 1}`
+        : `BOT`;
+      worldTag.textContent = rawTag.slice(0, 6);
+      worldTag.style.color = toCssRgba(f.classDef.accentColor);
+      worldBar.appendChild(worldTag);
+
+      const worldPips = document.createElement('div');
+      worldPips.className = 'world-hp-pips';
       const segs: HTMLElement[] = [];
       for (let h = 0; h < Math.max(1, f.maxHealth); h++) {
         const seg = document.createElement('div');
         seg.className = 'world-hp-seg';
-        worldBar.appendChild(seg);
+        worldPips.appendChild(seg);
         segs.push(seg);
       }
+      worldBar.appendChild(worldPips);
       this.worldBarsLayer.appendChild(worldBar);
 
       this.fighterHudRefs.push({

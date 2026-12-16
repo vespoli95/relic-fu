@@ -146,9 +146,9 @@ class ArenaBuilderImpl {
   private createThemeMaterials(bp: ArenaThemeBlueprint): ThemeMaterials {
     const p = bp.palette;
     return {
-      grout: VisualFactory.createLitMaterial(p.grout, 0.06, 0.22),
-      tileA: VisualFactory.createLitMaterial(p.tileA, 0.08, 0.34),
-      tileB: VisualFactory.createLitMaterial(p.tileB, 0.08, 0.3),
+      grout: VisualFactory.createLitMaterial(p.grout, 0.02, 0.14),
+      tileA: VisualFactory.createLitMaterial(p.tileA, 0.02, 0.18),
+      tileB: VisualFactory.createLitMaterial(p.tileB, 0.02, 0.16),
       wall: VisualFactory.createLitMaterial(p.wall, 0.12, 0.32),
       terrace: VisualFactory.createLitMaterial(p.terrace, 0.1, 0.28),
       trim: VisualFactory.createLitMaterial(p.trim, 0.65, 0.78),
@@ -2001,22 +2001,54 @@ class ArenaBuilderImpl {
         );
       }
 
-      // Low stair side rails / stringers
-      const railH = topY * 0.42;
+      // Solid stair cheek walls (stepped visual parapets + sealed height-gated colliders)
+      const railThickness = 0.22;
       const railLen = isAlongX ? stair.stairW : stair.stairD;
-      const crossHalf = stepCross * 0.5 + 0.08;
+      const crossHalf = stepCross * 0.5 + railThickness * 0.5;
+      const dirSign = stair.rampAxis === '+x' || stair.rampAxis === '+z' ? 1 : -1;
+      const colLen = railLen + 0.12;
+      const colW = isAlongX ? colLen : railThickness;
+      const colD = isAlongX ? railThickness : colLen;
+      const segCount = 3;
+      const segLen = railLen / segCount;
+
       for (const sign of [-1, 1]) {
-        VisualFactory.createPrimitiveVisual(
-          'cube',
-          group,
-          `StairRail_${sign > 0 ? 'R' : 'L'}`,
-          isAlongX
-            ? [stair.stairCx, railH * 0.5, stair.stairCz + sign * crossHalf]
-            : [stair.stairCx + sign * crossHalf, railH * 0.5, stair.stairCz],
-          isAlongX ? [railLen, railH, 0.16] : [0.16, railH, railLen],
-          baseMat,
-          false
+        const railColX = isAlongX
+          ? stair.stairCx + dirSign * 0.06
+          : stair.stairCx + sign * crossHalf;
+        const railColZ = isAlongX
+          ? stair.stairCz + sign * crossHalf
+          : stair.stairCz + dirSign * 0.06;
+
+        this.addObstacle(
+          `${spec.name}_StairCheek_${sign > 0 ? 'R' : 'L'}`,
+          railColX,
+          railColZ,
+          colW,
+          colD,
+          true,
+          undefined,
+          undefined,
+          topY
         );
+
+        for (let seg = 0; seg < segCount; seg++) {
+          const segFrac = seg / (segCount - 1);
+          const segH = topY * 0.38 + (topY + 0.08 - topY * 0.38) * segFrac;
+          const alongOff = (-0.5 + (seg + 0.5) / segCount) * railLen * dirSign;
+          const vx = isAlongX ? stair.stairCx + alongOff : stair.stairCx + sign * crossHalf;
+          const vz = isAlongX ? stair.stairCz + sign * crossHalf : stair.stairCz + alongOff;
+
+          VisualFactory.createPrimitiveVisual(
+            'cube',
+            group,
+            `StairCheek_${sign > 0 ? 'R' : 'L'}_${seg}`,
+            [vx, segH * 0.5, vz],
+            isAlongX ? [segLen + 0.02, segH, railThickness] : [railThickness, segH, segLen + 0.02],
+            baseMat,
+            false
+          );
+        }
       }
     }
   }
@@ -2316,21 +2348,29 @@ class ArenaBuilderImpl {
     let groundY = 0;
 
     for (const r of this.elevatedRamps) {
-      if (
-        x >= r.minX - 0.15 &&
-        x <= r.maxX + 0.15 &&
-        z >= r.minZ - 0.15 &&
-        z <= r.maxZ + 0.15
-      ) {
+      const isAlongX = r.rampAxis === '+x' || r.rampAxis === '-x';
+      const inBounds = isAlongX
+        ? x >= r.minX - 0.16 &&
+          x <= r.maxX + 0.16 &&
+          z >= r.minZ - 0.02 &&
+          z <= r.maxZ + 0.02
+        : z >= r.minZ - 0.16 &&
+          z <= r.maxZ + 0.16 &&
+          x >= r.minX - 0.02 &&
+          x <= r.maxX + 0.02;
+
+      if (inBounds) {
+        const span = isAlongX ? r.maxX - r.minX : r.maxZ - r.minZ;
+        const effectiveSpan = Math.max(0.25, span - 0.28);
         let t = 0;
         if (r.rampAxis === '+x') {
-          t = (x - r.minX) / Math.max(0.01, r.maxX - r.minX);
+          t = (x - r.minX) / effectiveSpan;
         } else if (r.rampAxis === '-x') {
-          t = (r.maxX - x) / Math.max(0.01, r.maxX - r.minX);
+          t = (r.maxX - x) / effectiveSpan;
         } else if (r.rampAxis === '+z') {
-          t = (z - r.minZ) / Math.max(0.01, r.maxZ - r.minZ);
+          t = (z - r.minZ) / effectiveSpan;
         } else {
-          t = (r.maxZ - z) / Math.max(0.01, r.maxZ - r.minZ);
+          t = (r.maxZ - z) / effectiveSpan;
         }
         t = Math.max(0, Math.min(1, t));
         const rampY = r.lowY + (r.highY - r.lowY) * t;

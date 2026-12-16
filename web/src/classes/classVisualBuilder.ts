@@ -49,12 +49,17 @@ export interface CharacterVisualRig {
   leftArmRestQuat: THREE.Quaternion;
   extras: RigExtras;
   bodyMeshes: THREE.Mesh[];
+  outlineMeshes: THREE.Mesh[];
+  outlineMaterial: THREE.MeshBasicMaterial | null;
+  ringMaterials: THREE.Material[];
   instanceMaterials: THREE.MeshStandardMaterial[];
   originalColors: THREE.Color[];
 }
 
 const BODY_PIVOT_Y = 0.45;
 const HEAD_PIVOT_Y = 1.44;
+const sharedOuterRingGeo = new THREE.RingGeometry(0.75, 0.9, 32);
+const sharedAccentRingGeo = new THREE.RingGeometry(0.55, 0.77, 32);
 
 function makeTrackedMat(
   col: RgbaColor,
@@ -141,6 +146,8 @@ export const ClassVisualBuilder = {
     parent.add(root);
 
     const bodyMeshes: THREE.Mesh[] = [];
+    const outlineMeshes: THREE.Mesh[] = [];
+    const ringMaterials: THREE.Material[] = [];
     const instanceMaterials: THREE.MeshStandardMaterial[] = [];
     const extras: RigExtras = {};
 
@@ -148,24 +155,42 @@ export const ClassVisualBuilder = {
       classDef.primaryColor,
       0.18,
       0.42,
-      undefined,
+      rgb(
+        classDef.primaryColor.r * 0.28,
+        classDef.primaryColor.g * 0.28,
+        classDef.primaryColor.b * 0.28
+      ),
       instanceMaterials
     );
     const secondaryMat = makeTrackedMat(
       classDef.secondaryColor,
       0.22,
       0.35,
-      undefined,
+      rgb(
+        classDef.secondaryColor.r * 0.18,
+        classDef.secondaryColor.g * 0.18,
+        classDef.secondaryColor.b * 0.18
+      ),
       instanceMaterials
     );
     const accentMat = makeTrackedMat(
       classDef.accentColor,
       0.45,
       0.78,
-      rgb(classDef.accentColor.r * 0.6, classDef.accentColor.g * 0.6, classDef.accentColor.b * 0.6),
+      rgb(
+        classDef.accentColor.r * 0.92,
+        classDef.accentColor.g * 0.92,
+        classDef.accentColor.b * 0.92
+      ),
       instanceMaterials
     );
-    const skinMat = makeTrackedMat(rgb(0.95, 0.82, 0.7), 0.05, 0.28, undefined, instanceMaterials);
+    const skinMat = makeTrackedMat(
+      rgb(0.95, 0.82, 0.7),
+      0.05,
+      0.28,
+      rgb(0.95 * 0.16, 0.82 * 0.16, 0.7 * 0.16),
+      instanceMaterials
+    );
     const leatherMat = makeTrackedMat(
       rgb(0.32, 0.2, 0.12),
       0.08,
@@ -184,7 +209,7 @@ export const ClassVisualBuilder = {
       rgb(0.84, 0.88, 0.94),
       0.8,
       0.82,
-      undefined,
+      rgb(0.84 * 0.16, 0.88 * 0.16, 0.94 * 0.16),
       instanceMaterials
     );
     const goldMat = makeTrackedMat(
@@ -195,18 +220,42 @@ export const ClassVisualBuilder = {
       instanceMaterials
     );
     const woodMat = makeTrackedMat(rgb(0.45, 0.27, 0.14), 0.08, 0.25, undefined, instanceMaterials);
-    const boneMat = makeTrackedMat(rgb(0.9, 0.87, 0.78), 0.12, 0.38, undefined, instanceMaterials);
+    const boneMat = makeTrackedMat(
+      rgb(0.9, 0.87, 0.78),
+      0.12,
+      0.38,
+      rgb(0.9 * 0.16, 0.87 * 0.16, 0.78 * 0.16),
+      instanceMaterials
+    );
 
     if (includeBaseRing) {
-      addPart(
-        'cylinder',
-        root,
-        'BaseRing',
-        [0, 0.035, 0],
-        [1.26, 0.028, 1.26],
-        accentMat,
-        bodyMeshes
-      );
+      const outerRimMat = new THREE.MeshBasicMaterial({
+        color: 0x090b12,
+        side: THREE.DoubleSide,
+      });
+      const outerRim = new THREE.Mesh(sharedOuterRingGeo, outerRimMat);
+      outerRim.name = 'BaseRingRim';
+      outerRim.position.set(0, 0.044, 0);
+      outerRim.rotation.x = -Math.PI / 2;
+      outerRim.castShadow = false;
+      outerRim.receiveShadow = false;
+      root.add(outerRim);
+
+      const ac = classDef.accentColor;
+      const accentRingMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(ac.r, ac.g, ac.b),
+        side: THREE.DoubleSide,
+      });
+      const accentRing = new THREE.Mesh(sharedAccentRingGeo, accentRingMat);
+      accentRing.name = 'BaseRing';
+      accentRing.position.set(0, 0.046, 0);
+      accentRing.rotation.x = -Math.PI / 2;
+      accentRing.castShadow = false;
+      accentRing.receiveShadow = false;
+      root.add(accentRing);
+
+      ringMaterials.push(outerRimMat, accentRingMat);
+      bodyMeshes.push(outerRim, accentRing);
     }
 
     const bootMat =
@@ -357,6 +406,34 @@ export const ClassVisualBuilder = {
       weaponMuzzle = muzzle;
     }
 
+    let outlineMaterial: THREE.MeshBasicMaterial | null = null;
+    if (includeBaseRing) {
+      outlineMaterial = new THREE.MeshBasicMaterial({
+        color: 0x0a0d14,
+        side: THREE.BackSide,
+      });
+      const clampOutline = (v: number): number => Math.max(1.06, Math.min(1.3, v));
+      for (const mesh of bodyMeshes) {
+        if (mesh.name === 'BaseRing' || mesh.name === 'BaseRingRim') continue;
+        const sx = Math.abs(mesh.scale.x);
+        const sy = Math.abs(mesh.scale.y);
+        const sz = Math.abs(mesh.scale.z);
+        if (Math.min(sx, sy, sz) < 0.09) continue;
+
+        const outline = new THREE.Mesh(mesh.geometry, outlineMaterial);
+        outline.name = `${mesh.name}_Outline`;
+        outline.scale.set(
+          clampOutline(1 + 0.085 / sx),
+          clampOutline(1 + 0.085 / sy),
+          clampOutline(1 + 0.085 / sz)
+        );
+        outline.castShadow = false;
+        outline.receiveShadow = false;
+        mesh.add(outline);
+        outlineMeshes.push(outline);
+      }
+    }
+
     const originalColors = instanceMaterials.map((m) => m.color.clone());
 
     return {
@@ -377,6 +454,9 @@ export const ClassVisualBuilder = {
       leftArmRestQuat: leftArm.quaternion.clone(),
       extras,
       bodyMeshes,
+      outlineMeshes,
+      outlineMaterial,
+      ringMaterials,
       instanceMaterials,
       originalColors,
     };
