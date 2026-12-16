@@ -3,6 +3,8 @@ import { ClassId } from '../config/types';
 import { setUnityEuler } from '../core/visualFactory';
 import { CharacterVisualRig } from './classVisualBuilder';
 
+export const JUMP_ANIM_VARIANT_COUNT = 3;
+
 export interface ClassAnimState {
   classId: ClassId;
   dt: number;
@@ -14,6 +16,7 @@ export interface ClassAnimState {
   isAirborne: boolean;
   jumpFlipActive: boolean;
   jumpFlipProgress: number; // 0..1
+  jumpVariant?: number; // 0..2
   isDrawingBow: boolean;
   bowChargeNorm: number; // 0..1
   attackAnimProgress: number; // 0 = none, 0..1 from start to end of attack
@@ -105,75 +108,214 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
     const p = Math.min(1, Math.max(0, s.jumpFlipProgress));
     const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
     const pivotY = 0.85 * fighterScale;
+    const variant =
+      (((s.jumpVariant ?? 0) % JUMP_ANIM_VARIANT_COUNT) + JUMP_ANIM_VARIANT_COUNT) %
+      JUMP_ANIM_VARIANT_COUNT;
+    const arc = Math.sin(p * Math.PI);
 
     switch (classId) {
       case ClassId.Templar: {
-        // Heavy heroic overhead slam vault — leans back then surges forward with sword high!
-        const arc = Math.sin(p * Math.PI);
-        rootY = arc * 0.22 * fighterScale;
-        rootPitch = -22 * Math.sin(p * Math.PI * 2);
-        rArmX = -115 * arc;
-        rArmY = 18 * arc;
-        lArmX = -25 * arc;
-        lArmY = -30 * arc;
-        leftFootY = 0.24;
-        rightFootY = 0.12;
-        leftFootZ = 0.14;
-        rightFootZ = -0.14;
+        if (variant === 1) {
+          // Armored Barrel Roll: full 360-degree sideways barrel roll with shield tucked!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.65 * (1 - Math.cos(theta));
+          rootX = pivotY * 0.65 * Math.sin(theta);
+          rootRoll = eased * 360;
+          lArmY = 55 * arc;
+          lArmX = -20 * arc;
+          rArmX = 30 * arc;
+          leftFootY = 0.24;
+          rightFootY = 0.24;
+          leftFootZ = 0.1;
+          rightFootZ = 0.1;
+        } else if (variant === 2) {
+          // Whirlwind Greatsword Spin-Leap: 360-degree horizontal spin with weapon flung wide!
+          rootY = arc * 0.28 * fighterScale;
+          rootYaw = eased * 360;
+          rootPitch = 14 * arc;
+          rArmZ = -78 * arc;
+          rArmX = -25 * arc;
+          lArmZ = 58 * arc;
+          leftFootY = 0.28;
+          rightFootY = 0.14;
+          leftFootZ = 0.18;
+          rightFootZ = -0.18;
+        } else {
+          // Heavy heroic overhead slam vault — leans back then surges forward with sword high!
+          rootY = arc * 0.22 * fighterScale;
+          rootPitch = -22 * Math.sin(p * Math.PI * 2);
+          rArmX = -115 * arc;
+          rArmY = 18 * arc;
+          lArmX = -25 * arc;
+          lArmY = -30 * arc;
+          leftFootY = 0.24;
+          rightFootY = 0.12;
+          leftFootZ = 0.14;
+          rightFootZ = -0.14;
+        }
         break;
       }
       case ClassId.Ranger: {
-        // Crisp acrobatic side-tucked aerial somersault
-        const theta = eased * Math.PI * 2;
-        rootY = pivotY * (1 - Math.cos(theta));
-        rootZ = -pivotY * Math.sin(theta);
-        rootPitch = eased * 360;
-        rootRoll = Math.sin(p * Math.PI) * 28;
-        leftFootY = 0.28;
-        rightFootY = 0.24;
-        leftFootZ = -0.1;
-        rightFootZ = -0.02;
+        if (variant === 1) {
+          // Aerial Cartwheel: full 360-degree sideways cartwheel with arms wide & scissored legs!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.82 * (1 - Math.cos(theta));
+          rootX = pivotY * 0.82 * Math.sin(theta);
+          rootRoll = eased * 360;
+          lArmZ = 95 * arc;
+          rArmZ = -95 * arc;
+          leftFootX = -0.32;
+          rightFootX = 0.32;
+          leftFootY = 0.28;
+          rightFootY = 0.14;
+        } else if (variant === 2) {
+          // 360-degree Trick-Shot Back-Tuck: reverse spin while drawing bow midair!
+          rootY = arc * 0.26 * fighterScale;
+          rootYaw = -eased * 360;
+          rootPitch = -22 * arc;
+          lArmX = -48 * arc;
+          rArmPosOffZ = -0.22 * arc;
+          rArmX = -28 * arc;
+          leftFootY = 0.34;
+          rightFootY = 0.1;
+          leftFootZ = 0.16;
+          rightFootZ = -0.16;
+        } else {
+          // Crisp acrobatic side-tucked aerial somersault
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * (1 - Math.cos(theta));
+          rootZ = -pivotY * Math.sin(theta);
+          rootPitch = eased * 360;
+          rootRoll = Math.sin(p * Math.PI) * 28;
+          leftFootY = 0.28;
+          rightFootY = 0.24;
+          leftFootZ = -0.1;
+          rightFootZ = -0.02;
+        }
         break;
       }
       case ClassId.Necromancer: {
-        // Eerie 360-degree hovering spectral wraith twirl with arms flung wide!
-        const arc = Math.sin(p * Math.PI);
-        rootY = (0.28 + arc * 0.25) * fighterScale;
-        rootYaw = eased * 360;
-        rootPitch = 14 * arc;
-        lArmZ = 52 * arc;
-        rArmZ = -48 * arc;
-        lArmX = -20 * arc;
-        rArmX = -20 * arc;
-        leftFootY = 0.08;
-        rightFootY = 0.14;
-        leftFootZ = -0.12;
-        rightFootZ = -0.06;
+        if (variant === 1) {
+          // Possessed Backflip: eerie 360-degree backflip with arms and robes trailing!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.85 * (1 - Math.cos(theta));
+          rootZ = pivotY * 0.85 * Math.sin(theta);
+          rootPitch = -eased * 360;
+          lArmX = 35 * arc;
+          rArmX = 40 * arc;
+          leftFootZ = 0.14;
+          rightFootZ = 0.1;
+          leftFootY = 0.24;
+          rightFootY = 0.2;
+        } else if (variant === 2) {
+          // Reaper Corkscrew: diagonal 360-degree yaw + roll spectral corkscrew!
+          const theta = eased * Math.PI * 2;
+          rootY = 0.2 * fighterScale + pivotY * 0.45 * (1 - Math.cos(theta));
+          rootYaw = eased * 360;
+          rootRoll = eased * 360;
+          lArmX = -85 * arc;
+          rArmX = -85 * arc;
+          lArmZ = 30 * arc;
+          rArmZ = -30 * arc;
+          leftFootY = 0.18;
+          rightFootY = 0.18;
+        } else {
+          // Eerie 360-degree hovering spectral wraith twirl with arms flung wide!
+          rootY = (0.28 + arc * 0.25) * fighterScale;
+          rootYaw = eased * 360;
+          rootPitch = 14 * arc;
+          lArmZ = 52 * arc;
+          rArmZ = -48 * arc;
+          lArmX = -20 * arc;
+          rArmX = -20 * arc;
+          leftFootY = 0.08;
+          rightFootY = 0.14;
+          leftFootZ = -0.12;
+          rightFootZ = -0.06;
+        }
         break;
       }
       case ClassId.Pyromancer: {
-        // Playful whirling witch spiral with blazing hand raised!
-        const arc = Math.sin(p * Math.PI);
-        rootY = arc * 0.24 * fighterScale;
-        rootYaw = eased * 360;
-        rootRoll = Math.sin(p * Math.PI * 2) * 18;
-        lArmX = -95 * arc;
-        rArmX = -50 * arc;
-        leftFootY = 0.26;
-        rightFootY = 0.18;
+        if (variant === 1) {
+          // Starfish Firework Backflip: joyous 360-degree backflip with limbs splayed wide!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.82 * (1 - Math.cos(theta));
+          rootZ = pivotY * 0.82 * Math.sin(theta);
+          rootPitch = -eased * 360;
+          lArmZ = 82 * arc;
+          rArmZ = -82 * arc;
+          lArmX = -35 * arc;
+          rArmX = -35 * arc;
+          leftFootX = -0.34;
+          rightFootX = 0.34;
+          leftFootY = 0.26;
+          rightFootY = 0.26;
+        } else if (variant === 2) {
+          // Dizzy Witch Double-Spin: blazing 720-degree double twirl!
+          rootY = arc * 0.28 * fighterScale;
+          rootYaw = eased * 720;
+          rootPitch = Math.sin(p * Math.PI * 3) * 20;
+          rootRoll = Math.sin(p * Math.PI * 2) * 16;
+          lArmX = -110 * arc;
+          rArmX = -65 * arc;
+          rArmZ = -42 * arc;
+          leftFootY = 0.28;
+          rightFootY = 0.28;
+          leftFootZ = -0.1;
+          rightFootZ = -0.1;
+        } else {
+          // Playful whirling witch spiral with blazing hand raised!
+          rootY = arc * 0.24 * fighterScale;
+          rootYaw = eased * 360;
+          rootRoll = Math.sin(p * Math.PI * 2) * 18;
+          lArmX = -95 * arc;
+          rArmX = -50 * arc;
+          leftFootY = 0.26;
+          rightFootY = 0.18;
+        }
         break;
       }
       case ClassId.Shadowblade: {
-        // Blazing hyper-fast 720-degree double ninja somersault!
-        const theta = eased * Math.PI * 4;
-        rootY = pivotY * 0.72 * (1 - Math.cos(theta * 0.5));
-        rootPitch = eased * 720;
-        lArmX = 55;
-        rArmX = 55;
-        leftFootY = 0.3;
-        rightFootY = 0.3;
-        leftFootZ = -0.14;
-        rightFootZ = -0.14;
+        if (variant === 1) {
+          // Butterfly Twister Corkscrew: 360-degree yaw + 360-degree roll with daggers swept back!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.55 * (1 - Math.cos(theta));
+          rootYaw = eased * 360;
+          rootRoll = eased * 360;
+          lArmZ = 75 * arc;
+          rArmZ = -75 * arc;
+          lArmX = 35 * arc;
+          rArmX = 35 * arc;
+          leftFootY = 0.3;
+          rightFootY = 0.14;
+          leftFootZ = 0.22;
+          rightFootZ = -0.22;
+        } else if (variant === 2) {
+          // Acrobatic Ninja Backflip: crisp 360-degree backflip with crossed daggers!
+          const theta = eased * Math.PI * 2;
+          rootY = pivotY * 0.85 * (1 - Math.cos(theta));
+          rootZ = pivotY * 0.85 * Math.sin(theta);
+          rootPitch = -eased * 360;
+          lArmY = -55 * arc;
+          rArmY = 55 * arc;
+          lArmX = -40 * arc;
+          rArmX = -40 * arc;
+          leftFootY = 0.3;
+          rightFootY = 0.3;
+          leftFootZ = 0.14;
+          rightFootZ = 0.14;
+        } else {
+          // Blazing hyper-fast 720-degree double ninja somersault!
+          const theta = eased * Math.PI * 4;
+          rootY = pivotY * 0.72 * (1 - Math.cos(theta * 0.5));
+          rootPitch = eased * 720;
+          lArmX = 55;
+          rArmX = 55;
+          leftFootY = 0.3;
+          rightFootY = 0.3;
+          leftFootZ = -0.14;
+          rightFootZ = -0.14;
+        }
         break;
       }
     }

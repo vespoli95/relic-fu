@@ -3,7 +3,7 @@ import { ArenaBuilder } from '../arena/arenaBuilder';
 import { ArenaFighterRef, RelicBlessingType } from '../arena/arenaInteractables';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { AbilityVisuals, OrbitRigHandle } from '../classes/abilityVisuals';
-import { updateCharacterAnimation } from '../classes/classAnimator';
+import { JUMP_ANIM_VARIANT_COUNT, updateCharacterAnimation } from '../classes/classAnimator';
 import { AbilityFighterContext, ClassAbilityRunner } from '../classes/classAbilityRunner';
 import { ClassDefinition } from '../classes/classCatalog';
 import { spawnClassDeathSpectacle } from '../classes/classDeathEffects';
@@ -99,6 +99,8 @@ export class FighterController
   private groundY = 0;
   private jumpFlipActive = false;
   private jumpFlipProgress = 0;
+  private jumpAnimVariant = 0;
+  private lastJumpAnimVariant = -1;
   private airborneState = false;
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
@@ -576,6 +578,15 @@ export class FighterController
       this.jumpCooldownTimer = 0.14;
       this.jumpFlipActive = true;
       this.jumpFlipProgress = 0;
+      if (JUMP_ANIM_VARIANT_COUNT > 1) {
+        if (this.lastJumpAnimVariant >= 0 && this.lastJumpAnimVariant < JUMP_ANIM_VARIANT_COUNT) {
+          const offset = 1 + Math.floor(Math.random() * (JUMP_ANIM_VARIANT_COUNT - 1));
+          this.jumpAnimVariant = (this.lastJumpAnimVariant + offset) % JUMP_ANIM_VARIANT_COUNT;
+        } else {
+          this.jumpAnimVariant = Math.floor(Math.random() * JUMP_ANIM_VARIANT_COUNT);
+        }
+        this.lastJumpAnimVariant = this.jumpAnimVariant;
+      }
 
       VisualFactory.spawnBurst(
         new THREE.Vector3(this.position.x, this.posY + 0.12, this.position.z),
@@ -957,6 +968,7 @@ export class FighterController
       isAirborne: this.airborneState,
       jumpFlipActive: this.jumpFlipActive,
       jumpFlipProgress: this.jumpFlipProgress,
+      jumpVariant: this.jumpAnimVariant,
       isDrawingBow: this.isDrawingBow,
       bowChargeNorm: this.chargeNormalized,
       attackAnimProgress,
