@@ -20,6 +20,11 @@ export enum SfxType {
   AbilityPyromancer = 'AbilityPyromancer',
   AbilityShadowblade = 'AbilityShadowblade',
   Kill = 'Kill',
+  DeathTemplar = 'DeathTemplar',
+  DeathRanger = 'DeathRanger',
+  DeathNecromancer = 'DeathNecromancer',
+  DeathPyromancer = 'DeathPyromancer',
+  DeathShadowblade = 'DeathShadowblade',
   Portal = 'Portal',
   CrateBreak = 'CrateBreak',
   ShrinePickup = 'ShrinePickup',
@@ -460,6 +465,231 @@ function synthHarpArpeggio(
   return softLimit(data);
 }
 
+function synthDeathTemplar(duration: number, seed: number): Float32Array {
+  // Heavy plate armor crash + clattering shield/helm bounces + solemn cathedral bell toll
+  const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
+  const data = new Float32Array(len);
+  const rng = createSeededRng(seed);
+  let lp = 0;
+  let subPhase = 0;
+  const bellFreqs = [164.81, 246.94, 329.63, 493.88, 659.25];
+  const clankTimes = [0.02, 0.21, 0.37, 0.53];
+  const clankFreqs = [880, 1240, 1020, 1480];
+
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const time = i / SAMPLE_RATE;
+    const white = rng() * 2 - 1;
+    lp += 0.28 * (white - lp);
+
+    const subF = lerp(130, 44, Math.pow(t, 0.5));
+    subPhase += (2 * Math.PI * subF) / SAMPLE_RATE;
+    const impact = Math.sin(subPhase) * Math.exp(-time * 7.5) * 0.65;
+    const crash = lp * Math.exp(-time * 16) * 0.55;
+
+    let clanks = 0;
+    for (let k = 0; k < clankTimes.length; k++) {
+      const lt = time - clankTimes[k];
+      if (lt < 0) continue;
+      const amp = 0.26 / (1 + k * 0.45);
+      clanks +=
+        (Math.sin(2 * Math.PI * clankFreqs[k] * lt) * 0.65 +
+          Math.sin(2 * Math.PI * (clankFreqs[k] * 1.49) * lt) * 0.35) *
+        Math.exp(-lt * 26) *
+        amp;
+    }
+
+    let bell = 0;
+    for (let k = 0; k < bellFreqs.length; k++) {
+      const decay = Math.exp(-time * (2.6 + k * 1.1));
+      bell += Math.sin(2 * Math.PI * bellFreqs[k] * time) * decay * (0.36 / (k + 1));
+    }
+
+    data[i] = (impact + crash + clanks + bell * clamp01(time / 0.03)) * smoothEnvelope(t, 0.015, 1.0) * 0.52;
+  }
+  return softLimit(data);
+}
+
+function synthDeathRanger(duration: number, seed: number): Float32Array {
+  // Snapping taut bowstring + clattering quiver arrows + mournful woodland flute sigh
+  const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
+  const data = new Float32Array(len);
+  const rng = createSeededRng(seed);
+  let lp = 0;
+  let hp = 0;
+  let snapPhase = 0;
+  let flutePhase = 0;
+  const rattleTimes = [0.13, 0.22, 0.31, 0.42];
+
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const time = i / SAMPLE_RATE;
+    const white = rng() * 2 - 1;
+    lp += 0.22 * (white - lp);
+    hp += 0.08 * (lp - hp);
+    const breathNoise = lp - hp;
+
+    // Bowstring snap dropping rapidly
+    const snapFreq = lerp(520, 115, clamp01(time / 0.16));
+    snapPhase += (2 * Math.PI * snapFreq) / SAMPLE_RATE;
+    const twang =
+      (Math.sin(snapPhase) * 0.6 + Math.sin(snapPhase * 2.04) * 0.25) * Math.exp(-time * 18);
+
+    // Arrow/bow wooden rattles
+    let rattles = 0;
+    for (let k = 0; k < rattleTimes.length; k++) {
+      const lt = time - rattleTimes[k];
+      if (lt < 0) continue;
+      const rf = 680 + k * 115;
+      rattles += Math.sin(2 * Math.PI * rf * lt) * Math.exp(-lt * 55) * 0.24;
+    }
+
+    // Descending breathy woodland flute sigh (A4 -> D4)
+    const vibrato = Math.sin(2 * Math.PI * 5.8 * time) * 6;
+    const fluteF = lerp(440, 277.18, Math.pow(t, 0.85)) + vibrato;
+    flutePhase += (2 * Math.PI * fluteF) / SAMPLE_RATE;
+    const fluteEnv = clamp01((time - 0.04) / 0.08) * Math.exp(-time * 3.0);
+    const flute = (Math.sin(flutePhase) * 0.46 + Math.sin(flutePhase * 2) * 0.12 + breathNoise * 0.55) * fluteEnv;
+
+    data[i] = (twang + rattles + flute) * smoothEnvelope(t, 0.015, 1.15) * 0.5;
+  }
+  return softLimit(data);
+}
+
+function synthDeathNecromancer(duration: number, seed: number): Float32Array {
+  // Eerie descending banshee wraith wail + dry xylophone-like rattling skull & rib bones
+  const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
+  const data = new Float32Array(len);
+  const rng = createSeededRng(seed);
+  let lp = 0;
+  let wailA = 0;
+  let wailB = 0;
+  const boneTimes = [0.06, 0.15, 0.25, 0.36, 0.48, 0.61];
+  const boneFreqs = [1320, 980, 1540, 1120, 1680, 1210];
+
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const time = i / SAMPLE_RATE;
+    const white = rng() * 2 - 1;
+    lp += 0.14 * (white - lp);
+
+    const vib = Math.sin(2 * Math.PI * 9.5 * time) * (14 + 10 * t);
+    const fA = lerp(620, 185, Math.pow(t, 0.72)) + vib;
+    const fB = lerp(659, 198, Math.pow(t, 0.72)) - vib * 0.7; // Eerie dissonant beating
+    wailA += (2 * Math.PI * fA) / SAMPLE_RATE;
+    wailB += (2 * Math.PI * fB) / SAMPLE_RATE;
+    const wailEnv = Math.sin(Math.pow(t, 0.55) * Math.PI) * Math.exp(-time * 1.8);
+    const wail = (Math.sin(wailA) * 0.42 + Math.sin(wailB) * 0.34 + lp * 0.75) * wailEnv;
+
+    let bones = 0;
+    for (let k = 0; k < boneTimes.length; k++) {
+      const lt = time - boneTimes[k];
+      if (lt < 0) continue;
+      bones +=
+        (Math.sin(2 * Math.PI * boneFreqs[k] * lt) * 0.7 +
+          Math.sin(2 * Math.PI * (boneFreqs[k] * 1.72) * lt) * 0.3) *
+        Math.exp(-lt * 65) *
+        (0.32 / (1 + k * 0.2));
+    }
+
+    data[i] = (wail + bones) * smoothEnvelope(t, 0.02, 1.05) * 0.52;
+  }
+  return softLimit(data);
+}
+
+function synthDeathPyromancer(duration: number, seed: number): Float32Array {
+  // Brief breathy intake -> booming Phoenix supernova blast + crackling embers & whimsical descending shimmer
+  const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
+  const data = new Float32Array(len);
+  const rng = createSeededRng(seed);
+  let lp = 0;
+  let subPhase = 0;
+  let hatPhase = 0;
+
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const time = i / SAMPLE_RATE;
+    const white = rng() * 2 - 1;
+
+    const blastT = Math.max(0, time - 0.05);
+    const cut = time < 0.05 ? lerp(400, 1800, time / 0.05) : lerp(1900, 190, clamp01(blastT / (duration - 0.05)));
+    const alpha = clamp(cut / (cut + SAMPLE_RATE / (2 * Math.PI)), 0.01, 0.75);
+    lp += alpha * (white - lp);
+
+    let boom = 0;
+    let roar = 0;
+    let crackle = 0;
+    if (time < 0.05) {
+      roar = lp * (time / 0.05) * 0.55;
+    } else {
+      const btNorm = clamp01(blastT / (duration - 0.05));
+      const subF = lerp(165, 36, Math.pow(btNorm, 0.5));
+      subPhase += (2 * Math.PI * subF) / SAMPLE_RATE;
+      boom = Math.sin(subPhase) * Math.exp(-blastT * 6.2) * 0.85;
+      roar = lp * Math.exp(-blastT * 3.8) * 1.25;
+      crackle = rng() > 0.986 ? (rng() * 2 - 1) * 0.65 * Math.exp(-blastT * 2.5) : 0;
+    }
+
+    // Subtle magical descending ember whistle for the floating witch hat
+    const hatF = lerp(740, 420, t) + Math.sin(2 * Math.PI * 6 * time) * 12;
+    hatPhase += (2 * Math.PI * hatF) / SAMPLE_RATE;
+    const hatShimmer = Math.sin(hatPhase) * clamp01((time - 0.14) / 0.12) * Math.exp(-time * 3.4) * 0.14;
+
+    data[i] = (boom + roar + crackle + hatShimmer) * smoothEnvelope(t, 0.02, 1.1) * 0.5;
+  }
+  return softLimit(data);
+}
+
+function synthDeathShadowblade(duration: number, seed: number): Float32Array {
+  // Crystalline shadow-decoy shatter + twin dagger blade-stab rings + fading mist hiss
+  const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
+  const data = new Float32Array(len);
+  const rng = createSeededRng(seed);
+  let lp = 0;
+  let hp = 0;
+  const glassFreqs = [2280, 3190, 4120, 5240];
+
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const time = i / SAMPLE_RATE;
+    const white = rng() * 2 - 1;
+
+    const cut = lerp(3400, 480, t);
+    const aLp = clamp(cut / (cut + SAMPLE_RATE / (2 * Math.PI)), 0.02, 0.9);
+    lp += aLp * (white - lp);
+    hp += aLp * 0.42 * (lp - hp);
+    const mist = (lp - hp) * (0.95 * Math.exp(-time * 3.2) + 0.55 * Math.exp(-time * 24));
+
+    let shatter = 0;
+    for (let k = 0; k < glassFreqs.length; k++) {
+      shatter +=
+        Math.sin(2 * Math.PI * glassFreqs[k] * time) *
+        Math.exp(-time * (18 + k * 5)) *
+        (0.24 / (1 + k * 0.35));
+    }
+
+    // Twin Moonsteel Dagger stab rings at 0.22s and 0.31s
+    let daggers = 0;
+    const stab1 = time - 0.22;
+    if (stab1 >= 0) {
+      daggers +=
+        (Math.sin(2 * Math.PI * 1480 * stab1) * 0.55 + Math.sin(2 * Math.PI * 2220 * stab1) * 0.25) *
+        Math.exp(-stab1 * 14) *
+        0.34;
+    }
+    const stab2 = time - 0.31;
+    if (stab2 >= 0) {
+      daggers +=
+        (Math.sin(2 * Math.PI * 1760 * stab2) * 0.55 + Math.sin(2 * Math.PI * 2640 * stab2) * 0.25) *
+        Math.exp(-stab2 * 14) *
+        0.34;
+    }
+
+    data[i] = (mist + shatter + daggers) * smoothEnvelope(t, 0.012, 1.1) * 0.48;
+  }
+  return softLimit(data);
+}
+
 class SoundFXImpl {
   private buffers = new Map<SfxType, AudioBuffer>();
   private lastPlayedMs = new Map<SfxType, number>();
@@ -490,6 +720,11 @@ class SoundFXImpl {
       [SfxType.AbilityPyromancer, synthPyroNova(0.44, 204)],
       [SfxType.AbilityShadowblade, synthShadowMist(0.32, 205)],
       [SfxType.Kill, synthKillImpact(0.36, 106)],
+      [SfxType.DeathTemplar, synthDeathTemplar(0.95, 301)],
+      [SfxType.DeathRanger, synthDeathRanger(0.78, 302)],
+      [SfxType.DeathNecromancer, synthDeathNecromancer(0.92, 303)],
+      [SfxType.DeathPyromancer, synthDeathPyromancer(0.9, 304)],
+      [SfxType.DeathShadowblade, synthDeathShadowblade(0.82, 305)],
       [SfxType.Portal, synthPortalWarp(0.28)],
       [SfxType.CrateBreak, synthWoodShatter(0.22, 107)],
       [SfxType.ShrinePickup, synthHarpArpeggio(0.48, [523.25, 659.25, 783.99, 1046.5], 0.055, 0.26)],

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { updateCharacterAnimation } from '../classes/classAnimator';
 import { ClassCatalog, ClassDefinition } from '../classes/classCatalog';
-import { ClassVisualBuilder } from '../classes/classVisualBuilder';
+import { CharacterVisualRig, ClassVisualBuilder } from '../classes/classVisualBuilder';
 import { ClassId } from '../config/types';
 import { rgb, VisualFactory } from '../core/visualFactory';
 
@@ -9,6 +10,7 @@ interface PortraitStage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   turntable: THREE.Group;
+  rig: CharacterVisualRig;
   offscreenCanvas: HTMLCanvasElement;
   offscreenCtx: CanvasRenderingContext2D;
 }
@@ -40,7 +42,7 @@ class ClassPortraitStudioImpl {
     for (const def of ClassCatalog.all) {
       this.stages.set(def.id, this.buildStage(def));
     }
-    this.renderAll(0);
+    this.renderAll(0, 0.016);
   }
 
   private buildStage(def: ClassDefinition): PortraitStage {
@@ -82,7 +84,7 @@ class ClassPortraitStudioImpl {
 
     const turntable = new THREE.Group();
     scene.add(turntable);
-    ClassVisualBuilder.buildCharacterMesh(turntable, def, false);
+    const rig = ClassVisualBuilder.buildCharacterMesh(turntable, def, false);
 
     const keyLight = new THREE.PointLight(0xfff5e6, 2.8, 12, 0);
     keyLight.position.set(-1.8, 2.8, 2.6);
@@ -106,7 +108,7 @@ class ClassPortraitStudioImpl {
     offscreenCanvas.height = 384;
     const offscreenCtx = offscreenCanvas.getContext('2d')!;
 
-    return { id: def.id, scene, camera, turntable, offscreenCanvas, offscreenCtx };
+    return { id: def.id, scene, camera, turntable, rig, offscreenCanvas, offscreenCtx };
   }
 
   update(unscaledDt: number, isLobby: boolean): void {
@@ -114,16 +116,36 @@ class ClassPortraitStudioImpl {
     this.elapsedUnscaled += unscaledDt;
     this.renderAccum += unscaledDt;
     if (this.renderAccum < 0.033) return;
+    const stepDt = this.renderAccum;
     this.renderAccum = 0;
-    this.renderAll(this.elapsedUnscaled);
+    this.renderAll(this.elapsedUnscaled, stepDt);
   }
 
-  private renderAll(time: number): void {
+  private renderAll(time: number, dt: number): void {
     if (!this.renderer) return;
     let idx = 0;
     for (const [, stage] of this.stages) {
       const yawDeg = Math.sin(time * 0.95 + idx * 1.1) * 34;
       stage.turntable.rotation.y = (yawDeg * Math.PI) / 180;
+      updateCharacterAnimation(stage.rig, {
+        classId: stage.id,
+        dt,
+        clock: time + idx * 0.8,
+        fighterScale: 1,
+        planarSpeed: 0,
+        walkPhase: 0,
+        isDashing: false,
+        isAirborne: false,
+        jumpFlipActive: false,
+        jumpFlipProgress: 0,
+        isDrawingBow: false,
+        bowChargeNorm: 0,
+        attackAnimProgress: 0,
+        attackSwingParity: 1,
+        abilityAnimProgress: 0,
+        isStealthed: false,
+        isEmpowered: false,
+      });
       this.renderer.render(stage.scene, stage.camera);
       stage.offscreenCtx.drawImage(this.renderer.domElement, 0, 0, 384, 384);
       idx++;

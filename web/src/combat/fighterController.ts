@@ -3,8 +3,10 @@ import { ArenaBuilder } from '../arena/arenaBuilder';
 import { ArenaFighterRef, RelicBlessingType } from '../arena/arenaInteractables';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { AbilityVisuals, OrbitRigHandle } from '../classes/abilityVisuals';
+import { updateCharacterAnimation } from '../classes/classAnimator';
 import { AbilityFighterContext, ClassAbilityRunner } from '../classes/classAbilityRunner';
 import { ClassDefinition } from '../classes/classCatalog';
+import { spawnClassDeathSpectacle } from '../classes/classDeathEffects';
 import { CharacterVisualRig, ClassVisualBuilder } from '../classes/classVisualBuilder';
 import { ConfigManager } from '../config/configManager';
 import { AttackArchetype, ClassId, ClassTuning, CombatConfig, getClassTuning } from '../config/types';
@@ -118,7 +120,15 @@ export class FighterController
   private walkAnimPhase = 0;
   private attackAnimTimer = 0;
   private attackAnimDuration = 0.22;
+  private attackSwingParity = 1;
+  private abilityAnimTimer = 0;
+  private abilityAnimDuration = 0.36;
   private hitFlashTimer = 0;
+
+  private deathAnimActive = false;
+  private deathAnimElapsed = 0;
+  private deathOrigin = new THREE.Vector3();
+  private deathHitDir = new THREE.Vector3(0, 0, 1);
 
   private aegisTimer = 0;
   private shieldCharges = 0;
@@ -396,12 +406,44 @@ export class FighterController
   update(dt: number, unscaledDt: number, gameplayActive: boolean): void {
     this.unscaledClock += unscaledDt;
 
-    if (!this.isAlive || !gameplayActive) {
+    if (this.deathAnimActive) {
+      this.updateDeathSequence(dt, unscaledDt);
+      return;
+    }
+
+    if (!this.isAlive) {
+      this.aimLine.visible = false;
+      this.chargeRing.visible = false;
+      if (this.mouseReticle) this.mouseReticle.root.visible = false;
+      return;
+    }
+
+    if (!gameplayActive) {
       this.aimLine.visible = false;
       this.chargeRing.visible = false;
       if (this.mouseReticle) this.mouseReticle.root.visible = false;
       if (this.aegisRig.root.visible) this.aegisRig.update(unscaledDt, this.unscaledClock);
       if (this.shadowMistRig.root.visible) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
+      // Keep unique class idle stances alive during Countdown & RoundOver!
+      updateCharacterAnimation(this.rig, {
+        classId: this.classDef.id,
+        dt: unscaledDt,
+        clock: this.unscaledClock,
+        fighterScale: this.fighterScale,
+        planarSpeed: 0,
+        walkPhase: this.walkAnimPhase,
+        isDashing: false,
+        isAirborne: false,
+        jumpFlipActive: false,
+        jumpFlipProgress: 0,
+        isDrawingBow: false,
+        bowChargeNorm: 0,
+        attackAnimProgress: 0,
+        attackSwingParity: this.attackSwingParity,
+        abilityAnimProgress: 0,
+        isStealthed: this.isStealthed,
+        isEmpowered: this.shadowStrikeEmpowered,
+      });
       return;
     }
 
@@ -446,6 +488,7 @@ export class FighterController
     if (this.abilityCooldownTimer > 0) this.abilityCooldownTimer -= dt;
     if (this.aegisTimer > 0) this.aegisTimer -= dt;
     if (this.attackAnimTimer > 0) this.attackAnimTimer -= dt;
+    if (this.abilityAnimTimer > 0) this.abilityAnimTimer -= dt;
     if (this.snarePopupCooldown > 0) this.snarePopupCooldown -= dt;
     if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
     if (this.jumpBufferTimer > 0) this.jumpBufferTimer -= dt;
@@ -533,6 +576,8 @@ export class FighterController
     if (!frame.abilityPressed || this.abilityCooldownTimer > 0) return;
     if (this.abilityRunner.tryActivate()) {
       this.abilityCooldownTimer = this.tuning.abilityCooldown;
+      this.abilityAnimDuration = 0.36;
+      this.abilityAnimTimer = this.abilityAnimDuration;
       this.matchHooks.onFighterAbility?.(this);
     }
   }
@@ -571,8 +616,9 @@ export class FighterController
     const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 0.85));
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
-    this.attackAnimDuration = isTemplar ? 0.28 : 0.2;
+    this.attackAnimDuration = isTemplar ? 0.32 : 0.22;
     this.attackAnimTimer = this.attackAnimDuration;
+    this.attackSwingParity *= -1;
 
     let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78 : 1.15);
     if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
@@ -699,8 +745,9 @@ export class FighterController
     const cd = this.effectiveAttackCooldown(cCfg.fireballCooldown);
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
-    this.attackAnimDuration = 0.22;
+    this.attackAnimDuration = 0.24;
     this.attackAnimTimer = this.attackAnimDuration;
+    this.attackSwingParity *= -1;
   }
 
   private fireNecromancerSoulBolt(cCfg: CombatConfig): void {
@@ -717,8 +764,9 @@ export class FighterController
     const cd = this.effectiveAttackCooldown(cCfg.soulBoltCooldown);
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
-    this.attackAnimDuration = 0.22;
+    this.attackAnimDuration = 0.26;
     this.attackAnimTimer = this.attackAnimDuration;
+    this.attackSwingParity *= -1;
   }
 
   private fireRangedVolley(
@@ -861,67 +909,41 @@ export class FighterController
     const planarSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     if (this.jumpFlipActive || (this.airborneState && this.jumpFlipProgress < 1)) {
       this.jumpFlipProgress = Math.min(1, this.jumpFlipProgress + dt / FLIP_DURATION);
-      const p = this.jumpFlipProgress;
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const theta = eased * Math.PI * 2;
-      const pivotY = 0.85 * this.fighterScale;
-      this.rig.root.position.set(0, pivotY * (1 - Math.cos(theta)), -pivotY * Math.sin(theta));
-      setUnityEuler(this.rig.root, eased * 360, 0, 0);
-      this.rig.leftFoot.position.set(-0.21, 0.24, -0.06);
-      this.rig.rightFoot.position.set(0.21, 0.24, -0.06);
-      if (p >= 1) {
+      if (this.jumpFlipProgress >= 1) {
         this.jumpFlipActive = false;
       }
-    } else if (planarSpeed > 0.5 && !this.isDashing && !this.airborneState) {
+    } else if (planarSpeed > 0.45 && !this.isDashing && !this.airborneState) {
       this.walkAnimPhase += dt * (9.5 + planarSpeed * 0.5);
-      const bobY = Math.abs(Math.sin(this.walkAnimPhase)) * 0.1 * this.fighterScale;
-      const tiltZDeg = Math.sin(this.walkAnimPhase) * 5.5;
-      this.rig.root.position.set(0, bobY, 0);
-      setUnityEuler(this.rig.root, this.isDrawingBow ? -5 : 4, 0, tiltZDeg);
-
-      const stride = Math.sin(this.walkAnimPhase) * 0.18;
-      this.rig.leftFoot.position.set(-0.21, 0.16 + Math.max(0, stride * 0.35), 0.04 + stride);
-      this.rig.rightFoot.position.set(0.21, 0.16 + Math.max(0, -stride * 0.35), 0.04 - stride);
-    } else {
-      const lerpAmt = Math.min(1, dt * 14);
-      this.rig.root.position.lerp(new THREE.Vector3(0, 0, 0), lerpAmt);
-      this.rig.root.quaternion.slerp(new THREE.Quaternion(), lerpAmt);
-      this.rig.leftFoot.position.lerp(new THREE.Vector3(-0.21, 0.16, 0.04), lerpAmt);
-      this.rig.rightFoot.position.lerp(new THREE.Vector3(0.21, 0.16, 0.04), lerpAmt);
     }
 
-    if (this.attackAnimTimer > 0) {
-      const swing = Math.sin(
-        (this.attackAnimTimer / Math.max(0.05, this.attackAnimDuration)) * Math.PI
-      );
-      const tmp = new THREE.Object3D();
-      if (this.classDef.id === ClassId.Templar) {
-        setUnityEuler(tmp, 25 * swing, -105 * swing, 0);
-        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
-      } else if (this.classDef.id === ClassId.Shadowblade) {
-        setUnityEuler(tmp, 35 * swing, -70 * swing, 0);
-        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
-        setUnityEuler(tmp, 35 * swing, 70 * swing, 0);
-        this.rig.leftArm.quaternion.copy(this.rig.leftArmRestQuat).multiply(tmp.quaternion);
-      } else {
-        setUnityEuler(tmp, 38 * swing, 0, 0);
-        this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat).multiply(tmp.quaternion);
-      }
-    } else if (this.isDrawingBow && this.classDef.id === ClassId.Ranger) {
-      const pull = this.chargeNormalized;
-      this.rig.rightArm.position.set(
-        this.rig.rightArmRestPos.x,
-        this.rig.rightArmRestPos.y,
-        this.rig.rightArmRestPos.z - 0.26 * pull
-      );
-      this.rig.rightArm.quaternion.copy(this.rig.rightArmRestQuat);
-      this.rig.leftArm.quaternion.copy(this.rig.leftArmRestQuat);
-    } else {
-      const lerpAmt = Math.min(1, dt * 14);
-      this.rig.rightArm.position.lerp(this.rig.rightArmRestPos, lerpAmt);
-      this.rig.rightArm.quaternion.slerp(this.rig.rightArmRestQuat, lerpAmt);
-      this.rig.leftArm.quaternion.slerp(this.rig.leftArmRestQuat, lerpAmt);
-    }
+    const attackAnimProgress =
+      this.attackAnimTimer > 0
+        ? Math.min(1, Math.max(0.001, 1 - this.attackAnimTimer / Math.max(0.05, this.attackAnimDuration)))
+        : 0;
+    const abilityAnimProgress =
+      this.abilityAnimTimer > 0
+        ? Math.min(1, Math.max(0.001, 1 - this.abilityAnimTimer / Math.max(0.05, this.abilityAnimDuration)))
+        : 0;
+
+    updateCharacterAnimation(this.rig, {
+      classId: this.classDef.id,
+      dt,
+      clock: this.unscaledClock,
+      fighterScale: this.fighterScale,
+      planarSpeed,
+      walkPhase: this.walkAnimPhase,
+      isDashing: this.isDashing,
+      isAirborne: this.airborneState,
+      jumpFlipActive: this.jumpFlipActive,
+      jumpFlipProgress: this.jumpFlipProgress,
+      isDrawingBow: this.isDrawingBow,
+      bowChargeNorm: this.chargeNormalized,
+      attackAnimProgress,
+      attackSwingParity: this.attackSwingParity,
+      abilityAnimProgress,
+      isStealthed: this.isStealthed,
+      isEmpowered: this.shadowStrikeEmpowered,
+    });
 
     if (this.rig.nockedArrow) {
       this.rig.nockedArrow.visible = this.primaryCooldownTimer <= 0.1;
@@ -1082,7 +1104,7 @@ export class FighterController
       return;
     }
 
-    // Lethal KO!
+    // Dramatic Lethal KO!
     this.isAlive = false;
     this.isDrawingBow = false;
     this.aimLine.visible = false;
@@ -1090,38 +1112,119 @@ export class FighterController
     this.aegisRig.root.visible = false;
     this.shadowMistRig.root.visible = false;
     this.empoweredAura.visible = false;
+    this.groundShadow.visible = false;
     if (this.mouseReticle) this.mouseReticle.root.visible = false;
 
-    if (isLethalOneShot && attackerFighter && attackerFighter.classDef.isMelee) {
-      FloatingTextOverlay.spawn(this.position, '1-SHOT KO!', rgb(1, 0.85, 0.25), 1.05);
+    // Make stealthed fighters fully visible for their dramatic death!
+    if (this.isStealthed) {
+      this.stealthTimer = 0;
+      this.setStealthVisual(false);
     }
 
-    VisualFactory.spawnBurst(
-      new THREE.Vector3(this.position.x, 0.9 * this.fighterScale, this.position.z),
-      this.classDef.primaryColor,
-      20,
-      11,
-      0.48,
-      0.24
-    );
-    VisualFactory.spawnRingPulse(
-      this.position,
-      rgb(
+    if (isLethalOneShot && attackerFighter && attackerFighter.classDef.isMelee) {
+      FloatingTextOverlay.spawn(this.position, '1-SHOT KO!', rgb(1, 0.85, 0.25), 1.15);
+    }
+
+    const koDir = hitDir.clone();
+    koDir.y = 0;
+    if (koDir.lengthSq() > 0.001) koDir.normalize();
+    else koDir.set(-this.facing.x, 0, -this.facing.z).normalize();
+
+    this.deathOrigin.copy(this.root.position);
+    this.deathHitDir.copy(koDir);
+    this.deathAnimActive = true;
+    this.deathAnimElapsed = 0;
+
+    // Flash bright white-accent on lethal impact
+    for (const mat of this.rig.instanceMaterials) {
+      mat.color.setRGB(1, 0.96, 0.9);
+      mat.emissive.setRGB(
         this.classDef.accentColor.r,
         this.classDef.accentColor.g,
-        this.classDef.accentColor.b,
-        0.8
-      ),
-      0.3,
-      2.4,
-      0.3
-    );
-    SoundFX.play(SfxType.Kill, 1.0);
-    CameraRig.addShake(1.05, 0.2);
-    this.matchHooks.triggerHitStop(1.0);
+        this.classDef.accentColor.b
+      );
+      mat.emissiveIntensity = 1.3;
+    }
 
-    this.rig.root.visible = false;
+    // Play class-unique death sound layered with crisp impact punch!
+    SoundFX.play(this.getClassDeathSfx(), 1.0, 0.04);
+    SoundFX.play(SfxType.Kill, 0.42, 0.04);
+    CameraRig.addShake(1.25, 0.28);
+    this.matchHooks.triggerHitStop(1.15);
+
     this.matchHooks.onFighterEliminated(this, attackerFighter, sourceLabel);
+  }
+
+  private getClassDeathSfx(): SfxType {
+    switch (this.classDef.id) {
+      case ClassId.Templar:
+        return SfxType.DeathTemplar;
+      case ClassId.Ranger:
+        return SfxType.DeathRanger;
+      case ClassId.Necromancer:
+        return SfxType.DeathNecromancer;
+      case ClassId.Pyromancer:
+        return SfxType.DeathPyromancer;
+      default:
+        return SfxType.DeathShadowblade;
+    }
+  }
+
+  private updateDeathSequence(dt: number, unscaledDt: number): void {
+    const DURATION = 0.22;
+    const step = Math.max(dt, unscaledDt * 0.45);
+    this.deathAnimElapsed += step;
+    const t = Math.min(1, this.deathAnimElapsed / DURATION);
+    const easeOut = 1 - Math.pow(1 - t, 2);
+
+    // Dramatic knockback arc before erupting into class spectacle
+    const knockDist = this.classDef.id === ClassId.Pyromancer ? 0.35 : 0.95;
+    const arcY = Math.sin(t * Math.PI) * 0.55 * this.fighterScale;
+    this.root.position.set(
+      this.deathOrigin.x + this.deathHitDir.x * knockDist * easeOut,
+      this.deathOrigin.y + arcY,
+      this.deathOrigin.z + this.deathHitDir.z * knockDist * easeOut
+    );
+
+    switch (this.classDef.id) {
+      case ClassId.Templar:
+        // Heavy armored stagger backward
+        setUnityEuler(this.rig.root, -72 * easeOut, 0, 26 * easeOut);
+        break;
+      case ClassId.Ranger:
+        // Spinning airborne recoil
+        setUnityEuler(this.rig.root, -58 * easeOut, 165 * easeOut, 20 * easeOut);
+        break;
+      case ClassId.Necromancer:
+        // Lifted skyward in dark convulsion before shattering into bones
+        this.rig.root.position.set(0, 0.65 * easeOut * this.fighterScale, 0);
+        setUnityEuler(this.rig.root, -42 * easeOut, 0, Math.sin(t * 24) * 14);
+        break;
+      case ClassId.Pyromancer: {
+        // Swells white-hot right before supernova combustion!
+        const swell = this.fighterScale * (1 + 0.42 * easeOut);
+        this.rig.root.scale.set(swell, swell * (1 + 0.15 * t), swell);
+        setUnityEuler(this.rig.root, -28 * easeOut, t * 90, 0);
+        break;
+      }
+      default:
+        // Shadowblade glitch-shiver freeze right before shattering into mist
+        this.rig.root.position.set(Math.sin(t * 75) * 0.14, 0.18 * easeOut, 0);
+        setUnityEuler(this.rig.root, -22 * easeOut, 0, Math.cos(t * 70) * 12);
+        break;
+    }
+
+    if (this.deathAnimElapsed >= DURATION) {
+      this.deathAnimActive = false;
+      this.rig.root.visible = false;
+      spawnClassDeathSpectacle(
+        this.scene,
+        this.classDef,
+        new THREE.Vector3(this.root.position.x, this.deathOrigin.y, this.root.position.z),
+        this.deathHitDir,
+        this.fighterScale
+      );
+    }
   }
 
   private triggerHitFlash(): void {
