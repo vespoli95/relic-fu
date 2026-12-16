@@ -33,6 +33,7 @@ export interface RigExtras {
 
 export interface CharacterVisualRig {
   root: THREE.Group;
+  groundRingGroup: THREE.Group | null;
   bodyPivot: THREE.Group;
   headPivot: THREE.Group;
   leftFoot: THREE.Object3D;
@@ -228,7 +229,12 @@ export const ClassVisualBuilder = {
       instanceMaterials
     );
 
+    let groundRingGroup: THREE.Group | null = null;
     if (includeBaseRing) {
+      groundRingGroup = new THREE.Group();
+      groundRingGroup.name = 'GroundRingGroup';
+      parent.add(groundRingGroup);
+
       const outerRimMat = new THREE.MeshBasicMaterial({
         color: 0x090b12,
         side: THREE.DoubleSide,
@@ -239,7 +245,7 @@ export const ClassVisualBuilder = {
       outerRim.rotation.x = -Math.PI / 2;
       outerRim.castShadow = false;
       outerRim.receiveShadow = false;
-      root.add(outerRim);
+      groundRingGroup.add(outerRim);
 
       const ac = classDef.accentColor;
       const accentRingMat = new THREE.MeshBasicMaterial({
@@ -248,14 +254,13 @@ export const ClassVisualBuilder = {
       });
       const accentRing = new THREE.Mesh(sharedAccentRingGeo, accentRingMat);
       accentRing.name = 'BaseRing';
-      accentRing.position.set(0, 0.046, 0);
+      accentRing.position.set(0, 0.048, 0);
       accentRing.rotation.x = -Math.PI / 2;
       accentRing.castShadow = false;
       accentRing.receiveShadow = false;
-      root.add(accentRing);
+      groundRingGroup.add(accentRing);
 
       ringMaterials.push(outerRimMat, accentRingMat);
-      bodyMeshes.push(outerRim, accentRing);
     }
 
     const bootMat =
@@ -438,6 +443,7 @@ export const ClassVisualBuilder = {
 
     return {
       root,
+      groundRingGroup,
       bodyPivot,
       headPivot,
       leftFoot,

@@ -170,13 +170,15 @@ export class FighterController
 
     this.rig = ClassVisualBuilder.buildCharacterMesh(this.root, classDef, true);
 
+    const ringParent = this.rig.groundRingGroup ?? this.rig.root;
+
     if (teamIndex >= 0) {
       const teamCol = teamIndex === 0 ? rgb(1, 0.78, 0.2) : rgb(0.25, 0.72, 1);
       VisualFactory.createPrimitiveVisual(
         'cylinder',
-        this.rig.root,
+        ringParent,
         'TeamBannerRing',
-        [0, 0.055, 0],
+        [0, 0.058, 0],
         [1.46, 0.025, 1.46],
         VisualFactory.createLitMaterial(
           teamCol,
@@ -195,12 +197,11 @@ export class FighterController
       });
       const halo = new THREE.Mesh(sharedHumanHaloGeo, haloMat);
       halo.name = 'HumanHaloRing';
-      halo.position.set(0, 0.052, 0);
+      halo.position.set(0, 0.054, 0);
       halo.rotation.x = -Math.PI / 2;
       halo.castShadow = false;
       halo.receiveShadow = false;
-      this.rig.root.add(halo);
-      this.rig.bodyMeshes.push(halo);
+      ringParent.add(halo);
       this.ownedTransparentMats.push(haloMat);
     }
 
@@ -213,9 +214,9 @@ export class FighterController
     });
     const chevL = VisualFactory.createPrimitiveVisual(
       'cube',
-      this.rig.root,
+      ringParent,
       'FacingChevronL',
-      [-0.15, 0.075, 0.92],
+      [-0.15, 0.072, 0.92],
       [0.14, 0.05, 0.42],
       arrowMat,
       false
@@ -223,15 +224,14 @@ export class FighterController
     setUnityEuler(chevL, 0, 35, 0);
     const chevR = VisualFactory.createPrimitiveVisual(
       'cube',
-      this.rig.root,
+      ringParent,
       'FacingChevronR',
-      [0.15, 0.075, 0.92],
+      [0.15, 0.072, 0.92],
       [0.14, 0.05, 0.42],
       arrowMat,
       false
     );
     setUnityEuler(chevR, 0, -35, 0);
-    this.rig.bodyMeshes.push(chevL, chevR);
     this.ownedTransparentMats.push(arrowMat);
 
     const aimMat = VisualFactory.createTransparentMaterial(
@@ -283,8 +283,8 @@ export class FighterController
       'cylinder',
       this.root,
       'GroundShadow',
-      [0, 0.03, 0],
-      [1.48, 0.015, 1.48],
+      [0, 0.022, 0],
+      [1.48, 0.012, 1.48],
       shadowMat,
       false
     );
@@ -411,11 +411,12 @@ export class FighterController
   private applyFighterScale(scale: number): void {
     this.fighterScale = Math.max(0.45, Math.min(1.4, scale));
     this.rig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
+    this.rig.groundRingGroup?.scale.set(this.fighterScale, 1, this.fighterScale);
     this.aegisRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
     this.shadowMistRig.root.scale.set(this.fighterScale, this.fighterScale, this.fighterScale);
     this.empoweredAura.scale.set(1.85 * this.fighterScale, 0.04, 1.85 * this.fighterScale);
     if (this.groundShadow) {
-      this.groundShadow.scale.set(1.2 * this.fighterScale, 0.015, 1.2 * this.fighterScale);
+      this.groundShadow.scale.set(1.48 * this.fighterScale, 0.012, 1.48 * this.fighterScale);
     }
   }
 
@@ -917,9 +918,13 @@ export class FighterController
     const airHeight = Math.max(0, this.posY - this.groundY);
     if (this.groundShadow) {
       const shScale = Math.max(0.58, 1 - airHeight * 0.22) * this.fighterScale * 1.48;
-      this.groundShadow.position.set(0, this.groundY - this.posY + 0.03, 0);
-      this.groundShadow.scale.set(shScale, 0.015, shScale);
+      this.groundShadow.position.set(0, this.groundY - this.posY + 0.022, 0);
+      this.groundShadow.scale.set(shScale, 0.012, shScale);
       this.groundShadow.visible = this.isAlive;
+    }
+    if (this.rig.groundRingGroup) {
+      this.rig.groundRingGroup.position.set(0, this.groundY - this.posY, 0);
+      this.rig.groundRingGroup.visible = this.isAlive && (!this.isStealthed || !this.isBot);
     }
 
     const planarSpeed = Math.hypot(this.velocity.x, this.velocity.z);
@@ -1129,6 +1134,7 @@ export class FighterController
     this.shadowMistRig.root.visible = false;
     this.empoweredAura.visible = false;
     this.groundShadow.visible = false;
+    if (this.rig.groundRingGroup) this.rig.groundRingGroup.visible = false;
     if (this.mouseReticle) this.mouseReticle.root.visible = false;
 
     // Make stealthed fighters fully visible for their dramatic death!
@@ -1297,6 +1303,9 @@ export class FighterController
   private setStealthVisual(stealthed: boolean): void {
     for (const mesh of this.rig.bodyMeshes) {
       mesh.visible = !stealthed || !this.isBot;
+    }
+    if (this.rig.groundRingGroup) {
+      this.rig.groundRingGroup.visible = this.isAlive && (!stealthed || !this.isBot);
     }
     for (const outline of this.rig.outlineMeshes) {
       outline.visible = !stealthed;
