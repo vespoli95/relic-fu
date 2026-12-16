@@ -117,6 +117,7 @@ export interface HostStateSyncMessage {
   joinedCount: number;
   readyPhoneCount: number;
   connectedPhoneCount: number;
+  lobbyAutoStartSec: number;
 }
 
 export interface HostHapticMessage {

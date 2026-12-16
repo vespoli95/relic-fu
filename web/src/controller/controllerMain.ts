@@ -269,6 +269,7 @@ class PhoneControllerApp {
       joinedCount: 1,
       readyPhoneCount: msg.ready ? 1 : 0,
       connectedPhoneCount: 1,
+      lobbyAutoStartSec: 0,
     };
 
     this.view = msg.matchState === 'Lobby' ? 'lobby' : 'match';
@@ -286,6 +287,8 @@ class PhoneControllerApp {
     const prevName = this.sync?.name;
     const prevReadyCount = this.sync?.readyPhoneCount;
     const prevConnCount = this.sync?.connectedPhoneCount;
+    const prevJoinedCount = this.sync?.joinedCount;
+    const prevAutoStart = this.sync?.lobbyAutoStartSec ?? 0;
 
     this.sync = next;
     const targetView: ScreenView = next.matchState === 'Lobby' ? 'lobby' : 'match';
@@ -299,6 +302,9 @@ class PhoneControllerApp {
     }
 
     if (targetView === 'lobby') {
+      if (next.lobbyAutoStartSec > 0 && next.lobbyAutoStartSec !== prevAutoStart) {
+        this.vibrate(18);
+      }
       const lobbyChanged =
         prevState !== next.matchState ||
         prevClass !== next.classId ||
@@ -307,7 +313,9 @@ class PhoneControllerApp {
         prevReady !== next.ready ||
         prevName !== next.name ||
         prevReadyCount !== next.readyPhoneCount ||
-        prevConnCount !== next.connectedPhoneCount;
+        prevConnCount !== next.connectedPhoneCount ||
+        prevJoinedCount !== next.joinedCount ||
+        prevAutoStart !== next.lobbyAutoStartSec;
       if (lobbyChanged) {
         this.render();
       }
@@ -815,10 +823,16 @@ class PhoneControllerApp {
     }
 
     const readyBtn = document.createElement('button');
-    readyBtn.className = `ctrl-btn ctrl-ready-btn ${s.ready ? 'is-ready' : ''}`;
-    readyBtn.innerHTML = s.ready
-      ? `<span>✓ READY!</span><small>${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready</small>`
-      : `<span>TAP WHEN READY</span><small>${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready</small>`;
+    readyBtn.className = `ctrl-btn ctrl-ready-btn ${s.ready ? 'is-ready' : ''} ${s.lobbyAutoStartSec > 0 ? 'counting-down' : ''}`;
+    if (s.lobbyAutoStartSec > 0) {
+      readyBtn.innerHTML = `<span>✓ STARTING IN ${s.lobbyAutoStartSec}...</span><small>All ${s.connectedPhoneCount} phones ready • Tap to cancel</small>`;
+    } else if (s.ready && s.joinedCount < 2) {
+      readyBtn.innerHTML = `<span>✓ READY!</span><small>Waiting for another fighter to join...</small>`;
+    } else if (s.ready) {
+      readyBtn.innerHTML = `<span>✓ READY!</span><small>${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready</small>`;
+    } else {
+      readyBtn.innerHTML = `<span>TAP WHEN READY</span><small>${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready</small>`;
+    }
     readyBtn.onclick = () => {
       this.vibrate(s.ready ? 15 : [20, 20, 35]);
       void this.enterImmersiveLandscape();

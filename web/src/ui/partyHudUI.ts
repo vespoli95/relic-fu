@@ -725,12 +725,31 @@ class PartyHudUIImpl {
       <span class="controls-gamepad-note">Up to 8 Phones (QR) & Gamepads</span>
     `;
 
+    const autoSec = Math.ceil(MatchManager.lobbyAutoStartRemaining);
+    const footerActions = document.createElement('div');
+    footerActions.className = 'lobby-footer-actions';
+
+    if (autoSec > 0) {
+      const autoPill = document.createElement('div');
+      autoPill.className = 'lobby-autostart-pill';
+      autoPill.textContent = `ALL PHONES READY — STARTING IN ${autoSec}...`;
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'rf-btn lobby-autostart-cancel';
+      cancelBtn.textContent = 'CANCEL';
+      cancelBtn.onclick = () => MatchManager.cancelLobbyAutoStart();
+      autoPill.appendChild(cancelBtn);
+      footerActions.appendChild(autoPill);
+    }
+
     const startBtn = document.createElement('button');
     startBtn.className = 'rf-btn rf-btn-accent lobby-start-btn';
-    startBtn.textContent = 'START BRAWL  (ENTER)';
+    startBtn.textContent =
+      autoSec > 0 ? `START NOW (${autoSec}s)` : 'START BRAWL  (ENTER)';
     startBtn.onclick = () => MatchManager.startNewMatch();
+    footerActions.appendChild(startBtn);
 
-    footer.append(controlsStrip, startBtn);
+    footer.append(controlsStrip, footerActions);
     shell.appendChild(footer);
 
     lobby.appendChild(shell);
@@ -945,6 +964,19 @@ class PartyHudUIImpl {
       actions.appendChild(ipRow);
     }
 
+    const modalAutoSec = Math.ceil(MatchManager.lobbyAutoStartRemaining);
+    if (modalAutoSec > 0) {
+      const modalAutoBar = document.createElement('div');
+      modalAutoBar.className = 'lobby-autostart-pill modal';
+      modalAutoBar.textContent = `ALL PHONES READY — STARTING IN ${modalAutoSec}...`;
+      const cancelModalBtn = document.createElement('button');
+      cancelModalBtn.className = 'rf-btn lobby-autostart-cancel';
+      cancelModalBtn.textContent = 'CANCEL';
+      cancelModalBtn.onclick = () => MatchManager.cancelLobbyAutoStart();
+      modalAutoBar.appendChild(cancelModalBtn);
+      actions.appendChild(modalAutoBar);
+    }
+
     const footerBtns = document.createElement('div');
     footerBtns.className = 'phone-qr-footer-btns';
 
@@ -964,7 +996,7 @@ class PartyHudUIImpl {
 
     const startMatchBtn = document.createElement('button');
     startMatchBtn.className = 'rf-btn rf-btn-accent';
-    startMatchBtn.textContent = 'START BRAWL';
+    startMatchBtn.textContent = modalAutoSec > 0 ? `START NOW (${modalAutoSec}s)` : 'START BRAWL';
     startMatchBtn.onclick = () => {
       this.qrModalOpen = false;
       MatchManager.startNewMatch();

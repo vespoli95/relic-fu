@@ -50,6 +50,7 @@ class MatchManagerImpl {
   state: MatchState = MatchState.Lobby;
   roundTimerRemaining = 0;
   countdownRemaining = 0;
+  lobbyAutoStartRemaining = 0;
   currentSuddenDeathRadius = 99;
   statusBanner = 'CHOOSE YOUR MYSTICAL CLASS';
   killFeedText = '';
@@ -65,6 +66,7 @@ class MatchManagerImpl {
   private shrineSpawnTimer = 0;
   private killFeedTimer = 0;
   private lastCountdownTick = 0;
+  private lastLobbyAutoStartTick = 0;
   private roundEndTimer = 0;
   private pendingMatchFinished = false;
   private pendingWinnerHeadline = '';
@@ -375,6 +377,8 @@ class MatchManagerImpl {
       }
     }
 
+    this.lobbyAutoStartRemaining = 0;
+    this.lastLobbyAutoStartTick = 0;
     for (const s of this.slots) {
       s.score = 0;
       s.matchKills = 0;
@@ -390,6 +394,8 @@ class MatchManagerImpl {
   returnToLobby(): void {
     this.slowMoTimer = 0;
     this.hitStopTimer = 0;
+    this.lobbyAutoStartRemaining = 0;
+    this.lastLobbyAutoStartTick = 0;
     this.refreshTimeScale();
     this.clearRoundEntities();
     this.state = MatchState.Lobby;
@@ -637,6 +643,28 @@ class MatchManagerImpl {
     return parts.join('   •   ');
   }
 
+  private canAutoStartLobby(): boolean {
+    if (this.state !== MatchState.Lobby || this.isTuningMenuOpen) return false;
+    const connectedPhones = this.slots.filter(
+      (s) => s.controlType === 'phone' && s.isJoined && s.phoneConnected
+    );
+    if (connectedPhones.length === 0) return false;
+    const joinedCount = this.slots.filter((s) => s.isJoined).length;
+    if (joinedCount < 2) return false;
+    return connectedPhones.every((s) => Boolean(s.phoneReady));
+  }
+
+  cancelLobbyAutoStart(): void {
+    this.lobbyAutoStartRemaining = 0;
+    this.lastLobbyAutoStartTick = 0;
+    for (const s of this.slots) {
+      if (s.controlType === 'phone') {
+        s.phoneReady = false;
+      }
+    }
+    this.emitStateChanged();
+  }
+
   update(unscaledDt: number): void {
     const scaledDt = unscaledDt * this.timeScale;
     this.elapsedScaled += scaledDt;
@@ -657,6 +685,38 @@ class MatchManagerImpl {
     if (this.killFeedTimer > 0) {
       this.killFeedTimer -= unscaledDt;
       if (this.killFeedTimer <= 0) this.killFeedText = '';
+    }
+
+    if (this.state === MatchState.Lobby) {
+      if (this.canAutoStartLobby()) {
+        if (this.lobbyAutoStartRemaining <= 0) {
+          this.lobbyAutoStartRemaining = 3.0;
+          this.lastLobbyAutoStartTick = 3;
+          SoundFX.play(SfxType.CountdownTick, 0.65);
+          this.emitStateChanged();
+        } else {
+          this.lobbyAutoStartRemaining -= unscaledDt;
+          const tick = Math.ceil(this.lobbyAutoStartRemaining);
+          if (tick !== this.lastLobbyAutoStartTick && tick > 0) {
+            this.lastLobbyAutoStartTick = tick;
+            SoundFX.play(SfxType.CountdownTick, 0.65);
+            this.emitStateChanged();
+          }
+          if (this.lobbyAutoStartRemaining <= 0) {
+            this.lobbyAutoStartRemaining = 0;
+            this.lastLobbyAutoStartTick = 0;
+            this.startNewMatch();
+            return;
+          }
+        }
+      } else if (this.lobbyAutoStartRemaining > 0) {
+        this.lobbyAutoStartRemaining = 0;
+        this.lastLobbyAutoStartTick = 0;
+        this.emitStateChanged();
+      }
+    } else if (this.lobbyAutoStartRemaining > 0) {
+      this.lobbyAutoStartRemaining = 0;
+      this.lastLobbyAutoStartTick = 0;
     }
 
     if (this.state === MatchState.Countdown && !this.isTuningMenuOpen) {

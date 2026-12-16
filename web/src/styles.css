@@ -1596,3 +1596,39 @@ body,
   font-size: 12px;
 }
 
+/* Lobby Auto-Start Countdown Banner */
+.lobby-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lobby-autostart-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(28, 126, 70, 0.42) 0%, rgba(164, 122, 24, 0.34) 100%);
+  border: 1.5px solid #5ef5a0;
+  color: #e8fff1;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  box-shadow: 0 0 18px rgba(94, 245, 160, 0.28);
+}
+
+.lobby-autostart-pill.modal {
+  width: 100%;
+}
+
+.lobby-autostart-cancel {
+  padding: 4px 10px;
+  font-size: 11px;
+  background: rgba(145, 32, 42, 0.55);
+  border-color: rgba(255, 126, 136, 0.6);
+  color: #ffdce0;
+}
+

@@ -666,6 +666,7 @@ class PhoneRoomHostImpl {
       joinedCount,
       readyPhoneCount,
       connectedPhoneCount: connectedPhones.length,
+      lobbyAutoStartSec: Math.max(0, Math.ceil(MatchManager.lobbyAutoStartRemaining)),
     };
 
     client.send(payload);

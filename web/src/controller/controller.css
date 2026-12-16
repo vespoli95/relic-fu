@@ -536,6 +536,13 @@ input {
   box-shadow: 0 0 22px rgba(94, 245, 160, 0.3);
 }
 
+.ctrl-ready-btn.counting-down {
+  background: linear-gradient(180deg, #2e8f52 0%, #6f5314 100%);
+  border-color: #ffdb6b;
+  color: #fffbe0;
+  box-shadow: 0 0 26px rgba(255, 219, 107, 0.45);
+}
+
 .ctrl-start-btn {
   padding: 11px;
   font-size: 13px;
