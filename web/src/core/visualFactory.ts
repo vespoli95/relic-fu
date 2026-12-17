@@ -52,16 +52,12 @@ export interface TransientEffect {
   dispose(): void;
 }
 
-interface ShardItem {
-  mesh: THREE.Mesh;
-  vx: number;
-  vy: number;
-  vz: number;
-}
-
 class BurstEffect implements TransientEffect {
-  private group = new THREE.Group();
-  private shards: ShardItem[] = [];
+  private readonly mesh: THREE.InstancedMesh;
+  private readonly velocities: THREE.Vector3[] = [];
+  private readonly spin = new THREE.Euler();
+  private readonly size = new THREE.Vector3();
+  private readonly transform = new THREE.Matrix4();
   private elapsed = 0;
   private lifetime: number;
   private baseScale: number;
@@ -77,55 +73,51 @@ class BurstEffect implements TransientEffect {
   ) {
     this.lifetime = Math.max(0.08, lifetime);
     this.baseScale = scale;
-    this.group.position.copy(pos);
 
     const emission: RgbaColor = { r: color.r * 1.4, g: color.g * 1.4, b: color.b * 1.4 };
     const mat = VisualFactory.createLitMaterial(color, 0.1, 0.6, emission);
 
+    this.mesh = new THREE.InstancedMesh(sharedGeometries.cube, mat, count);
+    this.mesh.name = 'Burst';
+    this.mesh.position.copy(pos);
+    this.mesh.receiveShadow = true;
+    this.mesh.frustumCulled = false; // Shards move beyond the initial bounds.
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.transform.makeScale(scale, scale, scale);
     for (let i = 0; i < count; i++) {
-      const mesh = VisualFactory.createPrimitiveVisual(
-        'cube',
-        this.group,
-        'Shard',
-        [0, 0, 0],
-        [scale, scale, scale],
-        mat,
-        false
-      );
+      this.mesh.setMatrixAt(i, this.transform);
       const angle = (i / count) * Math.PI * 2 + (Math.random() * 0.6 - 0.3);
       const spd = speed * (0.65 + Math.random() * 0.6);
       const vy = (0.3 + Math.random() * 0.8) * spd;
-      this.shards.push({
-        mesh,
-        vx: Math.cos(angle) * spd,
-        vy,
-        vz: Math.sin(angle) * spd,
-      });
+      this.velocities.push(new THREE.Vector3(Math.cos(angle) * spd, vy, Math.sin(angle) * spd));
     }
-
-    scene.add(this.group);
+    scene.add(this.mesh);
   }
 
   update(dt: number): boolean {
     this.elapsed += dt;
-    const t = Math.min(1, Math.max(0, this.elapsed / this.lifetime));
-    const s = this.baseScale + (0.01 - this.baseScale) * t;
-
-    for (const shard of this.shards) {
-      shard.vy -= 14 * dt;
-      shard.mesh.position.x += shard.vx * dt;
-      shard.mesh.position.y += shard.vy * dt;
-      shard.mesh.position.z += shard.vz * dt;
-      shard.mesh.rotation.x += 5.58 * dt;
-      shard.mesh.rotation.y += 8.38 * dt;
-      shard.mesh.scale.set(s, s, s);
+    if (this.elapsed >= this.lifetime) return false;
+    const t = this.elapsed / this.lifetime;
+    const size = this.baseScale + (0.01 - this.baseScale) * t;
+    // Every shard shares its spin and scale. Only translation varies per instance.
+    this.transform.makeRotationFromEuler(this.spin.set(5.58 * this.elapsed, 8.38 * this.elapsed, 0));
+    this.transform.scale(this.size.setScalar(size));
+    const matrices = this.mesh.instanceMatrix.array;
+    for (let i = 0; i < this.velocities.length; i++) {
+      const v = this.velocities[i];
+      v.y -= 14 * dt;
+      const offset = i * 16 + 12;
+      this.transform.setPosition(matrices[offset] + v.x * dt, matrices[offset + 1] + v.y * dt,
+        matrices[offset + 2] + v.z * dt);
+      this.mesh.setMatrixAt(i, this.transform);
     }
-
-    return this.elapsed < this.lifetime;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    return true;
   }
 
   dispose(): void {
-    this.group.parent?.remove(this.group);
+    this.mesh.removeFromParent();
+    this.mesh.dispose();
   }
 }
 

@@ -1,3 +1,5 @@
+const EFFECTS_MIX_GAIN = 0.5; // -6 dB relative to the music mix
+
 /**
  * Shared Web Audio API context manager with safe browser gesture unlocking and mute control.
  */
@@ -23,7 +25,7 @@ class AudioEngineImpl {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.effectsGain) this.effectsGain.gain.value = muted ? 0 : 1;
+    if (this.effectsGain) this.effectsGain.gain.value = muted ? 0 : EFFECTS_MIX_GAIN;
   }
 
   toggleMuted(): boolean {
@@ -34,7 +36,7 @@ class AudioEngineImpl {
   effectsOutput(ctx: AudioContext): GainNode {
     if (!this.effectsGain) {
       this.effectsGain = ctx.createGain();
-      this.effectsGain.gain.value = this.muted ? 0 : 1;
+      this.effectsGain.gain.value = this.muted ? 0 : EFFECTS_MIX_GAIN;
       this.effectsGain.connect(ctx.destination);
     }
     return this.effectsGain;
