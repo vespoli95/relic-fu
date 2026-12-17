@@ -7,7 +7,7 @@ import {
   SliderDescriptor,
 } from './types';
 
-const STORAGE_KEY = 'relic_fu_config_v4';
+const STORAGE_KEY = 'relic_fu_config_v5';
 
 type ConfigListener = (cfg: GameConfigData) => void;
 

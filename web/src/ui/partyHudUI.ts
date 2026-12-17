@@ -269,7 +269,10 @@ class PartyHudUIImpl {
           const activeRem = p1.abilityActiveSecondsRemaining;
           const isReady = abilReady >= 0.99;
 
+          const activeBuff =
+            activeRem > 0.05 || (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered);
           this.dockAbilTileEl.classList.toggle('ready', isReady);
+          this.dockAbilTileEl.classList.toggle('active-buff', activeBuff);
           this.dockAbilStatusEl.textContent =
             activeRem > 0.05
               ? `ACTIVE (${activeRem.toFixed(1)}s)`
@@ -279,7 +282,7 @@ class PartyHudUIImpl {
 
           let hint = cls.abilityShortHint;
           if (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered) {
-            hint = 'EMPOWERED LUNGE READY — your next 1-shot dagger strike leaps twice as far!';
+            hint = 'MEGA LUNGE READY — your next 1-shot dagger strike leaps 2.5x further!';
           }
           this.dockAbilHintEl.textContent = hint;
 
@@ -332,7 +335,7 @@ class PartyHudUIImpl {
     const shell = document.createElement('div');
     shell.className = 'lobby-shell';
 
-    // 1. Single-Row Medieval Top Bar
+    // 1. Header Row (Brand Left + Utility Actions Right)
     const topBar = document.createElement('div');
     topBar.className = 'lobby-topbar';
 
@@ -342,46 +345,6 @@ class PartyHudUIImpl {
       <h1 class="lobby-title">RELIC FU</h1>
       <span class="lobby-subtitle">MEDIEVAL ARENA BRAWLER</span>
     `;
-
-    const ruleBar = document.createElement('div');
-    ruleBar.className = 'lobby-rule-bar';
-
-    const modeBtn = document.createElement('button');
-    modeBtn.className = 'rf-btn lobby-rule-pill';
-    modeBtn.textContent = cfg.match.teamMode ? 'MODE: TEAMS (SUN vs MOON)' : 'MODE: FREE-FOR-ALL';
-    modeBtn.onclick = () => {
-      cfg.match.teamMode = !cfg.match.teamMode;
-      ConfigManager.notifyLiveEdit();
-    };
-
-    const arenaBtn = document.createElement('button');
-    arenaBtn.className = 'rf-btn lobby-rule-pill';
-    arenaBtn.textContent =
-      cfg.arena.arenaPreset === 0
-        ? 'ARENA: ROTATE ALL 4'
-        : `ARENA: ${ArenaBuilder.getThemeName(cfg.arena.arenaPreset).toUpperCase()}`;
-    arenaBtn.onclick = () => {
-      cfg.arena.arenaPreset = (cfg.arena.arenaPreset + 1) % 5;
-      ConfigManager.notifyLiveEdit();
-      ArenaBuilder.buildArena(1);
-    };
-
-    const shrineBtn = document.createElement('button');
-    shrineBtn.className = 'rf-btn lobby-rule-pill';
-    shrineBtn.textContent = cfg.match.enableRelicShrines ? 'SHRINES: ON' : 'SHRINES: OFF';
-    shrineBtn.onclick = () => {
-      cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
-      ConfigManager.notifyLiveEdit();
-    };
-
-    const ptsBtn = document.createElement('button');
-    ptsBtn.className = 'rf-btn lobby-rule-pill';
-    ptsBtn.textContent = `WIN SCORE: ${cfg.match.pointsToWin}`;
-    ptsBtn.onclick = () => {
-      cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 3 : cfg.match.pointsToWin + 1;
-      ConfigManager.notifyLiveEdit();
-    };
-    ruleBar.append(modeBtn, arenaBtn, shrineBtn, ptsBtn);
 
     const utilityBtns = document.createElement('div');
     utilityBtns.className = 'lobby-top-actions';
@@ -397,7 +360,7 @@ class PartyHudUIImpl {
 
     const slidersBtn = document.createElement('button');
     slidersBtn.className = 'rf-btn';
-    slidersBtn.textContent = 'SLIDERS (F1)';
+    slidersBtn.textContent = 'CONFIG (F1)';
     slidersBtn.onclick = () => ConfigSliderDrawer.toggle();
 
     const audioBtn = document.createElement('button');
@@ -414,8 +377,78 @@ class PartyHudUIImpl {
     fsBtn.onclick = () => this.toggleFullscreen();
 
     utilityBtns.append(phoneQrBtn, slidersBtn, audioBtn, fsBtn);
-    topBar.append(brand, ruleBar, utilityBtns);
+    topBar.append(brand, utilityBtns);
     shell.appendChild(topBar);
+
+    // 1B. Dedicated Match Rules Strip
+    const rulesStrip = document.createElement('div');
+    rulesStrip.className = 'lobby-rules-strip';
+
+    const rulesLabel = document.createElement('span');
+    rulesLabel.className = 'lobby-rules-prefix';
+    rulesLabel.textContent = 'MATCH RULES';
+    rulesStrip.appendChild(rulesLabel);
+
+    const makeRulePill = (
+      k: string,
+      v: string,
+      title: string,
+      onClick: () => void
+    ): HTMLButtonElement => {
+      const b = document.createElement('button');
+      b.className = 'rf-btn lobby-rule-pill';
+      b.title = title;
+      b.innerHTML = `<span class="rule-k">${k}</span><strong class="rule-v">${v}</strong>`;
+      b.onclick = onClick;
+      return b;
+    };
+
+    const modeBtn = makeRulePill(
+      'MODE',
+      cfg.match.teamMode ? 'TEAMS (SUN vs MOON)' : 'FREE-FOR-ALL',
+      'Click to toggle Free-For-All vs Sun vs Moon Teams',
+      () => {
+        cfg.match.teamMode = !cfg.match.teamMode;
+        ConfigManager.notifyLiveEdit();
+      }
+    );
+
+    const arenaValue =
+      cfg.arena.arenaPreset === 0
+        ? 'ROTATE ALL 4'
+        : ArenaBuilder.getThemeName(cfg.arena.arenaPreset).toUpperCase();
+    const arenaTitle =
+      cfg.arena.arenaPreset === 0
+        ? 'Rotates through all 4 distinct maps every round (click to lock a map)'
+        : `${ArenaBuilder.getThemeSubtitle(cfg.arena.arenaPreset)} (click to cycle maps)`;
+    const arenaBtn = makeRulePill('ARENA', arenaValue, arenaTitle, () => {
+      cfg.arena.arenaPreset = (cfg.arena.arenaPreset + 1) % 5;
+      ConfigManager.notifyLiveEdit();
+      ArenaBuilder.buildArena(1);
+    });
+
+    const shrineBtn = makeRulePill(
+      'SHRINES',
+      cfg.match.enableRelicShrines ? 'ON' : 'OFF',
+      'Toggle spawning random Relic Power-Up Shrines mid-round',
+      () => {
+        cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
+        ConfigManager.notifyLiveEdit();
+      }
+    );
+
+    const ptsBtn = makeRulePill(
+      'FIRST TO',
+      `${cfg.match.pointsToWin} WINS`,
+      'Click to adjust points needed to win the match',
+      () => {
+        cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 3 : cfg.match.pointsToWin + 1;
+        ConfigManager.notifyLiveEdit();
+      }
+    );
+
+    rulesStrip.append(modeBtn, arenaBtn, shrineBtn, ptsBtn);
+    shell.appendChild(rulesStrip);
 
     // 2. Main Two-Column Full-Screen Workspace
     const workspace = document.createElement('div');
@@ -426,7 +459,7 @@ class PartyHudUIImpl {
     spotlight.className = 'lobby-spotlight';
     spotlight.style.borderColor = toCssRgba(focusedDef.accentColor, 0.48);
 
-    // Top 5 Champion Crest Picker Bar
+    // Top 5 Champion Crest Picker Bar (2-row stack so full class names never truncate)
     const pickerBar = document.createElement('div');
     pickerBar.className = 'champ-picker-bar';
     for (const def of ClassCatalog.all) {
@@ -440,8 +473,10 @@ class PartyHudUIImpl {
         btn.style.background = `linear-gradient(180deg, ${toCssRgba(def.accentColor, 0.24)} 0%, rgba(22, 26, 40, 0.96) 100%)`;
       }
       btn.innerHTML = `
-        <span class="champ-crest-dot" style="background:${colCss}"></span>
-        <span class="champ-crest-name">${def.tuning.displayName.toUpperCase()}</span>
+        <span class="champ-crest-top">
+          <span class="champ-crest-dot" style="background:${colCss}"></span>
+          <span class="champ-crest-name">${def.tuning.displayName.toUpperCase()}</span>
+        </span>
         <span class="champ-crest-type ${def.isMelee ? 'melee' : 'ranged'}">${def.isMelee ? 'MELEE' : 'RANGED'}</span>
       `;
       btn.onclick = () => MatchManager.setSlotClass(this.focusedSlotIndex, def.id);
@@ -449,7 +484,7 @@ class PartyHudUIImpl {
     }
     spotlight.appendChild(pickerBar);
 
-    // Spotlight Two-Pane Body (Large 3D Portrait Left, Spacious Codex Right)
+    // Spotlight Two-Pane Body (Clean 3D Portrait Left, Spacious Codex Right)
     const spotlightBody = document.createElement('div');
     spotlightBody.className = 'spotlight-body';
 
@@ -460,21 +495,24 @@ class PartyHudUIImpl {
 
     const slotBadge = document.createElement('div');
     slotBadge.className = 'spotlight-editing-pill';
-    slotBadge.textContent = `EDITING: ${focusedSlot.name.toUpperCase()}${this.focusedSlotIndex === 0 ? ' • HOST' : ''}`;
+    slotBadge.textContent = `EDITING: ${focusedSlot.name.toUpperCase()}${this.focusedSlotIndex === 0 && focusedSlot.controlType === 'human' ? ' (HOST)' : ''}`;
     portraitPane.appendChild(slotBadge);
 
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'spotlight-canvas-wrap';
     const bigCanvas = document.createElement('canvas');
     bigCanvas.width = 384;
     bigCanvas.height = 384;
     bigCanvas.className = 'portrait-canvas spotlight-canvas';
     bigCanvas.dataset.portraitClass = String(focusedSlot.selectedClass);
-    portraitPane.appendChild(bigCanvas);
+    canvasWrap.appendChild(bigCanvas);
+    portraitPane.appendChild(canvasWrap);
 
     const archPill = document.createElement('div');
     archPill.className = `spotlight-arch-pill ${focusedDef.isMelee ? 'melee' : 'ranged'}`;
     archPill.textContent = focusedDef.isMelee
       ? 'MELEE • 1-SHOT KO STRIKES'
-      : 'RANGED • 3-HP TACTICAL';
+      : 'RANGED • 3 HP TACTICAL';
     portraitPane.appendChild(archPill);
 
     // Codex Pane
@@ -483,7 +521,7 @@ class PartyHudUIImpl {
 
     const movePct = Math.round(Math.min(100, Math.max(20, (focusedTuning.moveSpeedMultiplier - 0.85) * 320)));
     const atkPct = Math.round(Math.min(100, Math.max(20, (focusedTuning.attackSpeedMultiplier - 0.85) * 260)));
-    const cdPct = Math.round(Math.min(100, Math.max(25, (6.2 - focusedTuning.abilityCooldown) * 34)));
+    const cdPct = Math.round(Math.min(100, Math.max(25, (6.5 - focusedTuning.abilityCooldown) * 32)));
 
     codexPane.innerHTML = `
       <div class="codex-header">
@@ -505,11 +543,11 @@ class PartyHudUIImpl {
             <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${movePct}%;background:${focusedAccent}"></div></div>
           </div>
           <div class="codex-stat-item">
-            <span>TEMPO</span>
+            <span>ATTACK</span>
             <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${atkPct}%;background:${focusedAccent}"></div></div>
           </div>
           <div class="codex-stat-item">
-            <span>RECHARGE</span>
+            <span>ABILITY CD</span>
             <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${cdPct}%;background:${focusedAccent}"></div></div>
           </div>
         </div>
@@ -538,7 +576,7 @@ class PartyHudUIImpl {
     spotlightBody.append(portraitPane, codexPane);
     spotlight.appendChild(spotlightBody);
 
-    // RIGHT: Clean 8-Slot Party Roster
+    // RIGHT: Clean 8-Slot Party Roster (Zero Clipping)
     const roster = document.createElement('aside');
     roster.className = 'lobby-roster';
 
@@ -546,16 +584,30 @@ class PartyHudUIImpl {
     const rosterHead = document.createElement('div');
     rosterHead.className = 'roster-header';
     rosterHead.innerHTML = `
-      <span class="roster-title">PARTY ROSTER</span>
-      <span class="roster-count">${joinedCount} / ${MAX_PLAYERS} FIGHTERS</span>
+      <span class="roster-title">FIGHTERS (${joinedCount}/${MAX_PLAYERS})</span>
     `;
+
+    const rosterHeadActions = document.createElement('div');
+    rosterHeadActions.className = 'roster-head-actions';
+
+    const addBotQuickBtn = document.createElement('button');
+    addBotQuickBtn.className = 'rf-btn roster-add-bot-btn';
+    addBotQuickBtn.textContent = '+ ADD BOT';
+    addBotQuickBtn.disabled = joinedCount >= MAX_PLAYERS;
+    addBotQuickBtn.title = 'Add an AI bot to the next open slot';
+    addBotQuickBtn.onclick = () => {
+      const idx = MatchManager.addBotToFirstOpenSlot();
+      if (idx !== null) this.focusedSlotIndex = idx;
+    };
 
     const rosterQrQuickBtn = document.createElement('button');
     rosterQrQuickBtn.className = `rf-btn roster-qr-btn ${PhoneRoomHost.status === 'open' ? 'live' : ''}`;
     rosterQrQuickBtn.textContent =
-      PhoneRoomHost.status === 'open' ? `QR • ${PhoneRoomHost.roomCode}` : '+ SCAN QR';
+      PhoneRoomHost.status === 'open' ? `QR • ${PhoneRoomHost.roomCode}` : 'PHONE QR';
     rosterQrQuickBtn.onclick = () => this.openPhoneQrModal();
-    rosterHead.appendChild(rosterQrQuickBtn);
+
+    rosterHeadActions.append(addBotQuickBtn, rosterQrQuickBtn);
+    rosterHead.appendChild(rosterHeadActions);
     roster.appendChild(rosterHead);
 
     const rosterList = document.createElement('div');
@@ -577,7 +629,7 @@ class PartyHudUIImpl {
       if (!slot.isJoined) {
         const addBtn = document.createElement('button');
         addBtn.className = 'roster-add-btn';
-        addBtn.innerHTML = `<span>+ SLOT ${i + 1} OPEN</span><small>${i === 0 ? 'Click for Host KB or Scan QR' : 'Click to add Bot / Human or Scan QR'}</small>`;
+        addBtn.innerHTML = `<span>+ Slot ${i + 1} — Add ${i === 0 ? 'Host KB' : 'Bot'}</span><small>or Scan Phone QR</small>`;
         addBtn.onclick = () => {
           MatchManager.toggleSlotMode(i);
           this.focusedSlotIndex = i;
@@ -640,7 +692,7 @@ class PartyHudUIImpl {
           PhoneRoomHost.kickSlot(i);
         };
         topMeta.appendChild(kickBtn);
-      } else if (i === 0) {
+      } else if (i === 0 && slot.controlType === 'human') {
         const hostBtn = document.createElement('button');
         hostBtn.className = 'rf-btn roster-pill-btn host';
         hostBtn.textContent = 'HOST KB';
@@ -654,6 +706,7 @@ class PartyHudUIImpl {
         const modeBtnRow = document.createElement('button');
         modeBtnRow.className = `rf-btn roster-pill-btn ${slot.isBot ? 'bot' : 'human'}`;
         modeBtnRow.textContent = slot.isBot ? 'AI BOT' : 'HUMAN';
+        modeBtnRow.title = 'Click to switch between AI Bot and local Human';
         modeBtnRow.onclick = (e) => {
           e.stopPropagation();
           MatchManager.toggleSlotMode(i);
@@ -670,6 +723,18 @@ class PartyHudUIImpl {
           MatchManager.toggleSlotTeam(i);
         };
         topMeta.appendChild(teamBtn);
+      }
+
+      if (slot.controlType !== 'phone' && i > 0) {
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'rf-btn roster-pill-btn kick';
+        removeBtn.textContent = '×';
+        removeBtn.title = 'Remove fighter from this slot';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          MatchManager.removeSlot(i);
+        };
+        topMeta.appendChild(removeBtn);
       }
 
       const switcher = document.createElement('div');
@@ -699,6 +764,14 @@ class PartyHudUIImpl {
       };
 
       switcher.append(prevBtn, clsLabel, nextBtn);
+
+      if (isFocused) {
+        const editTag = document.createElement('span');
+        editTag.className = 'roster-editing-tag';
+        editTag.textContent = 'EDITING';
+        switcher.appendChild(editTag);
+      }
+
       info.append(topMeta, switcher);
       row.appendChild(info);
 
@@ -719,7 +792,7 @@ class PartyHudUIImpl {
       <span><kbd>WASD</kbd> Move</span>
       <span><kbd>Mouse</kbd> Aim</span>
       <span><kbd>LMB</kbd> Attack</span>
-      <span><kbd>Space</kbd> Jump / Flip</span>
+      <span><kbd>Space</kbd> Jump</span>
       <span><kbd>RMB / E</kbd> Ability</span>
       <span><kbd>Shift</kbd> Dash</span>
       <span class="controls-gamepad-note">Up to 8 Phones (QR) & Gamepads</span>
@@ -745,7 +818,7 @@ class PartyHudUIImpl {
     const startBtn = document.createElement('button');
     startBtn.className = 'rf-btn rf-btn-accent lobby-start-btn';
     startBtn.textContent =
-      autoSec > 0 ? `START NOW (${autoSec}s)` : 'START BRAWL  (ENTER)';
+      autoSec > 0 ? `START NOW (${autoSec}s)` : 'START MATCH  (ENTER)';
     startBtn.onclick = () => MatchManager.startNewMatch();
     footerActions.appendChild(startBtn);
 

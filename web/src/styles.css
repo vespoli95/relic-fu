@@ -103,6 +103,18 @@ body,
   animation: death-yell-pop 0.18s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
 }
 
+.floating-callout.ability-cast .floating-callout-inner {
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(10, 14, 26, 0.9);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.72);
+  animation: death-yell-pop 0.2s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
 @keyframes death-yell-pop {
   0% {
     transform: scale(0.55);
@@ -115,26 +127,25 @@ body,
   }
 }
 
-/* Lobby Screen (Centered Compact Dashboard Frame over Live 3D Arena) */
+/* Lobby Screen (Zero-Cutoff Dashboard over Live 3D Arena) */
 .lobby-screen {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 35% 35%, rgba(16, 20, 34, 0.58) 0%, rgba(8, 10, 18, 0.78) 100%);
+  background: radial-gradient(circle at 35% 35%, rgba(16, 20, 34, 0.58) 0%, rgba(8, 10, 18, 0.8) 100%);
   backdrop-filter: blur(3px);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 26px 34px;
+  padding: 14px 20px;
   pointer-events: auto;
   overflow-y: auto;
 }
 
 .lobby-shell {
-  width: min(100%, 1240px);
-  max-width: 1240px;
-  height: auto;
-  min-height: 0;
-  max-height: min(86vh, 770px);
+  width: min(100%, 1340px);
+  max-width: 1340px;
+  height: min(calc(100vh - 28px), 840px);
+  min-height: 600px;
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -145,18 +156,19 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  padding: 7px 14px;
-  background: rgba(18, 22, 35, 0.92);
-  border: 1px solid rgba(255, 219, 107, 0.25);
+  padding: 9px 16px;
+  background: rgba(18, 22, 35, 0.94);
+  border: 1px solid rgba(255, 219, 107, 0.28);
   border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .lobby-brand {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
 }
 
 .lobby-title {
@@ -171,30 +183,61 @@ body,
 }
 
 .lobby-subtitle {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 1.4px;
   color: #aebad4;
 }
 
-.lobby-rule-bar {
+.lobby-top-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: center;
+}
+
+/* Dedicated Match Rules Strip */
+.lobby-rules-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(14, 18, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.lobby-rules-prefix {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: #ffdb6b;
+  margin-right: 4px;
 }
 
 .lobby-rule-pill {
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
   font-size: 12px;
   border-radius: 999px;
-  border-color: rgba(255, 219, 107, 0.28);
+  border-color: rgba(255, 219, 107, 0.3);
   background: linear-gradient(180deg, #252c40 0%, #191e2d 100%);
 }
 
-.lobby-top-actions {
-  display: flex;
-  gap: 8px;
+.lobby-rule-pill .rule-k {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #9ba8c7;
+}
+
+.lobby-rule-pill .rule-v {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
 }
 
 /* Main Two-Column Workspace */
@@ -202,11 +245,15 @@ body,
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
   gap: 12px;
 }
 
 @media (max-width: 1024px) {
+  .lobby-shell {
+    height: auto;
+    min-height: 0;
+  }
   .lobby-workspace {
     grid-template-columns: 1fr;
   }
@@ -214,7 +261,7 @@ body,
 
 /* Left: Champion Spotlight & Codex */
 .lobby-spotlight {
-  background: rgba(18, 22, 35, 0.92);
+  background: rgba(18, 22, 35, 0.94);
   border: 1.5px solid rgba(255, 219, 107, 0.42);
   border-radius: 12px;
   padding: 12px 14px;
@@ -229,15 +276,17 @@ body,
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .champ-crest-btn {
   pointer-events: auto;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   padding: 8px 6px;
   border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.14);
@@ -258,25 +307,33 @@ body,
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
+.champ-crest-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
 .champ-crest-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .champ-crest-name {
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 11px;
+  letter-spacing: 0.3px;
 }
 
 .champ-crest-type {
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 800;
-  padding: 2px 4px;
+  padding: 1px 6px;
   border-radius: 4px;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.4px;
   flex-shrink: 0;
 }
 
@@ -294,19 +351,29 @@ body,
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(210px, 0.76fr) minmax(0, 1.24fr);
+  grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr);
   gap: 14px;
 }
 
 .spotlight-portrait-pane {
-  position: relative;
   border: 2px solid #ffdb6b;
   border-radius: 10px;
-  background: radial-gradient(circle at 50% 42%, rgba(36, 44, 70, 0.95) 0%, #101320 100%);
+  background: radial-gradient(circle at 50% 45%, rgba(36, 44, 70, 0.95) 0%, #101320 100%);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+  min-height: 0;
+}
+
+.spotlight-canvas-wrap {
+  flex: 1;
+  min-height: 170px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .portrait-canvas {
@@ -316,37 +383,32 @@ body,
 .spotlight-canvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .spotlight-editing-pill {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
   text-align: center;
   padding: 5px 10px;
   border-radius: 6px;
-  background: rgba(10, 13, 22, 0.82);
+  background: rgba(10, 13, 22, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   color: #ffdb6b;
+  flex-shrink: 0;
 }
 
 .spotlight-arch-pill {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
   text-align: center;
   padding: 7px 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
   letter-spacing: 0.7px;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
 .spotlight-arch-pill.melee {
@@ -361,36 +423,38 @@ body,
 .spotlight-codex {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 10px;
   min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .codex-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .codex-name-row {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .codex-champ-name {
   margin: 0;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 26px;
+  font-size: 25px;
   line-height: 1.05;
   font-weight: 900;
-  letter-spacing: 1.4px;
+  letter-spacing: 1.3px;
   color: #fff6dc;
 }
 
 .codex-champ-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -398,17 +462,17 @@ body,
 
 .codex-lore {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.38;
   color: #cbd5ea;
 }
 
 .codex-stats-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 14px;
+  padding: 9px 12px;
   border-radius: 8px;
   background: rgba(13, 16, 28, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -418,7 +482,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 170px;
+  min-width: 148px;
 }
 
 .codex-stat-k {
@@ -429,26 +493,26 @@ body,
 }
 
 .codex-weapon-v {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #ffffff;
 }
 
 .codex-stat-bars {
-  flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .codex-stat-item {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   color: #a9b5d1;
+  white-space: nowrap;
 }
 
 .codex-bar-track {
@@ -464,7 +528,6 @@ body,
 }
 
 .codex-skill-card {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -479,7 +542,7 @@ body,
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
 }
 
 .codex-keycap {
@@ -494,13 +557,13 @@ body,
 }
 
 .codex-skill-name {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 800;
   color: #ffffff;
 }
 
 .codex-skill-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 999px;
@@ -518,14 +581,14 @@ body,
 
 .codex-skill-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.42;
   color: #e4eaf7;
 }
 
 /* Right: Party Roster */
 .lobby-roster {
-  background: rgba(18, 22, 35, 0.92);
+  background: rgba(18, 22, 35, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   padding: 12px;
@@ -539,30 +602,46 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px 4px;
+  gap: 8px;
+  padding: 0 2px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
 }
 
 .roster-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 900;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
   color: #ffdb6b;
 }
 
-.roster-count {
-  font-size: 12px;
-  font-weight: 800;
-  color: #aebad4;
+.roster-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-add-bot-btn {
+  font-size: 10.5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border-color: rgba(255, 219, 107, 0.45);
+  color: #ffe99e;
+}
+
+.roster-add-bot-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 
 .roster-list {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-rows: repeat(8, minmax(36px, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   overflow-y: auto;
+  padding-right: 3px;
 }
 
 .roster-row {
@@ -570,17 +649,19 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
+  padding: 6px 9px;
+  min-height: 62px;
+  flex-shrink: 0;
   border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.1);
-  background: rgba(25, 30, 45, 0.85);
-  overflow: hidden;
+  background: rgba(25, 30, 45, 0.88);
   cursor: pointer;
   transition: border-color 0.12s ease, background 0.12s ease;
 }
 
 .roster-row.open {
   padding: 0;
+  min-height: 36px;
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.16);
   background: rgba(20, 24, 37, 0.55);
@@ -591,22 +672,23 @@ body,
   cursor: pointer;
   width: 100%;
   height: 100%;
+  min-height: 34px;
+  padding: 4px 10px;
   border: none;
   background: transparent;
   color: #b7c3de;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1px;
+  justify-content: space-between;
+  gap: 8px;
   font-weight: 800;
   font-size: 11.5px;
 }
 
 .roster-add-btn small {
-  font-weight: 500;
-  font-size: 10px;
-  color: #7e8aa8;
+  font-weight: 600;
+  font-size: 10.5px;
+  color: #8794b5;
 }
 
 .roster-add-btn:hover {
@@ -620,11 +702,12 @@ body,
   top: 0;
   bottom: 0;
   width: 5px;
+  border-radius: 6px 0 0 6px;
 }
 
 .roster-thumb {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 6px;
   border: 1.5px solid #ffdb6b;
   background: #0f121d;
@@ -643,11 +726,11 @@ body,
 .roster-top-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .roster-player-name {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   color: #ffffff;
   margin-right: auto;
@@ -663,6 +746,7 @@ body,
   padding: 2px 7px;
   border-radius: 4px;
   letter-spacing: 0.4px;
+  flex-shrink: 0;
 }
 
 .roster-pill.host {
@@ -706,9 +790,21 @@ body,
 .roster-champ-label {
   flex: 1;
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 900;
   letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.roster-editing-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 219, 107, 0.18);
+  color: #ffdb6b;
+  flex-shrink: 0;
 }
 
 /* Bottom Action Footer */
@@ -719,9 +815,10 @@ body,
   gap: 12px;
   flex-wrap: wrap;
   padding: 8px 14px;
-  background: rgba(18, 22, 35, 0.92);
+  background: rgba(18, 22, 35, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .lobby-controls-strip {
@@ -1026,6 +1123,12 @@ body,
 
 .dock-abil.ready {
   background: rgba(34, 42, 65, 0.96);
+}
+
+.dock-abil.active-buff {
+  background: rgba(58, 48, 20, 0.96);
+  box-shadow: 0 0 14px rgba(255, 224, 96, 0.45);
+  border: 1px solid rgba(255, 232, 112, 0.85);
 }
 
 .dock-title {

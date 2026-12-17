@@ -466,6 +466,15 @@ export class MoatWaterHazard {
     this.baseEmissive = baseEmissive;
   }
 
+  getBounds(): { minX: number; maxX: number; minZ: number; maxZ: number } {
+    return {
+      minX: this.center.x - this.halfExtentsX,
+      maxX: this.center.x + this.halfExtentsX,
+      minZ: this.center.z - this.halfExtentsZ,
+      maxZ: this.center.z + this.halfExtentsZ,
+    };
+  }
+
   static create(
     parent: THREE.Object3D,
     center: THREE.Vector3,

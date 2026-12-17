@@ -226,12 +226,38 @@ class MatchManagerImpl {
       slot.isBot = false;
       slot.name = `Player ${slotIndex + 1}`;
     } else {
-      slot.isJoined = false;
       slot.controlType = 'bot';
       slot.isBot = true;
-      slot.name = 'Open Slot';
+      slot.name = `Bot ${slotIndex}`;
     }
     this.emitStateChanged();
+  }
+
+  removeSlot(slotIndex: number): void {
+    if (slotIndex < 0 || slotIndex >= this.slots.length) return;
+    const slot = this.slots[slotIndex];
+    if (slot.controlType === 'phone') {
+      PhoneRoomHost.kickSlot(slotIndex);
+      return;
+    }
+    slot.isJoined = false;
+    slot.controlType = 'bot';
+    slot.isBot = true;
+    slot.name = 'Open Slot';
+    this.emitStateChanged();
+  }
+
+  addBotToFirstOpenSlot(): number | null {
+    const target =
+      this.slots.find((s) => !s.isJoined && s.slotIndex > 0) ??
+      this.slots.find((s) => !s.isJoined);
+    if (!target) return null;
+    target.isJoined = true;
+    target.controlType = 'bot';
+    target.isBot = true;
+    target.name = target.slotIndex === 0 ? 'Bot 1' : `Bot ${target.slotIndex}`;
+    this.emitStateChanged();
+    return target.slotIndex;
   }
 
   /**

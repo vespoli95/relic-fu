@@ -1,6 +1,10 @@
 import * as THREE from 'three';
+import { ArenaBuilder } from '../arena/arenaBuilder';
+import { SfxType, SoundFX } from '../audio/soundFX';
+import { CameraRig } from '../core/cameraRig';
 import { rgb, setUnityEuler, VisualFactory } from '../core/visualFactory';
 import { AllyComparable } from '../input/types';
+import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
 
 export enum HazardType {
   BrambleSnare = 'BrambleSnare',
@@ -34,9 +38,11 @@ export class HazardZone {
   private power: number;
   private elapsed = 0;
   private animRoot: THREE.Object3D | null = null;
+  private pulseRing: THREE.Mesh | null = null;
   private animatedParts: THREE.Mesh[] = [];
   private ownedMaterials: THREE.Material[] = [];
   private destroyed = false;
+  private detonated = false;
 
   private constructor(
     root: THREE.Group,
@@ -172,19 +178,19 @@ export class HazardZone {
     go.position.set(pos.x, 0.05, pos.z);
     scene.add(go);
 
-    const poolMat = VisualFactory.createTransparentMaterial(rgb(0.95, 0.28, 0.05, 0.58));
+    const poolMat = VisualFactory.createTransparentMaterial(rgb(0.98, 0.32, 0.04, 0.68));
     const coreMat = VisualFactory.createLitMaterial(
-      rgb(1, 0.78, 0.18),
+      rgb(1, 0.84, 0.2),
       0.1,
-      0.85,
-      rgb(1.6, 0.88, 0.16)
+      0.9,
+      rgb(1.9, 1.05, 0.2)
     );
     VisualFactory.createPrimitiveVisual(
       'cylinder',
       go,
       'FirePool',
       [0, 0, 0],
-      [radius * 2, 0.05, radius * 2],
+      [radius * 2, 0.06, radius * 2],
       poolMat,
       false
     );
@@ -192,24 +198,24 @@ export class HazardZone {
       'cylinder',
       go,
       'LavaCore',
-      [0, 0.02, 0],
-      [radius * 1.15, 0.06, radius * 1.15],
+      [0, 0.025, 0],
+      [radius * 1.28, 0.07, radius * 1.28],
       coreMat,
       false
     );
 
     const zone = new HazardZone(go, HazardType.FireEmber, owner, radius, duration, 1);
     zone.ownedMaterials.push(poolMat);
-    for (let i = 0; i < 3; i++) {
-      const a = i * 2.094 + Math.random() * 0.5;
-      const fpX = Math.cos(a) * radius * 0.35;
-      const fpZ = Math.sin(a) * radius * 0.35;
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + Math.random() * 0.4;
+      const fpX = Math.cos(a) * radius * 0.38;
+      const fpZ = Math.sin(a) * radius * 0.38;
       const flame = VisualFactory.createPrimitiveVisual(
         'cube',
         go,
         `EmberFlame_${i}`,
-        [fpX, 0.26, fpZ],
-        [0.24, 0.52, 0.24],
+        [fpX, 0.36, fpZ],
+        [0.26, 0.72, 0.26],
         coreMat,
         false
       );
@@ -235,21 +241,32 @@ export class HazardZone {
     scene.add(go);
 
     const scale = owner ? owner.fighterScale : 1;
-    const cloakMat = VisualFactory.createTransparentMaterial(rgb(0.46, 0.22, 0.88, 0.58));
+    const cloakMat = VisualFactory.createTransparentMaterial(rgb(0.52, 0.24, 0.94, 0.65));
     const glowMat = VisualFactory.createLitMaterial(
-      rgb(0.84, 0.58, 1.0),
+      rgb(0.88, 0.64, 1.0),
       0.2,
-      0.9,
-      rgb(1.37, 0.76, 1.8)
+      0.92,
+      rgb(1.5, 0.82, 1.95)
     );
-    const ringMat = VisualFactory.createTransparentMaterial(rgb(0.64, 0.34, 1.0, 0.45));
+    const ringMat = VisualFactory.createTransparentMaterial(rgb(0.72, 0.34, 1.0, 0.42));
+    const dangerRingMat = VisualFactory.createTransparentMaterial(rgb(0.88, 0.42, 1.0, 0.26));
 
+    const blastRadius = 2.8;
+    const pulseRing = VisualFactory.createPrimitiveVisual(
+      'cylinder',
+      go,
+      'WraithDangerRing',
+      [0, 0.03, 0],
+      [blastRadius * 2, 0.025, blastRadius * 2],
+      dangerRingMat,
+      false
+    );
     VisualFactory.createPrimitiveVisual(
       'cylinder',
       go,
       'WraithFloorRing',
-      [0, 0.04, 0],
-      [1.5 * scale, 0.03, 1.5 * scale],
+      [0, 0.045, 0],
+      [1.65 * scale, 0.03, 1.65 * scale],
       ringMat,
       false
     );
@@ -304,24 +321,94 @@ export class HazardZone {
       false
     );
 
-    const zone = new HazardZone(go, HazardType.WraithDecoy, owner, 1.1, duration, 1);
+    const zone = new HazardZone(go, HazardType.WraithDecoy, owner, blastRadius, duration, 2);
     zone.animRoot = spirit;
-    zone.ownedMaterials.push(cloakMat, ringMat);
+    zone.pulseRing = pulseRing;
+    zone.ownedMaterials.push(cloakMat, ringMat, dangerRingMat);
     return zone;
+  }
+
+  private detonateWraithBomb(fighters: readonly HazardFighterRef[]): void {
+    if (this.detonated) return;
+    this.detonated = true;
+    const px = this.root.position.x;
+    const pz = this.root.position.z;
+    const center = new THREE.Vector3(px, 0.2, pz);
+
+    VisualFactory.spawnBurst(
+      new THREE.Vector3(px, 0.9, pz),
+      rgb(0.8, 0.42, 1.0),
+      18,
+      9.5,
+      0.4,
+      0.22
+    );
+    VisualFactory.spawnRingPulse(center, rgb(0.76, 0.38, 1.0, 0.9), 0.3, this.radius, 0.34);
+    SoundFX.play(SfxType.FireballExplode, 0.72, 0.15);
+    CameraRig.addShake(0.6, 0.14);
+    FloatingTextOverlay.spawn(center, 'WRAITH BLAST!', rgb(0.84, 0.55, 1.0), 0.9);
+    ArenaBuilder.smashCratesInCircle(px, pz, this.radius, this.owner);
+
+    for (const f of fighters) {
+      if (!f.isAlive || f === this.owner) continue;
+      if (this.owner && this.owner.isProtectedAlly(f)) continue;
+      const dx = f.position.x - px;
+      const dz = f.position.z - pz;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= this.radius) {
+        const hitDir =
+          dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
+        f.receiveHit(this.owner, hitDir, this.power, 'Wraith Bomb');
+      }
+    }
   }
 
   private update(dt: number, fighters: readonly HazardFighterRef[]): boolean {
     this.elapsed += dt;
-    if (this.elapsed >= this.duration) {
-      return false;
-    }
 
     if (this.type === HazardType.WraithDecoy) {
+      const fuseNorm = Math.min(1, this.elapsed / this.duration);
       if (this.animRoot) {
-        this.animRoot.position.y = Math.sin(this.elapsed * 6) * 0.16;
-        this.animRoot.rotation.y += ((35 * Math.PI) / 180) * dt;
+        this.animRoot.position.y = Math.sin(this.elapsed * (6 + fuseNorm * 14)) * 0.16;
+        this.animRoot.rotation.y += (((45 + fuseNorm * 220) * Math.PI) / 180) * dt;
+        const throb = 1 + Math.sin(this.elapsed * (8 + fuseNorm * 18)) * (0.06 + fuseNorm * 0.1);
+        this.animRoot.scale.set(throb, throb, throb);
+      }
+      if (this.pulseRing) {
+        const ringPulse = 0.88 + Math.sin(this.elapsed * (9 + fuseNorm * 18)) * 0.12;
+        this.pulseRing.scale.set(
+          this.radius * 2 * ringPulse,
+          0.025,
+          this.radius * 2 * ringPulse
+        );
+      }
+
+      // Proximity trigger after 0.3s arming grace, or detonate at end of fuse
+      let triggered = this.elapsed >= this.duration;
+      if (!triggered && this.elapsed >= 0.3) {
+        for (const f of fighters) {
+          if (!f.isAlive || f === this.owner) continue;
+          if (this.owner && this.owner.isProtectedAlly(f)) continue;
+          const dist = Math.hypot(
+            f.position.x - this.root.position.x,
+            f.position.z - this.root.position.z
+          );
+          if (dist <= 2.15) {
+            triggered = true;
+            break;
+          }
+        }
+      }
+
+      if (triggered) {
+        this.detonateWraithBomb(fighters);
+        return false;
       }
       return true;
+    }
+
+    if (this.elapsed >= this.duration) {
+      return false;
     }
 
     if (this.type === HazardType.BrambleSnare && this.animRoot) {

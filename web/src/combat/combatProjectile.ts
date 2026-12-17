@@ -110,7 +110,8 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     maxRange: number,
     damage: number,
     sourceLabel: string,
-    matchHooks: ProjectileMatchHooks
+    matchHooks: ProjectileMatchHooks,
+    pierceCratesOverride?: boolean
   ) {
     this.scene = scene;
     this.owner = owner;
@@ -163,6 +164,9 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     }
 
     this.buildVisual();
+    if (pierceCratesOverride !== undefined) {
+      this.pierceCrates = pierceCratesOverride;
+    }
     this.scene.add(this.root);
     CombatProjectile.allActiveList.push(this);
   }
@@ -177,7 +181,8 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     maxRange: number,
     damage: number,
     sourceLabel: string,
-    matchHooks: ProjectileMatchHooks
+    matchHooks: ProjectileMatchHooks,
+    pierceCratesOverride?: boolean
   ): CombatProjectile {
     return new CombatProjectile(
       scene,
@@ -189,7 +194,8 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
       maxRange,
       damage,
       sourceLabel,
-      matchHooks
+      matchHooks,
+      pierceCratesOverride
     );
   }
 

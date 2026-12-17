@@ -29,8 +29,9 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
       'Sworn guardian of the Sun Citadel. Cleaves rivals in one mighty greatsword strike.',
     basicAttackName: 'Radiant Cleave',
     basicAttackSummary: '1-SHOT MELEE: Wide golden greatsword slash that cleaves rivals in 1 hit.',
-    abilityRoleTag: 'SHIELD • REFLECT',
-    abilityShortHint: '4 orbiting golden shields block 1 hit & reflect incoming projectiles.',
+    abilityRoleTag: 'SHOCKWAVE • SHIELD',
+    abilityShortHint:
+      '4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.',
   },
   {
     id: ClassId.Ranger,
@@ -42,8 +43,9 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
     loreBlurb: 'Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.',
     basicAttackName: 'Longbow Arrow',
     basicAttackSummary: 'RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).',
-    abilityRoleTag: '3-ARROW VOLLEY',
-    abilityShortHint: 'Fires a wide fan of 3 fast emerald arrows (1 dmg each).',
+    abilityRoleTag: '5-ARROW BARRAGE',
+    abilityShortHint:
+      'Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.',
   },
   {
     id: ClassId.Necromancer,
@@ -56,8 +58,9 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
       'Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.',
     basicAttackName: 'Soul Bolt',
     basicAttackSummary: 'RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).',
-    abilityRoleTag: 'TELEPORT • DECOY',
-    abilityShortHint: 'Teleports toward cursor through walls/moats & leaves a wraith decoy.',
+    abilityRoleTag: 'BLINK • WRAITH BOMB',
+    abilityShortHint:
+      'Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.',
   },
   {
     id: ClassId.Pyromancer,
@@ -70,8 +73,9 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
       'Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.',
     basicAttackName: 'Fireball',
     basicAttackSummary: 'RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).',
-    abilityRoleTag: 'FIRE BLAST • BURN',
-    abilityShortHint: 'Erupts a massive fire ring around you (2 dmg) + burning ember pools.',
+    abilityRoleTag: 'MEGA BLAST • FIRE',
+    abilityShortHint:
+      '4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.',
   },
   {
     id: ClassId.Shadowblade,
@@ -84,8 +88,9 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
       'Whisper of the Moonlit Court. Lunges from the mist for instant twin-dagger kills.',
     basicAttackName: 'Twin Dagger Slash',
     basicAttackSummary: '1-SHOT MELEE: Fast lunging X-slash that executes rivals instantly.',
-    abilityRoleTag: 'STEALTH • LUNGE',
-    abilityShortHint: 'Cloaks you in mist + burst speed; next dagger strike lunges twice as far!',
+    abilityRoleTag: 'SMOKE • MEGA LUNGE',
+    abilityShortHint:
+      'Slows nearby foes, cloaks +48% speed, & empowers next 1-shot slash with 2.5x lunge!',
   },
 ];
 

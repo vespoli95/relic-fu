@@ -19,6 +19,8 @@ export interface AbilityFighterContext extends ProjectileFighterRef, HazardFight
   readonly hasCursorTarget: boolean;
   readonly cursorTargetWorldPos: THREE.Vector3;
   grantAegisWard(duration: number): void;
+  applySpeedBuff(multiplier: number, duration: number): void;
+  applyKnockback(impulse: THREE.Vector3): void;
   breakStealth(): void;
   teleportTo(x: number, z: number): void;
   activateStealth(duration: number): void;
@@ -48,23 +50,23 @@ export class ClassAbilityRunner {
 
     switch (this.fighter.classDef.id) {
       case ClassId.Templar:
-        SoundFX.play(SfxType.AbilityTemplar, 0.85);
-        this.activateAegisWard(tuning);
+        SoundFX.play(SfxType.AbilityTemplar, 0.9);
+        this.activateAegisSlam(tuning);
         return true;
       case ClassId.Ranger:
-        SoundFX.play(SfxType.AbilityRanger, 0.9);
+        SoundFX.play(SfxType.AbilityRanger, 0.92);
         this.activateHuntersVolley(tuning);
         return true;
       case ClassId.Necromancer:
-        SoundFX.play(SfxType.AbilityNecromancer, 0.85);
+        SoundFX.play(SfxType.AbilityNecromancer, 0.9);
         this.activateSoulBlink(tuning);
         return true;
       case ClassId.Pyromancer:
-        SoundFX.play(SfxType.AbilityPyromancer, 0.9);
+        SoundFX.play(SfxType.AbilityPyromancer, 0.95);
         this.activateCinderNova(tuning);
         return true;
       case ClassId.Shadowblade:
-        SoundFX.play(SfxType.AbilityShadowblade, 0.85);
+        SoundFX.play(SfxType.AbilityShadowblade, 0.9);
         this.activateVeilOfMist(tuning);
         return true;
       default:
@@ -72,42 +74,47 @@ export class ClassAbilityRunner {
     }
   }
 
-  private activateAegisWard(tuning: ClassTuning): void {
+  private activateAegisSlam(tuning: ClassTuning): void {
+    const center = this.fighter.position.clone();
     this.fighter.grantAegisWard(tuning.abilityDuration);
+    this.fighter.applySpeedBuff(1.25, tuning.abilityDuration);
+
     FloatingTextOverlay.spawn(
-      this.fighter.position,
-      'AEGIS WARD!',
+      center,
+      'AEGIS SLAM! (SHIELD + REFLECT)',
       this.fighter.classDef.accentColor,
-      0.85
+      1.1,
+      { className: 'ability-cast', yOffset: 2.2 }
     );
+    AbilityVisuals.spawnAegisShockwave(this.scene, center, tuning.abilityRadius);
     VisualFactory.spawnRingPulse(
-      this.fighter.position,
-      rgb(1, 0.85, 0.25, 0.85),
+      center,
+      rgb(1, 0.85, 0.25, 0.9),
       0.4,
       tuning.abilityRadius,
-      0.35
+      0.4
     );
     VisualFactory.spawnBurst(
-      new THREE.Vector3(
-        this.fighter.position.x,
-        0.9 * this.fighter.fighterScale,
-        this.fighter.position.z
-      ),
-      rgb(1, 0.85, 0.25),
-      10,
-      6,
-      0.28,
-      0.16
+      new THREE.Vector3(center.x, 0.9 * this.fighter.fighterScale, center.z),
+      rgb(1, 0.88, 0.3),
+      16,
+      8.5,
+      0.34,
+      0.2
     );
+    CameraRig.addShake(0.65, 0.14);
 
+    ArenaBuilder.smashCratesInCircle(center.x, center.z, tuning.abilityRadius, this.fighter);
+
+    // Reflect nearby enemy projectiles
     const projs = CombatProjectile.allActive;
     for (let i = projs.length - 1; i >= 0; i--) {
       const p = projs[i];
       if (!p || p.lethalAttacker === this.fighter) continue;
       if (p.lethalAttacker && this.fighter.isProtectedAlly(p.lethalAttacker)) continue;
 
-      const dx = p.position.x - this.fighter.position.x;
-      const dz = p.position.z - this.fighter.position.z;
+      const dx = p.position.x - center.x;
+      const dz = p.position.z - center.z;
       const dist = Math.hypot(dx, dz);
       if (dist <= tuning.abilityRadius) {
         const away =
@@ -117,17 +124,31 @@ export class ClassAbilityRunner {
         p.deflect(this.fighter, away, tuning.abilityPower);
       }
     }
+
+    // Blast and knock back nearby enemies (1 dmg)
+    for (const other of this.getFighters()) {
+      if (!other.isAlive || other === this.fighter || this.fighter.isProtectedAlly(other)) continue;
+      const dx = other.position.x - center.x;
+      const dz = other.position.z - center.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= tuning.abilityRadius) {
+        const dir =
+          dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
+        other.applyKnockback(dir.clone().multiplyScalar(6.5));
+        other.receiveHit(this.fighter, dir, 1, 'Aegis Slam');
+      }
+    }
   }
 
   private activateHuntersVolley(tuning: ClassTuning): void {
     this.fighter.breakStealth();
     const cCfg = ConfigManager.current.combat;
-    const speed = cCfg.arrowMinSpeed + (cCfg.arrowMaxSpeed - cCfg.arrowMinSpeed) * 0.72;
-    const range = Math.max(tuning.abilityRadius, cCfg.arrowRange * 0.9);
+    const speed = cCfg.arrowMaxSpeed * 0.96;
+    const range = Math.max(tuning.abilityRadius, cCfg.arrowRange);
     const origin = this.fighter.muzzleWorldPosition;
     const fwd = this.fighter.facingDirection;
 
-    const spreadAngles = [-15, 0, 15];
+    const spreadAngles = [-24, -12, 0, 12, 24];
     for (const deg of spreadAngles) {
       const rad = (deg * Math.PI) / 180;
       const cos = Math.cos(rad);
@@ -137,37 +158,44 @@ export class ClassAbilityRunner {
         0,
         -fwd.x * sin + fwd.z * cos
       );
+      const isCenter = deg === 0;
       CombatProjectile.spawn(
         this.scene,
         this.fighter,
-        ProjectileKind.Arrow,
+        isCenter ? ProjectileKind.ChargedArrow : ProjectileKind.Arrow,
         origin,
         dir,
-        speed,
+        isCenter ? speed * 1.08 : speed,
         range,
-        1,
+        isCenter ? 2 : 1,
         "Hunter's Volley",
-        this.matchHooks
+        this.matchHooks,
+        true
       );
     }
 
+    // Crisp recoil backstep hop away from danger
+    this.fighter.applyKnockback(fwd.clone().multiplyScalar(-9.5));
+
     FloatingTextOverlay.spawn(
       this.fighter.position,
-      "HUNTER'S VOLLEY!",
+      '5-ARROW VOLLEY!',
       this.fighter.classDef.accentColor,
-      0.85
+      1.05,
+      { className: 'ability-cast', yOffset: 2.2 }
     );
-    VisualFactory.spawnBurst(origin, this.fighter.classDef.accentColor, 10, 6.5, 0.24, 0.14);
+    AbilityVisuals.spawnVolleyArcFlash(this.scene, origin, fwd);
+    VisualFactory.spawnBurst(origin, this.fighter.classDef.accentColor, 12, 7.5, 0.26, 0.16);
     VisualFactory.spawnRingPulse(
       new THREE.Vector3(
         this.fighter.position.x + fwd.x * 0.6,
         0,
         this.fighter.position.z + fwd.z * 0.6
       ),
-      rgb(0.52, 0.96, 0.42, 0.7),
+      rgb(0.56, 1.0, 0.44, 0.8),
       0.3,
-      2.1,
-      0.25
+      2.4,
+      0.28
     );
   }
 
@@ -177,9 +205,9 @@ export class ClassAbilityRunner {
     VisualFactory.spawnBurst(
       new THREE.Vector3(origin.x, 0.8 * this.fighter.fighterScale, origin.z),
       rgb(0.65, 0.35, 1),
-      10,
-      6,
-      0.3,
+      12,
+      6.5,
+      0.32,
       0.16
     );
 
@@ -191,7 +219,7 @@ export class ClassAbilityRunner {
       const dist = Math.min(len, tuning.abilityRadius);
       const dirX = len > 0.2 ? toX / len : this.fighter.facingDirection.x;
       const dirZ = len > 0.2 ? toZ / len : this.fighter.facingDirection.z;
-      const step = Math.max(1.4, dist);
+      const step = Math.max(1.6, dist);
       target = new THREE.Vector3(origin.x + dirX * step, 0, origin.z + dirZ * step);
     } else {
       target = new THREE.Vector3(
@@ -205,50 +233,94 @@ export class ClassAbilityRunner {
     this.fighter.teleportTo(target.x, target.z);
 
     AbilityVisuals.spawnSoulBlinkTether(this.scene, origin, target, this.fighter.fighterScale);
-    FloatingTextOverlay.spawn(target, 'SOUL BLINK!', this.fighter.classDef.accentColor, 0.85);
+    FloatingTextOverlay.spawn(
+      target,
+      'SOUL BLINK! (WRAITH BOMB)',
+      this.fighter.classDef.accentColor,
+      1.1,
+      { className: 'ability-cast', yOffset: 2.2 }
+    );
     VisualFactory.spawnBurst(
       new THREE.Vector3(target.x, 0.8 * this.fighter.fighterScale, target.z),
       rgb(0.75, 0.45, 1),
-      12,
-      7,
-      0.32,
-      0.18
+      16,
+      8.0,
+      0.36,
+      0.2
     );
-    VisualFactory.spawnRingPulse(target, rgb(0.65, 0.35, 1, 0.8), 0.2, 2.0, 0.28);
+    VisualFactory.spawnRingPulse(target, rgb(0.68, 0.36, 1, 0.88), 0.25, 2.8, 0.32);
+
+    // Arrival Soul Burst: 1 dmg + 45% slow to nearby enemies
+    for (const other of this.getFighters()) {
+      if (!other.isAlive || other === this.fighter || this.fighter.isProtectedAlly(other)) continue;
+      const dx = other.position.x - target.x;
+      const dz = other.position.z - target.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= 2.8) {
+        const dir =
+          dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
+        other.applySlow(0.55, 1.8);
+        other.receiveHit(this.fighter, dir, 1, 'Soul Blink');
+      }
+    }
+
+    // Bonus homing Soul Bolt unleashed on arrival
+    const cCfg = ConfigManager.current.combat;
+    CombatProjectile.spawn(
+      this.scene,
+      this.fighter,
+      ProjectileKind.SoulBolt,
+      this.fighter.muzzleWorldPosition,
+      this.fighter.facingDirection,
+      cCfg.soulBoltSpeed * 1.08,
+      cCfg.soulBoltRange,
+      1,
+      'Soul Blink Bolt',
+      this.matchHooks
+    );
   }
 
   private activateCinderNova(tuning: ClassTuning): void {
     const center = this.fighter.position.clone();
+    this.fighter.applySpeedBuff(1.2, 1.2);
 
-    FloatingTextOverlay.spawn(center, 'CINDER NOVA!', this.fighter.classDef.accentColor, 0.9);
+    FloatingTextOverlay.spawn(
+      center,
+      'CINDER NOVA! (2 DMG + BURN)',
+      this.fighter.classDef.accentColor,
+      1.15,
+      { className: 'ability-cast', yOffset: 2.2 }
+    );
     AbilityVisuals.spawnCinderNovaBurst(this.scene, center, tuning.abilityRadius);
     VisualFactory.spawnRingPulse(
       center,
-      rgb(1, 0.55, 0.12, 0.9),
+      rgb(1, 0.55, 0.12, 0.95),
       0.4,
       tuning.abilityRadius,
-      0.38
+      0.44
     );
     VisualFactory.spawnBurst(
-      new THREE.Vector3(center.x, 0.7, center.z),
+      new THREE.Vector3(center.x, 0.8, center.z),
       rgb(1, 0.55, 0.12),
-      16,
-      9,
-      0.36,
-      0.2
+      22,
+      10.5,
+      0.4,
+      0.24
     );
-    CameraRig.addShake(0.65, 0.14);
+    CameraRig.addShake(0.85, 0.18);
 
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
+    ArenaBuilder.smashCratesInCircle(center.x, center.z, tuning.abilityRadius, this.fighter);
+
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
       const emberPos = ArenaBuilder.clampToSafeArenaPoint(
         new THREE.Vector3(
-          center.x + Math.cos(a) * (tuning.abilityRadius * 0.72),
+          center.x + Math.cos(a) * (tuning.abilityRadius * 0.68),
           0,
-          center.z + Math.sin(a) * (tuning.abilityRadius * 0.72)
+          center.z + Math.sin(a) * (tuning.abilityRadius * 0.68)
         )
       );
-      HazardZone.spawnFireEmber(this.scene, emberPos, this.fighter, 1.15, tuning.abilityDuration);
+      HazardZone.spawnFireEmber(this.scene, emberPos, this.fighter, 1.45, tuning.abilityDuration);
     }
 
     const fighters = this.getFighters();
@@ -260,37 +332,46 @@ export class ClassAbilityRunner {
       if (dist <= tuning.abilityRadius) {
         const dir =
           dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
+        other.applyKnockback(dir.clone().multiplyScalar(5.5));
         other.receiveHit(this.fighter, dir, 2, 'Cinder Nova');
       }
     }
   }
 
   private activateVeilOfMist(tuning: ClassTuning): void {
+    const center = this.fighter.position.clone();
     this.fighter.activateStealth(tuning.abilityDuration);
+
     FloatingTextOverlay.spawn(
-      this.fighter.position,
-      'VEIL OF MIST! (+LUNGE)',
+      center,
+      'SHADOW VEIL! (+MEGA LUNGE)',
       this.fighter.classDef.accentColor,
-      0.9
+      1.1,
+      { className: 'ability-cast', yOffset: 2.2 }
     );
     VisualFactory.spawnRingPulse(
-      this.fighter.position,
-      rgb(0.35, 0.88, 1, 0.8),
-      0.2,
-      tuning.abilityRadius * 1.6,
-      0.34
+      center,
+      rgb(0.32, 0.94, 1, 0.88),
+      0.25,
+      tuning.abilityRadius,
+      0.38
     );
     VisualFactory.spawnBurst(
-      new THREE.Vector3(
-        this.fighter.position.x,
-        0.7 * this.fighter.fighterScale,
-        this.fighter.position.z
-      ),
-      rgb(0.48, 0.92, 1),
-      14,
-      5.5,
-      0.36,
-      0.2
+      new THREE.Vector3(center.x, 0.7 * this.fighter.fighterScale, center.z),
+      rgb(0.48, 0.94, 1),
+      20,
+      7.2,
+      0.42,
+      0.24
     );
+
+    // Smoke bomb slows nearby rivals so Shadowblade can line up a lethal 1-shot flank
+    for (const other of this.getFighters()) {
+      if (!other.isAlive || other === this.fighter || this.fighter.isProtectedAlly(other)) continue;
+      const dist = Math.hypot(other.position.x - center.x, other.position.z - center.z);
+      if (dist <= tuning.abilityRadius) {
+        other.applySlow(0.5, 1.6);
+      }
+    }
   }
 }

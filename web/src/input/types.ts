@@ -40,6 +40,7 @@ export interface FighterInputView extends AllyComparable {
   readonly abilityCooldownNormalized: number;
   readonly isAlive: boolean;
   readonly isStealthed: boolean;
+  readonly isShadowStrikeEmpowered: boolean;
   isProtectedAlly(other: AllyComparable): boolean;
 }
 

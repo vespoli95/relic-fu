@@ -137,6 +137,8 @@ export class FighterController
   private shieldCharges = 0;
   private stealthTimer = 0;
   private shadowStrikeEmpowered = false;
+  private speedBuffTimer = 0;
+  private speedBuffMult = 1;
   private slowTimer = 0;
   private slowFactor = 1;
   private snarePopupCooldown = 0;
@@ -527,6 +529,11 @@ export class FighterController
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) this.slowFactor = 1;
     }
+
+    if (this.speedBuffTimer > 0) {
+      this.speedBuffTimer -= dt;
+      if (this.speedBuffTimer <= 0) this.speedBuffMult = 1;
+    }
   }
 
   private handleDashInput(frame: FighterInputFrame): void {
@@ -653,10 +660,17 @@ export class FighterController
     this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
 
     let reach = cCfg.meleeRange * (isTemplar ? 1.0 : 0.96);
+    if (empoweredLunge) reach *= 1.45;
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
     const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 0.95 : cCfg.meleeArcDegrees * 0.92) * 0.5;
 
     SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92);
+
+    if (empoweredLunge) {
+      const trailEnd = this.position.clone().addScaledVector(this.facing, reach * 1.1);
+      AbilityVisuals.spawnPhantomSlashTrail(this.scene, this.position, trailEnd, this.fighterScale);
+      FloatingTextOverlay.spawn(this.position, 'PHANTOM STRIKE!', rgb(0.35, 0.96, 1.0), 0.9);
+    }
 
     const slashCenter = new THREE.Vector3(
       this.position.x + this.facing.x * (reach * 0.55),
@@ -850,10 +864,10 @@ export class FighterController
         iz /= mag;
       }
 
-      let speed = moveCfg.baseMoveSpeed * this.tuning.moveSpeedMultiplier * this.slowFactor;
+      let speed = moveCfg.baseMoveSpeed * this.tuning.moveSpeedMultiplier * this.slowFactor * this.speedBuffMult;
       if (this.activeBlessing === RelicBlessingType.HasteRune) speed *= 1.3;
       if (this.isDrawingBow) speed *= 0.65;
-      if (this.isStealthed) speed *= 1.32;
+      if (this.isStealthed) speed *= 1.48;
 
       moveTowardsVecXZ(this.velocity, ix * speed, iz * speed, moveCfg.acceleration * dt);
     }
@@ -1010,7 +1024,15 @@ export class FighterController
     if (this.isStealthed) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
 
     this.empoweredAura.visible = this.shadowStrikeEmpowered;
-    this.empoweredAura.position.set(0, this.groundY - this.posY + 0.09, 0);
+    if (this.shadowStrikeEmpowered) {
+      const pulse = 1 + Math.sin(this.unscaledClock * 9) * 0.14;
+      this.empoweredAura.scale.set(
+        1.95 * this.fighterScale * pulse,
+        0.04,
+        1.95 * this.fighterScale * pulse
+      );
+      this.empoweredAura.position.set(0, this.groundY - this.posY + 0.09, 0);
+    }
   }
 
   grantRoundBlessing(blessing: RelicBlessingType): void {
@@ -1182,19 +1204,19 @@ export class FighterController
       mat.emissiveIntensity = 1.3;
     }
 
-    // Play expressive class death yell prominently layered with crisp spectacle & impact punch!
-    const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 1.25, 0.055);
+    // Play grounded class death grunt layered naturally with class death spectacle & impact punch
+    const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 0.68, 0.04);
     if (deathYellText) {
       FloatingTextOverlay.spawn(
         this.position,
         deathYellText,
         this.classDef.accentColor,
-        1.35,
+        1.25,
         { className: 'death-yell', yOffset: showOneShotCallout ? 2.65 : 2.1 }
       );
     }
-    SoundFX.play(this.getClassDeathSfx(), 0.56, 0.04);
-    SoundFX.play(SfxType.Kill, 0.32, 0.04);
+    SoundFX.play(this.getClassDeathSfx(), 0.86, 0.04);
+    SoundFX.play(SfxType.Kill, 0.42, 0.04);
     CameraRig.addShake(1.25, 0.28);
     this.matchHooks.triggerHitStop(1.15);
 
@@ -1299,6 +1321,11 @@ export class FighterController
     this.aegisTimer = Math.max(this.aegisTimer, duration);
   }
 
+  applySpeedBuff(multiplier: number, duration: number): void {
+    this.speedBuffMult = Math.max(this.speedBuffMult, multiplier);
+    this.speedBuffTimer = Math.max(this.speedBuffTimer, duration);
+  }
+
   activateStealth(duration: number): void {
     this.stealthTimer = duration;
     this.shadowStrikeEmpowered = true;
@@ -1358,7 +1385,7 @@ export class FighterController
     this.jumpFlipActive = false;
     this.jumpFlipProgress = 0;
     this.root.position.set(x, destY, z);
-    this.invulnTimer = Math.max(this.invulnTimer, 0.22);
+    this.invulnTimer = Math.max(this.invulnTimer, 0.35);
   }
 
   dispose(): void {
