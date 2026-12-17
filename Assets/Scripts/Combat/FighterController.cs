@@ -79,6 +79,9 @@ namespace RelicFu.Combat
         private Vector3 _dashDir;
 
         private float _abilityCooldownTimer;
+        private bool IsSwimming => !IsDashing && !_isAirborne && _groundY <= 0.06f &&
+            ArenaBuilder.Instance != null && ArenaBuilder.Instance.IsInMoat(transform.position);
+
         private float _walkAnimPhase;
         private float _attackAnimTimer;
         private float _attackAnimDuration = 0.22f;
@@ -575,6 +578,7 @@ namespace RelicFu.Combat
 
                 float speed = moveCfg.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
                 if (ActiveBlessing == RelicBlessingType.HasteRune) speed *= 1.3f;
+                if (IsSwimming) speed *= 0.5f;
                 if (_isDrawingBow) speed *= 0.65f;
                 if (IsStealthed) speed *= 1.32f;
 
@@ -651,6 +655,8 @@ namespace RelicFu.Combat
                 _groundShadow.SetActive(IsAlive);
             }
 
+            bool swimming = IsSwimming && !_isFlipping;
+            float swimReach = 0f;
             if (_visualRoot != null)
             {
                 float planarSpeed = new Vector2(_velocity.x, _velocity.z).magnitude;
@@ -671,6 +677,16 @@ namespace RelicFu.Combat
                     }
 
                     if (p >= 1f) _isFlipping = false;
+                }
+                else if (swimming)
+                {
+                    bool moving = planarSpeed > 0.5f;
+                    _walkAnimPhase += dt * (moving ? 6f : 3f);
+                    swimReach = Mathf.Cos(_walkAnimPhase) * (moving ? 48f : 16f);
+                    float bob = -0.52f + 0.055f * Mathf.Cos(2f * _walkAnimPhase);
+                    float roll = Mathf.Sin(_walkAnimPhase) * (moving ? 9f : 4f);
+                    _visualRoot.transform.localPosition = Vector3.up * (bob * FighterScale);
+                    _visualRoot.transform.localRotation = Quaternion.Euler(moving ? 16f : 5f, 0f, roll);
                 }
                 else if (planarSpeed > 0.5f && !IsDashing && !_isAirborne)
                 {
@@ -725,6 +741,13 @@ namespace RelicFu.Combat
                     _rig.RightArm.localPosition = _rig.RightArmRestPos + new Vector3(0f, 0f, -0.26f * pull);
                     _rig.RightArm.localRotation = _rig.RightArmRestRot;
                     _rig.LeftArm.localRotation = _rig.LeftArmRestRot;
+                }
+                else if (swimming)
+                {
+                    float sweep = 20f * Mathf.Sin(_walkAnimPhase);
+                    _rig.RightArm.localPosition = _rig.RightArmRestPos;
+                    _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(-42f - swimReach, 0f, 42f - sweep);
+                    _rig.LeftArm.localRotation = _rig.LeftArmRestRot * Quaternion.Euler(-42f + swimReach, 0f, -42f - sweep);
                 }
                 else
                 {

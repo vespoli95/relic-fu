@@ -869,6 +869,11 @@ export class FighterController
     }
   }
 
+  private get isSwimming(): boolean {
+    return !this.isDashing && !this.airborneState && this.groundY <= 0.06 &&
+      ArenaBuilder.isInMoat(this.root.position);
+  }
+
   private updateMovement(frame: FighterInputFrame, dt: number): void {
     const moveCfg = ConfigManager.current.movement;
 
@@ -885,6 +890,7 @@ export class FighterController
 
       let speed = moveCfg.baseMoveSpeed * this.tuning.moveSpeedMultiplier * this.slowFactor * this.speedBuffMult;
       if (this.activeBlessing === RelicBlessingType.HasteRune) speed *= 1.3;
+      if (this.isSwimming) speed *= 0.5;
       if (this.isDrawingBow) speed *= 0.65;
       if (this.isStealthed) speed *= 1.48;
 
@@ -1008,6 +1014,8 @@ export class FighterController
       if (this.jumpFlipProgress >= 1) {
         this.jumpFlipActive = false;
       }
+    } else if (this.isSwimming) {
+      this.walkAnimPhase += dt * (planarSpeed > 0.45 ? 6 : 3);
     } else if (planarSpeed > 0.45 && !this.isDashing && !this.airborneState) {
       this.walkAnimPhase += dt * (9.5 + planarSpeed * 0.5);
     }
@@ -1028,6 +1036,7 @@ export class FighterController
       fighterScale: this.fighterScale,
       planarSpeed,
       walkPhase: this.walkAnimPhase,
+      isSwimming: this.isSwimming,
       isDashing: this.isDashing,
       isAirborne: this.airborneState,
       jumpFlipActive: this.jumpFlipActive,

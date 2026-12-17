@@ -2712,7 +2712,7 @@ class ArenaBuilderImpl {
       p.update(dt, elapsedScaled, gameplayActive, fighters, projectiles);
     }
     for (const m of this.moats) {
-      m.update(elapsedScaled, gameplayActive, fighters);
+      m.update(elapsedScaled);
     }
     if (this.fountain) {
       this.fountain.update(dt, elapsedScaled, gameplayActive, fighters);
@@ -2758,6 +2758,13 @@ class ArenaBuilderImpl {
 
   getNavigationObstacles(): readonly ObstacleCollider[] {
     return this.obstacles;
+  }
+
+  isInMoat(position: THREE.Vector3): boolean {
+    for (const moat of this.moats) {
+      if (moat.contains(position)) return true;
+    }
+    return false;
   }
 
   getMoatBounds(): Array<{ minX: number; maxX: number; minZ: number; maxZ: number }> {

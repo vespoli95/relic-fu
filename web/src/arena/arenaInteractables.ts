@@ -547,7 +547,12 @@ export class MoatWaterHazard {
     );
   }
 
-  update(elapsedScaled: number, gameplayActive: boolean, fighters: readonly ArenaFighterRef[]): void {
+  contains(position: THREE.Vector3): boolean {
+    return Math.abs(position.x - this.center.x) < this.halfExtentsX &&
+      Math.abs(position.z - this.center.z) < this.halfExtentsZ;
+  }
+
+  update(elapsedScaled: number): void {
     // Gentle tidal shimmer
     const wave = Math.sin(elapsedScaled * 2.6 + this.center.x);
     this.waterMesh.position.y = 0.032 + wave * 0.006;
@@ -560,25 +565,6 @@ export class MoatWaterHazard {
     for (let i = 0; i < this.foamStrips.length; i++) {
       const s = this.foamStrips[i];
       s.position.x = Math.sin(elapsedScaled * 1.6 + i * 1.9 + this.center.x) * (this.halfExtentsX * 0.24);
-    }
-
-    if (!gameplayActive) return;
-
-    for (const f of fighters) {
-      if (!f.isAlive || f.isDashing || f.isInvulnerable) continue;
-      const lx = Math.abs(f.position.x - this.center.x);
-      const lz = Math.abs(f.position.z - this.center.z);
-      if (lx < this.halfExtentsX && lz < this.halfExtentsZ) {
-        VisualFactory.spawnBurst(
-          new THREE.Vector3(f.position.x, f.position.y + 0.3, f.position.z),
-          rgb(0.35, 0.78, 1),
-          14,
-          7,
-          0.4,
-          0.22
-        );
-        f.receiveLethalHit(null, new THREE.Vector3(0, 1, 0), 'Sunken Moat');
-      }
     }
   }
 }

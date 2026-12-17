@@ -106,7 +106,7 @@ Add the following repository secrets under **Settings → Secrets and variables 
 ## 4 Mystical Medieval Arenas + Interactive Hazards
 
 - **Sunstone Courtyard**: Classic symmetrical stone pillars, rune circle, and destructible wooden crates.
-- **Sunken Moat Keep**: Lethal water trenches with narrow stone paths — dash cleanly across the moat to surprise rivals!
+- **Sunken Moat Keep**: Swim through the moat at half speed, dash across it, or stick to the narrow stone paths.
 - **Arcane Portal Sanctum**: Paired Cyan & Violet Runic Portals that warp **both fighters and airborne boomerangs** for trick shots!
 - **Bramble Ruin**: Dense overgrown columns and extra destructible cover.
 - **Mid-Round Relic Shrines** *(toggleable in Lobby & `game_config.json`)*: Temporary round-only Boomerang Fu-style blessings (**Split Relic**, **Phantom Blade**, **Giant Relic**, **Haste Rune**) with zero persistent leveling.

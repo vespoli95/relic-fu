@@ -21,6 +21,15 @@ namespace RelicFu.Arena
         private Transform _suddenDeathRing;
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
 
+        private readonly List<MoatWaterHazard> _moats = new List<MoatWaterHazard>();
+
+        public bool IsInMoat(Vector3 position)
+        {
+            foreach (var moat in _moats)
+                if (moat.Contains(position)) return true;
+            return false;
+        }
+
         private struct BannerSwayItem
         {
             public Transform Pivot;
@@ -1012,12 +1021,13 @@ namespace RelicFu.Arena
                 SunstoneFountain.Create(_arenaRoot.transform, Vector3.zero, bp.CenterWellStyle);
             }
 
+            _moats.Clear();
             if (bp.Moats != null)
             {
                 for (int i = 0; i < bp.Moats.Length; i++)
                 {
                     var m = bp.Moats[i];
-                    MoatWaterHazard.Create(_arenaRoot.transform, new Vector3(m.Nx * w, 0f, m.Nz * d), m.Width, m.DepthFrac * d, m.Name, m.Style);
+                    _moats.Add(MoatWaterHazard.Create(_arenaRoot.transform, new Vector3(m.Nx * w, 0f, m.Nz * d), m.Width, m.DepthFrac * d, m.Name, m.Style));
                 }
             }
 

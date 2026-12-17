@@ -145,10 +145,6 @@ namespace RelicFu.Arena
         };
     }
 
-    /// <summary>
-    /// Sunken Moat water pit: eliminates fighters who walk into deep water,
-    /// while allowing daring dashes across the water!
-    /// </summary>
     public class MoatWaterHazard : MonoBehaviour
     {
         private Vector2 _halfExtents;
@@ -223,22 +219,12 @@ namespace RelicFu.Arena
                 p.x = Mathf.Sin(t * 1.6f + i * 1.9f + transform.position.x) * (_halfExtents.x * 0.24f);
                 st.localPosition = p;
             }
+        }
 
-            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
-
-            var fighters = MatchManager.Instance.Fighters;
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive || f.IsDashing || f.IsInvulnerable) continue;
-
-                Vector3 local = f.transform.position - transform.position;
-                if (Mathf.Abs(local.x) < _halfExtents.x && Mathf.Abs(local.z) < _halfExtents.y)
-                {
-                    VisualFactory.SpawnBurst(f.transform.position + Vector3.up * 0.3f, new Color(0.35f, 0.78f, 1f), 14, 7f, 0.4f, 0.22f);
-                    f.ReceiveLethalHit(null, Vector3.up, "Sunken Moat");
-                }
-            }
+        public bool Contains(Vector3 position)
+        {
+            Vector3 local = position - transform.position;
+            return Mathf.Abs(local.x) < _halfExtents.x && Mathf.Abs(local.z) < _halfExtents.y;
         }
     }
 

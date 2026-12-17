@@ -12,6 +12,7 @@ export interface ClassAnimState {
   fighterScale: number;
   planarSpeed: number;
   walkPhase: number;
+  isSwimming?: boolean;
   isDashing: boolean;
   isAirborne: boolean;
   jumpFlipActive: boolean;
@@ -378,6 +379,17 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         rightFootZ = 0.14;
         break;
     }
+  } else if (s.isSwimming) {
+    const stroke = Math.sin(walkPhase);
+    const reach = Math.cos(walkPhase) * (isMoving ? 48 : 16);
+    rootY = (-0.52 + 0.055 * Math.cos(2 * walkPhase)) * fighterScale;
+    bodyPitch = isMoving ? 24 : 5;
+    headPitch = -bodyPitch * 0.8;
+    bodyRoll = stroke * (isMoving ? 9 : 4);
+    lArmX = -42 + reach;
+    rArmX = -42 - reach;
+    lArmZ = -42 - 20 * stroke;
+    rArmZ = 42 - 20 * stroke;
   } else if (isMoving) {
     // UNIQUE WALK / RUN CYCLES
     switch (classId) {
