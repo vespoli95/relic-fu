@@ -255,6 +255,7 @@ class ArenaBuilderImpl {
     this.crates = [];
     for (const portal of this.portals) portal.dispose();
     this.portals = [];
+    for (const moat of this.moats) moat.dispose();
     this.moats = [];
     this.fountain = null;
     this.barrels = [];
@@ -2334,7 +2335,7 @@ class ArenaBuilderImpl {
       p.update(dt, elapsedScaled, gameplayActive, fighters, projectiles);
     }
     for (const m of this.moats) {
-      m.update(elapsedScaled);
+      m.update(elapsedScaled, gameplayActive, fighters);
     }
     if (this.fountain) {
       this.fountain.update(dt, elapsedScaled, gameplayActive, fighters);

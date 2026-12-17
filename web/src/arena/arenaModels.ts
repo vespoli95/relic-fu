@@ -355,3 +355,38 @@ export function fuseTrim(variant: number, pod: boolean): THREE.Mesh {
     }
   });
 }
+
+// Dimensions follow the configured arena depth, so the moat owns this geometry.
+export function moatCoping(width: number, depth: number, stone: THREE.Color): THREE.Mesh {
+  const m = new Model();
+  const shade = (factor: number) => stone.clone().multiplyScalar(factor).getHex();
+  const x = width / 2 + 0.14, z = depth / 2 + 0.14;
+  m.part(box, shade(0.23), 0, 0.022, 0, width + 0.63, 0.06, depth + 0.63);
+  for (const sign of [-1, 1]) {
+    for (const across of [false, true]) {
+      const span = across ? width : depth;
+      const count = Math.max(2, Math.round(span / 0.85));
+      const step = span / count;
+      for (let i = 0; i < count; i++) {
+        const along = (i + 0.5) * step - span / 2;
+        const color = shade([0.86, 0.65, 1.03, 0.73][i % 4]);
+        m.part(box, color, across ? along : sign * x, 0.065, across ? sign * z : along,
+          across ? step - 0.028 : 0.29, 0.075, across ? 0.29 : step - 0.028);
+      }
+      // Thin bronze lip along the inner edge.
+      m.part(box, 0xdf9d4a, across ? 0 : sign * (x - 0.126), 0.105,
+        across ? sign * (z - 0.126) : 0, across ? span : 0.045, 0.023, across ? 0.045 : span);
+    }
+    for (const side of [-1, 1]) {
+      const cx = side * x, cz = sign * z;
+      m.tier(0x253344, 0.045, 0.224, 0.198, 0.094, 8, cx, cz);
+      m.tier(0xbd712e, 0.139, 0.155, 0.113, 0.126, 8, cx, cz);
+      m.tier(0xffc45c, 0.265, 0.172, 0.148, 0.065, 8, cx, cz);
+      m.tier(0x2d555b, 0.33, 0.086, 0.074, 0.026, 8, cx, cz);
+    }
+  }
+  const mesh = new THREE.Mesh(m.finish(), paint);
+  mesh.name = 'MoatCoping';
+  mesh.receiveShadow = true;
+  return mesh;
+}

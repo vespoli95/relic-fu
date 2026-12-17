@@ -889,7 +889,7 @@ export class FighterController
     }
   }
 
-  private get isSwimming(): boolean {
+  get isSwimming(): boolean {
     return !this.isDashing && !this.airborneState && this.groundY <= 0.06 &&
       ArenaBuilder.isInMoat(this.root.position);
   }

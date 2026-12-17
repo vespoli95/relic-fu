@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { CameraRig } from '../core/cameraRig';
-import { cargoCask, fuseTrim } from './arenaModels';
+import { cargoCask, fuseTrim, moatCoping } from './arenaModels';
+import { MoatSurface } from './moatSurface';
 import { rgb, RgbaColor, setUnityEuler, toThreeColor, VisualFactory } from '../core/visualFactory';
 import { AllyComparable } from '../input/types';
 import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
@@ -30,6 +31,8 @@ export interface ObstacleCollider {
 export interface ArenaFighterRef extends AllyComparable {
   readonly isAlive: boolean;
   readonly isDashing: boolean;
+  readonly isSwimming: boolean;
+  readonly isStealthed: boolean;
   readonly isInvulnerable: boolean;
   readonly position: THREE.Vector3;
   readonly facingDirection: THREE.Vector3;
@@ -302,30 +305,19 @@ export interface MoatStyle {
 }
 
 export class MoatWaterHazard {
-  private center: THREE.Vector3;
-  private halfExtentsX: number;
-  private halfExtentsZ: number;
-  private waterMesh: THREE.Mesh;
-  private waterMat: THREE.MeshStandardMaterial;
-  private foamStrips: THREE.Mesh[];
-  private baseEmissive: RgbaColor;
+  private readonly lastStroke = new WeakMap<ArenaFighterRef, { x: number; z: number; time: number }>();
+  private readonly halfExtentsX: number;
+  private readonly halfExtentsZ: number;
 
   private constructor(
-    center: THREE.Vector3,
+    private readonly center: THREE.Vector3,
     width: number,
     depth: number,
-    waterMesh: THREE.Mesh,
-    waterMat: THREE.MeshStandardMaterial,
-    foamStrips: THREE.Mesh[],
-    baseEmissive: RgbaColor
+    private readonly surface: MoatSurface,
+    private readonly coping: THREE.BufferGeometry
   ) {
-    this.center = center;
     this.halfExtentsX = width * 0.5 - 0.25;
     this.halfExtentsZ = depth * 0.5 - 0.25;
-    this.waterMesh = waterMesh;
-    this.waterMat = waterMat;
-    this.foamStrips = foamStrips;
-    this.baseEmissive = baseEmissive;
   }
 
   getBounds(): { minX: number; maxX: number; minZ: number; maxZ: number } {
@@ -350,89 +342,11 @@ export class MoatWaterHazard {
     group.position.set(center.x, 0.02, center.z);
     parent.add(group);
 
-    const waterCol = style.waterColor ?? rgb(0.08, 0.44, 0.66);
-    const waterEm = style.waterEmissive ?? rgb(0.06, 0.26, 0.44);
-    const rimCol = style.rimColor ?? rgb(0.32, 0.36, 0.42);
-    const foamCol = style.foamColor ?? rgb(0.68, 0.92, 1.0);
-
-    const waterMat = VisualFactory.createUniqueLitMaterial(waterCol, 0.22, 0.9, waterEm);
-    const rimMat = VisualFactory.createLitMaterial(rimCol, 0.14, 0.35);
-    const brassMat = VisualFactory.createLitMaterial(rgb(0.76, 0.54, 0.24), 0.6, 0.7);
-    const foamMat = VisualFactory.createLitMaterial(foamCol, 0.05, 0.7, rgb(0.28, 0.52, 0.65));
-
-    // Outer stepped stone canal coping
-    VisualFactory.createPrimitiveVisual(
-      'cube',
-      group,
-      'MoatOuterCoping',
-      [0, 0.005, 0],
-      [width + 0.55, 0.04, depth + 0.55],
-      rimMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cube',
-      group,
-      'MoatRim',
-      [0, 0.015, 0],
-      [width + 0.32, 0.055, depth + 0.32],
-      rimMat,
-      false
-    );
-    const waterMesh = VisualFactory.createPrimitiveVisual(
-      'cube',
-      group,
-      'MoatWater',
-      [0, 0.032, 0],
-      [width, 0.06, depth],
-      waterMat,
-      false
-    );
-
-    // 4 Corner nautical copper mooring bollards
-    const corners: Array<[number, number]> = [
-      [-width * 0.5 - 0.12, -depth * 0.5 - 0.12],
-      [width * 0.5 + 0.12, -depth * 0.5 - 0.12],
-      [-width * 0.5 - 0.12, depth * 0.5 + 0.12],
-      [width * 0.5 + 0.12, depth * 0.5 + 0.12],
-    ];
-    for (let i = 0; i < corners.length; i++) {
-      VisualFactory.createPrimitiveVisual(
-        'cylinder',
-        group,
-        `MoatBollard_${i}`,
-        [corners[i][0], 0.16, corners[i][1]],
-        [0.24, 0.16, 0.24],
-        brassMat,
-        false
-      );
-    }
-
-    // Floating sea-foam / ripple strips
-    const foamStrips: THREE.Mesh[] = [];
-    for (let i = 0; i < 3; i++) {
-      const fz = ((i - 1) / 3) * (depth * 0.7);
-      const strip = VisualFactory.createPrimitiveVisual(
-        'cube',
-        group,
-        `MoatFoam_${i}`,
-        [0, 0.065, fz],
-        [width * 0.62, 0.015, 0.16],
-        foamMat,
-        false
-      );
-      foamStrips.push(strip);
-    }
-
-    return new MoatWaterHazard(
-      new THREE.Vector3(center.x, 0.02, center.z),
-      width,
-      depth,
-      waterMesh,
-      waterMat,
-      foamStrips,
-      waterEm
-    );
+    const rim = toThreeColor(style.rimColor ?? rgb(0.32, 0.36, 0.42));
+    const coping = moatCoping(width, depth, rim);
+    group.add(coping);
+    const surface = new MoatSurface(group, width, depth, style);
+    return new MoatWaterHazard(group.position, width, depth, surface, coping.geometry);
   }
 
   contains(position: THREE.Vector3): boolean {
@@ -440,20 +354,33 @@ export class MoatWaterHazard {
       Math.abs(position.z - this.center.z) < this.halfExtentsZ;
   }
 
-  update(elapsedScaled: number): void {
-    // Gentle tidal shimmer
-    const wave = Math.sin(elapsedScaled * 2.6 + this.center.x);
-    this.waterMesh.position.y = 0.032 + wave * 0.006;
-    const pulse = 0.85 + 0.25 * Math.sin(elapsedScaled * 3.1 + this.center.z);
-    this.waterMat.emissive.setRGB(
-      this.baseEmissive.r * pulse,
-      this.baseEmissive.g * pulse,
-      this.baseEmissive.b * pulse
-    );
-    for (let i = 0; i < this.foamStrips.length; i++) {
-      const s = this.foamStrips[i];
-      s.position.x = Math.sin(elapsedScaled * 1.6 + i * 1.9 + this.center.x) * (this.halfExtentsX * 0.24);
+  update(elapsedScaled: number, active: boolean, fighters: readonly ArenaFighterRef[]): void {
+    this.surface.update(elapsedScaled);
+    for (const fighter of fighters) {
+      if (!active || !fighter.isAlive || fighter.isStealthed ||
+          !this.contains(fighter.position) || !fighter.isSwimming) {
+        this.lastStroke.delete(fighter);
+        continue;
+      }
+      // One ripple on entry, then only after moving a stroke's distance.
+      const x = fighter.position.x - this.center.x;
+      const z = fighter.position.z - this.center.z;
+      const last = this.lastStroke.get(fighter);
+      if (last) {
+        if (elapsedScaled - last.time < 0.16 || Math.hypot(x - last.x, z - last.z) < 0.36) continue;
+        last.x = x;
+        last.z = z;
+        last.time = elapsedScaled;
+      } else {
+        this.lastStroke.set(fighter, { x, z, time: elapsedScaled });
+      }
+      this.surface.ripple(x, z, elapsedScaled);
     }
+  }
+
+  dispose(): void {
+    this.surface.dispose();
+    this.coping.dispose();
   }
 }
 
