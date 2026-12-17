@@ -10,7 +10,6 @@ export interface RigExtras {
   shieldPivot?: THREE.Object3D;
   swordPivot?: THREE.Object3D;
   cloakPivot?: THREE.Object3D;
-  featherPivot?: THREE.Object3D;
   bowLimbTop?: THREE.Object3D;
   bowLimbBot?: THREE.Object3D;
   bowString?: THREE.Object3D;
@@ -222,12 +221,6 @@ export const ClassVisualBuilder = {
       attach(sword, 'Sunblade', g => blade(g, false));
       weaponMuzzle = pivot(sword, 'SwordTip', [0, 1.2, 0]);
     } else if (ranger) {
-      extras.featherPivot = pivot(headPivot, 'Feather', [-0.24, 0.2, -0.02], [-22, 0, 24]);
-      attach(extras.featherPivot, 'Feather', g => {
-        g.panel(0xcaff61, [[0, -0.08], [-0.11, 0.12], [-0.05, 0.1], [-0.11, 0.23], [0, 0.41],
-          [0.075, 0.22], [0.02, 0.19], [0.072, 0.17]], 0, 0.07, 0.025);
-        g.line(gold, [0, -0.09, 0.04], [-0.012, 0.28, 0.04], 0.024, 0.006);
-      });
       leftArm.position.set(-0.36, 0.59, 0.16);
       rightArm.position.set(0.34, 0.57, 0.1);
       setUnityEuler(leftArm, 0, 12, 0);
@@ -482,14 +475,14 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
 
   const necro = id === ClassId.Necromancer, shadow = id === ClassId.Shadowblade;
   const pyro = id === ClassId.Pyromancer;
-  if (!pyro) {
-    const hood = necro ? 0x331853 : shadow ? 0x162140 : cloth;
+  if (necro || shadow) {
+    const hood = necro ? 0x331853 : 0x162140;
     g.profile(hood, [[-0.202, 0.317, 0.29, 0, -0.03], [0.06, 0.395, 0.38, 0, -0.04],
       [0.259, 0.325, 0.32, 0, -0.057], [0.372, 0.175, 0.228, 0, -0.121],
       [0.406, 0.048, 0.06, 0, -0.266]], 12);
     g.oval(ink, 0, 0.009, 0.21, 0.322, 0.277, 0.17);
     for (const s of sides) {
-      const edge = shadow ? 0x3984d9 : necro ? violet : 0x96dc53;
+      const edge = shadow ? 0x3984d9 : violet;
       g.line(edge, [s * 0.291, 0.079, 0.296], [0, 0.295, 0.29], 0.027, 0.047);
       if (necro) {
         g.line(bone, [s * 0.26, 0.193, 0], [s * 0.412, 0.341, -0.04], 0.101, 0.062, 0.024);
@@ -516,19 +509,29 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
       g.line(ink, [s * 0.049, -0.17, 0.411], [s * 0.049, -0.109, 0.411], 0.013);
     }
   } else {
-    const z = pyro ? 0.02 : 0.244;
-    const hair = pyro ? 0xe24a16 : 0x6f3520;
-    if (pyro) g.oval(hair, 0, -0.01, -0.081, 0.347, 0.327, 0.299, 0.044);
-    g.oval(0xffbd85, 0, -0.004, z, 0.274, 0.251, pyro ? 0.261 : 0.176, 0.024);
-    const front = pyro ? 0.269 : 0.416;
+    const hair = pyro ? 0xe24a16 : 0x302237;
+    if (pyro) {
+      g.oval(hair, 0, -0.01, -0.081, 0.347, 0.327, 0.299, 0.044);
+    } else {
+      // Swept hair, a wrapped brow and a high knot visible from the arena camera.
+      g.profile(hair, [[-0.17, 0.26, 0.24, 0, -0.075], [0.13, 0.37, 0.353],
+        [0.286, 0.318, 0.29, 0, -0.038], [0.381, 0.156, 0.155, 0, -0.106]], 12);
+      g.profile(cloth, [[0.14, 0.38, 0.374], [0.232, 0.358, 0.351]], 12, 0);
+      g.jewel(gold, 0, 0.187, 0.37, 0.078, 0.081, 0.035);
+      g.line(gold, [0, 0.34, -0.103], [0, 0.422, -0.137], 0.173, 0.163);
+      g.oval(hair, 0, 0.49, -0.164, 0.213, 0.155, 0.19, 0.035);
+    }
+    const z = pyro ? 0.02 : 0.125;
+    g.oval(pyro ? 0xffbd85 : 0xc87950, 0, -0.004, z, 0.274, 0.251, 0.261, 0.024);
+    const front = z + 0.249;
     for (const s of sides) {
       g.oval(ink, s * 0.107, 0.002, front, 0.041, 0.071, 0.028);
       g.oval(0xffffff, s * 0.107 - 0.008, 0.028, front + 0.026, 0.014, 0.017, 0.01);
       g.line(hair, [s * 0.051, 0.092, front], [s * 0.171, 0.126, front - 0.026], 0.018, 0.027);
       g.jewel(hair, s * 0.233, 0.032, z + 0.109, 0.085, 0.204, 0.076);
+      if (!pyro) g.line(cloth, [s * 0.116, -0.101, 0.335], [s * 0.201, -0.067, 0.29], 0.015, 0.025);
       if (pyro) g.jewel(0xff8829, s * 0.301, -0.078, 0.029, 0.083, 0.26, 0.097);
     }
     g.line(0x842f27, [-0.042, -0.096, front - 0.012], [0.047, -0.087, front - 0.012], 0.012);
-    if (!pyro) g.jewel(gold, 0, 0.269, 0.266, 0.064, 0.083, 0.044);
   }
 }

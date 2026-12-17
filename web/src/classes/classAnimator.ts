@@ -751,10 +751,6 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
     const flutter = 14 + wind * 38 + Math.sin(clock * (5.5 + wind * 7)) * (5 + wind * 10);
     ex.cloakPivot.quaternion.slerp(eulerToQuat(flutter, 0, Math.sin(clock * 5) * 5), lerpMed);
   }
-  if (ex.featherPivot) {
-    const bob = -22 - wind * 18 + Math.sin(clock * 7.5) * (6 + wind * 8);
-    ex.featherPivot.quaternion.slerp(eulerToQuat(bob, 0, 24 + Math.cos(clock * 6) * 6), lerpMed);
-  }
   if (ex.bowLimbTop && ex.bowLimbBot && ex.bowString && ex.lowerString) {
     // Bow limbs visibly bend back as the Ranger draws!
     const flex = s.isDrawingBow ? s.bowChargeNorm * 16 : 0;
