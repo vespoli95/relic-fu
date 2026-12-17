@@ -1,13 +1,8 @@
 import * as THREE from 'three';
 import { ClassId } from '../config/types';
-import {
-  PrimitiveKind,
-  rgb,
-  RgbaColor,
-  setUnityEuler,
-  VisualFactory,
-} from '../core/visualFactory';
+import { setUnityEuler } from '../core/visualFactory';
 import { ClassDefinition } from './classCatalog';
+import { CharacterGeometry } from './characterGeometry';
 
 export interface RigExtras {
   capePivot?: THREE.Object3D;
@@ -19,6 +14,7 @@ export interface RigExtras {
   bowLimbTop?: THREE.Object3D;
   bowLimbBot?: THREE.Object3D;
   bowString?: THREE.Object3D;
+  lowerString?: THREE.Object3D;
   soulLantern?: THREE.Object3D;
   scythePivot?: THREE.Object3D;
   handFlame?: THREE.Object3D;
@@ -62,78 +58,20 @@ const HEAD_PIVOT_Y = 1.44;
 const sharedOuterRingGeo = new THREE.RingGeometry(0.75, 0.9, 32);
 const sharedAccentRingGeo = new THREE.RingGeometry(0.55, 0.77, 32);
 
-function makeTrackedMat(
-  col: RgbaColor,
-  metallic: number,
-  smoothness: number,
-  emission: RgbaColor | undefined,
-  tracker: THREE.MeshStandardMaterial[]
-): THREE.MeshStandardMaterial {
-  const mat = VisualFactory.createUniqueLitMaterial(col, metallic, smoothness, emission);
-  tracker.push(mat);
-  return mat;
-}
+type XYZ = [number, number, number];
+type Build = (g: CharacterGeometry) => void;
+const parts = new Map<string, ReturnType<CharacterGeometry['finish']>>();
+const ink = 0x101327, gold = 0xffb532, pale = 0xffeb93, steel = 0xb9d4ef;
+const leather = 0x643628, bone = 0xffeabb, violet = 0xc56bff, cyan = 0x3cfdff;
+const sides = [-1, 1] as const;
 
-function addPart(
-  kind: PrimitiveKind,
-  parent: THREE.Object3D,
-  name: string,
-  localPos: [number, number, number],
-  localScale: [number, number, number],
-  mat: THREE.Material,
-  meshes: THREE.Mesh[]
-): THREE.Mesh {
-  const mesh = VisualFactory.createPrimitiveVisual(
-    kind,
-    parent,
-    name,
-    localPos,
-    localScale,
-    mat,
-    true
-  );
-  meshes.push(mesh);
-  return mesh;
-}
-
-function addBodyPart(
-  kind: PrimitiveKind,
-  bodyPivot: THREE.Object3D,
-  name: string,
-  worldPos: [number, number, number],
-  localScale: [number, number, number],
-  mat: THREE.Material,
-  meshes: THREE.Mesh[]
-): THREE.Mesh {
-  return addPart(
-    kind,
-    bodyPivot,
-    name,
-    [worldPos[0], worldPos[1] - BODY_PIVOT_Y, worldPos[2]],
-    localScale,
-    mat,
-    meshes
-  );
-}
-
-function addHeadPart(
-  kind: PrimitiveKind,
-  headPivot: THREE.Object3D,
-  name: string,
-  worldPos: [number, number, number],
-  localScale: [number, number, number],
-  mat: THREE.Material,
-  meshes: THREE.Mesh[]
-): THREE.Mesh {
-  return addPart(
-    kind,
-    headPivot,
-    name,
-    [worldPos[0], worldPos[1] - HEAD_PIVOT_Y, worldPos[2]],
-    localScale,
-    mat,
-    meshes
-  );
+function pivot(parent: THREE.Object3D, name: string, pos: XYZ, rotation: XYZ = [0, 0, 0]) {
+  const group = new THREE.Group();
+  group.name = name;
+  group.position.set(...pos);
+  setUnityEuler(group, ...rotation);
+  parent.add(group);
+  return group;
 }
 
 export const ClassVisualBuilder = {
@@ -142,92 +80,43 @@ export const ClassVisualBuilder = {
     classDef: ClassDefinition,
     includeBaseRing = true
   ): CharacterVisualRig {
-    const root = new THREE.Group();
-    root.name = `Visual_${ClassId[classDef.id]}`;
-    parent.add(root);
-
+    const id = classDef.id;
+    const root = pivot(parent, `Visual_${ClassId[id]}`, [0, 0, 0]);
     const bodyMeshes: THREE.Mesh[] = [];
     const outlineMeshes: THREE.Mesh[] = [];
     const ringMaterials: THREE.Material[] = [];
-    const instanceMaterials: THREE.MeshStandardMaterial[] = [];
     const extras: RigExtras = {};
-
-    const primaryMat = makeTrackedMat(
-      classDef.primaryColor,
-      0.18,
-      0.42,
-      rgb(
-        classDef.primaryColor.r * 0.28,
-        classDef.primaryColor.g * 0.28,
-        classDef.primaryColor.b * 0.28
-      ),
-      instanceMaterials
-    );
-    const secondaryMat = makeTrackedMat(
-      classDef.secondaryColor,
-      0.22,
-      0.35,
-      rgb(
-        classDef.secondaryColor.r * 0.18,
-        classDef.secondaryColor.g * 0.18,
-        classDef.secondaryColor.b * 0.18
-      ),
-      instanceMaterials
-    );
-    const accentMat = makeTrackedMat(
-      classDef.accentColor,
-      0.45,
-      0.78,
-      rgb(
-        classDef.accentColor.r * 0.92,
-        classDef.accentColor.g * 0.92,
-        classDef.accentColor.b * 0.92
-      ),
-      instanceMaterials
-    );
-    const skinMat = makeTrackedMat(
-      rgb(0.95, 0.82, 0.7),
-      0.05,
-      0.28,
-      rgb(0.95 * 0.16, 0.82 * 0.16, 0.7 * 0.16),
-      instanceMaterials
-    );
-    const leatherMat = makeTrackedMat(
-      rgb(0.32, 0.2, 0.12),
-      0.08,
-      0.25,
-      undefined,
-      instanceMaterials
-    );
-    const darkMetalMat = makeTrackedMat(
-      rgb(0.24, 0.27, 0.33),
-      0.72,
-      0.65,
-      undefined,
-      instanceMaterials
-    );
-    const brightSteelMat = makeTrackedMat(
-      rgb(0.84, 0.88, 0.94),
-      0.8,
-      0.82,
-      rgb(0.84 * 0.16, 0.88 * 0.16, 0.94 * 0.16),
-      instanceMaterials
-    );
-    const goldMat = makeTrackedMat(
-      rgb(0.96, 0.76, 0.22),
-      0.72,
-      0.8,
-      rgb(0.65, 0.48, 0.1),
-      instanceMaterials
-    );
-    const woodMat = makeTrackedMat(rgb(0.45, 0.27, 0.14), 0.08, 0.25, undefined, instanceMaterials);
-    const boneMat = makeTrackedMat(
-      rgb(0.9, 0.87, 0.78),
-      0.12,
-      0.38,
-      rgb(0.9 * 0.16, 0.87 * 0.16, 0.78 * 0.16),
-      instanceMaterials
-    );
+    const outlineMaterial = includeBaseRing
+      ? new THREE.MeshBasicMaterial({ color: 0x0a0d14, side: THREE.BackSide })
+      : null;
+    // Geometry is shared across lobby and match rigs. Hits and stealth affect only this fighter.
+    const material = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.69, metalness: 0.06,
+      color: new THREE.Color(0.92, 0.92, 0.92),
+    });
+    const instanceMaterials = [material];
+    function attach(parent: THREE.Object3D, name: string, build: Build) {
+      const key = id + ':' + name;
+      let data = parts.get(key);
+      if (!data) {
+        const g = new CharacterGeometry();
+        build(g);
+        data = g.finish();
+        parts.set(key, data);
+      }
+      const mesh = new THREE.Mesh(data.surface, material);
+      mesh.name = name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      parent.add(mesh);
+      bodyMeshes.push(mesh);
+      if (outlineMaterial && data.outline) {
+        const outline = new THREE.Mesh(data.outline, outlineMaterial);
+        outline.name = name + '_Outline';
+        mesh.add(outline);
+        outlineMeshes.push(outline);
+      }
+      return mesh;
+    }
 
     let groundRingGroup: THREE.Group | null = null;
     if (includeBaseRing) {
@@ -263,180 +152,178 @@ export const ClassVisualBuilder = {
       ringMaterials.push(outerRimMat, accentRingMat);
     }
 
-    const bootMat =
-      classDef.id === ClassId.Templar
-        ? brightSteelMat
-        : classDef.id === ClassId.Shadowblade || classDef.id === ClassId.Necromancer
-          ? darkMetalMat
-          : leatherMat;
-
-    const leftFoot = addPart(
-      'cube',
-      root,
-      'BootL',
-      [-0.21, 0.16, 0.04],
-      [0.24, 0.28, 0.34],
-      bootMat,
-      bodyMeshes
-    );
-    const rightFoot = addPart(
-      'cube',
-      root,
-      'BootR',
-      [0.21, 0.16, 0.04],
-      [0.24, 0.28, 0.34],
-      bootMat,
-      bodyMeshes
-    );
-
-    const bodyPivot = new THREE.Group();
-    bodyPivot.name = 'BodyPivot';
-    bodyPivot.position.set(0, BODY_PIVOT_Y, 0);
-    bodyPivot.rotation.order = 'YXZ';
-    root.add(bodyPivot);
-
-    const headPivot = new THREE.Group();
-    headPivot.name = 'HeadPivot';
-    headPivot.position.set(0, HEAD_PIVOT_Y - BODY_PIVOT_Y, 0);
-    headPivot.rotation.order = 'YXZ';
-    bodyPivot.add(headPivot);
-
-    const leftArm = new THREE.Group();
-    leftArm.name = 'LeftArmPivot';
-    leftArm.position.set(-0.48, 1.06 - BODY_PIVOT_Y, 0.04);
-    leftArm.rotation.order = 'YXZ';
-    bodyPivot.add(leftArm);
-
-    const rightArm = new THREE.Group();
-    rightArm.name = 'RightArmPivot';
-    rightArm.position.set(0.48, 1.06 - BODY_PIVOT_Y, 0.04);
-    rightArm.rotation.order = 'YXZ';
-    bodyPivot.add(rightArm);
-
-    let weaponMuzzle: THREE.Object3D | null = null;
+    const knight = id === ClassId.Templar;
+    const ranger = id === ClassId.Ranger;
+    const necro = id === ClassId.Necromancer;
+    const pyro = id === ClassId.Pyromancer;
+    const cloth = knight ? 0x1959be : ranger ? 0x148359 : necro ? 0x62269d : pyro ? 0xd72e20 : 0x22449b;
+    const trim = necro ? bone : id === ClassId.Shadowblade ? cyan : gold;
+    const bodyPivot = pivot(root, 'BodyPivot', [0, BODY_PIVOT_Y, 0]);
+    const headPivot = pivot(bodyPivot, 'HeadPivot', [0, HEAD_PIVOT_Y - BODY_PIVOT_Y, 0]);
+    const leftArm = pivot(bodyPivot, 'LeftArmPivot', [-0.48, 0.61, 0.04]);
+    const rightArm = pivot(bodyPivot, 'RightArmPivot', [0.48, 0.61, 0.04]);
     let nockedArrow: THREE.Object3D | null = null;
+    let weaponMuzzle: THREE.Object3D;
 
-    switch (classDef.id) {
-      case ClassId.Templar:
-        weaponMuzzle = buildTemplar(
-          bodyPivot,
-          headPivot,
-          leftArm,
-          rightArm,
-          primaryMat,
-          secondaryMat,
-          accentMat,
-          brightSteelMat,
-          goldMat,
-          leatherMat,
-          bodyMeshes,
-          extras
-        );
-        break;
-      case ClassId.Ranger: {
-        const res = buildRanger(
-          bodyPivot,
-          headPivot,
-          leftArm,
-          rightArm,
-          primaryMat,
-          secondaryMat,
-          accentMat,
-          skinMat,
-          leatherMat,
-          woodMat,
-          goldMat,
-          boneMat,
-          bodyMeshes,
-          extras
-        );
-        weaponMuzzle = res.muzzle;
-        nockedArrow = res.nockedArrow;
-        break;
-      }
-      case ClassId.Necromancer:
-        weaponMuzzle = buildNecromancer(
-          bodyPivot,
-          headPivot,
-          leftArm,
-          rightArm,
-          primaryMat,
-          secondaryMat,
-          accentMat,
-          boneMat,
-          darkMetalMat,
-          bodyMeshes,
-          extras
-        );
-        break;
-      case ClassId.Pyromancer:
-        weaponMuzzle = buildPyromancer(
-          bodyPivot,
-          headPivot,
-          leftArm,
-          rightArm,
-          primaryMat,
-          secondaryMat,
-          accentMat,
-          skinMat,
-          goldMat,
-          woodMat,
-          bodyMeshes,
-          extras
-        );
-        break;
-      default:
-        weaponMuzzle = buildShadowblade(
-          bodyPivot,
-          headPivot,
-          leftArm,
-          rightArm,
-          primaryMat,
-          secondaryMat,
-          accentMat,
-          darkMetalMat,
-          brightSteelMat,
-          leatherMat,
-          bodyMeshes,
-          extras
-        );
-        break;
-    }
-
-    if (!weaponMuzzle) {
-      const muzzle = new THREE.Group();
-      muzzle.name = 'WeaponMuzzle';
-      muzzle.position.set(0, 1.0 - BODY_PIVOT_Y, 0.95);
-      bodyPivot.add(muzzle);
-      weaponMuzzle = muzzle;
-    }
-
-    let outlineMaterial: THREE.MeshBasicMaterial | null = null;
-    if (includeBaseRing) {
-      outlineMaterial = new THREE.MeshBasicMaterial({
-        color: 0x0a0d14,
-        side: THREE.BackSide,
+    const boot = (x: number) => {
+      const shoe = attach(root, 'Boot', g => {
+        g.profile(ink, [[-0.15, 0.16, 0.22], [-0.08, 0.17, 0.23]], 8);
+        g.profile(knight ? steel : ranger ? leather : 0x30304b,
+          [[-0.09, 0.17, 0.22], [0.02, 0.17, 0.21], [0.09, 0.13, 0.14, 0, -0.04], [0.27, 0.14, 0.14, 0, -0.04]], 8);
+        g.profile(trim, [[0.12, 0.15, 0.16, 0, -0.04], [0.17, 0.15, 0.16, 0, -0.04]], 8, 0);
       });
-      const clampOutline = (v: number): number => Math.max(1.06, Math.min(1.3, v));
-      for (const mesh of bodyMeshes) {
-        if (mesh.name === 'BaseRing' || mesh.name === 'BaseRingRim') continue;
-        const sx = Math.abs(mesh.scale.x);
-        const sy = Math.abs(mesh.scale.y);
-        const sz = Math.abs(mesh.scale.z);
-        if (Math.min(sx, sy, sz) < 0.09) continue;
+      shoe.position.set(x, 0.16, 0.04);
+      return shoe;
+    };
+    const leftFoot = boot(-0.21), rightFoot = boot(0.21);
+    attach(bodyPivot, 'Costume', g => costume(g, id, cloth, trim));
+    attach(headPivot, 'Head', g => face(g, id, cloth));
 
-        const outline = new THREE.Mesh(mesh.geometry, outlineMaterial);
-        outline.name = `${mesh.name}_Outline`;
-        outline.scale.set(
-          clampOutline(1 + 0.085 / sx),
-          clampOutline(1 + 0.085 / sy),
-          clampOutline(1 + 0.085 / sz)
-        );
-        outline.castShadow = false;
-        outline.receiveShadow = false;
-        mesh.add(outline);
-        outlineMeshes.push(outline);
+    for (const side of sides) {
+      const arm = side === 1 ? rightArm : leftArm;
+      const hand: XYZ = ranger ? (side === -1 ? [0.08, 0, 0.54] : [-0.16, -0.06, 0.32])
+        : [side * 0.045, -0.14, 0.32];
+      attach(arm, side === 1 ? 'RightSleeve' : 'LeftSleeve', g => {
+        const elbow: XYZ = [0, -0.16, 0.08];
+        g.line(knight ? steel : cloth, [0, 0.04, -0.05], elbow, 0.133, 0.11, 0.032);
+        g.line(knight ? 0x6584ab : ranger ? leather : 0x383251, elbow, hand, 0.13, 0.112, 0.032);
+        if (!ranger) {
+          g.line(trim, [hand[0] * 0.72, -0.149, 0.22], [hand[0], -0.14, 0.265], 0.124, 0.116);
+        }
+        g.line(trim, elbow, [hand[0] * 0.23, -0.155, hand[2] * 0.23 + 0.062], 0.137, 0.127);
+        g.oval(knight ? steel : 0x352737, ...hand, 0.11, 0.115, 0.112, 0.03);
+      });
+    }
+
+    if (knight || ranger) {
+      const cape = pivot(bodyPivot, 'Cape', [0, 0.73, ranger ? -0.22 : -0.26], [14, 0, 0]);
+      attach(cape, 'Mantle', g => {
+        g.profile(cloth, [[-0.88, 0.53, 0.09, 0, -0.11], [-0.4, 0.45, 0.08, 0, -0.08], [0, 0.32, 0.11]], 8);
+        g.profile(gold, [[-0.91, 0.54, 0.1, 0, -0.11], [-0.85, 0.54, 0.1, 0, -0.11]], 8, 0);
+        g.jewel(ranger ? 0x9eff72 : pale, 0, -0.54, -0.18, 0.12, 0.23, 0.024);
+      });
+      if (knight) extras.capePivot = cape;
+      else extras.cloakPivot = cape;
+    }
+
+    if (knight) {
+      extras.plumePivot = pivot(headPivot, 'Plume', [0, 0.36, 0.02], [-16, 0, 0]);
+      attach(extras.plumePivot, 'Plume', g => {
+        g.profile(0x2363e1, [[-0.025, 0.065, 0.07], [0.115, 0.124, 0.19, 0, -0.07],
+          [0.24, 0.082, 0.28, 0, -0.16], [0.31, 0.025, 0.09, 0, -0.21]], 8);
+        g.line(gold, [0, 0.22, -0.29], [0, 0.045, -0.57], 0.111, 0.012);
+      });
+      setUnityEuler(leftArm, 14, 18, 0);
+      extras.shieldPivot = pivot(leftArm, 'KiteShield', [-0.08, -0.16, 0.36]);
+      attach(extras.shieldPivot, 'Shield', shield);
+      setUnityEuler(rightArm, 24, -10, 0);
+      const sword = pivot(rightArm, 'RadiantGreatsword', [0.06, -0.14, 0.36], [52, 0, 0]);
+      extras.swordPivot = sword;
+      attach(sword, 'Sunblade', g => blade(g, false));
+      weaponMuzzle = pivot(sword, 'SwordTip', [0, 1.2, 0]);
+    } else if (ranger) {
+      extras.featherPivot = pivot(headPivot, 'Feather', [-0.24, 0.2, -0.02], [-22, 0, 24]);
+      attach(extras.featherPivot, 'Feather', g => {
+        g.panel(0xcaff61, [[0, -0.08], [-0.11, 0.12], [-0.05, 0.1], [-0.11, 0.23], [0, 0.41],
+          [0.075, 0.22], [0.02, 0.19], [0.072, 0.17]], 0, 0.07, 0.025);
+        g.line(gold, [0, -0.09, 0.04], [-0.012, 0.28, 0.04], 0.024, 0.006);
+      });
+      leftArm.position.set(-0.36, 0.59, 0.16);
+      rightArm.position.set(0.34, 0.57, 0.1);
+      setUnityEuler(leftArm, 0, 12, 0);
+      setUnityEuler(rightArm, 0, -24, 0);
+      const bow = pivot(leftArm, 'RecurveLongbow', [0.08, 0, 0.56]);
+      attach(bow, 'Grip', g => g.line(leather, [0, -0.15, 0], [0, 0.15, 0], 0.069));
+      for (const s of sides) {
+        const limb = pivot(bow, 'Limb', [0, s * 0.12, 0], [-22 * s, 0, 0]);
+        if (s > 0) extras.bowLimbTop = limb;
+        else extras.bowLimbBot = limb;
+        attach(limb, 'Yew' + s, g => {
+          g.line(gold, [0, 0, 0], [0, s * 0.14, 0.045], 0.071, 0.059, 0.019);
+          g.line(0x9e5323, [0, s * 0.14, 0.045], [0, s * 0.46, -0.035], 0.061, 0.034, 0.019);
+          g.line(0xabff64, [0, s * 0.44, -0.035], [0, s * 0.61, 0.026], 0.046, 0.01);
+          g.jewel(gold, 0, s * 0.55, 0, 0.046, 0.066, 0.052);
+        });
       }
+      const string = (g: CharacterGeometry) => g.line(bone, [0, 0, 0], [0, 1, 0], 0.009);
+      extras.bowString = attach(bow, 'BowString', string);
+      extras.lowerString = attach(bow, 'BowString', string);
+      nockedArrow = pivot(bow, 'NockedArrow', [0.06, 0.02, 0.05]);
+      attach(nockedArrow, 'Arrow', g => {
+        g.line(leather, [0, 0, -0.43], [0, 0, 0.46], 0.021);
+        g.jewel(0xbaff6a, 0, 0, 0.46, 0.08, 0.05, 0.14, 2);
+        g.jewel(gold, 0, 0, -0.37, 0.065, 0.045, 0.11);
+      });
+      weaponMuzzle = pivot(bow, 'BowMuzzle', [0.06, 0.02, 0.45]);
+    } else if (necro) {
+      extras.soulLantern = attach(bodyPivot, 'SoulLantern', g => {
+        g.jewel(0xe782ff, 0, 0, 0, 0.52, 0.77, 0.52, 3);
+        for (const s of sides) {
+          g.line(ink, [0, s * 0.74, 0], [0, s * 0.43, 0], 0.14, 0.41);
+          g.jewel(bone, s * 0.43, 0, 0, 0.091, 0.48, 0.1);
+        }
+      });
+      extras.soulLantern.position.set(-0.62, 1.03, 0.18);
+      extras.soulLantern.scale.setScalar(0.24);
+      setUnityEuler(rightArm, 16, -6, 0);
+      const scythe = pivot(rightArm, 'BoneReaperScythe', [0.1, -0.04, 0.36], [24, 0, 0]);
+      extras.scythePivot = scythe;
+      attach(scythe, 'Reaper', g => {
+        g.line(ink, [0, -0.81, 0], [0, 1.32, 0], 0.049, 0.056, 0.024);
+        for (const y of [-0.78, 0.18, 0.9, 1.08]) g.line(gold, [0, y, 0], [0, y + 0.075, 0], 0.067);
+        g.panel(bone, [[0.13, 1.39], [-0.23, 1.39], [-0.55, 1.24], [-0.78, 0.98],
+          [-0.86, 0.68], [-0.62, 0.94], [-0.32, 1.08], [0.08, 1.14]], 0.03, 0.078, 0.04);
+        g.panel(violet, [[-0.86, 0.68], [-0.59, 1.02], [-0.31, 1.16], [0, 1.19],
+          [0, 1.12], [-0.32, 1.05], [-0.62, 0.91]], 0.035, 0.088, 0, 2.1);
+        g.jewel(ink, 0, 1.27, 0.075, 0.18, 0.23, 0.085);
+        g.jewel(violet, 0, 1.27, 0.14, 0.104, 0.15, 0.062, 2);
+      }).rotation.set(0, -0.7, -0.27, 'ZXY');
+      weaponMuzzle = pivot(scythe, 'ScytheMuzzle', [0, 1.24, 0.35]);
+    } else if (pyro) {
+      extras.hatPivot = pivot(headPivot, 'WitchHatPivot', [0, 0.22, 0]);
+      attach(extras.hatPivot, 'EmberHat', hat);
+      setUnityEuler(leftArm, 20, 12, 0);
+      extras.handFlame = attach(leftArm, 'HandFlame', fire);
+      extras.handFlame.position.set(0, -0.1, 0.42);
+      extras.handFlame.scale.setScalar(0.2);
+      setUnityEuler(rightArm, 18, -6, 0);
+      const staff = pivot(rightArm, 'PhoenixFlameStaff', [0.1, -0.04, 0.36], [22, 0, 0]);
+      extras.staffPivot = staff;
+      attach(staff, 'Phoenix', g => {
+        g.line(0x592430, [0, -0.8, 0], [0, 1.13, 0], 0.046, 0.056, 0.02);
+        for (const y of [-0.8, 0.19, 0.88]) g.line(gold, [0, y, 0], [0, y + 0.11, 0], 0.061, 0.071);
+        for (const s of sides) {
+          g.panel(gold, [[0, 0.94], [s * 0.2, 1.11], [s * 0.29, 1.42], [s * 0.16, 1.27],
+            [s * 0.12, 1.16], [0, 1.12]], 0, 0.094, 0.02);
+        }
+        g.jewel(0xff3c14, 0, 1.04, 0.061, 0.081, 0.11, 0.05, 2);
+      });
+      extras.phoenixOrb = attach(staff, 'PhoenixOrb', fire);
+      extras.phoenixOrb.position.y = 1.32;
+      extras.phoenixOrb.scale.setScalar(0.34);
+      weaponMuzzle = pivot(staff, 'StaffMuzzle', [0, 1.32, 0.28]);
+    } else {
+      for (const s of sides) {
+        const tail = pivot(bodyPivot, 'ScarfTail', [s * 0.14, s < 0 ? 0.71 : 0.67, -0.18],
+          [s < 0 ? -22 : -28, s < 0 ? -12 : 14, 0]);
+        attach(tail, 'Silk' + s, g => {
+          const end: XYZ = [s * 0.34, 0.06, s < 0 ? -0.92 : -0.76];
+          g.line(s < 0 ? cyan : 0x368cfa, [0, 0, 0], [s * 0.17, 0, -0.46], 0.105, 0.085, 0.024);
+          g.line(s < 0 ? cyan : 0x368cfa, [s * 0.17, 0, -0.46], end, 0.09, 0.001);
+        });
+        const arm = s < 0 ? leftArm : rightArm;
+        setUnityEuler(arm, 26, -16 * s, 0);
+        const dagger = pivot(arm, 'MoonsteelDagger', [0.04 * s, -0.1, 0.36], [68, 12 * s, 0]);
+        attach(dagger, 'Dagger', g => blade(g, true));
+        if (s < 0) {
+          extras.scarfLPivot = tail;
+          extras.leftDagger = dagger;
+        } else {
+          extras.scarfRPivot = tail;
+          extras.rightDagger = dagger;
+        }
+      }
+      weaponMuzzle = pivot(bodyPivot, 'DaggerStrikePoint', [0, 0.5, 0.85]);
     }
 
     const originalColors = instanceMaterials.map((m) => m.color.clone());
@@ -469,417 +356,179 @@ export const ClassVisualBuilder = {
   },
 };
 
-function buildTemplar(
-  body: THREE.Object3D,
-  head: THREE.Object3D,
-  leftArm: THREE.Object3D,
-  rightArm: THREE.Object3D,
-  plateMat: THREE.Material,
-  tabardMat: THREE.Material,
-  accentMat: THREE.Material,
-  steelMat: THREE.Material,
-  goldMat: THREE.Material,
-  leatherMat: THREE.Material,
-  r: THREE.Mesh[],
-  extras: RigExtras
-): THREE.Object3D {
-  addBodyPart('cube', body, 'Breastplate', [0, 0.84, 0], [0.78, 0.72, 0.56], plateMat, r);
-  addBodyPart('cube', body, 'TabardFront', [0, 0.64, 0.25], [0.46, 0.78, 0.1], tabardMat, r);
-  addBodyPart('cube', body, 'ChestCrossV', [0, 0.82, 0.31], [0.09, 0.34, 0.04], goldMat, r);
-  addBodyPart('cube', body, 'ChestCrossH', [0, 0.87, 0.31], [0.24, 0.08, 0.04], goldMat, r);
-  addBodyPart('cube', body, 'Belt', [0, 0.52, 0], [0.82, 0.14, 0.6], leatherMat, r);
-  addBodyPart('cube', body, 'BeltBuckle', [0, 0.52, 0.31], [0.2, 0.16, 0.06], goldMat, r);
-
-  // Hinged Knight Cape
-  const capePivot = new THREE.Group();
-  capePivot.name = 'KnightCapePivot';
-  capePivot.position.set(0, 1.18 - BODY_PIVOT_Y, -0.26);
-  setUnityEuler(capePivot, 14, 0, 0);
-  body.add(capePivot);
-  addPart('cube', capePivot, 'KnightCape', [0, -0.44, -0.06], [0.72, 0.94, 0.09], tabardMat, r);
-  extras.capePivot = capePivot;
-
-  addBodyPart('sphere', body, 'PauldronL', [-0.5, 1.14, 0], [0.44, 0.36, 0.44], plateMat, r);
-  addBodyPart('sphere', body, 'PauldronTrimL', [-0.52, 1.16, 0], [0.46, 0.12, 0.46], goldMat, r);
-  addBodyPart('sphere', body, 'PauldronR', [0.5, 1.14, 0], [0.44, 0.36, 0.44], plateMat, r);
-  addBodyPart('sphere', body, 'PauldronTrimR', [0.52, 1.16, 0], [0.46, 0.12, 0.46], goldMat, r);
-
-  addHeadPart('cube', head, 'GreatHelm', [0, 1.52, 0], [0.56, 0.58, 0.56], steelMat, r);
-  addHeadPart('cube', head, 'HelmCrown', [0, 1.78, 0], [0.6, 0.1, 0.6], goldMat, r);
-  addHeadPart('cube', head, 'VisorH', [0, 1.56, 0.28], [0.42, 0.09, 0.06], accentMat, r);
-  addHeadPart('cube', head, 'VisorV', [0, 1.46, 0.28], [0.1, 0.24, 0.06], accentMat, r);
-
-  const plumePivot = new THREE.Group();
-  plumePivot.name = 'HelmPlumePivot';
-  plumePivot.position.set(0, 1.82 - HEAD_PIVOT_Y, 0.02);
-  setUnityEuler(plumePivot, -16, 0, 0);
-  head.add(plumePivot);
-  addPart('cube', plumePivot, 'HelmPlume', [0, 0.1, -0.14], [0.14, 0.3, 0.58], accentMat, r);
-  extras.plumePivot = plumePivot;
-
-  setUnityEuler(leftArm, 14, 18, 0);
-  addPart('cube', leftArm, 'ArmL', [0, -0.18, 0.14], [0.22, 0.42, 0.22], plateMat, r);
-  const shield = addPart('cube', leftArm, 'KiteShield', [-0.08, -0.16, 0.36], [0.54, 0.72, 0.1], tabardMat, r);
-  addPart('cube', shield, 'ShieldRim', [0, 0, 0], [1.1, 1.08, 0.65], goldMat, r);
-  addPart('cube', shield, 'ShieldCrossV', [0, 0, 0.45], [0.2, 0.72, 0.3], accentMat, r);
-  addPart('cube', shield, 'ShieldCrossH', [0, 0.1, 0.45], [0.62, 0.18, 0.3], accentMat, r);
-  extras.shieldPivot = shield;
-
-  setUnityEuler(rightArm, 24, -10, 0);
-  addPart('cube', rightArm, 'ArmR', [0, -0.16, 0.14], [0.22, 0.42, 0.22], plateMat, r);
-  const swordRoot = new THREE.Group();
-  swordRoot.name = 'RadiantGreatsword';
-  swordRoot.position.set(0.06, -0.14, 0.36);
-  setUnityEuler(swordRoot, 52, 0, 0);
-  rightArm.add(swordRoot);
-  extras.swordPivot = swordRoot;
-
-  addPart('cylinder', swordRoot, 'SwordGrip', [0, -0.18, 0], [0.08, 0.22, 0.08], leatherMat, r);
-  addPart('sphere', swordRoot, 'SwordPommel', [0, -0.36, 0], [0.14, 0.14, 0.14], goldMat, r);
-  addPart('cube', swordRoot, 'SwordGuard', [0, 0.02, 0], [0.46, 0.1, 0.12], goldMat, r);
-  addPart('cube', swordRoot, 'SwordBlade', [0, 0.68, 0], [0.18, 1.24, 0.06], steelMat, r);
-  addPart('cube', swordRoot, 'SwordGlowCore', [0, 0.68, 0], [0.07, 1.12, 0.08], accentMat, r);
-
-  const muzzle = new THREE.Group();
-  muzzle.name = 'SwordTip';
-  muzzle.position.set(0, 1.2, 0);
-  swordRoot.add(muzzle);
-  return muzzle;
+function shield(g: CharacterGeometry): void {
+  const plate = (color: number, r: number, z: number) => {
+    g.panel(color, [[0, r * 0.95], [-r, r * 0.66], [-r * 0.83, -r * 0.48], [0, -r * 1.3],
+      [r * 0.83, -r * 0.48], [r, r * 0.66]], z, 0.069, z === 0 ? 0.04 : 0);
+  };
+  plate(gold, 0.37, 0);
+  plate(0x143b96, 0.309, 0.042);
+  g.panel(pale, [[-0.046, 0.22], [0.046, 0.22], [0.046, 0.086], [0.188, 0.086],
+    [0.188, 0.005], [0.046, 0.005], [0, -0.31], [-0.046, 0.005], [-0.188, 0.005],
+    [-0.188, 0.086], [-0.046, 0.086]], 0.083);
+  g.jewel(gold, 0, 0.05, 0.11, 0.072, 0.096, 0.04);
 }
 
-function buildRanger(
-  body: THREE.Object3D,
-  head: THREE.Object3D,
-  leftArm: THREE.Object3D,
-  rightArm: THREE.Object3D,
-  cloakMat: THREE.Material,
-  leatherMat: THREE.Material,
-  accentMat: THREE.Material,
-  skinMat: THREE.Material,
-  beltMat: THREE.Material,
-  woodMat: THREE.Material,
-  goldMat: THREE.Material,
-  featherMat: THREE.Material,
-  r: THREE.Mesh[],
-  extras: RigExtras
-): { muzzle: THREE.Object3D; nockedArrow: THREE.Object3D } {
-  addBodyPart('cube', body, 'RangerTunic', [0, 0.78, 0], [0.68, 0.74, 0.48], cloakMat, r);
-  addBodyPart('cube', body, 'LeatherVest', [0, 0.86, 0.03], [0.7, 0.48, 0.5], leatherMat, r);
-  addBodyPart('cube', body, 'RangerBelt', [0, 0.54, 0], [0.73, 0.13, 0.54], beltMat, r);
-  addBodyPart('cube', body, 'BeltClasp', [0, 0.54, 0.28], [0.16, 0.14, 0.05], goldMat, r);
+function blade(g: CharacterGeometry, short: boolean): void {
+  const h = short ? 0.69 : 1.31, w = short ? 0.088 : 0.123;
+  const edge = short ? cyan : pale, guard = short ? 0x45538c : gold;
+  g.line(leather, [0, -h * 0.28, 0], [0, 0, 0], 0.052);
+  g.jewel(guard, 0, -h * 0.28, 0, 0.083, 0.1, 0.083);
+  g.panel(steel, [[-w, 0], [-w, 0.68 * h], [0, h], [w, 0.68 * h], [w, 0]], 0, 0.072, 0.033);
+  g.jewel(edge, 0, 0.49 * h, 0, w * 0.6, 0.49 * h, 0.105, 1.9);
+  for (const s of sides) g.line(guard, [0, 0, 0], [s * w * 2.3, 0.1, 0], 0.072, 0.038);
+  g.jewel(edge, 0, 0.024, 0, w, 0.14, 0.115, 1.55);
+}
 
-  addBodyPart('sphere', body, 'ShoulderGuardL', [-0.42, 1.12, 0], [0.36, 0.28, 0.38], leatherMat, r);
+function fire(g: CharacterGeometry): void {
+  g.profile(0xff5311, [[-0.5, 0.15, 0.15], [-0.12, 0.51, 0.51], [0.32, 0.37, 0.37, 0.09],
+    [0.9, 0.01, 0.01, -0.16]], 7, 0, 1.8);
+  for (const s of sides) {
+    g.jewel(pale, 0, -0.072, s * 0.44, 0.296, 0.42, 0.144, 2.4);
+    g.jewel(0xff9719, s * 0.343, 0.064, 0, 0.208, 0.512, 0.27, 2);
+  }
+}
 
-  const cloakPivot = new THREE.Group();
-  cloakPivot.name = 'ForestCloakPivot';
-  cloakPivot.position.set(0, 1.18 - BODY_PIVOT_Y, -0.22);
-  setUnityEuler(cloakPivot, 14, 0, 0);
-  body.add(cloakPivot);
-  addPart('cube', cloakPivot, 'ForestCloak', [0, -0.4, -0.06], [0.7, 0.9, 0.1], cloakMat, r);
-  extras.cloakPivot = cloakPivot;
+function hat(g: CharacterGeometry): void {
+  g.profile(0x5d1926, [[-0.03, 0.59, 0.5], [0.026, 0.63, 0.55], [0.089, 0.36, 0.34]], 14);
+  g.profile(gold, [[0.012, 0.64, 0.555], [0.047, 0.62, 0.54]], 14, 0);
+  g.profile(0xe83818, [[0.055, 0.38, 0.35], [0.31, 0.255, 0.24, -0.055, -0.04],
+    [0.5, 0.16, 0.14, -0.13, -0.14], [0.63, 0.086, 0.075, -0.25, -0.18],
+    [0.67, 0.006, 0.006, -0.44, -0.2]], 10);
+  g.profile(ink, [[0.071, 0.397, 0.37], [0.19, 0.336, 0.31, -0.028, -0.02]], 10, 0);
+  g.jewel(gold, -0.02, 0.164, 0.32, 0.12, 0.14, 0.063);
+  g.jewel(0xff4117, -0.02, 0.166, 0.37, 0.068, 0.086, 0.035, 2);
+  g.jewel(pale, -0.43, 0.6, -0.2, 0.052, 0.098, 0.055, 1.7);
+}
 
-  const quiver = new THREE.Group();
-  quiver.name = 'ArrowQuiver';
-  quiver.position.set(0.18, 1.0 - BODY_PIVOT_Y, -0.36);
-  setUnityEuler(quiver, 12, 0, -24);
-  body.add(quiver);
-  addPart('cylinder', quiver, 'QuiverTube', [0, 0, 0], [0.24, 0.44, 0.24], beltMat, r);
-  for (let i = 0; i < 3; i++) {
-    const ox = (i - 1) * 0.06;
-    addPart('cylinder', quiver, `QuiverShaft_${i}`, [ox, 0.44, 0], [0.035, 0.18, 0.035], woodMat, r);
-    addPart(
-      'cube',
-      quiver,
-      `QuiverFletch_${i}`,
-      [ox, 0.56, 0],
-      [0.09, 0.1, 0.03],
-      i === 1 ? accentMat : featherMat,
-      r
-    );
+// Body coordinates are local to the waist pivot, 0.45 above the floor.
+function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number): void {
+  const knight = id === ClassId.Templar, ranger = id === ClassId.Ranger;
+  const necro = id === ClassId.Necromancer, pyro = id === ClassId.Pyromancer;
+  const shadow = id === ClassId.Shadowblade;
+  const robe = necro || pyro;
+  g.profile(knight ? steel : ranger ? leather : cloth,
+    [[-0.14, 0.38, 0.27], [0.14, 0.315, 0.235], [0.56, knight ? 0.455 : 0.395, 0.295],
+      [0.72, 0.37, 0.24], [0.84, 0.22, 0.19]]);
+  if (robe) {
+    g.profile(necro ? 0x291742 : 0x9e1e22, [[-0.37, 0.53, 0.46], [-0.21, 0.48, 0.42], [0.27, 0.306, 0.24]], 12);
+    g.profile(trim, [[-0.35, 0.536, 0.47], [-0.296, 0.517, 0.46]], 12, 0);
+    for (let j = 0; j < 8; j++) {
+      const a = j * Math.PI / 4;
+      g.line(cloth, [0.29 * Math.sin(a), 0.18, 0.22 * Math.cos(a)],
+        [0.48 * Math.sin(a), -0.28, 0.41 * Math.cos(a)], 0.077, 0.024);
+    }
+  }
+  if (knight) {
+    g.panel(cloth, [[-0.21, 0.68], [0.21, 0.68], [0.18, -0.14], [0, -0.24], [-0.18, -0.14]], 0.286);
+    g.line(gold, [0, 0.23, 0.32], [0, 0.62, 0.32], 0.04);
+    g.line(gold, [-0.14, 0.5, 0.32], [0.14, 0.5, 0.32], 0.04);
+  } else if (necro) {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.33 + i * 0.125;
+      for (const s of sides) g.line(bone, [0, y, 0.29], [s * (0.19 + i * 0.034), y + 0.08, 0.204], 0.032, 0.042);
+    }
+  } else {
+    for (const s of sides) {
+      if (ranger && s === -1) continue;
+      g.line(shadow ? ink : leather, [s * 0.28, 0.69, 0.178], [-s * 0.21, 0.14, 0.294], 0.062);
+    }
+  }
+  g.profile(ink, [[0.034, 0.4, 0.327], [0.184, 0.386, 0.31]], 10, 0);
+  g.jewel(trim, 0, 0.109, 0.324, 0.143, 0.116, 0.053);
+  g.jewel(cloth, 0, 0.109, 0.363, 0.075, 0.059, 0.035);
+  for (const s of sides) {
+    const x = s * 0.45;
+    const shoulder = knight ? steel : necro ? bone : shadow ? 0x23315c : cloth;
+    const width = knight ? 0.283 : 0.217;
+    g.profile(shoulder, [[0.55, width, 0.22, x], [0.71, width * 0.93, 0.21, x],
+      [0.83, width * 0.54, 0.145, x * 0.91]], 8);
+    g.profile(trim, [[0.555, width + 0.016, 0.237, x], [0.622, width + 0.01, 0.23, x]], 8, 0);
+    if (necro) g.line(bone, [x, 0.754, 0], [s * 0.59, 1.04, -0.09], 0.105, 0.005);
+    if (knight) g.jewel(gold, x, 0.751, 0.146, 0.097, 0.091, 0.088);
+  }
+  if (ranger) {
+    g.line(leather, [-0.02, 0.11, -0.35], [0.395, 0.954, -0.34], 0.122, 0.165, 0.038);
+    g.line(gold, [0.365, 0.889, -0.34], [0.401, 0.96, -0.34], 0.178);
+    for (const s of [-1, 0, 1]) {
+      const x = 0.53 + s * 0.119;
+      g.line(leather, [0.4 + s * 0.094, 0.94, -0.34], [x, 1.25, -0.34], 0.021);
+      g.jewel(s ? pale : 0x83fd66, x, 1.23, -0.34, 0.061, 0.128, 0.043);
+    }
+  }
+  g.profile(shadow ? 0x1664af : cloth, [[0.638, 0.405, 0.319], [0.74, 0.438, 0.346],
+    [0.85, 0.333, 0.264]], 10, 0.031);
+  g.jewel(trim, 0, 0.72, 0.33, 0.094, 0.115, 0.053, 1.4);
+}
+
+// Head origin follows the animator's neck joint (1.44 above the floor).
+function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
+  if (id === ClassId.Templar) {
+    g.profile(0x99b6da, [[-0.21, 0.215, 0.241], [-0.1, 0.32, 0.297], [0.22, 0.358, 0.351],
+      [0.33, 0.265, 0.26], [0.385, 0.122, 0.135]], 10);
+    g.profile(gold, [[0.185, 0.377, 0.364], [0.263, 0.349, 0.338]], 10, 0);
+    g.panel(ink, [[-0.286, 0.165], [0.286, 0.165], [0.25, 0.014], [0, -0.047], [-0.25, 0.014]], 0.327, 0.049);
+    for (const s of sides) {
+      g.panel(pale, [[s * 0.057, 0.09], [s * 0.217, 0.128], [s * 0.187, 0.063],
+        [s * 0.061, 0.037]], 0.361, 0.02, 0, 2);
+      g.line(gold, [s * 0.293, 0.167, 0.344], [0, 0.124, 0.353], 0.035);
+      g.jewel(steel, s * 0.256, -0.027, 0.238, 0.098, 0.176, 0.084);
+      g.jewel(gold, s * 0.334, 0.239, -0.035, 0.081, 0.155, 0.107);
+    }
+    g.jewel(gold, 0, 0.093, 0.367, 0.064, 0.28, 0.058);
+    g.jewel(cloth, 0, 0.228, 0.363, 0.064, 0.08, 0.05);
+    return;
   }
 
-  addHeadPart('sphere', head, 'Head', [0, 1.46, 0.04], [0.52, 0.52, 0.52], skinMat, r);
-  addHeadPart('sphere', head, 'Hood', [0, 1.5, -0.04], [0.62, 0.58, 0.62], cloakMat, r);
-  const hoodBrim = addHeadPart('cube', head, 'HoodVisor', [0, 1.66, 0.2], [0.56, 0.12, 0.3], cloakMat, r);
-  setUnityEuler(hoodBrim, 16, 0, 0);
-
-  const featherPivot = new THREE.Group();
-  featherPivot.name = 'CapFeatherPivot';
-  featherPivot.position.set(-0.24, 1.64 - HEAD_PIVOT_Y, -0.02);
-  setUnityEuler(featherPivot, -22, 0, 24);
-  head.add(featherPivot);
-  addPart('cube', featherPivot, 'CapFeather', [-0.02, 0.16, -0.04], [0.08, 0.36, 0.16], accentMat, r);
-  extras.featherPivot = featherPivot;
-
-  addHeadPart('cube', head, 'EyeL', [-0.1, 1.48, 0.27], [0.08, 0.05, 0.04], accentMat, r);
-  addHeadPart('cube', head, 'EyeR', [0.1, 1.48, 0.27], [0.08, 0.05, 0.04], accentMat, r);
-
-  leftArm.position.set(-0.36, 1.04 - BODY_PIVOT_Y, 0.16);
-  setUnityEuler(leftArm, 0, 12, 0);
-  addPart('cube', leftArm, 'BowArmL', [0, -0.06, 0.24], [0.18, 0.18, 0.48], cloakMat, r);
-
-  const bowRoot = new THREE.Group();
-  bowRoot.name = 'RecurveLongbow';
-  bowRoot.position.set(0.08, 0, 0.56);
-  leftArm.add(bowRoot);
-  addPart('cube', bowRoot, 'BowGrip', [0, 0, 0], [0.08, 0.28, 0.1], beltMat, r);
-
-  const limbTopPivot = new THREE.Group();
-  limbTopPivot.position.set(0, 0.12, 0);
-  setUnityEuler(limbTopPivot, -22, 0, 0);
-  bowRoot.add(limbTopPivot);
-  addPart('cube', limbTopPivot, 'BowLimbTop', [0, 0.26, 0], [0.07, 0.54, 0.09], woodMat, r);
-  addPart('cube', limbTopPivot, 'BowTipTop', [0, 0.54, 0], [0.09, 0.12, 0.09], goldMat, r);
-  extras.bowLimbTop = limbTopPivot;
-
-  const limbBotPivot = new THREE.Group();
-  limbBotPivot.position.set(0, -0.12, 0);
-  setUnityEuler(limbBotPivot, 22, 0, 0);
-  bowRoot.add(limbBotPivot);
-  addPart('cube', limbBotPivot, 'BowLimbBot', [0, -0.26, 0], [0.07, 0.54, 0.09], woodMat, r);
-  addPart('cube', limbBotPivot, 'BowTipBot', [0, -0.54, 0], [0.09, 0.12, 0.09], goldMat, r);
-  extras.bowLimbBot = limbBotPivot;
-
-  const bowString = addPart('cube', bowRoot, 'BowString', [0, 0, -0.22], [0.025, 1.24, 0.025], featherMat, r);
-  extras.bowString = bowString;
-
-  const nockedArrow = new THREE.Group();
-  nockedArrow.name = 'NockedArrow';
-  nockedArrow.position.set(0.06, 0.02, 0.05);
-  bowRoot.add(nockedArrow);
-  addPart('cube', nockedArrow, 'ArrowShaft', [0, 0, 0], [0.045, 0.045, 0.88], woodMat, r);
-  addPart('cube', nockedArrow, 'ArrowHead', [0, 0, 0.46], [0.12, 0.05, 0.18], accentMat, r);
-  addPart('cube', nockedArrow, 'ArrowFletch', [0, 0, -0.38], [0.14, 0.04, 0.16], accentMat, r);
-
-  const muzzle = new THREE.Group();
-  muzzle.name = 'BowMuzzle';
-  muzzle.position.set(0.06, 0.02, 0.45);
-  bowRoot.add(muzzle);
-
-  rightArm.position.set(0.34, 1.02 - BODY_PIVOT_Y, 0.1);
-  setUnityEuler(rightArm, 0, -24, 0);
-  addPart('cube', rightArm, 'DrawArmR', [-0.08, -0.06, 0.16], [0.18, 0.18, 0.36], cloakMat, r);
-
-  return { muzzle, nockedArrow };
-}
-
-function buildNecromancer(
-  body: THREE.Object3D,
-  head: THREE.Object3D,
-  leftArm: THREE.Object3D,
-  rightArm: THREE.Object3D,
-  robeMat: THREE.Material,
-  darkMat: THREE.Material,
-  accentMat: THREE.Material,
-  boneMat: THREE.Material,
-  metalMat: THREE.Material,
-  r: THREE.Mesh[],
-  extras: RigExtras
-): THREE.Object3D {
-  addBodyPart('cylinder', body, 'LowerRobe', [0, 0.5, 0], [0.84, 0.46, 0.78], darkMat, r);
-  addBodyPart('cube', body, 'UpperRobe', [0, 0.96, 0], [0.7, 0.56, 0.5], robeMat, r);
-  for (let i = 0; i < 3; i++) {
-    addBodyPart('cube', body, `BoneRib_${i}`, [0, 0.76 + i * 0.13, 0.25], [0.46 - i * 0.04, 0.06, 0.07], boneMat, r);
+  const necro = id === ClassId.Necromancer, shadow = id === ClassId.Shadowblade;
+  const pyro = id === ClassId.Pyromancer;
+  if (!pyro) {
+    const hood = necro ? 0x331853 : shadow ? 0x162140 : cloth;
+    g.profile(hood, [[-0.202, 0.317, 0.29, 0, -0.03], [0.06, 0.395, 0.38, 0, -0.04],
+      [0.259, 0.325, 0.32, 0, -0.057], [0.372, 0.175, 0.228, 0, -0.121],
+      [0.406, 0.048, 0.06, 0, -0.266]], 12);
+    g.oval(ink, 0, 0.009, 0.21, 0.322, 0.277, 0.17);
+    for (const s of sides) {
+      const edge = shadow ? 0x3984d9 : necro ? violet : 0x96dc53;
+      g.line(edge, [s * 0.291, 0.079, 0.296], [0, 0.295, 0.29], 0.027, 0.047);
+      if (necro) {
+        g.line(bone, [s * 0.26, 0.193, 0], [s * 0.412, 0.341, -0.04], 0.101, 0.062, 0.024);
+        g.line(bone, [s * 0.412, 0.33, -0.04], [s * 0.386, 0.525, -0.105], 0.064, 0.003);
+      }
+      if (shadow) g.line(0x2967c2, [s * 0.29, 0.11, 0.13], [0, 0.396, -0.216], 0.036, 0.019);
+    }
   }
-  addBodyPart('cube', body, 'BoneCollarL', [-0.4, 1.24, -0.06], [0.24, 0.22, 0.32], boneMat, r);
-  addBodyPart('cube', body, 'BoneCollarR', [0.4, 1.24, -0.06], [0.24, 0.22, 0.32], boneMat, r);
-
-  addHeadPart('sphere', head, 'DeepCowl', [0, 1.54, -0.05], [0.72, 0.72, 0.72], darkMat, r);
-  addHeadPart('sphere', head, 'SkullFace', [0, 1.5, 0.14], [0.44, 0.48, 0.42], boneMat, r);
-  addHeadPart('sphere', head, 'GlowEyeL', [-0.11, 1.54, 0.34], [0.11, 0.11, 0.11], accentMat, r);
-  addHeadPart('sphere', head, 'GlowEyeR', [0.11, 1.54, 0.34], [0.11, 0.11, 0.11], accentMat, r);
-
-  const soulLantern = addBodyPart(
-    'sphere',
-    body,
-    'SoulLantern',
-    [-0.62, 1.48, 0.18],
-    [0.26, 0.26, 0.26],
-    accentMat,
-    r
-  );
-  extras.soulLantern = soulLantern;
-
-  addPart('cube', leftArm, 'SleeveL', [0, -0.18, 0.12], [0.22, 0.44, 0.22], robeMat, r);
-
-  setUnityEuler(rightArm, 16, -6, 0);
-  addPart('cube', rightArm, 'SleeveR', [0, -0.16, 0.14], [0.22, 0.44, 0.22], robeMat, r);
-
-  const scythe = new THREE.Group();
-  scythe.name = 'BoneReaperScythe';
-  scythe.position.set(0.1, -0.04, 0.36);
-  setUnityEuler(scythe, 24, 0, 0);
-  rightArm.add(scythe);
-  extras.scythePivot = scythe;
-
-  addPart('cylinder', scythe, 'ScytheHaft', [0, 0.24, 0], [0.08, 1.05, 0.08], metalMat, r);
-  addPart('sphere', scythe, 'ScytheSkull', [0, 1.24, 0], [0.22, 0.22, 0.22], boneMat, r);
-  const bladeA = addPart('cube', scythe, 'ScytheBladeA', [-0.34, 1.22, 0.12], [0.68, 0.18, 0.07], boneMat, r);
-  setUnityEuler(bladeA, 0, -18, 14);
-  const bladeEdge = addPart('cube', scythe, 'ScytheGlowEdge', [-0.38, 1.15, 0.14], [0.68, 0.08, 0.09], accentMat, r);
-  setUnityEuler(bladeEdge, 0, -18, 14);
-
-  const muzzle = new THREE.Group();
-  muzzle.name = 'ScytheMuzzle';
-  muzzle.position.set(0, 1.24, 0.35);
-  scythe.add(muzzle);
-  return muzzle;
-}
-
-function buildPyromancer(
-  body: THREE.Object3D,
-  head: THREE.Object3D,
-  leftArm: THREE.Object3D,
-  rightArm: THREE.Object3D,
-  robeMat: THREE.Material,
-  darkMat: THREE.Material,
-  accentMat: THREE.Material,
-  skinMat: THREE.Material,
-  goldMat: THREE.Material,
-  woodMat: THREE.Material,
-  r: THREE.Mesh[],
-  extras: RigExtras
-): THREE.Object3D {
-  addBodyPart('cylinder', body, 'WitchSkirt', [0, 0.48, 0], [0.86, 0.44, 0.8], robeMat, r);
-  addBodyPart('cylinder', body, 'SkirtTrim', [0, 0.1, 0], [0.9, 0.07, 0.84], goldMat, r);
-  addBodyPart('cube', body, 'WitchBodice', [0, 0.96, 0], [0.66, 0.54, 0.48], darkMat, r);
-  addBodyPart('cube', body, 'EmberSash', [0, 0.68, 0], [0.72, 0.14, 0.54], accentMat, r);
-  addBodyPart('cube', body, 'EmberMantle', [0, 1.16, -0.08], [0.84, 0.22, 0.52], robeMat, r);
-
-  addHeadPart('sphere', head, 'Head', [0, 1.44, 0.02], [0.52, 0.52, 0.52], skinMat, r);
-  addHeadPart('sphere', head, 'FieryHair', [0, 1.42, -0.1], [0.58, 0.5, 0.48], accentMat, r);
-  addHeadPart('cube', head, 'EyeL', [-0.1, 1.46, 0.25], [0.08, 0.06, 0.04], accentMat, r);
-  addHeadPart('cube', head, 'EyeR', [0.1, 1.46, 0.25], [0.08, 0.06, 0.04], accentMat, r);
-
-  const hatPivot = new THREE.Group();
-  hatPivot.name = 'WitchHatPivot';
-  hatPivot.position.set(0, 1.66 - HEAD_PIVOT_Y, 0);
-  head.add(hatPivot);
-  addPart('cylinder', hatPivot, 'HatBrim', [0, 0, 0], [1.18, 0.05, 1.18], darkMat, r);
-  addPart('cylinder', hatPivot, 'HatBand', [0, 0.07, 0], [0.64, 0.08, 0.64], goldMat, r);
-  const hatMid = addPart('cylinder', hatPivot, 'HatMid', [0, 0.32, -0.05], [0.46, 0.28, 0.46], robeMat, r);
-  setUnityEuler(hatMid, -14, 0, 6);
-  const hatTip = addPart('cube', hatPivot, 'HatTip', [0.04, 0.64, -0.16], [0.22, 0.34, 0.22], accentMat, r);
-  setUnityEuler(hatTip, -26, 45, 12);
-  extras.hatPivot = hatPivot;
-
-  setUnityEuler(leftArm, 20, 12, 0);
-  addPart('cube', leftArm, 'ArmL', [0, -0.14, 0.16], [0.2, 0.4, 0.2], robeMat, r);
-  const handFlame = addPart('sphere', leftArm, 'HandFlame', [0, -0.1, 0.42], [0.2, 0.2, 0.2], accentMat, r);
-  extras.handFlame = handFlame;
-
-  setUnityEuler(rightArm, 18, -6, 0);
-  addPart('cube', rightArm, 'ArmR', [0, -0.14, 0.14], [0.2, 0.4, 0.2], robeMat, r);
-
-  const staff = new THREE.Group();
-  staff.name = 'PhoenixFlameStaff';
-  staff.position.set(0.1, -0.04, 0.36);
-  setUnityEuler(staff, 22, 0, 0);
-  rightArm.add(staff);
-  extras.staffPivot = staff;
-
-  addPart('cylinder', staff, 'StaffPole', [0, 0.22, 0], [0.08, 1.02, 0.08], woodMat, r);
-  addPart('cube', staff, 'StaffCradleL', [-0.14, 1.24, 0], [0.07, 0.32, 0.08], goldMat, r);
-  addPart('cube', staff, 'StaffCradleR', [0.14, 1.24, 0], [0.07, 0.32, 0.08], goldMat, r);
-  const phoenixOrb = addPart('sphere', staff, 'PhoenixOrb', [0, 1.32, 0], [0.34, 0.34, 0.34], accentMat, r);
-  extras.phoenixOrb = phoenixOrb;
-
-  const muzzle = new THREE.Group();
-  muzzle.name = 'StaffMuzzle';
-  muzzle.position.set(0, 1.32, 0.28);
-  staff.add(muzzle);
-  return muzzle;
-}
-
-function buildShadowblade(
-  body: THREE.Object3D,
-  head: THREE.Object3D,
-  leftArm: THREE.Object3D,
-  rightArm: THREE.Object3D,
-  armorMat: THREE.Material,
-  darkMat: THREE.Material,
-  accentMat: THREE.Material,
-  darkMetalMat: THREE.Material,
-  steelMat: THREE.Material,
-  leatherMat: THREE.Material,
-  r: THREE.Mesh[],
-  extras: RigExtras
-): THREE.Object3D {
-  addBodyPart('cube', body, 'AssassinTorso', [0, 0.8, 0], [0.66, 0.72, 0.46], armorMat, r);
-  addBodyPart('cube', body, 'ChestStrapA', [0, 0.86, 0.24], [0.56, 0.09, 0.05], leatherMat, r);
-  addBodyPart('cube', body, 'Belt', [0, 0.52, 0], [0.7, 0.13, 0.52], darkMat, r);
-  addBodyPart('cube', body, 'BeltGem', [0, 0.52, 0.27], [0.14, 0.11, 0.05], accentMat, r);
-  addBodyPart('cube', body, 'HighCollar', [0, 1.22, -0.02], [0.56, 0.22, 0.5], darkMat, r);
-
-  // Hinged twin streaming assassin scarves
-  const scarfLPivot = new THREE.Group();
-  scarfLPivot.name = 'ScarfTailLPivot';
-  scarfLPivot.position.set(-0.14, 1.16 - BODY_PIVOT_Y, -0.18);
-  setUnityEuler(scarfLPivot, -22, -12, 0);
-  body.add(scarfLPivot);
-  addPart('cube', scarfLPivot, 'ScarfTailL', [0, -0.06, -0.32], [0.2, 0.11, 0.72], accentMat, r);
-  extras.scarfLPivot = scarfLPivot;
-
-  const scarfRPivot = new THREE.Group();
-  scarfRPivot.name = 'ScarfTailRPivot';
-  scarfRPivot.position.set(0.14, 1.12 - BODY_PIVOT_Y, -0.18);
-  setUnityEuler(scarfRPivot, -28, 14, 0);
-  body.add(scarfRPivot);
-  addPart('cube', scarfRPivot, 'ScarfTailR', [0, -0.06, -0.26], [0.18, 0.1, 0.58], armorMat, r);
-  extras.scarfRPivot = scarfRPivot;
-
-  addHeadPart('sphere', head, 'Cowl', [0, 1.48, 0], [0.56, 0.56, 0.56], darkMat, r);
-  addHeadPart('cube', head, 'EyesGlow', [0, 1.5, 0.26], [0.36, 0.09, 0.06], accentMat, r);
-  addHeadPart('cube', head, 'BrowCrest', [0, 1.66, 0.22], [0.26, 0.07, 0.07], steelMat, r);
-
-  setUnityEuler(leftArm, 26, 16, 0);
-  addPart('cube', leftArm, 'ArmL', [0, -0.14, 0.16], [0.18, 0.38, 0.18], armorMat, r);
-  extras.leftDagger = buildDagger(
-    leftArm,
-    [-0.04, -0.1, 0.36],
-    [68, -12, 0],
-    darkMetalMat,
-    steelMat,
-    accentMat,
-    r
-  );
-
-  setUnityEuler(rightArm, 26, -16, 0);
-  addPart('cube', rightArm, 'ArmR', [0, -0.14, 0.16], [0.18, 0.38, 0.18], armorMat, r);
-  extras.rightDagger = buildDagger(
-    rightArm,
-    [0.04, -0.1, 0.36],
-    [68, 12, 0],
-    darkMetalMat,
-    steelMat,
-    accentMat,
-    r
-  );
-
-  const muzzle = new THREE.Group();
-  muzzle.name = 'DaggerStrikePoint';
-  muzzle.position.set(0, 0.95 - BODY_PIVOT_Y, 0.85);
-  body.add(muzzle);
-  return muzzle;
-}
-
-function buildDagger(
-  parent: THREE.Object3D,
-  pos: [number, number, number],
-  eulerDeg: [number, number, number],
-  hiltMat: THREE.Material,
-  bladeMat: THREE.Material,
-  glowMat: THREE.Material,
-  r: THREE.Mesh[]
-): THREE.Group {
-  const dagger = new THREE.Group();
-  dagger.name = 'MoonsteelDagger';
-  dagger.position.set(pos[0], pos[1], pos[2]);
-  setUnityEuler(dagger, eulerDeg[0], eulerDeg[1], eulerDeg[2]);
-  parent.add(dagger);
-  addPart('cylinder', dagger, 'Hilt', [0, -0.12, 0], [0.065, 0.14, 0.065], hiltMat, r);
-  addPart('cube', dagger, 'Guard', [0, 0, 0], [0.22, 0.06, 0.08], hiltMat, r);
-  addPart('cube', dagger, 'Blade', [0, 0.34, 0], [0.11, 0.62, 0.045], bladeMat, r);
-  addPart('cube', dagger, 'EdgeGlow', [0, 0.36, 0.025], [0.055, 0.56, 0.03], glowMat, r);
-  return dagger;
+  if (shadow) {
+    for (const s of sides) {
+      g.panel(cyan, [[s * 0.043, 0.042], [s * 0.228, 0.113], [s * 0.172, 0.018], [s * 0.068, -0.007]], 0.381, 0.023, 0, 2.6);
+      g.line(0x2866ad, [0, -0.054, 0.38], [s * 0.262, -0.111, 0.261], 0.048, 0.085);
+    }
+    g.jewel(cyan, 0, 0.253, 0.314, 0.058, 0.092, 0.043, 2);
+    g.jewel(0x3977da, 0, 0.353, -0.072, 0.11, 0.055, 0.22);
+    g.jewel(cyan, 0, 0.395, -0.088, 0.055, 0.018, 0.129, 1.8);
+  } else if (necro) {
+    g.oval(bone, 0, 0.048, 0.314, 0.238, 0.203, 0.137);
+    g.panel(bone, [[-0.148, 0], [0.148, 0], [0.126, -0.167], [-0.126, -0.167]], 0.386, 0.047);
+    g.jewel(ink, 0, -0.048, 0.431, 0.029, 0.047, 0.022);
+    for (const s of sides) {
+      g.oval(ink, s * 0.102, 0.055, 0.422, 0.094, 0.082, 0.044);
+      g.jewel(violet, s * 0.1, 0.055, 0.465, 0.049, 0.059, 0.024, 3.4);
+      g.line(ink, [s * 0.049, -0.17, 0.411], [s * 0.049, -0.109, 0.411], 0.013);
+    }
+  } else {
+    const z = pyro ? 0.02 : 0.244;
+    const hair = pyro ? 0xe24a16 : 0x6f3520;
+    if (pyro) g.oval(hair, 0, -0.01, -0.081, 0.347, 0.327, 0.299, 0.044);
+    g.oval(0xffbd85, 0, -0.004, z, 0.274, 0.251, pyro ? 0.261 : 0.176, 0.024);
+    const front = pyro ? 0.269 : 0.416;
+    for (const s of sides) {
+      g.oval(ink, s * 0.107, 0.002, front, 0.041, 0.071, 0.028);
+      g.oval(0xffffff, s * 0.107 - 0.008, 0.028, front + 0.026, 0.014, 0.017, 0.01);
+      g.line(hair, [s * 0.051, 0.092, front], [s * 0.171, 0.126, front - 0.026], 0.018, 0.027);
+      g.jewel(hair, s * 0.233, 0.032, z + 0.109, 0.085, 0.204, 0.076);
+      if (pyro) g.jewel(0xff8829, s * 0.301, -0.078, 0.029, 0.083, 0.26, 0.097);
+    }
+    g.line(0x842f27, [-0.042, -0.096, front - 0.012], [0.047, -0.087, front - 0.012], 0.012);
+    if (!pyro) g.jewel(gold, 0, 0.269, 0.266, 0.064, 0.083, 0.044);
+  }
 }

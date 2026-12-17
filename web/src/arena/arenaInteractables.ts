@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { CameraRig } from '../core/cameraRig';
-import { rgb, RgbaColor, setUnityEuler, VisualFactory } from '../core/visualFactory';
+import { cargoCask, fuseTrim } from './arenaModels';
+import { rgb, RgbaColor, setUnityEuler, toThreeColor, VisualFactory } from '../core/visualFactory';
 import { AllyComparable } from '../input/types';
 import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
 
@@ -101,131 +102,18 @@ export class DestructibleCrate {
     pos: THREE.Vector3,
     name: string,
     onShatter: (crate: DestructibleCrate) => void,
-    style: CrateStyle = {}
+    style: CrateStyle = {},
+    variant = 0
   ): DestructibleCrate {
     const woodCol = style.woodColor ?? rgb(0.58, 0.34, 0.15);
     const bandCol = style.bandColor ?? rgb(0.22, 0.24, 0.28);
     const burstCol = style.burstColor ?? rgb(0.62, 0.38, 0.18);
 
-    const woodDarkCol = rgb(woodCol.r * 0.55, woodCol.g * 0.55, woodCol.b * 0.55);
-    const woodLightCol = rgb(
-      Math.min(1, woodCol.r * 1.28),
-      Math.min(1, woodCol.g * 1.28),
-      Math.min(1, woodCol.b * 1.28)
-    );
-
-    const woodMat = VisualFactory.createLitMaterial(woodCol, 0.04, 0.26);
-    const woodDarkMat = VisualFactory.createLitMaterial(woodDarkCol, 0.04, 0.2);
-    const woodLightMat = VisualFactory.createLitMaterial(woodLightCol, 0.04, 0.3);
-    const bandMat = VisualFactory.createLitMaterial(bandCol, 0.75, 0.55);
-
-    const root = new THREE.Group();
+    const root = cargoCask(variant, toThreeColor(woodCol), toThreeColor(bandCol));
     root.name = name;
     root.position.set(pos.x, 0, pos.z);
-    // Slight deterministic yaw so rows of barrels feel handcrafted
-    setUnityEuler(root, 0, ((pos.x * 37 + pos.z * 53) % 70) - 35, 0);
+    root.rotation.y = pos.x * 0.79 + pos.z * 0.56;
     parent.add(root);
-
-    // Barrel core & bulging middle belly
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'BarrelCore',
-      [0, 0.6, 0],
-      [0.98, 0.6, 0.98],
-      woodMat,
-      true
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'BarrelBelly',
-      [0, 0.6, 0],
-      [1.12, 0.34, 1.12],
-      woodMat,
-      true
-    );
-
-    // 4 Vertical stave seam grooves
-    for (let i = 0; i < 4; i++) {
-      const groove = VisualFactory.createPrimitiveVisual(
-        'cube',
-        root,
-        `StaveGroove_${i}`,
-        [0, 0.6, 0],
-        [1.06, 1.14, 0.05],
-        woodDarkMat,
-        false
-      );
-      setUnityEuler(groove, 0, i * 45, 0);
-    }
-
-    // Twin forged iron hoops
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'IronHoopTop',
-      [0, 0.96, 0],
-      [1.1, 0.065, 1.1],
-      bandMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'IronHoopBot',
-      [0, 0.26, 0],
-      [1.1, 0.065, 1.1],
-      bandMat,
-      false
-    );
-
-    // Top rim, recessed planked wooden lid & cork bung
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'BarrelTopRim',
-      [0, 1.21, 0],
-      [1.0, 0.04, 1.0],
-      woodDarkMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'BarrelLid',
-      [0, 1.225, 0],
-      [0.84, 0.03, 0.84],
-      woodLightMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cube',
-      root,
-      'LidSeamA',
-      [0, 1.255, -0.18],
-      [0.8, 0.025, 0.05],
-      woodDarkMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cube',
-      root,
-      'LidSeamB',
-      [0, 1.255, 0.18],
-      [0.8, 0.025, 0.05],
-      woodDarkMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      root,
-      'CorkBung',
-      [0.22, 1.26, 0],
-      [0.14, 0.04, 0.14],
-      woodDarkMat,
-      false
-    );
 
     return new DestructibleCrate(
       root,
@@ -922,7 +810,8 @@ export class AlchemistBarrel {
     pos: THREE.Vector3,
     name: string,
     callbacks: BarrelCallbacks,
-    style: BarrelStyle = {}
+    style: BarrelStyle = {},
+    variant = 0
   ): AlchemistBarrel {
     const group = new THREE.Group();
     group.name = name;
@@ -1019,6 +908,8 @@ export class AlchemistBarrel {
       );
     }
 
+    bodyMesh.add(fuseTrim(variant, shapeStyle === 'spore_pod'));
+    bodyMesh.rotation.y = variant * 0.65;
     const warningRing = VisualFactory.createPrimitiveVisual(
       'cylinder',
       group,
@@ -1284,14 +1175,20 @@ export class InteractiveFoliage {
     pos: THREE.Vector3,
     petalColor: RgbaColor,
     name: string,
-    style: FoliageStyle = {}
+    style: FoliageStyle = {},
+    variant = 0
   ): InteractiveFoliage {
     const group = new THREE.Group();
     group.name = name;
     group.position.set(pos.x, 0, pos.z);
     parent.add(group);
 
+    // Keep the push pivot aligned to world axes while the leaves vary locally.
     const swayGroup = new THREE.Group();
+    const cluster = new THREE.Group();
+    cluster.rotation.y = pos.x * 0.75 - pos.z * 0.46;
+    cluster.scale.set(1, [1, 1.32, 0.84][variant], [1, 0.82, 1.2][variant]);
+    swayGroup.add(cluster);
     group.add(swayGroup);
 
     const shapeStyle = style.shapeStyle ?? 'flower_bush';
@@ -1313,7 +1210,7 @@ export class InteractiveFoliage {
       // Tall swaying coastal reeds & cattails
       VisualFactory.createPrimitiveVisual(
         'sphere',
-        swayGroup,
+        cluster,
         'ReedMound',
         [0, 0.16, 0],
         [1.05, 0.32, 1.05],
@@ -1326,11 +1223,11 @@ export class InteractiveFoliage {
         [-0.04, 0.56, -0.2, 0.06],
         [0.12, 0.48, 0.22, -0.1],
       ];
-      for (let i = 0; i < stalks.length; i++) {
+      for (let i = 0; i < stalks.length - variant; i++) {
         const [sx, sy, sz, tilt] = stalks[i];
         const stalk = VisualFactory.createPrimitiveVisual(
           'cylinder',
-          swayGroup,
+          cluster,
           `ReedStalk_${i}`,
           [sx, sy * 0.55, sz],
           [0.1, sy, 0.1],
@@ -1340,7 +1237,7 @@ export class InteractiveFoliage {
         setUnityEuler(stalk, tilt * 60, i * 40, tilt * 40);
         VisualFactory.createPrimitiveVisual(
           'capsule',
-          swayGroup,
+          cluster,
           `Cattail_${i}`,
           [sx, sy + 0.06, sz],
           [0.14, 0.14, 0.14],
@@ -1352,7 +1249,7 @@ export class InteractiveFoliage {
       // Faceted arcane crystal fern fronds
       VisualFactory.createPrimitiveVisual(
         'cylinder',
-        swayGroup,
+        cluster,
         'CrystalBase',
         [0, 0.12, 0],
         [0.95, 0.12, 0.95],
@@ -1365,11 +1262,11 @@ export class InteractiveFoliage {
         [0.24, 0.38, -0.18, -18, 22],
         [0.12, 0.34, 0.24, 24, 15],
       ];
-      for (let i = 0; i < shards.length; i++) {
+      for (let i = 0; i < shards.length - variant; i++) {
         const [cx, cy, cz, rx, rz] = shards[i];
         const shard = VisualFactory.createPrimitiveVisual(
           'cone',
-          swayGroup,
+          cluster,
           `CrystalFrond_${i}`,
           [cx, cy, cz],
           [0.32, 0.72, 0.32],
@@ -1382,7 +1279,7 @@ export class InteractiveFoliage {
       // Flower bush (Map 1) or Autumn Bramble & Glow-Caps (Map 4)
       VisualFactory.createPrimitiveVisual(
         'sphere',
-        swayGroup,
+        cluster,
         'BushBase',
         [0, 0.28, 0],
         [1.15, 0.56, 1.15],
@@ -1391,7 +1288,7 @@ export class InteractiveFoliage {
       );
       VisualFactory.createPrimitiveVisual(
         'sphere',
-        swayGroup,
+        cluster,
         'BushCrown',
         [0.14, 0.38, -0.1],
         [0.78, 0.46, 0.78],
@@ -1405,13 +1302,13 @@ export class InteractiveFoliage {
         [0.04, 0.58, 0.26],
         [-0.12, 0.5, -0.24],
       ];
-      for (let i = 0; i < flowers.length; i++) {
+      for (let i = 0; i < flowers.length - variant; i++) {
         VisualFactory.createPrimitiveVisual(
           'sphere',
-          swayGroup,
+          cluster,
           `Flower_${i}`,
           flowers[i],
-          shapeStyle === 'autumn_bramble' ? [0.26, 0.2, 0.26] : [0.22, 0.18, 0.22],
+          variant === 2 ? [0.36, 0.29, 0.36] : [0.24, 0.2, 0.24],
           blossomMat,
           false
         );

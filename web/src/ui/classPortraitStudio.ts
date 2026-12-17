@@ -53,7 +53,7 @@ class ClassPortraitStudioImpl {
     );
     scene.background = bg;
 
-    const ambient = new THREE.AmbientLight(0x8a92a8, 1.35);
+    const ambient = new THREE.AmbientLight(0xb5bdd0, 1.7);
     scene.add(ambient);
 
     const pedMat = VisualFactory.createLitMaterial(rgb(0.22, 0.24, 0.3), 0.2, 0.35);
@@ -100,8 +100,9 @@ class ClassPortraitStudioImpl {
     scene.add(rimLight);
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.2, 12);
-    camera.position.set(0, 1.48, 4.15);
-    camera.lookAt(0, 1.02, 0);
+    const tall = def.id === ClassId.Pyromancer || def.id === ClassId.Necromancer;
+    camera.position.set(0, 1.55, tall ? 5.42 : 4.55);
+    camera.lookAt(def.id === ClassId.Necromancer ? 0.18 : 0, tall ? 1.24 : 1.04, 0);
 
     const offscreenCanvas = document.createElement('canvas');
     offscreenCanvas.width = 384;
@@ -125,7 +126,12 @@ class ClassPortraitStudioImpl {
     if (!this.renderer) return;
     let idx = 0;
     for (const [, stage] of this.stages) {
-      const yawDeg = Math.sin(time * 0.95 + idx * 1.1) * 34;
+      // Keep tall weapons on the outside of the portrait as the model turns.
+      const sweep = Math.sin(time * 0.95 + idx * 1.1);
+      const yawDeg = stage.id === ClassId.Ranger ? -9 + sweep * 10
+        : stage.id === ClassId.Necromancer ? 4 + sweep * 6
+        : stage.id === ClassId.Pyromancer ? 4 + sweep * 10
+        : sweep * 24;
       stage.turntable.rotation.y = (yawDeg * Math.PI) / 180;
       updateCharacterAnimation(stage.rig, {
         classId: stage.id,

@@ -1357,7 +1357,8 @@ export class FighterController
   private triggerHitFlash(): void {
     this.hitFlashTimer = 0.14;
     for (const mat of this.rig.instanceMaterials) {
-      mat.color.setRGB(1, 1, 1);
+      // Vertex pigments multiply the base color, so flash with additive light.
+      mat.emissive.setRGB(0.85, 0.85, 0.85);
     }
   }
 
@@ -1365,6 +1366,7 @@ export class FighterController
     for (let i = 0; i < this.rig.instanceMaterials.length; i++) {
       const mat = this.rig.instanceMaterials[i];
       const orig = this.rig.originalColors[i];
+      mat.emissive.setRGB(0, 0, 0);
       mat.color.copy(orig);
       mat.transparent = this.isStealthed;
       mat.opacity = this.isStealthed ? 0.28 : 1;

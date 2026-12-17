@@ -27,6 +27,7 @@ export interface ClassAnimState {
   isEmpowered: boolean;
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
 const tmpObj = new THREE.Object3D();
 const tmpQuat = new THREE.Quaternion();
 const tmpVec = new THREE.Vector3();
@@ -754,12 +755,22 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
     const bob = -22 - wind * 18 + Math.sin(clock * 7.5) * (6 + wind * 8);
     ex.featherPivot.quaternion.slerp(eulerToQuat(bob, 0, 24 + Math.cos(clock * 6) * 6), lerpMed);
   }
-  if (ex.bowLimbTop && ex.bowLimbBot && ex.bowString) {
+  if (ex.bowLimbTop && ex.bowLimbBot && ex.bowString && ex.lowerString) {
     // Bow limbs visibly bend back as the Ranger draws!
     const flex = s.isDrawingBow ? s.bowChargeNorm * 16 : 0;
     setUnityEuler(ex.bowLimbTop, -22 - flex, 0, 0);
     setUnityEuler(ex.bowLimbBot, 22 + flex, 0, 0);
-    ex.bowString.position.z = -0.22 - (s.isDrawingBow ? s.bowChargeNorm * 0.24 : 0);
+    // Connect both flexing tips to the arrow nock in bow-local coordinates.
+    const pull = s.isDrawingBow ? s.bowChargeNorm * 0.32 : 0;
+    for (const sign of [-1, 1]) {
+      const limb = sign > 0 ? ex.bowLimbTop : ex.bowLimbBot;
+      const string = sign > 0 ? ex.bowString : ex.lowerString;
+      string.position.set(0.06, 0.02, -0.38 - pull);
+      tmpVec.set(0, sign * 0.55, 0).applyQuaternion(limb.quaternion).add(limb.position);
+      tmpVec.sub(string.position);
+      string.scale.y = tmpVec.length();
+      string.quaternion.setFromUnitVectors(UP, tmpVec.normalize());
+    }
   }
 
   if (ex.soulLantern) {

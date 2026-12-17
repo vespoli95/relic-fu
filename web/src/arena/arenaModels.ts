@@ -1,0 +1,357 @@
+import * as THREE from 'three';
+import type { PillarStyle } from './arenaThemeBlueprints';
+
+// A finite library shared across rounds. Bake each prop's parts and pigments
+// into a single flat-shaded mesh, including the darker undersides of foliage.
+const library = new Map<string, THREE.BufferGeometry>();
+const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
+const leaf = new THREE.IcosahedronGeometry(1);
+const box = new THREE.BoxGeometry();
+const gem = new THREE.OctahedronGeometry();
+const turn = Math.PI * 2;
+
+class Model {
+  private positions: number[] = [];
+  private colors: number[] = [];
+
+  part(shape: THREE.BufferGeometry, color: number, x: number, y: number, z: number,
+       w: number, h: number, d: number, yaw = 0, roll = 0, shade = 0): void {
+    const pigment = new THREE.Color(color);
+    const rotation = new THREE.Euler(0, yaw, roll, 'YXZ');
+    const point = new THREE.Vector3();
+    const vertices = shape.getAttribute('position');
+    for (let i = 0; i < (shape.index?.count ?? vertices.count); i++) {
+      point.fromBufferAttribute(vertices, shape.index?.getX(i) ?? i);
+      const light = 1 + shade * point.y;
+      point.set(point.x * w, point.y * h, point.z * d).applyEuler(rotation);
+      this.positions.push(point.x + x, point.y + y, point.z + z);
+      this.colors.push(pigment.r * light, pigment.g * light, pigment.b * light);
+    }
+  }
+
+  tier(color: number, y: number, bottom: number, top: number, h: number,
+       sides = 8, x = 0, z = 0, yaw = Math.PI / sides): void {
+    const shape = new THREE.CylinderGeometry(top, bottom, h, sides, 1, false, yaw);
+    this.part(shape, color, x, y + h / 2, z, 1, 1, 1, 0, 0, 0.32 / h);
+  }
+
+  finish(): THREE.BufferGeometry {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+}
+
+function model(key: string, build: (m: Model) => void): THREE.Mesh {
+  let geometry = library.get(key);
+  if (!geometry) {
+    const m = new Model();
+    build(m);
+    geometry = m.finish();
+    library.set(key, geometry);
+  }
+  const mesh = new THREE.Mesh(geometry, paint);
+  mesh.name = key;
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+
+export function gardenTree(i: number, ancient: boolean): THREE.Mesh {
+  const pine = !ancient && i % 2 === 0;
+  const colors = ancient ? [0xda5527, 0xf79f21, 0x62972f] : [0xee6595, 0xf5ac28, 0x48ae54];
+  const tone = colors[ancient ? i % 3 : Math.floor(i / 2) % 3];
+  const tree = model(pine ? 'Cypress' : 'Oak_' + tone, m => {
+    m.tier(0x583024, 0, 0.37, 0.17, 2.6, 7);
+    for (let j = 0; j < 6; j++) {
+      const angle = j * turn / 6;
+      const x = Math.cos(angle), z = -Math.sin(angle);
+      m.part(leaf, j % 2 ? 0x386c35 : 0x649533, x * 0.64, 0.13, z * 0.64,
+        0.66, 0.26, 0.42, angle, 0, 0.45);
+      if (pine) continue;
+      const y = 2.35 + (j % 3) * 0.29;
+      m.part(box, 0x79422b, x * 0.41, y - 0.52, z * 0.41, 0.19, 1.33, 0.19, angle, -0.72);
+      m.part(leaf, tone, x * 0.82, y, z * 0.82, 0.88, 0.84, 0.79, angle, 0.2, 0.66);
+    }
+    if (pine) {
+      [0x165142, 0x21785a, 0x37975b, 0x6abe65].forEach((color, j) => {
+        const r = 1.22 - j * 0.19;
+        const y = 1.04 + j * 0.82;
+        m.tier(0x15483b, y - 0.2, r * 0.56, r, 0.2, 9, 0, 0, j);
+        m.tier(color, y, r, 0, 1.92, 9, 0, 0, j);
+      });
+    } else {
+      m.part(new THREE.DodecahedronGeometry(), tone, -0.12, 3.25, 0, 1.24, 1.09, 1.18, 0, 0.3, 0.62);
+      const tips = new THREE.Color(tone).lerp(new THREE.Color(0xffeb8e), 0.27).getHex();
+      for (let j = 0; j < 5; j++) {
+        m.part(leaf, tips, Math.cos(j * 2.4) * 0.86, 3.42 + j * 0.095,
+          Math.sin(j * 2.4) * 0.86, 0.62, 0.51, 0.55, j);
+      }
+    }
+  });
+  tree.rotation.y = i * 2.4;
+  tree.scale.setScalar((ancient ? 1.14 : 0.89) + (i % 4) * 0.045);
+  return tree;
+}
+
+const finishes: Record<PillarStyle, [number, number, number]> = {
+  sunstone_column: [0x243353, 0x2257bc, 0xffc657],
+  sea_bastion_pier: [0x172e3a, 0x108788, 0xf09347],
+  crystal_obelisk: [0x241735, 0x6135b2, 0x72edff],
+  mossy_monolith: [0x283330, 0x35854d, 0xc6e765],
+};
+
+export function pillarBody(style: PillarStyle, variant: number): THREE.Mesh {
+  return model(style + variant, m => {
+    const [stone, primary, rim] = finishes[style];
+    const enamel = variant === 1 ? stone : primary;
+    const dark = 0x131829;
+    m.tier(dark, 0, 1.08, 1.08, 0.18);
+    m.tier(rim, 0.18, 1.08, 0.94, 0.12);
+    m.tier(stone, 0.3, 0.94, 0.81, 0.22);
+    m.tier(enamel, 0.52, 0.81, 0.76, 1.17);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const x = Math.sin(a), z = Math.cos(a);
+      m.part(box, stone, x * 0.72, 1.1, z * 0.72, 0.48, 1.23, 0.09, a);
+      m.part(gem, rim, x * 0.77, 1.1, z * 0.77, 0.17, 0.43, 0.09, a);
+    }
+    if (variant === 1) {
+      m.tier(rim, 0.55, 0.85, 0.85, 0.1);
+      m.tier(rim, 1.53, 0.84, 0.84, 0.1);
+    } else if (variant === 2) {
+      for (let j = 0; j < 4; j++) {
+        const a = (j + 0.5) * turn / 4;
+        m.part(box, rim, 0.77 * Math.sin(a), 1.1, 0.77 * Math.cos(a), 0.12, 1.18, 0.1, a);
+      }
+    }
+    m.tier(dark, 1.69, 0.82, 1.04, 0.24);
+    m.tier(rim, 1.93, 1.04, 1.04, 0.12);
+    m.tier(stone, 2.05, 1.04, 0.93, 0.13);
+    m.tier(dark, 2.18, 0.71, 0.71, 0.04);
+    if (style === 'sunstone_column') {
+      const rays = [8, 4, 6][variant];
+      for (let i = 0; i < rays; i++) {
+        const a = i * turn / rays + variant * 0.26;
+        m.part(gem, rim, 0.49 * Math.sin(a), 2.23, 0.49 * Math.cos(a), 0.105, 0.09, 0.32, a);
+      }
+      if (variant === 1) {
+        m.part(gem, 0x61dfff, 0, 2.48, 0, 0.37, 0.51, 0.37);
+      } else {
+        m.tier(variant ? 0xff8652 : 0xffed9b, 2.22, 0.33, 0.22, variant ? 0.4 : 0.22);
+      }
+    } else if (style === 'sea_bastion_pier') {
+      m.tier(rim, 2.22, 0.58, 0.39, 0.16);
+      for (const x of [-0.31, 0.31]) {
+        m.part(box, stone, x, 2.71, 0, 0.09, 0.74, 0.1);
+      }
+      m.tier([0x32b4ab, 0xe77c3a, 0x68b8dc][variant], 3.04, 0.56, 0.1, 0.24 + variant * 0.1, 6 - variant);
+      if (variant === 1) m.tier(rim, 3.38, 0.09, 0.09, 0.17);
+    } else if (style === 'mossy_monolith') {
+      for (let j = 0; j < 8; j++) {
+        const a = j * turn / 8;
+        m.part(leaf, j % 2 ? 0x6bb539 : 0x349254, Math.sin(a) * 0.57, 2.22,
+          Math.cos(a) * 0.57, 0.38, 0.24, 0.43, a);
+      }
+      m.tier(0xffdb94, 2.22, 0.21, 0.12, 0.4);
+      m.tier([0xf15d28, 0xdf4776, 0xffb726][variant], 2.62, 0.53, 0.19, 0.31, 9);
+      for (let j = 0; j < variant; j++) {
+        const x = j ? -0.51 : 0.47;
+        m.tier(0xffdfab, 2.31, 0.095, 0.06, 0.21, 6, x, 0.33);
+        m.tier(0xff8852, 2.52, 0.26, 0.07, 0.17, 7, x, 0.33);
+      }
+      for (let j = 0; j < 4; j++) {
+        m.tier(0xffecb1, 2.81, 0.09, 0.06, 0.07, 5, Math.sin(j * 1.57) * 0.26, Math.cos(j * 1.57) * 0.26);
+      }
+    } else {
+      m.tier(rim, 2.22, 0.55, 0.46, 0.12);
+      m.tier(enamel, 2.34, 0.4, 0.4, 0.04);
+      for (let j = 0; j < variant * 2; j++) {
+        const a = j * Math.PI / variant;
+        m.part(gem, rim, 0.72 * Math.cos(a), 2.39, 0.72 * Math.sin(a), 0.14, 0.37, 0.14);
+      }
+    }
+  });
+}
+
+export function floatingCrystal(blue: boolean): THREE.Mesh {
+  return model(blue ? 'Sapphire' : 'Amethyst', m => {
+    m.tier(blue ? 0x137ce9 : 0x9833e8, -0.71, 0, 0.53, 0.49, 6);
+    m.tier(blue ? 0x37ccff : 0xe780ff, -0.22, 0.53, 0.49, 0.59, 6);
+    m.tier(blue ? 0xaaffff : 0xffceff, 0.37, 0.49, 0, 0.54, 6);
+  });
+}
+
+// The grout closes the underside. Only render the top and four bevels.
+function slabGeometry(): THREE.BufferGeometry {
+  const geometry = new THREE.BufferGeometry();
+  const vertices: number[] = [];
+  const indices: number[] = [0, 1, 2, 0, 2, 3];
+  for (const r of [0.48, 0.5]) {
+    const y = r === 0.48 ? 0.015 : 0;
+    vertices.push(-r, y, r, r, y, r, r, y, -r, -r, y, -r);
+  }
+  for (let i = 0; i < 4; i++) {
+    const next = (i + 1) % 4;
+    indices.push(i, i + 4, next, next, i + 4, next + 4);
+  }
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  const slab = geometry.toNonIndexed();
+  slab.computeVertexNormals();
+  return slab;
+}
+
+export const stoneSlab = slabGeometry();
+
+export function towerRoof(style: PillarStyle, alternate: boolean): THREE.Mesh {
+  const [stone, enamel, rim] = finishes[style];
+  return model('Roof_' + style + alternate, m => {
+    const contrast = style === 'sunstone_column' ? 0xc53e53 : style === 'crystal_obelisk' ? 0x246bd1 : 0xd77331;
+    const tile = alternate ? contrast : enamel;
+    m.tier(stone, 0, 1.46, 1.84, 0.22, 12);
+    m.tier(rim, 0.22, 1.84, 1.84, 0.09, 12);
+    for (let i = 0; i < 3; i++) {
+      const r = 1.84 - i * 0.56;
+      const y = 0.31 + i * 0.74;
+      m.tier(tile, y, r, r - 0.72, 0.74, 12);
+      if (i < 2) m.tier(stone, y + 0.67, r - 0.54, r - 0.54, 0.07, 12);
+    }
+    m.tier(rim, 2.22, 0.37, 0.09, 0.49);
+  });
+}
+
+export function towerGarden(alternate: boolean): THREE.Mesh {
+  return model('RuinGarden_' + alternate, m => {
+    m.tier(0x34462d, 0, 1.3, 1.5, 0.24, 10);
+    for (let i = 0; i < 9; i++) {
+      const a = turn * i / 9;
+      const x = Math.sin(a), z = Math.cos(a);
+      m.part(leaf, i % 2 ? 0x538638 : 0x93bc42, x, 0.32, z, 0.7, 0.65, 0.66, a);
+      m.part(leaf, 0x397444, 1.31 * x, -0.14, 1.31 * z, 0.24, 0.49 + i % 3 * 0.29, 0.16, a);
+    }
+    m.part(leaf, alternate ? 0xff9e2f : 0xbadb53, 0, 0.63, 0, 1.01, 0.7, 1.01);
+  });
+}
+
+export function battlement(style: PillarStyle): THREE.Mesh {
+  const [stone, enamel, rim] = finishes[style];
+  return model('Battlement_' + style, m => {
+    m.part(box, stone, 0, -0.37, 0, 1.08, 0.26, 1.12);
+    m.part(box, enamel, 0, 0.06, 0, 0.91, 0.62, 0.97);
+    m.part(box, rim, 0, 0.37, 0, 1, 0.11, 1.03);
+    m.part(box, stone, 0, 0.48, 0, 1.04, 0.15, 1.08);
+    m.part(box, enamel, 0, 0.62, 0, 0.82, 0.13, 0.86);
+  });
+}
+
+export function rockyOutcrop(): THREE.Mesh {
+  return model('Basalt', m => {
+    for (let j = 0; j < 7; j++) {
+      const a = turn * j / 7;
+      const h = 0.38 + (j % 3) * 0.23;
+      const x = Math.sin(a) * 0.91, z = Math.cos(a) * 0.78;
+      m.tier(0x324358, 0, 0.72, 0.47, h, 5, x, z, a);
+      m.tier(0x667389, h, 0.47, 0.3, 0.14, 5, x, z, a);
+    }
+    m.tier(0x485970, 0, 0.89, 0.64, 1.15, 6);
+    m.tier(0x8795a1, 1.15, 0.64, 0.45, 0.18, 6);
+  });
+}
+
+export const sparkle = new THREE.OctahedronGeometry(0.57);
+export const ember = new THREE.IcosahedronGeometry(0.5);
+
+export function roofInlay(style: PillarStyle): THREE.Mesh {
+  const [stone, enamel, rim] = finishes[style];
+  return model('Terrace_' + style, m => {
+    for (const side of [-1, 1]) {
+      m.part(box, enamel, 0.43 * side, 0, 0, 0.035, 0.016, 0.89);
+      m.part(box, enamel, 0, 0, 0.43 * side, 0.825, 0.016, 0.035);
+    }
+    if (style === 'sea_bastion_pier') {
+      for (let i = -2; i <= 2; i++) {
+        m.part(box, 0x70442a, 0, 0, i * 0.14, 0.82, 0.014, 0.014);
+      }
+    } else {
+      m.part(box, stone, 0, 0, 0, 0.32, 0.016, 0.32, Math.PI / 4);
+      m.part(box, rim, 0, 0.01, 0, 0.26, 0.014, 0.26, Math.PI / 4);
+      m.part(box, enamel, 0, 0.018, 0, 0.2, 0.014, 0.2, Math.PI / 4);
+    }
+  });
+}
+
+export function flowerBed(i: number): THREE.Mesh {
+  const color = [0xff5471, 0xffce45, 0x9368ff, 0xff9e70][i % 4];
+  return model('Flowers_' + color, m => {
+    m.tier(0x38643d, 0, 1, 0.86, 0.31);
+    for (let j = 0; j < 8; j++) {
+      const r = j === 0 ? 0 : 0.7;
+      const x = Math.sin(j * turn / 7) * r, z = Math.cos(j * turn / 7) * r;
+      m.part(leaf, 0x51a852, x, 0.32, z, 0.48, 0.34, 0.48, j);
+      m.part(leaf, j % 3 ? color : 0xffedac, x, 0.64, z, 0.24, 0.17, 0.24);
+    }
+  });
+}
+
+// Three recognizable cargo silhouettes, each with a different lid fastening.
+// Keep the largest belly inside the common 1.25-unit breakable footprint.
+export function cargoCask(variant: number, wood: THREE.Color, iron: THREE.Color): THREE.Mesh {
+  return model(`Cargo_${variant}_${wood.getHex()}_${iron.getHex()}`, m => {
+    const timber = wood.clone().multiplyScalar([0.78, 0.45, 1][variant]);
+    const stave = timber.getHex();
+    const groove = timber.clone().multiplyScalar(0.35).getHex();
+    const hoop = iron.clone().multiplyScalar(0.45).getHex();
+    const r = [0.55, 0.6, 0.51][variant];
+    const h = [1.2, 1.04, 1.35][variant];
+    const lip = r * 0.87;
+    m.tier(stave, 0, lip, r, h * 0.45, 12);
+    m.tier(stave, h * 0.45, r, lip, h * 0.55, 12);
+    for (const y of [0.15, 0.76]) {
+      m.tier(hoop, y * h, r * 0.98, r * 0.98, 0.11, 12);
+    }
+    m.tier(groove, h, lip, lip, 0.055, 12);
+    m.tier(stave, h + 0.055, lip * 0.86, lip * 0.86, 0.02, 12);
+    for (const z of [-0.16, 0.16]) {
+      m.part(box, groove, 0, h + 0.075, z, lip * 1.55, 0.012, 0.026);
+    }
+    if (variant === 0) {
+      m.tier(groove, h + 0.075, 0.09, 0.075, 0.055, 7, 0.23);
+    } else if (variant === 1) {
+      for (const a of [-0.78, 0.78]) {
+        m.part(box, 0xe7ba76, 0, h + 0.094 + a * 0.012, 0, lip * 1.91, 0.04, 0.105, a);
+      }
+    } else {
+      m.tier(hoop, h * 0.44, r + 0.02, r + 0.02, 0.09, 12);
+      m.part(box, hoop, 0, h + 0.09, 0, lip * 2, 0.04, 0.16);
+      m.tier(0xffc15c, h + 0.11, 0.145, 0.12, 0.04, 6);
+    }
+  });
+}
+
+// These attach to the animated body so warning pulses, knockback and
+// respawns move the ornaments along with the fuse.
+export function fuseTrim(variant: number, pod: boolean): THREE.Mesh {
+  return model(`FuseTrim_${pod}_${variant}`, m => {
+    if (pod) {
+      const count = 4 + variant;
+      for (let j = 0; j < count; j++) {
+        const a = turn * j / count;
+        m.part(gem, [0x46802c, 0x799025, 0x23724a][variant],
+          0.32 * Math.cos(a), 0.32, -0.32 * Math.sin(a), 0.11, 0.27, 0.115, a, -0.74);
+      }
+      m.tier(0x5c4721, 0.46, 0.15, 0.09, 0.06);
+    } else {
+      m.tier(0x4c2225, 1, 0.45, 0.44, 0.03, 12);
+      const count = [4, 6, 3][variant];
+      for (let j = 0; j < count; j++) {
+        const a = turn * j / count;
+        m.part(box, 0xffbd47, 0.29 * Math.cos(a), 1.045, -0.29 * Math.sin(a),
+          0.28, 0.034, 0.088, a);
+      }
+      m.tier(0x191822, 1.03, 0.19, 0.145, 0.11);
+      if (variant === 1) m.tier(0x50232b, -0.1, 0.51, 0.51, 0.2, 12);
+    }
+  });
+}
