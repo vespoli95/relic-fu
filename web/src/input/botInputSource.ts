@@ -443,7 +443,7 @@ export class BotInputSource implements IInputSource {
         sz,
         sx + cx * 1.5,
         sz + cz * 1.5,
-        0.55,
+        0.64,
         false,
         sy
       );
@@ -454,7 +454,7 @@ export class BotInputSource implements IInputSource {
         sz,
         sx + cx * 3.0,
         sz + cz * 3.0,
-        0.52,
+        0.60,
         false,
         sy
       );
@@ -463,7 +463,7 @@ export class BotInputSource implements IInputSource {
       // Floor polygon containment lookahead
       const p1x = sx + cx * 1.6;
       const p1z = sz + cz * 1.6;
-      if (!ArenaBuilder.isPointInsidePlayableFloor(p1x, p1z, 0.65)) {
+      if (!ArenaBuilder.isPointInsidePlayableFloor(p1x, p1z, 0.75)) {
         score -= 4.2;
       }
 

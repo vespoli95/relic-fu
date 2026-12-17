@@ -528,6 +528,114 @@ class ArenaBuilderImpl {
     return true;
   }
 
+  private isVertexConvex(idx: number): boolean {
+    const n = this.wallSegments.length;
+    if (n < 3) return true;
+    const prev = this.wallSegments[(idx - 1 + n) % n];
+    const curr = this.wallSegments[idx];
+    // Arena polygon is CCW in (x, z); cross(prev.t, curr.t) > 0 means an exterior (convex) corner
+    return prev.tx * curr.tz - prev.tz * curr.tx > 0.05;
+  }
+
+  private getVertexOutwardNormal(idx: number): { ox: number; oz: number } {
+    const n = this.wallSegments.length;
+    const prev = this.wallSegments[(idx - 1 + n) % n];
+    const curr = this.wallSegments[idx];
+    let ox = -(prev.nx + curr.nx);
+    let oz = -(prev.nz + curr.nz);
+    const oLen = Math.hypot(ox, oz);
+    if (oLen > 1e-4) {
+      return { ox: ox / oLen, oz: oz / oLen };
+    }
+    return { ox: -curr.nx, oz: -curr.nz };
+  }
+
+  private findNorthGateSegmentIndex(): number {
+    // Camera sits at +Z looking toward -Z, so the top ("North") edge has midZ < 0
+    let gateSegIdx = -1;
+    let bestGateScore = -Infinity;
+    for (let i = 0; i < this.wallSegments.length; i++) {
+      const seg = this.wallSegments[i];
+      const midZ = (seg.az + seg.bz) * 0.5;
+      if (Math.abs(seg.tz) < 0.2 && seg.len >= 5.5 && midZ < 0) {
+        const score = -midZ * 2 + seg.len;
+        if (score > bestGateScore) {
+          bestGateScore = score;
+          gateSegIdx = i;
+        }
+      }
+    }
+    return gateSegIdx;
+  }
+
+  private getTowerPlacements(
+    bp: ArenaThemeBlueprint
+  ): Array<{ vertexIdx: number; tx: number; tz: number }> {
+    const n = this.wallSegments.length;
+    if (n < 3) return [];
+    const towerDist = bp.wallStyle === 'fortress_bastion' ? 2.05 : 1.85;
+    const placements: Array<{ vertexIdx: number; tx: number; tz: number }> = [];
+
+    for (let i = 0; i < n; i++) {
+      if (!this.isVertexConvex(i)) continue;
+      if (bp.shape === 'chamfered_citadel' && i % 2 !== 0) continue;
+
+      const curr = this.wallSegments[i];
+      const { ox, oz } = this.getVertexOutwardNormal(i);
+      const tx = curr.ax + ox * towerDist;
+      const tz = curr.az + oz * towerDist;
+
+      if (placements.some((p) => Math.hypot(tx - p.tx, tz - p.tz) < 5.5)) continue;
+      placements.push({ vertexIdx: i, tx, tz });
+      if (placements.length >= 6) break;
+    }
+
+    return placements;
+  }
+
+  private isExteriorPropClear(
+    x: number,
+    z: number,
+    wallMinClearance: number,
+    gateSegIdx: number,
+    towerPositions: ReadonlyArray<[number, number]>,
+    towerMinClearance = 3.2
+  ): boolean {
+    if (this.isPointInsidePolygon(x, z)) return false;
+
+    const minWallSq = wallMinClearance * wallMinClearance;
+    for (const seg of this.wallSegments) {
+      const abx = seg.bx - seg.ax;
+      const abz = seg.bz - seg.az;
+      const lenSq = abx * abx + abz * abz;
+      const u =
+        lenSq > 1e-8
+          ? Math.max(0, Math.min(1, ((x - seg.ax) * abx + (z - seg.az) * abz) / lenSq))
+          : 0;
+      const cx = seg.ax + abx * u;
+      const cz = seg.az + abz * u;
+      const dx = x - cx;
+      const dz = z - cz;
+      if (dx * dx + dz * dz < minWallSq) return false;
+    }
+
+    if (gateSegIdx >= 0 && gateSegIdx < this.wallSegments.length) {
+      const gSeg = this.wallSegments[gateSegIdx];
+      const gx = (gSeg.ax + gSeg.bx) * 0.5 - gSeg.nx * 1.35;
+      const gz = (gSeg.az + gSeg.bz) * 0.5 - gSeg.nz * 1.35;
+      if (Math.hypot(x - gx, z - gz) < 4.8) return false;
+    }
+
+    const minTowerSq = towerMinClearance * towerMinClearance;
+    for (const [tx, tz] of towerPositions) {
+      const dx = x - tx;
+      const dz = z - tz;
+      if (dx * dx + dz * dz < minTowerSq) return false;
+    }
+
+    return true;
+  }
+
   // =========================================================================
   // STAGE 1: OUTER LANDSCAPE & SURROUNDINGS
   // =========================================================================
@@ -538,6 +646,10 @@ class ArenaBuilderImpl {
     d: number
   ): void {
     if (!this.arenaRoot) return;
+    const gateSegIdx = this.findNorthGateSegmentIndex();
+    const towerPositions = this.getTowerPlacements(bp).map(
+      (t) => [t.tx, t.tz] as [number, number]
+    );
 
     if (bp.surroundStyle === 'meadow') {
       const meadowMat = VisualFactory.createLitMaterial(rgb(0.24, 0.58, 0.25), 0.04, 0.2);
@@ -574,7 +686,7 @@ class ArenaBuilderImpl {
         );
       }
 
-      const outerTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -3.2);
+      const outerTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.1);
       this.createExtrudedPolygonMesh(
         outerTerracePoly,
         'CastleTerraceStep',
@@ -583,7 +695,7 @@ class ArenaBuilderImpl {
         mats.terrace,
         false
       );
-      this.buildOuterGardenAndTrees(w, d, mats);
+      this.buildOuterGardenAndTrees(w, d, mats, gateSegIdx, towerPositions);
     } else if (bp.surroundStyle === 'sea_cliffs') {
       const seaDeepMat = VisualFactory.createLitMaterial(
         rgb(0.06, 0.34, 0.52),
@@ -592,12 +704,19 @@ class ArenaBuilderImpl {
         rgb(0.03, 0.16, 0.28)
       );
       const waveFoamMat = VisualFactory.createLitMaterial(
-        rgb(0.18, 0.58, 0.78),
-        0.1,
-        0.7,
-        rgb(0.08, 0.28, 0.42)
+        rgb(0.22, 0.62, 0.8),
+        0.08,
+        0.65,
+        rgb(0.08, 0.3, 0.44)
       );
-      const seaRockMat = VisualFactory.createLitMaterial(rgb(0.24, 0.28, 0.32), 0.1, 0.28);
+      const swellMat = VisualFactory.createLitMaterial(
+        rgb(0.11, 0.44, 0.64),
+        0.1,
+        0.72,
+        rgb(0.04, 0.2, 0.32)
+      );
+      const seaRockMat = VisualFactory.createLitMaterial(rgb(0.22, 0.26, 0.3), 0.1, 0.24);
+      const seaRockTopMat = VisualFactory.createLitMaterial(rgb(0.32, 0.36, 0.4), 0.08, 0.26);
       const timberMat = VisualFactory.createLitMaterial(rgb(0.42, 0.28, 0.17), 0.05, 0.25);
 
       VisualFactory.createPrimitiveVisual(
@@ -609,7 +728,7 @@ class ArenaBuilderImpl {
         seaDeepMat,
         false
       );
-      const harborTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -3.4);
+      const harborTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.0);
       this.createExtrudedPolygonMesh(
         harborTerracePoly,
         'HarborSeaWallBase',
@@ -619,87 +738,182 @@ class ArenaBuilderImpl {
         false
       );
 
-      // Wave crest strips & coastal sea-stacks
-      const waveSpots: Array<[number, number, number, number]> = [
-        [-w * 0.68, -d * 0.28, 7, 1.4],
-        [w * 0.7, d * 0.24, 8, 1.5],
-        [-w * 0.28, d * 0.74, 9, 1.4],
-        [w * 0.32, -d * 0.74, 8, 1.3],
+      // Subtle distant ocean swell lines
+      const swellSpots: Array<[number, number, number]> = [
+        [-w * 0.66, -d * 0.28, 5.5],
+        [w * 0.66, d * 0.24, 6.0],
+        [-w * 0.28, d * 0.72, 6.5],
+        [w * 0.28, -d * 0.72, 6.0],
       ];
-      for (let i = 0; i < waveSpots.length; i++) {
-        const [wx, wz, ww, wd] = waveSpots[i];
+      for (let i = 0; i < swellSpots.length; i++) {
+        const [wx, wz, ww] = swellSpots[i];
+        if (!this.isExteriorPropClear(wx, wz, 4.0, gateSegIdx, towerPositions, 3.0)) continue;
         VisualFactory.createPrimitiveVisual(
           'cube',
           this.arenaRoot,
-          `WaveCrest_${i}`,
-          [wx, -0.58, wz],
-          [ww, 0.05, wd],
+          `OceanSwell_${i}`,
+          [wx, -0.585, wz],
+          [ww, 0.025, 0.22],
+          swellMat,
+          false
+        );
+      }
+
+      // Layered coastal rock crags / reefs (irregular tilted boulder stacks + foam rings)
+      const rockReefs: Array<[number, number, number]> = [
+        [-w * 0.5 - 5.4, -d * 0.34, 1.35],
+        [-w * 0.45, d * 0.42, 1.15],
+        [w * 0.36, -d * 0.42, 1.45],
+        [w * 0.5 + 5.4, d * 0.34, 1.3],
+        [-w * 0.28, -d * 0.5 - 5.2, 1.25],
+        [w * 0.28, d * 0.5 + 5.2, 1.4],
+      ];
+      for (let i = 0; i < rockReefs.length; i++) {
+        const [rx, rz, h] = rockReefs[i];
+        if (!this.isExteriorPropClear(rx, rz, 4.8, gateSegIdx, towerPositions, 3.8)) continue;
+        const reef = new THREE.Group();
+        reef.name = `CoastalReef_${i}`;
+        reef.position.set(rx, -0.58, rz);
+        this.arenaRoot.add(reef);
+
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          reef,
+          'ReefFoam',
+          [0, 0.01, 0],
+          [4.0, 0.025, 4.0],
           waveFoamMat,
           false
         );
-      }
-
-      const rockStacks: Array<[number, number, number]> = [
-        [-w * 0.5 - 5.2, -d * 0.34, 2.8],
-        [-w * 0.5 - 5.6, d * 0.26, 3.3],
-        [w * 0.5 + 5.2, -d * 0.26, 3.1],
-        [w * 0.5 + 5.4, d * 0.34, 2.6],
-        [-w * 0.28, -d * 0.5 - 5.2, 2.9],
-        [w * 0.3, d * 0.5 + 5.2, 3.2],
-      ];
-      for (let i = 0; i < rockStacks.length; i++) {
-        const [rx, rz, h] = rockStacks[i];
-        VisualFactory.createPrimitiveVisual(
-          'cone',
-          this.arenaRoot,
-          `SeaStack_${i}`,
-          [rx, -0.6 + h * 0.4, rz],
-          [3.2, h, 3.2],
+        const shelf = VisualFactory.createPrimitiveVisual(
+          'cube',
+          reef,
+          'ReefShelf',
+          [0, 0.14, 0],
+          [2.8, 0.45, 2.3],
           seaRockMat,
           false
         );
+        shelf.rotation.y = 0.35 + i * 0.6;
+
+        const boulderA = VisualFactory.createPrimitiveVisual(
+          'cube',
+          reef,
+          'ReefBoulderA',
+          [-0.2, 0.14 + h * 0.45, 0.1],
+          [1.6, h, 1.4],
+          seaRockMat,
+          false
+        );
+        setUnityEuler(boulderA, 8, i * 47, -6);
+
+        const boulderB = VisualFactory.createPrimitiveVisual(
+          'cube',
+          reef,
+          'ReefBoulderB',
+          [0.55, 0.14 + h * 0.3, -0.35],
+          [1.15, h * 0.72, 1.05],
+          seaRockMat,
+          false
+        );
+        setUnityEuler(boulderB, -10, i * 73 + 25, 9);
+
+        const capStone = VisualFactory.createPrimitiveVisual(
+          'cube',
+          reef,
+          'ReefCap',
+          [-0.15, 0.14 + h * 0.85, 0.08],
+          [0.95, 0.34, 0.85],
+          seaRockTopMat,
+          false
+        );
+        setUnityEuler(capStone, 5, i * 31, 4);
       }
 
-      // Timber dock piers jutting from West & East seawalls + bobbing buoys (clear of cutaway bay)
+      // Timber dock piers anchored cleanly to West & East seawalls
       for (const side of [-1, 1]) {
-        const px = side * (w * 0.5 + 4.4);
-        const pierZ = side > 0 ? d * 0.22 : -d * 0.16;
+        const px = side * (w * 0.5 + 2.75);
+        const pierZ = side > 0 ? d * 0.16 : -d * 0.14;
         VisualFactory.createPrimitiveVisual(
           'cube',
           this.arenaRoot,
           `TimberPier_${side > 0 ? 'E' : 'W'}`,
-          [px, -0.22, pierZ],
-          [3.6, 0.16, 4.2],
+          [px, -0.18, pierZ],
+          [3.4, 0.16, 3.8],
           timberMat,
           false
         );
-        for (const pz of [-1.7, 1.7]) {
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            this.arenaRoot,
-            `PierPiling_${side}_${pz}`,
-            [px + side * 1.4, -0.1, pierZ + pz],
-            [0.34, 0.65, 0.34],
-            timberMat,
-            false
-          );
+        for (const dxOff of [-1.35, 1.35]) {
+          for (const dzOff of [-1.55, 1.55]) {
+            VisualFactory.createPrimitiveVisual(
+              'cylinder',
+              this.arenaRoot,
+              `PierPiling_${side}_${dxOff}_${dzOff}`,
+              [px + dxOff, -0.25, pierZ + dzOff],
+              [0.3, 0.75, 0.3],
+              timberMat,
+              false
+            );
+          }
         }
-        const buoy = VisualFactory.createPrimitiveVisual(
+      }
+
+      // Nautical channel buoys bobbing in open bay & cove waters
+      const buoySpots: Array<[number, number]> = [
+        [w * 0.33, -d * 0.31],
+        [-w * 0.41, d * 0.37],
+      ];
+      for (let i = 0; i < buoySpots.length; i++) {
+        const [bx, bz] = buoySpots[i];
+        if (!this.isExteriorPropClear(bx, bz, 3.5, gateSegIdx, towerPositions, 3.2)) continue;
+        const buoy = new THREE.Group();
+        buoy.name = `HarborBuoy_${i}`;
+        buoy.position.set(bx, -0.42, bz);
+        this.arenaRoot.add(buoy);
+
+        VisualFactory.createPrimitiveVisual(
           'cylinder',
-          this.arenaRoot,
-          `HarborBuoy_${side > 0 ? 'E' : 'W'}`,
-          [side > 0 ? w * 0.33 : -w * 0.5 - 7.2, -0.36, side > 0 ? -d * 0.31 : -d * 0.34],
-          [0.75, 0.45, 0.75],
+          buoy,
+          'BuoyCollar',
+          [0, 0, 0],
+          [1.1, 0.14, 1.1],
+          seaRockMat,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          buoy,
+          'BuoyBody',
+          [0, 0.24, 0],
+          [0.65, 0.22, 0.65],
           mats.accentSecondary,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          buoy,
+          'BuoyStripe',
+          [0, 0.44, 0],
+          [0.48, 0.12, 0.48],
+          mats.trim,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'sphere',
+          buoy,
+          'BuoyLantern',
+          [0, 0.62, 0],
+          [0.28, 0.28, 0.28],
+          mats.flameCore,
           false
         );
         this.bobbingDecor.push({
           obj: buoy,
-          baseY: -0.36,
-          amp: 0.12,
-          speed: 2.1,
-          phase: side * 1.4,
-          spinY: 0.3,
+          baseY: -0.42,
+          amp: 0.1,
+          speed: 2.0,
+          phase: i * 1.6,
+          spinY: 0.25,
         });
       }
     } else if (bp.surroundStyle === 'astral_void') {
@@ -732,7 +946,7 @@ class ArenaBuilderImpl {
         false
       );
       // Floating sanctum plinth & glowing celestial leyline halo matching cruciform polygon
-      const plinthPoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.6);
+      const plinthPoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -1.85);
       this.createExtrudedPolygonMesh(
         plinthPoly,
         'SanctumPlinth',
@@ -741,7 +955,7 @@ class ArenaBuilderImpl {
         mats.terrace,
         false
       );
-      const haloPoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -3.6);
+      const haloPoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.55);
       this.createExtrudedPolygonMesh(
         haloPoly,
         'LeylineHaloOuter',
@@ -751,19 +965,20 @@ class ArenaBuilderImpl {
         false
       );
 
-      // 8 Levitating Crystal Shard Islands hovering around the sanctum
+      // Levitating Crystal Shard Islands hovering cleanly in the 4 open quadrants & outer flanks
       const islandSpots: Array<[number, number]> = [
-        [-w * 0.5 - 4.6, -d * 0.32],
-        [-w * 0.5 - 4.8, d * 0.32],
-        [w * 0.5 + 4.6, -d * 0.32],
-        [w * 0.5 + 4.8, d * 0.32],
-        [-w * 0.28, -d * 0.5 - 4.4],
-        [w * 0.28, -d * 0.5 - 4.4],
-        [-w * 0.28, d * 0.5 + 4.4],
-        [w * 0.28, d * 0.5 + 4.4],
+        [-w * 0.42, -d * 0.38],
+        [w * 0.4, -d * 0.38],
+        [-w * 0.4, d * 0.38],
+        [w * 0.4, d * 0.38],
+        [-w * 0.5 - 5.2, 0],
+        [w * 0.5 + 5.2, 0],
+        [-w * 0.26, d * 0.5 + 4.8],
+        [w * 0.26, d * 0.5 + 4.8],
       ];
       for (let i = 0; i < islandSpots.length; i++) {
         const [ix, iz] = islandSpots[i];
+        if (!this.isExteriorPropClear(ix, iz, 4.4, gateSegIdx, towerPositions, 3.6)) continue;
         const island = new THREE.Group();
         island.name = `FloatingIsland_${i}`;
         island.position.set(ix, 0.1 + (i % 3) * 0.35, iz);
@@ -827,7 +1042,7 @@ class ArenaBuilderImpl {
         loamMat,
         false
       );
-      const ruinTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -3.1);
+      const ruinTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.0);
       this.createExtrudedPolygonMesh(
         ruinTerracePoly,
         'RuinMossTerrace',
@@ -844,18 +1059,19 @@ class ArenaBuilderImpl {
         [w * 0.5 + 4.4, -d * 0.34],
         [w * 0.5 + 4.6, 0],
         [w * 0.5 + 4.4, d * 0.34],
-        [-w * 0.35, -d * 0.5 - 4.2],
-        [0, -d * 0.5 - 4.6],
-        [w * 0.35, -d * 0.5 - 4.2],
-        [-w * 0.35, d * 0.5 + 4.2],
-        [0, d * 0.5 + 4.6],
-        [w * 0.35, d * 0.5 + 4.2],
+        [-w * 0.35, -d * 0.5 - 4.4],
+        [0, -d * 0.5 - 4.8],
+        [w * 0.35, -d * 0.5 - 4.4],
+        [-w * 0.35, d * 0.5 + 4.4],
+        [0, d * 0.5 + 4.8],
+        [w * 0.35, d * 0.5 + 4.4],
         // Giant ancient trees nestled inside the NW & SE abbey cliff cutouts
         [-w * 0.36, -d * 0.35],
         [w * 0.37, d * 0.36],
       ];
       for (let i = 0; i < forestSpots.length; i++) {
         const [fx, fz] = forestSpots[i];
+        if (!this.isExteriorPropClear(fx, fz, 4.4, gateSegIdx, towerPositions, 3.6)) continue;
         const tree = new THREE.Group();
         tree.name = `AncientOak_${i}`;
         tree.position.set(fx, -0.45, fz);
@@ -892,15 +1108,18 @@ class ArenaBuilderImpl {
         );
       }
 
-      // Giant outer fairy-ring mushrooms outside the ruin walls
+      // Giant outer fairy-ring mushrooms cleanly clear of walls & towers
       const shroomSpots: Array<[number, number]> = [
-        [-w * 0.5 - 2.6, -d * 0.2],
-        [w * 0.5 + 2.6, d * 0.2],
-        [-w * 0.22, d * 0.5 + 2.5],
-        [w * 0.22, -d * 0.5 - 2.5],
+        [-w * 0.5 - 3.6, d * 0.18],
+        [w * 0.5 + 3.6, -d * 0.18],
+        [-w * 0.28, -d * 0.34],
+        [w * 0.3, d * 0.35],
+        [-w * 0.22, d * 0.5 + 3.4],
+        [w * 0.22, -d * 0.5 - 3.4],
       ];
       for (let i = 0; i < shroomSpots.length; i++) {
         const [sx, sz] = shroomSpots[i];
+        if (!this.isExteriorPropClear(sx, sz, 3.2, gateSegIdx, towerPositions, 3.0)) continue;
         VisualFactory.createPrimitiveVisual(
           'cylinder',
           this.arenaRoot,
@@ -923,7 +1142,13 @@ class ArenaBuilderImpl {
     }
   }
 
-  private buildOuterGardenAndTrees(w: number, d: number, mats: ThemeMaterials): void {
+  private buildOuterGardenAndTrees(
+    w: number,
+    d: number,
+    mats: ThemeMaterials,
+    gateSegIdx: number,
+    towerPositions: ReadonlyArray<[number, number]>
+  ): void {
     if (!this.arenaRoot) return;
     const trunkMat = VisualFactory.createLitMaterial(rgb(0.42, 0.27, 0.15), 0.05, 0.25);
     const cypressMat = VisualFactory.createLitMaterial(rgb(0.12, 0.44, 0.2), 0.05, 0.3);
@@ -932,26 +1157,27 @@ class ArenaBuilderImpl {
     const canopyEmeraldMat = VisualFactory.createLitMaterial(rgb(0.22, 0.62, 0.26), 0.05, 0.32);
 
     const treePositions: Array<[number, number]> = [
-      [-w * 0.5 - 4.2, -d * 0.35],
-      [-w * 0.5 - 4.4, d * 0.0],
-      [-w * 0.5 - 4.2, d * 0.35],
-      [w * 0.5 + 4.2, -d * 0.35],
-      [w * 0.5 + 4.4, d * 0.0],
-      [w * 0.5 + 4.2, d * 0.35],
-      [-w * 0.36, -d * 0.5 - 4.2],
-      [-w * 0.12, -d * 0.5 - 4.5],
-      [w * 0.12, -d * 0.5 - 4.5],
-      [w * 0.36, -d * 0.5 - 4.2],
-      [-w * 0.38, d * 0.5 + 4.3],
-      [-w * 0.18, d * 0.5 + 4.5],
-      [w * 0.18, d * 0.5 + 4.5],
-      [w * 0.38, d * 0.5 + 4.3],
-      [-w * 0.5 - 5.2, -d * 0.5 - 3.6],
-      [w * 0.5 + 5.2, -d * 0.5 - 3.6],
+      [-w * 0.5 - 4.4, -d * 0.35],
+      [-w * 0.5 - 4.6, d * 0.0],
+      [-w * 0.5 - 4.4, d * 0.35],
+      [w * 0.5 + 4.4, -d * 0.35],
+      [w * 0.5 + 4.6, d * 0.0],
+      [w * 0.5 + 4.4, d * 0.35],
+      [-w * 0.36, -d * 0.5 - 4.4],
+      [-w * 0.16, -d * 0.5 - 4.7],
+      [w * 0.16, -d * 0.5 - 4.7],
+      [w * 0.36, -d * 0.5 - 4.4],
+      [-w * 0.38, d * 0.5 + 4.5],
+      [-w * 0.18, d * 0.5 + 4.7],
+      [w * 0.18, d * 0.5 + 4.7],
+      [w * 0.38, d * 0.5 + 4.5],
+      [-w * 0.5 - 5.4, -d * 0.5 - 3.8],
+      [w * 0.5 + 5.4, -d * 0.5 - 3.8],
     ];
 
     for (let i = 0; i < treePositions.length; i++) {
       const [tx, tz] = treePositions[i];
+      if (!this.isExteriorPropClear(tx, tz, 4.4, gateSegIdx, towerPositions, 3.6)) continue;
       const treeGroup = new THREE.Group();
       treeGroup.name = `OuterTree_${i}`;
       treeGroup.position.set(tx, -0.45, tz);
@@ -1021,17 +1247,18 @@ class ArenaBuilderImpl {
 
     const flowerMats = [mats.accentSecondary, mats.trim, mats.accentPrimary, mats.cornice];
     const outerBeds: Array<[number, number]> = [
-      [-w * 0.26, -d * 0.5 - 2.3],
-      [w * 0.26, -d * 0.5 - 2.3],
-      [-w * 0.28, d * 0.5 + 2.3],
-      [w * 0.28, d * 0.5 + 2.3],
-      [-w * 0.5 - 2.3, -d * 0.18],
-      [-w * 0.5 - 2.3, d * 0.18],
-      [w * 0.5 + 2.3, -d * 0.18],
-      [w * 0.5 + 2.3, d * 0.18],
+      [-w * 0.26, -d * 0.5 - 3.3],
+      [w * 0.26, -d * 0.5 - 3.3],
+      [-w * 0.28, d * 0.5 + 3.3],
+      [w * 0.28, d * 0.5 + 3.3],
+      [-w * 0.5 - 3.3, -d * 0.18],
+      [-w * 0.5 - 3.3, d * 0.18],
+      [w * 0.5 + 3.3, -d * 0.18],
+      [w * 0.5 + 3.3, d * 0.18],
     ];
     for (let i = 0; i < outerBeds.length; i++) {
       const [bx, bz] = outerBeds[i];
+      if (!this.isExteriorPropClear(bx, bz, 2.8, gateSegIdx, towerPositions, 2.8)) continue;
       VisualFactory.createPrimitiveVisual(
         'cube',
         this.arenaRoot,
@@ -1244,29 +1471,23 @@ class ArenaBuilderImpl {
     if (!this.arenaRoot) return;
     const wallH = bp.wallStyle === 'crumbled_ruin' ? 1.5 : 1.9;
     const wallThick = 1.15;
+    const n = this.wallSegments.length;
+    const gateSegIdx = this.findNorthGateSegmentIndex();
 
-    // Pick longest +Z horizontal edge for the North Landmark gate
-    let gateSegIdx = -1;
-    let bestGateScore = -Infinity;
-    for (let i = 0; i < this.wallSegments.length; i++) {
+    // Polygon perimeter walls, cornices & battlements (extend only past convex corners, never into concave floors)
+    for (let i = 0; i < n; i++) {
       const seg = this.wallSegments[i];
-      const midZ = (seg.az + seg.bz) * 0.5;
-      if (Math.abs(seg.tz) < 0.2 && seg.len >= 5.5 && midZ > 0) {
-        const score = midZ * 2 + seg.len;
-        if (score > bestGateScore) {
-          bestGateScore = score;
-          gateSegIdx = i;
-        }
-      }
-    }
+      const startConvex = this.isVertexConvex(i);
+      const endConvex = this.isVertexConvex((i + 1) % n);
+      const startExt = startConvex ? wallThick * 0.48 : 0;
+      const endExt = endConvex ? wallThick * 0.48 : 0;
+      const visualLen = seg.len + startExt + endExt;
+      const shiftAlong = (endExt - startExt) * 0.5;
 
-    // Polygon perimeter walls, cornices & battlements
-    for (let i = 0; i < this.wallSegments.length; i++) {
-      const seg = this.wallSegments[i];
       const midX = (seg.ax + seg.bx) * 0.5;
       const midZ = (seg.az + seg.bz) * 0.5;
-      const wx = midX - seg.nx * (wallThick * 0.5);
-      const wz = midZ - seg.nz * (wallThick * 0.5);
+      const wx = midX + seg.tx * shiftAlong - seg.nx * (wallThick * 0.5);
+      const wz = midZ + seg.tz * shiftAlong - seg.nz * (wallThick * 0.5);
       const yaw = Math.atan2(-seg.tz, seg.tx);
 
       const wall = VisualFactory.createPrimitiveVisual(
@@ -1274,300 +1495,304 @@ class ArenaBuilderImpl {
         this.arenaRoot,
         `Wall_Edge_${i}`,
         [wx, wallH * 0.5, wz],
-        [seg.len + wallThick * 0.92, wallH, wallThick],
+        [visualLen, wallH, wallThick],
         mats.wall,
         true
       );
       wall.rotation.y = yaw;
 
+      const corniceLen = visualLen + (startConvex ? 0.08 : 0) + (endConvex ? 0.08 : 0);
       const cornice = VisualFactory.createPrimitiveVisual(
         'cube',
         this.arenaRoot,
         `WallCornice_${i}`,
         [wx, wallH + 0.08, wz],
-        [seg.len + wallThick * 1.05, 0.18, wallThick + 0.22],
+        [corniceLen, 0.18, wallThick + 0.22],
         mats.cornice,
         false
       );
       cornice.rotation.y = yaw;
 
-      const spacing = 2.6;
-      const crestCount = Math.max(1, Math.floor((seg.len - 1.2) / spacing));
-      for (let c = 0; c <= crestCount; c++) {
-        const frac = crestCount === 0 ? 0.5 : c / crestCount;
-        const along = (frac - 0.5) * Math.max(0.4, seg.len - 2.0);
-        if (i === gateSegIdx && Math.abs(along) < 2.6) continue;
+      const startInset = startConvex ? 0.85 : 1.05;
+      const endInset = endConvex ? 0.85 : 1.05;
+      const minAlong = -seg.len * 0.5 + startInset;
+      const maxAlong = seg.len * 0.5 - endInset;
+      const usableSpan = maxAlong - minAlong;
+      if (usableSpan >= 0.3) {
+        const spacing = 2.6;
+        const crestCount = Math.max(0, Math.floor(usableSpan / spacing));
+        for (let c = 0; c <= crestCount; c++) {
+          const frac = crestCount === 0 ? 0.5 : c / crestCount;
+          const along = minAlong + frac * usableSpan;
+          if (i === gateSegIdx && Math.abs(along) < 2.6) continue;
 
-        const cx = wx + seg.tx * along;
-        const cz = wz + seg.tz * along;
-        const crestMat =
-          bp.wallStyle === 'astral_colonnade'
-            ? c % 2 === 0
-              ? i % 2 === 0
+          const cx = midX + seg.tx * along - seg.nx * (wallThick * 0.5);
+          const cz = midZ + seg.tz * along - seg.nz * (wallThick * 0.5);
+          const crestMat =
+            bp.wallStyle === 'astral_colonnade'
+              ? c % 2 === 0
+                ? i % 2 === 0
+                  ? mats.accentPrimary
+                  : mats.accentSecondary
+                : mats.trim
+              : bp.wallStyle === 'crumbled_ruin' && c % 3 === 1
                 ? mats.accentPrimary
-                : mats.accentSecondary
-              : mats.trim
-            : bp.wallStyle === 'crumbled_ruin' && c % 3 === 1
-              ? mats.accentPrimary
-              : mats.wall;
-        const crestH =
-          bp.wallStyle === 'crumbled_ruin'
-            ? 0.35 + ((c + i) % 3) * 0.34
-            : bp.wallStyle === 'astral_colonnade'
-              ? 0.85
-              : 0.54;
-        const crestW = bp.wallStyle === 'astral_colonnade' ? 0.52 : 1.05;
+                : mats.wall;
+          const crestH =
+            bp.wallStyle === 'crumbled_ruin'
+              ? 0.35 + ((c + i) % 3) * 0.34
+              : bp.wallStyle === 'astral_colonnade'
+                ? 0.85
+                : 0.54;
+          const crestW = bp.wallStyle === 'astral_colonnade' ? 0.52 : 1.05;
 
-        const crest = VisualFactory.createPrimitiveVisual(
-          'cube',
-          this.arenaRoot,
-          `Crest_${i}_${c}`,
-          [cx, wallH + crestH * 0.5 + 0.14, cz],
-          [crestW, crestH, 0.72],
-          crestMat,
-          true
-        );
-        crest.rotation.y = yaw;
+          const crest = VisualFactory.createPrimitiveVisual(
+            'cube',
+            this.arenaRoot,
+            `Crest_${i}_${c}`,
+            [cx, wallH + crestH * 0.5 + 0.14, cz],
+            [crestW, crestH, 0.72],
+            crestMat,
+            true
+          );
+          crest.rotation.y = yaw;
+        }
       }
     }
 
-    this.buildCornerLandmarksAndBraziers(bp, mats);
+    this.buildCornerLandmarksAndBraziers(bp, mats, wallH, gateSegIdx);
     this.buildNorthLandmark(bp, mats, gateSegIdx);
     this.buildWallBannersOrVines(bp, mats, gateSegIdx);
   }
 
-  private buildCornerLandmarksAndBraziers(bp: ArenaThemeBlueprint, mats: ThemeMaterials): void {
+  private buildCornerLandmarksAndBraziers(
+    bp: ArenaThemeBlueprint,
+    mats: ThemeMaterials,
+    wallH: number,
+    gateSegIdx: number
+  ): void {
     if (!this.arenaRoot) return;
     const n = this.wallSegments.length;
     if (n < 3) return;
 
+    const placements = this.getTowerPlacements(bp);
+    const towerVertexSet = new Set<number>();
     let towerIdx = 0;
-    let brazierIdx = 0;
-    for (let i = 0; i < n; i++) {
-      const prev = this.wallSegments[(i - 1 + n) % n];
-      const curr = this.wallSegments[i];
-      const vx = curr.ax;
-      const vz = curr.az;
 
-      // Average outward normal at vertex
-      let ox = -(prev.nx + curr.nx);
-      let oz = -(prev.nz + curr.nz);
-      const oLen = Math.hypot(ox, oz);
-      if (oLen > 1e-4) {
-        ox /= oLen;
-        oz /= oLen;
-      } else {
-        ox = -curr.nx;
-        oz = -curr.nz;
-      }
+    for (const p of placements) {
+      towerVertexSet.add(p.vertexIdx);
+      const alt = towerIdx % 2 === 0;
+      const tower = new THREE.Group();
+      tower.name = `CornerTower_${towerIdx}`;
+      tower.position.set(p.tx, 0, p.tz);
+      this.arenaRoot.add(tower);
 
-      // Check whether vertex is convex (stepping outward goes outside polygon) or concave
-      const isConvex = !this.isPointInsidePolygon(vx + ox * 0.65, vz + oz * 0.65);
-
-      if (isConvex && i % 2 === 0) {
-        const tx = vx + ox * 1.15;
-        const tz = vz + oz * 1.15;
-        const alt = towerIdx % 2 === 0;
-        const tower = new THREE.Group();
-        tower.name = `CornerTower_${towerIdx}`;
-        tower.position.set(tx, 0, tz);
-        this.arenaRoot.add(tower);
-
-        if (bp.wallStyle === 'fortress_bastion') {
-          VisualFactory.createPrimitiveVisual(
-            'cube',
-            tower,
-            'BastionBody',
-            [0, 2.3, 0],
-            [2.9, 4.6, 2.9],
-            mats.wall,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cube',
-            tower,
-            'BastionCopperBand',
-            [0, 4.45, 0],
-            [3.15, 0.25, 3.15],
-            mats.trim,
-            false
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cone',
-            tower,
-            'BastionRoof',
-            [0, 5.75, 0],
-            [3.4, 2.1, 3.4],
-            alt ? mats.accentPrimary : mats.accentSecondary,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'sphere',
-            tower,
-            'LighthouseBeacon',
-            [0, 6.95, 0],
-            [0.62, 0.62, 0.62],
-            mats.flameCore,
-            false
-          );
-        } else if (bp.wallStyle === 'astral_colonnade') {
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            tower,
-            'SpireBase',
-            [0, 2.2, 0],
-            [2.4, 2.2, 2.4],
-            mats.wall,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            tower,
-            'SpireCollar',
-            [0, 4.35, 0],
-            [2.75, 0.22, 2.75],
-            mats.trim,
-            false
-          );
-          const orb = VisualFactory.createPrimitiveVisual(
-            'sphere',
-            tower,
-            'AstralOrb',
-            [0, 5.65, 0],
-            [1.25, 1.25, 1.25],
-            alt ? mats.accentPrimary : mats.accentSecondary,
-            false
-          );
-          const ring = VisualFactory.createPrimitiveVisual(
-            'cube',
-            tower,
-            'ArmillaryRing',
-            [0, 5.65, 0],
-            [2.3, 0.14, 2.3],
-            mats.trim,
-            false
-          );
-          setUnityEuler(ring, 28, 45 * towerIdx, 20);
-          this.bobbingDecor.push({
-            obj: orb,
-            baseY: 5.65,
-            amp: 0.22,
-            speed: 2.0,
-            phase: towerIdx * 1.1,
-            spinY: 0.9,
-          });
-        } else if (bp.wallStyle === 'crumbled_ruin') {
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            tower,
-            'RuinTurret',
-            [0, 1.9, 0],
-            [2.6, 1.9, 2.6],
-            mats.wall,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'sphere',
-            tower,
-            'MossCap',
-            [0, 3.85, 0],
-            [3.1, 1.45, 3.1],
-            alt ? mats.accentPrimary : mats.accentSecondary,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'sphere',
-            tower,
-            'LanternSpore',
-            [0, 4.75, 0],
-            [0.55, 0.55, 0.55],
-            mats.flameCore,
-            false
-          );
-        } else {
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            tower,
-            'TowerBody',
-            [0, 2.2, 0],
-            [2.7, 2.2, 2.7],
-            mats.wall,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cylinder',
-            tower,
-            'TowerCollar',
-            [0, 4.35, 0],
-            [2.95, 0.22, 2.95],
-            mats.trim,
-            false
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cube',
-            tower,
-            'ArrowSlit',
-            [0, 2.8, 0],
-            [0.35, 0.9, 2.78],
-            mats.slit,
-            false
-          );
-          VisualFactory.createPrimitiveVisual(
-            'cone',
-            tower,
-            'PavilionRoof',
-            [0, 5.85, 0],
-            [3.35, 2.7, 3.35],
-            alt ? mats.accentSecondary : mats.accentPrimary,
-            true
-          );
-          VisualFactory.createPrimitiveVisual(
-            'sphere',
-            tower,
-            'RoofFinial',
-            [0, 7.35, 0],
-            [0.42, 0.42, 0.42],
-            mats.trim,
-            false
-          );
-        }
-        towerIdx++;
-      }
-
-      // Place flickering braziers on perimeter wall corners (outside playable floor)
-      if (brazierIdx < 8 && (isConvex || i % 2 === 1)) {
-        const sign = isConvex ? 1 : -1;
-        const bx = vx + ox * sign * 0.42;
-        const bz = vz + oz * sign * 0.42;
+      if (bp.wallStyle === 'fortress_bastion') {
         VisualFactory.createPrimitiveVisual(
-          'cylinder',
-          this.arenaRoot,
-          `BrazierBase_${brazierIdx}`,
-          [bx, 1.3, bz],
-          [0.98, 1.3, 0.98],
-          mats.trim,
+          'cube',
+          tower,
+          'BastionBody',
+          [0, 2.3, 0],
+          [2.9, 4.6, 2.9],
+          mats.wall,
           true
         );
-        const flame = VisualFactory.createPrimitiveVisual(
-          'sphere',
-          this.arenaRoot,
-          `BrazierFlame_${brazierIdx}`,
-          [bx, 2.75, bz],
-          [0.68, 0.82, 0.68],
-          mats.flameOuter,
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          tower,
+          'BastionCopperBand',
+          [0, 4.45, 0],
+          [3.15, 0.25, 3.15],
+          mats.trim,
           false
         );
         VisualFactory.createPrimitiveVisual(
+          'cone',
+          tower,
+          'BastionRoof',
+          [0, 5.75, 0],
+          [3.4, 2.1, 3.4],
+          alt ? mats.accentPrimary : mats.accentSecondary,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
           'sphere',
-          flame,
-          'FlameInnerCore',
-          [0, 0.1, 0],
-          [0.58, 0.7, 0.58],
+          tower,
+          'LighthouseBeacon',
+          [0, 6.95, 0],
+          [0.62, 0.62, 0.62],
           mats.flameCore,
           false
         );
-        this.brazierFlames.push({ mesh: flame, baseY: 2.75, phase: brazierIdx * 1.3 });
-        brazierIdx++;
+      } else if (bp.wallStyle === 'astral_colonnade') {
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          tower,
+          'SpireBase',
+          [0, 2.2, 0],
+          [2.4, 2.2, 2.4],
+          mats.wall,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          tower,
+          'SpireCollar',
+          [0, 4.35, 0],
+          [2.75, 0.22, 2.75],
+          mats.trim,
+          false
+        );
+        const orb = VisualFactory.createPrimitiveVisual(
+          'sphere',
+          tower,
+          'AstralOrb',
+          [0, 5.65, 0],
+          [1.25, 1.25, 1.25],
+          alt ? mats.accentPrimary : mats.accentSecondary,
+          false
+        );
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.08, 10, 28), mats.trim);
+        ring.name = 'ArmillaryRing';
+        ring.position.set(0, 5.65, 0);
+        setUnityEuler(ring, 28, 45 * towerIdx, 20);
+        tower.add(ring);
+        this.bobbingDecor.push({
+          obj: orb,
+          baseY: 5.65,
+          amp: 0.22,
+          speed: 2.0,
+          phase: towerIdx * 1.1,
+          spinY: 0.9,
+        });
+      } else if (bp.wallStyle === 'crumbled_ruin') {
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          tower,
+          'RuinTurret',
+          [0, 1.9, 0],
+          [2.6, 1.9, 2.6],
+          mats.wall,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
+          'sphere',
+          tower,
+          'MossCap',
+          [0, 3.85, 0],
+          [3.1, 1.45, 3.1],
+          alt ? mats.accentPrimary : mats.accentSecondary,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
+          'sphere',
+          tower,
+          'LanternSpore',
+          [0, 4.75, 0],
+          [0.55, 0.55, 0.55],
+          mats.flameCore,
+          false
+        );
+      } else {
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          tower,
+          'TowerBody',
+          [0, 2.2, 0],
+          [2.7, 2.2, 2.7],
+          mats.wall,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cylinder',
+          tower,
+          'TowerCollar',
+          [0, 4.35, 0],
+          [2.95, 0.22, 2.95],
+          mats.trim,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cube',
+          tower,
+          'ArrowSlit',
+          [0, 2.8, 0],
+          [0.35, 0.9, 2.78],
+          mats.slit,
+          false
+        );
+        VisualFactory.createPrimitiveVisual(
+          'cone',
+          tower,
+          'PavilionRoof',
+          [0, 5.85, 0],
+          [3.35, 2.7, 3.35],
+          alt ? mats.accentSecondary : mats.accentPrimary,
+          true
+        );
+        VisualFactory.createPrimitiveVisual(
+          'sphere',
+          tower,
+          'RoofFinial',
+          [0, 7.35, 0],
+          [0.42, 0.42, 0.42],
+          mats.trim,
+          false
+        );
+      }
+      towerIdx++;
+    }
+
+    // Place braziers atop wall corners without towers, then atop straight wall segments if needed
+    let brazierIdx = 0;
+    const placeWallTopBrazier = (bx: number, bz: number): void => {
+      if (!this.arenaRoot) return;
+      VisualFactory.createPrimitiveVisual(
+        'cylinder',
+        this.arenaRoot,
+        `BrazierBase_${brazierIdx}`,
+        [bx, wallH + 0.18, bz],
+        [0.68, 0.26, 0.68],
+        mats.trim,
+        true
+      );
+      const flame = VisualFactory.createPrimitiveVisual(
+        'sphere',
+        this.arenaRoot,
+        `BrazierFlame_${brazierIdx}`,
+        [bx, wallH + 0.72, bz],
+        [0.55, 0.68, 0.55],
+        mats.flameOuter,
+        false
+      );
+      VisualFactory.createPrimitiveVisual(
+        'sphere',
+        flame,
+        'FlameInnerCore',
+        [0, 0.1, 0],
+        [0.58, 0.7, 0.58],
+        mats.flameCore,
+        false
+      );
+      this.brazierFlames.push({ mesh: flame, baseY: wallH + 0.72, phase: brazierIdx * 1.3 });
+      brazierIdx++;
+    };
+
+    for (let i = 0; i < n && brazierIdx < 8; i++) {
+      if (towerVertexSet.has(i) || !this.isVertexConvex(i)) continue;
+      const curr = this.wallSegments[i];
+      const { ox, oz } = this.getVertexOutwardNormal(i);
+      placeWallTopBrazier(curr.ax + ox * 0.58, curr.az + oz * 0.58);
+    }
+
+    if (brazierIdx < 4) {
+      for (let i = 0; i < n && brazierIdx < 4; i++) {
+        if (i === gateSegIdx) continue;
+        const seg = this.wallSegments[i];
+        if (seg.len < 5.5) continue;
+        const bx = (seg.ax + seg.bx) * 0.5 - seg.nx * 0.58;
+        const bz = (seg.az + seg.bz) * 0.5 - seg.nz * 0.58;
+        placeWallTopBrazier(bx, bz);
       }
     }
   }
@@ -2693,8 +2918,12 @@ class ArenaBuilderImpl {
     let rx = x;
     let rz = z;
     const r2 = radius * radius;
+    const cfg = ConfigManager.current.arena;
+    const halfW = cfg.arenaWidth * 0.5 - radius;
+    const halfD = cfg.arenaDepth * 0.5 - radius;
 
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 5; pass++) {
+      // 1. Interior obstacle AABB push-out
       for (const ob of this.obstacles) {
         if (ob.topY !== undefined && footY >= ob.topY - 0.35) continue;
         const cx = Math.max(ob.minX, Math.min(ob.maxX, rx));
@@ -2723,44 +2952,11 @@ class ArenaBuilderImpl {
         }
       }
 
-      // Resolve against polygon perimeter wall segments
-      for (const seg of this.wallSegments) {
-        const abx = seg.bx - seg.ax;
-        const abz = seg.bz - seg.az;
-        const abLenSq = abx * abx + abz * abz;
-        const u =
-          abLenSq > 1e-8
-            ? Math.max(0, Math.min(1, ((rx - seg.ax) * abx + (rz - seg.az) * abz) / abLenSq))
-            : 0;
-        const cx = seg.ax + abx * u;
-        const cz = seg.az + abz * u;
-        const dx = rx - cx;
-        const dz = rz - cz;
-        const distSq = dx * dx + dz * dz;
-        const dotIn = dx * seg.nx + dz * seg.nz;
-
-        if (dotIn < 0 && distSq < 9.0) {
-          // Slipped past segment outside; push back inward
-          rx = cx + seg.nx * radius;
-          rz = cz + seg.nz * radius;
-        } else if (distSq < r2) {
-          if (distSq > 1e-8) {
-            const dist = Math.sqrt(distSq);
-            const push = radius - dist;
-            rx += (dx / dist) * push;
-            rz += (dz / dist) * push;
-          } else {
-            rx = cx + seg.nx * radius;
-            rz = cz + seg.nz * radius;
-          }
-        }
-      }
-
-      // Containment check: if outside polygon, project onto closest wall's inward side
+      // 2. Polygon containment: if outside polygon, project onto closest wall's inward side
       if (this.arenaPolygon.length >= 3 && !this.isPointInsidePolygon(rx, rz)) {
         let bestDistSq = Infinity;
-        let bestX = 0;
-        let bestZ = 0;
+        let bestX = rx;
+        let bestZ = rz;
         for (const seg of this.wallSegments) {
           const abx = seg.bx - seg.ax;
           const abz = seg.bz - seg.az;
@@ -2774,22 +2970,89 @@ class ArenaBuilderImpl {
           const dSq = (rx - cx) * (rx - cx) + (rz - cz) * (rz - cz);
           if (dSq < bestDistSq) {
             bestDistSq = dSq;
-            bestX = cx + seg.nx * (radius + 0.04);
-            bestZ = cz + seg.nz * (radius + 0.04);
+            bestX = cx + seg.nx * (radius + 0.02);
+            bestZ = cz + seg.nz * (radius + 0.02);
           }
         }
         rx = bestX;
         rz = bestZ;
       }
+
+      // 3. Wall segment clearance (concave-safe: only triggers within radius of segment)
+      for (const seg of this.wallSegments) {
+        const abx = seg.bx - seg.ax;
+        const abz = seg.bz - seg.az;
+        const abLenSq = abx * abx + abz * abz;
+        const u =
+          abLenSq > 1e-8
+            ? Math.max(0, Math.min(1, ((rx - seg.ax) * abx + (rz - seg.az) * abz) / abLenSq))
+            : 0;
+        const cx = seg.ax + abx * u;
+        const cz = seg.az + abz * u;
+        const dx = rx - cx;
+        const dz = rz - cz;
+        const distSq = dx * dx + dz * dz;
+
+        if (distSq < r2) {
+          if (u > 1e-4 && u < 1 - 1e-4) {
+            const signedDist = dx * seg.nx + dz * seg.nz;
+            if (signedDist < radius) {
+              const push = radius - signedDist;
+              rx += seg.nx * push;
+              rz += seg.nz * push;
+            }
+          } else if (distSq > 1e-8) {
+            const dist = Math.sqrt(distSq);
+            const push = radius - dist;
+            rx += (dx / dist) * push;
+            rz += (dz / dist) * push;
+          } else {
+            rx += seg.nx * radius;
+            rz += seg.nz * radius;
+          }
+        }
+      }
+
+      // 4. Outer bounds clamp
+      rx = Math.max(-halfW, Math.min(halfW, rx));
+      rz = Math.max(-halfD, Math.min(halfD, rz));
     }
 
-    const cfg = ConfigManager.current.arena;
-    const halfW = cfg.arenaWidth * 0.5 - radius;
-    const halfD = cfg.arenaDepth * 0.5 - radius;
-    rx = Math.max(-halfW, Math.min(halfW, rx));
-    rz = Math.max(-halfD, Math.min(halfD, rz));
-
     return { x: rx, z: rz };
+  }
+
+  resolveCircleMovement(
+    prevX: number,
+    prevZ: number,
+    nextX: number,
+    nextZ: number,
+    radius: number,
+    footY = 0
+  ): { x: number; z: number; blocked: boolean } {
+    const moveDist = Math.hypot(nextX - prevX, nextZ - prevZ);
+    if (moveDist < 1e-6) {
+      const res = this.resolveCircleObstacles(prevX, prevZ, radius, footY);
+      return { x: res.x, z: res.z, blocked: false };
+    }
+
+    const maxStep = Math.max(0.16, radius * 0.35);
+    const steps = Math.min(24, Math.max(1, Math.ceil(moveDist / maxStep)));
+    const stepDx = (nextX - prevX) / steps;
+    const stepDz = (nextZ - prevZ) / steps;
+
+    let curX = prevX;
+    let curZ = prevZ;
+    for (let s = 0; s < steps; s++) {
+      const res = this.resolveCircleObstacles(curX + stepDx, curZ + stepDz, radius, footY);
+      if (this.arenaPolygon.length >= 3 && !this.isPointInsidePolygon(res.x, res.z)) {
+        break;
+      }
+      curX = res.x;
+      curZ = res.z;
+    }
+
+    const blocked = Math.hypot(curX - nextX, curZ - nextZ) > 0.002;
+    return { x: curX, z: curZ, blocked };
   }
 
   private intersectRaySeg(

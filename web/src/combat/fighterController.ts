@@ -59,6 +59,7 @@ function lerpAngleY(cur: number, target: number, t: number): number {
 const JUMP_VELOCITY = 12.8;
 const GRAVITY = 42.0;
 const FLIP_DURATION = 0.48;
+const FIGHTER_COLLISION_RADIUS = 0.68;
 const sharedHumanHaloGeo = new THREE.RingGeometry(0.45, 0.56, 32);
 
 export class FighterController
@@ -874,14 +875,41 @@ export class FighterController
 
     moveTowardsVecXZ(this.knockbackVel, 0, 0, 28 * dt);
 
-    const nextX = this.root.position.x + (this.velocity.x + this.knockbackVel.x) * dt;
-    const nextZ = this.root.position.z + (this.velocity.z + this.knockbackVel.z) * dt;
-    const resolved = ArenaBuilder.resolveCircleObstacles(
+    const prevX = this.root.position.x;
+    const prevZ = this.root.position.z;
+    const nextX = prevX + (this.velocity.x + this.knockbackVel.x) * dt;
+    const nextZ = prevZ + (this.velocity.z + this.knockbackVel.z) * dt;
+    const resolved = ArenaBuilder.resolveCircleMovement(
+      prevX,
+      prevZ,
       nextX,
       nextZ,
-      0.52 * this.fighterScale,
+      FIGHTER_COLLISION_RADIUS * this.fighterScale,
       this.posY
     );
+
+    if (resolved.blocked) {
+      const bx = resolved.x - nextX;
+      const bz = resolved.z - nextZ;
+      const bLen = Math.hypot(bx, bz);
+      if (bLen > 1e-4) {
+        const nx = bx / bLen;
+        const nz = bz / bLen;
+        const vDot = this.velocity.x * nx + this.velocity.z * nz;
+        if (vDot < 0) {
+          this.velocity.x -= nx * vDot;
+          this.velocity.z -= nz * vDot;
+        }
+        const kDot = this.knockbackVel.x * nx + this.knockbackVel.z * nz;
+        if (kDot < 0) {
+          this.knockbackVel.x -= nx * kDot;
+          this.knockbackVel.z -= nz * kDot;
+        }
+      }
+      if (Math.hypot(resolved.x - prevX, resolved.z - prevZ) < 0.0015) {
+        this.velocity.set(0, 0, 0);
+      }
+    }
 
     let supportY = ArenaBuilder.sampleGroundElevation(resolved.x, resolved.z, this.posY);
 
@@ -925,10 +953,14 @@ export class FighterController
 
   applySeparationOffset(dx: number, dz: number): void {
     if (!this.isAlive) return;
-    const resolved = ArenaBuilder.resolveCircleObstacles(
-      this.root.position.x + dx,
-      this.root.position.z + dz,
-      0.52 * this.fighterScale,
+    const prevX = this.root.position.x;
+    const prevZ = this.root.position.z;
+    const resolved = ArenaBuilder.resolveCircleMovement(
+      prevX,
+      prevZ,
+      prevX + dx,
+      prevZ + dz,
+      FIGHTER_COLLISION_RADIUS * this.fighterScale,
       this.posY
     );
     this.root.position.set(resolved.x, this.posY, resolved.z);
@@ -1409,7 +1441,7 @@ export function resolveFighterSeparation(fighters: readonly FighterController[])
       const b = fighters[j];
       if (!b.isAlive) continue;
 
-      const minDist = (a.fighterScale + b.fighterScale) * 0.52;
+      const minDist = (a.fighterScale + b.fighterScale) * FIGHTER_COLLISION_RADIUS;
       const dx = b.position.x - a.position.x;
       const dz = b.position.z - a.position.z;
       const dist = Math.hypot(dx, dz);
