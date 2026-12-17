@@ -7,7 +7,6 @@ import {
   ArenaFighterRef,
   ArenaProjectileRef,
   DestructibleCrate,
-  GeyserVent,
   InteractiveFoliage,
   MoatWaterHazard,
   ObstacleCollider,
@@ -135,7 +134,6 @@ class ArenaBuilderImpl {
   private crates: DestructibleCrate[] = [];
   private portals: RunicPortal[] = [];
   private moats: MoatWaterHazard[] = [];
-  private geysers: GeyserVent[] = [];
 
   private fountain: SunstoneFountain | null = null;
   private launchPads: SunstoneLaunchPad[] = [];
@@ -252,7 +250,6 @@ class ArenaBuilderImpl {
     for (const portal of this.portals) portal.dispose();
     this.portals = [];
     this.moats = [];
-    this.geysers = [];
     this.fountain = null;
     this.launchPads = [];
     this.barrels = [];
@@ -2590,20 +2587,6 @@ class ArenaBuilderImpl {
       }
     }
 
-    if (inter.geysers) {
-      for (let i = 0; i < inter.geysers.length; i++) {
-        const gv = inter.geysers[i];
-        this.geysers.push(
-          GeyserVent.create(
-            this.arenaRoot,
-            new THREE.Vector3(gv.nx * w, 0, gv.nz * d),
-            `GeyserVent_${i}`,
-            gv.style
-          )
-        );
-      }
-    }
-
     if (inter.barrels) {
       for (let i = 0; i < inter.barrels.length; i++) {
         const bSpec = inter.barrels[i];
@@ -2625,6 +2608,7 @@ class ArenaBuilderImpl {
               }
             },
             smashCrates: (cx, cz, r, instigator) => this.smashCratesInCircle(cx, cz, r, instigator),
+            isAttackBlocked: (x0, y0, z0, x1, y1, z1) => this.isAttackBlocked(x0, y0, z0, x1, y1, z1),
           },
           bSpec.style
         );
@@ -2746,9 +2730,6 @@ class ArenaBuilderImpl {
     }
     for (const m of this.moats) {
       m.update(elapsedScaled, gameplayActive, fighters);
-    }
-    for (const g of this.geysers) {
-      g.update(dt, elapsedScaled, gameplayActive, fighters);
     }
     if (this.fountain) {
       this.fountain.update(dt, elapsedScaled, gameplayActive, fighters);
@@ -2881,6 +2862,92 @@ class ArenaBuilderImpl {
     }
 
     return groundY;
+  }
+
+  /**
+   * True when solid, unbreakable geometry (perimeter walls, building bodies, pillars,
+   * stair cheeks, staircase ramps) blocks a straight attack line between two 3D points.
+   * Breakable crates and barrels never block here (they are handled by their own logic).
+   * Height-aware: a line passing above an obstacle's top (e.g. from a rooftop) is clear.
+   */
+  isAttackBlocked(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): boolean {
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    const dy = y1 - y0;
+    if (Math.abs(dx) < 1e-6 && Math.abs(dz) < 1e-6) return false;
+
+    // Perimeter wall segments are infinitely tall
+    for (const seg of this.wallSegments) {
+      if (this.intersectRaySeg(x0, z0, dx, dz, seg.ax, seg.az, seg.bx, seg.bz) !== null) return true;
+    }
+
+    const clipSegToBox = (
+      minX: number,
+      maxX: number,
+      minZ: number,
+      maxZ: number
+    ): [number, number] | null => {
+      let tmin = 0;
+      let tmax = 1;
+      if (Math.abs(dx) < 1e-8) {
+        if (x0 < minX || x0 > maxX) return null;
+      } else {
+        let t1 = (minX - x0) / dx;
+        let t2 = (maxX - x0) / dx;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return null;
+      }
+      if (Math.abs(dz) < 1e-8) {
+        if (z0 < minZ || z0 > maxZ) return null;
+      } else {
+        let t1 = (minZ - z0) / dz;
+        let t2 = (maxZ - z0) / dz;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return null;
+      }
+      return [tmin, tmax];
+    };
+
+    // Interior solid obstacles (buildings, pillars, stair cheeks)
+    for (const ob of this.obstacles) {
+      if (ob.crateRef || ob.barrelRef) continue;
+      const span = clipSegToBox(ob.minX, ob.maxX, ob.minZ, ob.maxZ);
+      if (!span) continue;
+      if (ob.topY === undefined) return true;
+      const lowestY = Math.min(y0 + dy * span[0], y0 + dy * span[1]);
+      if (lowestY < ob.topY - 0.05) return true;
+    }
+
+    // Staircase ramps: solid wedge underneath the walkable slope
+    for (const r of this.elevatedRamps) {
+      const span = clipSegToBox(r.minX, r.maxX, r.minZ, r.maxZ);
+      if (!span) continue;
+      const samples = 6;
+      for (let i = 0; i <= samples; i++) {
+        const t = span[0] + (span[1] - span[0]) * (i / samples);
+        const rampY = this.rampHeightAt(r, x0 + dx * t, z0 + dz * t);
+        if (y0 + dy * t < rampY - 0.08) return true;
+      }
+    }
+
+    return false;
+  }
+
+  private rampHeightAt(r: ElevatedRamp, x: number, z: number): number {
+    const isAlongX = r.rampAxis === '+x' || r.rampAxis === '-x';
+    const span = isAlongX ? r.maxX - r.minX : r.maxZ - r.minZ;
+    const effectiveSpan = Math.max(0.25, span - 0.28);
+    let t = 0;
+    if (r.rampAxis === '+x') t = (x - r.minX) / effectiveSpan;
+    else if (r.rampAxis === '-x') t = (r.maxX - x) / effectiveSpan;
+    else if (r.rampAxis === '+z') t = (z - r.minZ) / effectiveSpan;
+    else t = (r.maxZ - z) / effectiveSpan;
+    t = Math.max(0, Math.min(1, t));
+    return r.lowY + (r.highY - r.lowY) * t;
   }
 
   updateSuddenDeathVisual(active: boolean, radius: number): void {

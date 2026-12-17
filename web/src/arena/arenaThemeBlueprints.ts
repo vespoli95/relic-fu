@@ -4,7 +4,6 @@ import {
   CrateStyle,
   FoliageStyle,
   FountainStyle,
-  GeyserStyle,
   LaunchPadStyle,
   MoatStyle,
 } from './arenaInteractables';
@@ -126,11 +125,6 @@ export interface ArenaThemeBlueprint {
       nx: number;
       nz: number;
       style: LaunchPadStyle;
-    }>;
-    geysers?: ReadonlyArray<{
-      nx: number;
-      nz: number;
-      style: GeyserStyle;
     }>;
     barrels?: ReadonlyArray<{
       nx: number;
@@ -256,11 +250,6 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   moteScale: 0.11,
   interactables: {
     centerWell: {},
-    launchPads: [
-      { nx: -0.12, nz: -0.39, style: {} },
-      { nx: 0.19, nz: -0.31, style: {} },
-      { nx: 0.11, nz: 0.39, style: {} },
-    ],
     barrels: [
       { nx: -0.17, nz: 0.16, style: {} },
       { nx: 0.19, nz: -0.13, style: {} },
@@ -282,7 +271,7 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
 const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   id: 2,
   name: 'Sunken Moat Keep',
-  subtitle: 'L-Shaped Tidal Harbor & Geyser Bay',
+  subtitle: 'L-Shaped Tidal Harbor',
   shape: 'harbor_cove',
   atmosphere: {
     skyColor: rgb(0.38, 0.58, 0.74),
@@ -398,11 +387,6 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
           foamColor: rgb(0.68, 0.92, 1.0),
         },
       },
-    ],
-    geysers: [
-      { nx: 0, nz: 0, style: { cycleDuration: 6.0, phaseOffset: 1.5 } },
-      { nx: -0.16, nz: -0.16, style: { cycleDuration: 6.6, phaseOffset: 3.6 } },
-      { nx: 0.24, nz: 0.03, style: { cycleDuration: 6.8, phaseOffset: 0.4 } },
     ],
     barrels: [
       {

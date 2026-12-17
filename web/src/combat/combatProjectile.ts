@@ -473,6 +473,26 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         }
       }
 
+      // Staircase ramps & any other solid geometry the circle sweep doesn't cover
+      if (
+        ArenaBuilder.isAttackBlocked(
+          this.position.x,
+          this.flightHeight,
+          this.position.z,
+          this.position.x + stepX,
+          this.flightHeight,
+          this.position.z + stepZ
+        )
+      ) {
+        if (this.kind === ProjectileKind.Fireball) {
+          this.explodeFireball(this.position, fighters, null);
+        } else {
+          VisualFactory.spawnBurst(this.position.clone(), this.accentColor, 6, 5, 0.2, 0.12);
+          SoundFX.play(SfxType.Clash, 0.32, 0.12);
+        }
+        return false;
+      }
+
       this.position.x += stepX;
       this.position.z += stepZ;
       this.position.y = this.flightHeight;
@@ -556,6 +576,10 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
       if (!target.isAlive || target === this.lethalAttacker) continue;
       if (this.lethalAttacker && this.lethalAttacker.isProtectedAlly(target)) continue;
 
+      // Vertical overlap: don't hit fighters standing on a rooftop above/below the projectile
+      const footY = target.position.y;
+      if (this.position.y < footY - 0.35 || this.position.y > footY + 2.4) continue;
+
       const dx = target.position.x - this.position.x;
       const dz = target.position.z - this.position.z;
       if (Math.hypot(dx, dz) <= radius) {
@@ -602,7 +626,17 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
       const dx = f.position.x - center.x;
       const dz = f.position.z - center.z;
       const dist = Math.hypot(dx, dz);
-      if (f === directTarget || dist <= r) {
+      const splashBlocked =
+        f !== directTarget &&
+        ArenaBuilder.isAttackBlocked(
+          center.x,
+          this.flightHeight,
+          center.z,
+          f.position.x,
+          f.position.y + 0.85 * f.fighterScale,
+          f.position.z
+        );
+      if (f === directTarget || (dist <= r && !splashBlocked)) {
         const pushDir =
           dist > 0.01
             ? new THREE.Vector3(dx / dist, 0, dz / dist)

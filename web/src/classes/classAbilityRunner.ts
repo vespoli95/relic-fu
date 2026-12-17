@@ -74,6 +74,18 @@ export class ClassAbilityRunner {
     }
   }
 
+  /** Blasts don't pass through solid walls, buildings or staircases. */
+  private isBlastBlocked(cx: number, cy: number, cz: number, other: AbilityFighterContext): boolean {
+    return ArenaBuilder.isAttackBlocked(
+      cx,
+      cy + 0.85 * this.fighter.fighterScale,
+      cz,
+      other.position.x,
+      other.position.y + 0.85 * other.fighterScale,
+      other.position.z
+    );
+  }
+
   private activateAegisSlam(tuning: ClassTuning): void {
     const center = this.fighter.position.clone();
     this.fighter.grantAegisWard(tuning.abilityDuration);
@@ -131,7 +143,7 @@ export class ClassAbilityRunner {
       const dx = other.position.x - center.x;
       const dz = other.position.z - center.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= tuning.abilityRadius) {
+      if (dist <= tuning.abilityRadius && !this.isBlastBlocked(center.x, center.y, center.z, other)) {
         const dir =
           dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
         other.applyKnockback(dir.clone().multiplyScalar(6.5));
@@ -256,7 +268,7 @@ export class ClassAbilityRunner {
       const dx = other.position.x - target.x;
       const dz = other.position.z - target.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= 2.8) {
+      if (dist <= 2.8 && !this.isBlastBlocked(target.x, this.fighter.position.y, target.z, other)) {
         const dir =
           dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
         other.applySlow(0.55, 1.8);
@@ -329,7 +341,7 @@ export class ClassAbilityRunner {
       const dx = other.position.x - center.x;
       const dz = other.position.z - center.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= tuning.abilityRadius) {
+      if (dist <= tuning.abilityRadius && !this.isBlastBlocked(center.x, center.y, center.z, other)) {
         const dir =
           dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
         other.applyKnockback(dir.clone().multiplyScalar(5.5));

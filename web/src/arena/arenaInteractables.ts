@@ -1087,6 +1087,7 @@ export interface BarrelCallbacks {
   onUnblockCollider(barrel: AlchemistBarrel): void;
   onReregisterCollider(barrel: AlchemistBarrel): void;
   smashCrates(cx: number, cz: number, radius: number, instigator: AllyComparable | null): void;
+  isAttackBlocked(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): boolean;
 }
 
 export type BarrelShapeStyle = 'barrel' | 'spore_pod';
@@ -1454,7 +1455,17 @@ export class AlchemistBarrel {
       const dx = f.position.x - this.position.x;
       const dz = f.position.z - this.position.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= r) {
+      if (
+        dist <= r &&
+        !this.callbacks.isAttackBlocked(
+          this.position.x,
+          0.6,
+          this.position.z,
+          f.position.x,
+          f.position.y + 0.85,
+          f.position.z
+        )
+      ) {
         const pushDir =
           dist > 0.01 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
         f.receiveHit(this.instigator, pushDir, 1, this.sourceLabel);
@@ -1716,278 +1727,6 @@ export class InteractiveFoliage {
 
     this.swayGroup.rotation.x = this.tiltX;
     this.swayGroup.rotation.z = this.tiltZ;
-  }
-}
-
-export interface GeyserStyle {
-  rimColor?: RgbaColor;
-  grateColor?: RgbaColor;
-  waterColor?: RgbaColor;
-  burstColor?: RgbaColor;
-  cycleDuration?: number;
-  phaseOffset?: number;
-  knockbackForce?: number;
-  radius?: number;
-}
-
-/**
- * Interactive Tidal Geyser Vent (Sunken Moat Keep):
- * Bubbles softly, rumbles with an expanding froth warning ring for 0.9s (either on cycle or when stepped on),
- * then erupts in a tall sea-spray column that blasts nearby fighters outward!
- */
-export class GeyserVent {
-  private readonly position: THREE.Vector3;
-  private readonly grateMesh: THREE.Mesh;
-  private readonly waterCore: THREE.Mesh;
-  private readonly waterMat: THREE.MeshStandardMaterial;
-  private readonly warningRing: THREE.Mesh;
-  private readonly warningMat: THREE.MeshBasicMaterial;
-  private readonly plumeMesh: THREE.Mesh;
-  private readonly plumeMat: THREE.MeshBasicMaterial;
-
-  private readonly cycleDuration: number;
-  private readonly knockbackForce: number;
-  private readonly radius: number;
-  private readonly burstColor: RgbaColor;
-
-  private state: 'idle' | 'warning' | 'erupting' = 'idle';
-  private timer: number;
-  private plumeTimer = 0;
-
-  private constructor(
-    position: THREE.Vector3,
-    grateMesh: THREE.Mesh,
-    waterCore: THREE.Mesh,
-    waterMat: THREE.MeshStandardMaterial,
-    warningRing: THREE.Mesh,
-    warningMat: THREE.MeshBasicMaterial,
-    plumeMesh: THREE.Mesh,
-    plumeMat: THREE.MeshBasicMaterial,
-    style: GeyserStyle
-  ) {
-    this.position = position;
-    this.grateMesh = grateMesh;
-    this.waterCore = waterCore;
-    this.waterMat = waterMat;
-    this.warningRing = warningRing;
-    this.warningMat = warningMat;
-    this.plumeMesh = plumeMesh;
-    this.plumeMat = plumeMat;
-    this.cycleDuration = style.cycleDuration ?? 6.5;
-    this.knockbackForce = style.knockbackForce ?? 15.5;
-    this.radius = style.radius ?? 2.65;
-    this.burstColor = style.burstColor ?? rgb(0.55, 0.92, 1.0);
-    this.timer = (style.phaseOffset ?? 0) % this.cycleDuration;
-    if (this.timer < 0) this.timer += this.cycleDuration;
-  }
-
-  static create(
-    parent: THREE.Object3D,
-    pos: THREE.Vector3,
-    name: string,
-    style: GeyserStyle = {}
-  ): GeyserVent {
-    const group = new THREE.Group();
-    group.name = name;
-    group.position.set(pos.x, 0.02, pos.z);
-    parent.add(group);
-
-    const rimCol = style.rimColor ?? rgb(0.72, 0.52, 0.24);
-    const grateCol = style.grateColor ?? rgb(0.24, 0.28, 0.34);
-    const waterCol = style.waterColor ?? rgb(0.2, 0.82, 0.96);
-
-    const rimMat = VisualFactory.createLitMaterial(rimCol, 0.65, 0.72);
-    const grateMat = VisualFactory.createLitMaterial(grateCol, 0.35, 0.45);
-    const waterMat = VisualFactory.createUniqueLitMaterial(
-      waterCol,
-      0.2,
-      0.9,
-      rgb(waterCol.r * 0.8, waterCol.g * 0.8, waterCol.b * 0.8)
-    );
-    const warningMat = VisualFactory.createTransparentMaterial(rgb(0.45, 0.94, 1.0, 0.48));
-    const plumeMat = VisualFactory.createTransparentMaterial(rgb(0.72, 0.96, 1.0, 0.68));
-
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'GeyserRim',
-      [0, 0, 0],
-      [2.15, 0.03, 2.15],
-      rimMat,
-      false
-    );
-    const grateMesh = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'GeyserGrate',
-      [0, 0.015, 0],
-      [1.72, 0.028, 1.72],
-      grateMat,
-      false
-    );
-    const waterCore = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'GeyserWaterCore',
-      [0, 0.026, 0],
-      [1.22, 0.03, 1.22],
-      waterMat,
-      false
-    );
-    const warningRing = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'GeyserWarningRing',
-      [0, 0.04, 0],
-      [0.6, 0.02, 0.6],
-      warningMat,
-      false
-    );
-    warningRing.visible = false;
-
-    const plumeMesh = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'GeyserPlume',
-      [0, 1.35, 0],
-      [1.25, 1.35, 1.25],
-      plumeMat,
-      false
-    );
-    plumeMesh.visible = false;
-
-    return new GeyserVent(
-      new THREE.Vector3(pos.x, 0.02, pos.z),
-      grateMesh,
-      waterCore,
-      waterMat,
-      warningRing,
-      warningMat,
-      plumeMesh,
-      plumeMat,
-      style
-    );
-  }
-
-  update(
-    dt: number,
-    elapsedScaled: number,
-    gameplayActive: boolean,
-    fighters: readonly ArenaFighterRef[]
-  ): void {
-    if (this.state === 'erupting') {
-      this.plumeTimer -= dt;
-      const frac = Math.max(0, this.plumeTimer / 0.45);
-      this.plumeMesh.visible = frac > 0;
-      this.plumeMesh.scale.set(1.25 * (1 + (1 - frac) * 0.4), 1.45 * frac, 1.25 * (1 + (1 - frac) * 0.4));
-      this.plumeMesh.position.y = 1.4 * frac;
-      this.plumeMat.opacity = 0.68 * frac;
-      if (this.plumeTimer <= 0) {
-        this.state = 'idle';
-        this.timer = 0;
-        this.plumeMesh.visible = false;
-      }
-      return;
-    }
-
-    if (!gameplayActive) {
-      this.warningRing.visible = false;
-      this.plumeMesh.visible = false;
-      const shimmer = 1 + Math.sin(elapsedScaled * 3 + this.position.x) * 0.05;
-      this.waterCore.scale.set(1.22 * shimmer, 0.03, 1.22 * shimmer);
-      return;
-    }
-
-    if (this.state === 'idle') {
-      this.timer += dt;
-      const shimmer = 1 + Math.sin(elapsedScaled * 4.5 + this.position.x) * 0.08;
-      this.waterCore.scale.set(1.22 * shimmer, 0.03, 1.22 * shimmer);
-      this.waterMat.emissiveIntensity = 0.55;
-
-      // Trigger early if a fighter steps directly onto the ready vent
-      let steppedOn = false;
-      if (this.timer >= 1.8) {
-        for (const f of fighters) {
-          if (!f.isAlive) continue;
-          const d = Math.hypot(f.position.x - this.position.x, f.position.z - this.position.z);
-          if (d <= 1.15) {
-            steppedOn = true;
-            break;
-          }
-        }
-      }
-
-      if (steppedOn || this.timer >= this.cycleDuration - 0.9) {
-        this.state = 'warning';
-        this.timer = 0.9;
-        this.warningRing.visible = true;
-      }
-      return;
-    }
-
-    // Warning state (0.9s telegraph)
-    this.timer -= dt;
-    const progress = 1 - Math.max(0, this.timer) / 0.9;
-    const ringScale = 0.9 + progress * (this.radius * 2 - 0.9);
-    this.warningRing.visible = true;
-    this.warningRing.scale.set(ringScale, 0.02, ringScale);
-    this.warningMat.opacity = 0.28 + progress * 0.45;
-    this.waterMat.emissiveIntensity = 0.8 + progress * 0.9;
-    this.grateMesh.position.y = 0.015 + Math.sin(elapsedScaled * 42) * 0.015;
-
-    if (this.timer <= 0) {
-      this.erupt(fighters);
-    }
-  }
-
-  private erupt(fighters: readonly ArenaFighterRef[]): void {
-    this.state = 'erupting';
-    this.plumeTimer = 0.45;
-    this.warningRing.visible = false;
-    this.grateMesh.position.y = 0.015;
-    this.plumeMesh.visible = true;
-
-    VisualFactory.spawnBurst(
-      new THREE.Vector3(this.position.x, 0.8, this.position.z),
-      this.burstColor,
-      18,
-      10.5,
-      0.42,
-      0.22
-    );
-    VisualFactory.spawnRingPulse(
-      this.position,
-      rgb(this.burstColor.r, this.burstColor.g, this.burstColor.b, 0.9),
-      0.4,
-      this.radius * 1.15,
-      0.34
-    );
-    SoundFX.play(SfxType.Dash, 0.9, -0.18);
-    CameraRig.addShake(0.32, 0.09);
-
-    for (const f of fighters) {
-      if (!f.isAlive) continue;
-      const dx = f.position.x - this.position.x;
-      const dz = f.position.z - this.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist <= this.radius) {
-        let nx = 0;
-        let nz = 1;
-        if (dist > 0.08) {
-          nx = dx / dist;
-          nz = dz / dist;
-        } else {
-          const dir = f.facingDirection;
-          const len = Math.hypot(dir.x, dir.z);
-          if (len > 0.01) {
-            nx = dir.x / len;
-            nz = dir.z / len;
-          }
-        }
-        f.applyKnockback(new THREE.Vector3(nx * this.knockbackForce, 0, nz * this.knockbackForce));
-        FloatingTextOverlay.spawn(f.position, 'GEYSER BLAST!', this.burstColor, 0.9);
-      }
-    }
   }
 }
 

@@ -314,7 +314,17 @@ export class HazardZone {
       const dx = f.position.x - px;
       const dz = f.position.z - pz;
       const dist = Math.hypot(dx, dz);
-      if (dist <= this.radius) {
+      if (
+        dist <= this.radius &&
+        !ArenaBuilder.isAttackBlocked(
+          px,
+          this.root.position.y + 0.6,
+          pz,
+          f.position.x,
+          f.position.y + 0.85 * f.fighterScale,
+          f.position.z
+        )
+      ) {
         const hitDir =
           dist > 0.001 ? new THREE.Vector3(dx / dist, 0, dz / dist) : new THREE.Vector3(0, 0, 1);
         f.receiveHit(this.owner, hitDir, this.power, 'Wraith Bomb');
@@ -394,7 +404,17 @@ export class HazardZone {
       if (dist <= this.radius) {
         if (this.type === HazardType.BrambleSnare) {
           f.applySlow(this.power, 0.25);
-        } else if (this.type === HazardType.FireEmber) {
+        } else if (
+          this.type === HazardType.FireEmber &&
+          !ArenaBuilder.isAttackBlocked(
+            this.root.position.x,
+            this.root.position.y + 0.6,
+            this.root.position.z,
+            f.position.x,
+            f.position.y + 0.85 * f.fighterScale,
+            f.position.z
+          )
+        ) {
           const hitDir =
             dist > 0.001
               ? new THREE.Vector3(dx / dist, 0, dz / dist)

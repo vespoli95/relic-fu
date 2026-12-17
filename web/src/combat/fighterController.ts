@@ -730,6 +730,18 @@ export class FighterController
       const dz = other.position.z - this.position.z;
       const dist = Math.hypot(dx, dz);
       if (dist <= reach) {
+        if (
+          ArenaBuilder.isAttackBlocked(
+            this.position.x,
+            this.posY + 0.85 * this.fighterScale,
+            this.position.z,
+            other.position.x,
+            other.position.y + 0.85 * other.fighterScale,
+            other.position.z
+          )
+        ) {
+          continue;
+        }
         let angleDeg = 0;
         if (dist > 0.01) {
           const dot = Math.max(
