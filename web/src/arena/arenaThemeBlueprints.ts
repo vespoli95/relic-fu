@@ -4,7 +4,6 @@ import {
   CrateStyle,
   FoliageStyle,
   FountainStyle,
-  LaunchPadStyle,
   MoatStyle,
 } from './arenaInteractables';
 
@@ -120,11 +119,6 @@ export interface ArenaThemeBlueprint {
       bz: number;
       color: RgbaColor;
       name: string;
-    }>;
-    launchPads?: ReadonlyArray<{
-      nx: number;
-      nz: number;
-      style: LaunchPadStyle;
     }>;
     barrels?: ReadonlyArray<{
       nx: number;
@@ -601,50 +595,6 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
     portals: [
       { ax: -0.36, az: 0.06, bx: 0.4, bz: -0.09, color: rgb(0.25, 0.88, 1), name: 'CyanPortals' },
     ],
-    launchPads: [
-      {
-        nx: -0.22,
-        nz: -0.05,
-        style: {
-          rimColor: rgb(0.95, 0.78, 0.3),
-          baseColor: rgb(0.26, 0.2, 0.48),
-          runeColor: rgb(0.32, 0.94, 1.0),
-          runeEmissive: rgb(0.36, 1.1, 1.35),
-          calloutText: 'WARP BOOST!',
-          launchSpeed: 16.5,
-          projectileBoost: 1.45,
-          shapeStyle: 'arcane_glyph',
-        },
-      },
-      {
-        nx: 0.12,
-        nz: 0.25,
-        style: {
-          rimColor: rgb(0.95, 0.78, 0.3),
-          baseColor: rgb(0.26, 0.2, 0.48),
-          runeColor: rgb(0.86, 0.4, 1.0),
-          runeEmissive: rgb(1.0, 0.42, 1.35),
-          calloutText: 'WARP BOOST!',
-          launchSpeed: 16.5,
-          projectileBoost: 1.45,
-          shapeStyle: 'arcane_glyph',
-        },
-      },
-      {
-        nx: 0.17,
-        nz: -0.21,
-        style: {
-          rimColor: rgb(0.95, 0.78, 0.3),
-          baseColor: rgb(0.26, 0.2, 0.48),
-          runeColor: rgb(0.32, 0.94, 1.0),
-          runeEmissive: rgb(0.36, 1.1, 1.35),
-          calloutText: 'WARP BOOST!',
-          launchSpeed: 16.5,
-          projectileBoost: 1.45,
-          shapeStyle: 'arcane_glyph',
-        },
-      },
-    ],
     foliage: [
       {
         nx: -0.44,
@@ -836,50 +786,6 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
       calloutText: 'SYLVAN WARD!',
       wardColor: rgb(0.46, 0.98, 0.54),
     },
-    launchPads: [
-      {
-        nx: -0.25,
-        nz: 0.24,
-        style: {
-          rimColor: rgb(0.24, 0.52, 0.26),
-          baseColor: rgb(0.84, 0.76, 0.62),
-          runeColor: rgb(0.92, 0.36, 0.58),
-          runeEmissive: rgb(0.95, 0.32, 0.62),
-          calloutText: 'SPORE BOUNCE!',
-          launchSpeed: 17.0,
-          projectileBoost: 1.4,
-          shapeStyle: 'spore_cap',
-        },
-      },
-      {
-        nx: 0.02,
-        nz: -0.28,
-        style: {
-          rimColor: rgb(0.24, 0.52, 0.26),
-          baseColor: rgb(0.84, 0.76, 0.62),
-          runeColor: rgb(0.32, 0.92, 0.68),
-          runeEmissive: rgb(0.28, 1.05, 0.68),
-          calloutText: 'SPORE BOUNCE!',
-          launchSpeed: 17.0,
-          projectileBoost: 1.4,
-          shapeStyle: 'spore_cap',
-        },
-      },
-      {
-        nx: 0.34,
-        nz: -0.01,
-        style: {
-          rimColor: rgb(0.24, 0.52, 0.26),
-          baseColor: rgb(0.84, 0.76, 0.62),
-          runeColor: rgb(0.92, 0.36, 0.58),
-          runeEmissive: rgb(0.95, 0.32, 0.62),
-          calloutText: 'SPORE BOUNCE!',
-          launchSpeed: 17.0,
-          projectileBoost: 1.4,
-          shapeStyle: 'spore_cap',
-        },
-      },
-    ],
     barrels: [
       {
         nx: -0.14,

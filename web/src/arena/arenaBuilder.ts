@@ -13,7 +13,6 @@ import {
   RelicShrine,
   RunicPortal,
   SunstoneFountain,
-  SunstoneLaunchPad,
 } from './arenaInteractables';
 import {
   ArenaShapeKind,
@@ -136,7 +135,6 @@ class ArenaBuilderImpl {
   private moats: MoatWaterHazard[] = [];
 
   private fountain: SunstoneFountain | null = null;
-  private launchPads: SunstoneLaunchPad[] = [];
   private barrels: AlchemistBarrel[] = [];
   private foliage: InteractiveFoliage[] = [];
   private wavingBanners: BannerSwayItem[] = [];
@@ -251,7 +249,6 @@ class ArenaBuilderImpl {
     this.portals = [];
     this.moats = [];
     this.fountain = null;
-    this.launchPads = [];
     this.barrels = [];
     this.foliage = [];
     this.wavingBanners = [];
@@ -2573,20 +2570,6 @@ class ArenaBuilderImpl {
       }
     }
 
-    if (inter.launchPads) {
-      for (let i = 0; i < inter.launchPads.length; i++) {
-        const lp = inter.launchPads[i];
-        this.launchPads.push(
-          SunstoneLaunchPad.create(
-            this.arenaRoot,
-            new THREE.Vector3(lp.nx * w, 0, lp.nz * d),
-            `LaunchPad_${i}`,
-            lp.style
-          )
-        );
-      }
-    }
-
     if (inter.barrels) {
       for (let i = 0; i < inter.barrels.length; i++) {
         const bSpec = inter.barrels[i];
@@ -2733,9 +2716,6 @@ class ArenaBuilderImpl {
     }
     if (this.fountain) {
       this.fountain.update(dt, elapsedScaled, gameplayActive, fighters);
-    }
-    for (const pad of this.launchPads) {
-      pad.update(dt, elapsedScaled, gameplayActive, fighters, projectiles);
     }
     for (const barrel of this.barrels) {
       barrel.update(dt, elapsedScaled, gameplayActive, fighters, this.barrels);
