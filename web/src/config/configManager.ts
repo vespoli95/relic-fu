@@ -7,7 +7,7 @@ import {
   SliderDescriptor,
 } from './types';
 
-const STORAGE_KEY = 'relic_fu_config_v5';
+const STORAGE_KEY = 'relic_fu_config_v6';
 
 type ConfigListener = (cfg: GameConfigData) => void;
 
@@ -506,7 +506,7 @@ class ConfigManagerImpl {
         category: 'Arena',
         label: 'Arena Width',
         min: 16,
-        max: 48,
+        max: 52,
         wholeNumbers: true,
         isToggle: false,
         getter: (c) => c.arena.arenaWidth,
@@ -516,7 +516,7 @@ class ConfigManagerImpl {
         category: 'Arena',
         label: 'Arena Depth',
         min: 12,
-        max: 32,
+        max: 36,
         wholeNumbers: true,
         isToggle: false,
         getter: (c) => c.arena.arenaDepth,

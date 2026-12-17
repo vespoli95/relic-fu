@@ -330,10 +330,10 @@ class ArenaBuilderImpl {
       }
       case 'harbor_cove': {
         // L/U cutaway fortress: large open ocean bay at (+X, -Z) and rocky inlet at (-X, +Z)
-        const bayX = hw * 0.2;
-        const bayZ = -hd * 0.1;
-        const coveX = -hw * 0.52;
-        const coveZ = hd * 0.36;
+        const bayX = hw * 0.28;
+        const bayZ = -hd * 0.18;
+        const coveX = -hw * 0.58;
+        const coveZ = hd * 0.42;
         pts = [
           [-hw, -hd],
           [bayX, -hd],
@@ -348,9 +348,9 @@ class ArenaBuilderImpl {
       }
       case 'cruciform_sanctum': {
         // 4-arm floating cross island with slightly wider NW observatory alcove
-        const armX = hw * 0.46;
-        const nwArmX = hw * 0.56;
-        const armZ = hd * 0.42;
+        const armX = hw * 0.52;
+        const nwArmX = hw * 0.62;
+        const armZ = hd * 0.48;
         pts = [
           [-armX, -hd],
           [armX, -hd],
@@ -364,17 +364,17 @@ class ArenaBuilderImpl {
           [-hw, armZ],
           [-hw, -armZ],
           [-nwArmX, -armZ],
-          [-nwArmX, -hd * 0.68],
-          [-armX, -hd * 0.68],
+          [-nwArmX, -hd * 0.72],
+          [-armX, -hd * 0.72],
         ];
         break;
       }
       case 'stepped_abbey': {
         // S-stepped woodland abbey: NW oak cliff cutout and SE bramble cliff cutout
-        const nwX = -hw * 0.22;
-        const nwZ = -hd * 0.12;
-        const seX = hw * 0.26;
-        const seZ = hd * 0.18;
+        const nwX = -hw * 0.28;
+        const nwZ = -hd * 0.2;
+        const seX = hw * 0.32;
+        const seZ = hd * 0.24;
         pts = [
           [nwX, -hd],
           [hw, -hd],
@@ -688,7 +688,7 @@ class ArenaBuilderImpl {
           'cylinder',
           this.arenaRoot,
           `HarborBuoy_${side > 0 ? 'E' : 'W'}`,
-          [side > 0 ? w * 0.3 : -w * 0.5 - 7.2, -0.36, side > 0 ? -d * 0.28 : -d * 0.34],
+          [side > 0 ? w * 0.33 : -w * 0.5 - 7.2, -0.36, side > 0 ? -d * 0.31 : -d * 0.34],
           [0.75, 0.45, 0.75],
           mats.accentSecondary,
           false
@@ -851,8 +851,8 @@ class ArenaBuilderImpl {
         [0, d * 0.5 + 4.6],
         [w * 0.35, d * 0.5 + 4.2],
         // Giant ancient trees nestled inside the NW & SE abbey cliff cutouts
-        [-w * 0.34, -d * 0.32],
-        [w * 0.36, d * 0.34],
+        [-w * 0.36, -d * 0.35],
+        [w * 0.37, d * 0.36],
       ];
       for (let i = 0; i < forestSpots.length; i++) {
         const [fx, fz] = forestSpots[i];

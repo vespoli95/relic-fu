@@ -153,7 +153,7 @@ export function getClassTuning(cfg: GameConfigData, id: ClassId): ClassTuning {
 
 export function createDefaultConfig(): GameConfigData {
   return {
-    configVersion: 5,
+    configVersion: 6,
     match: {
       pointsToWin: 5,
       roundTimeSeconds: 75,
@@ -205,13 +205,13 @@ export function createDefaultConfig(): GameConfigData {
     },
     arena: {
       arenaPreset: 0,
-      arenaWidth: 34.0,
-      arenaDepth: 22.0,
+      arenaWidth: 39.0,
+      arenaDepth: 25.0,
       pillarCount: 8,
       destructibleCrateCount: 8,
       fighterScale: 0.86,
       cameraTiltDegrees: 58.0,
-      cameraZoomPadding: 7.0,
+      cameraZoomPadding: 6.0,
     },
     audio: {
       masterVolume: 0.65,

@@ -31,8 +31,8 @@ function setupLighting(scene: THREE.Scene): {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 90;
-  const extent = 28;
+  sun.shadow.camera.far = 110;
+  const extent = 34;
   sun.shadow.camera.left = -extent;
   sun.shadow.camera.right = extent;
   sun.shadow.camera.top = extent;
