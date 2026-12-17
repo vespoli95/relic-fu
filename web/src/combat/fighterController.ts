@@ -1239,7 +1239,7 @@ export class FighterController
       return;
     }
 
-    // Dramatic Lethal KO!
+    // Lethal hit
     this.isAlive = false;
     this.isDrawingBow = false;
     this.aimLine.visible = false;
@@ -1273,7 +1273,7 @@ export class FighterController
     this.deathAnimActive = true;
     this.deathAnimElapsed = 0;
 
-    // Flash bright white-accent on lethal impact
+    // Tint the fighter briefly on lethal impact
     for (const mat of this.rig.instanceMaterials) {
       mat.color.setRGB(1, 0.96, 0.9);
       mat.emissive.setRGB(
@@ -1281,7 +1281,7 @@ export class FighterController
         this.classDef.accentColor.g,
         this.classDef.accentColor.b
       );
-      mat.emissiveIntensity = 1.3;
+      mat.emissiveIntensity = 0.45;
     }
 
     // Play grounded class death grunt layered naturally with class death spectacle & impact punch
@@ -1297,8 +1297,8 @@ export class FighterController
     }
     SoundFX.play(this.getClassDeathSfx(), 0.36, 0.04, this.position.x);
     SoundFX.play(SfxType.Kill, 0.42, 0.04, this.position.x);
-    CameraRig.addShake(1.25, 0.28);
-    this.matchHooks.triggerHitStop(1.15);
+    CameraRig.addShake(0.32, 0.09);
+    this.matchHooks.triggerHitStop(0.5);
 
     this.matchHooks.onFighterEliminated(this, attackerFighter, sourceLabel);
   }
@@ -1325,42 +1325,14 @@ export class FighterController
     const t = Math.min(1, this.deathAnimElapsed / DURATION);
     const easeOut = 1 - Math.pow(1 - t, 2);
 
-    // Dramatic knockback arc before erupting into class spectacle
-    const knockDist = this.classDef.id === ClassId.Pyromancer ? 0.35 : 0.95;
-    const arcY = Math.sin(t * Math.PI) * 0.55 * this.fighterScale;
+    // Keep the knockout close to the hit so nearby combat stays readable.
+    const distance = 0.38 * this.fighterScale * easeOut;
     this.root.position.set(
-      this.deathOrigin.x + this.deathHitDir.x * knockDist * easeOut,
-      this.deathOrigin.y + arcY,
-      this.deathOrigin.z + this.deathHitDir.z * knockDist * easeOut
+      this.deathOrigin.x + this.deathHitDir.x * distance,
+      this.deathOrigin.y + Math.sin(t * Math.PI) * 0.14 * this.fighterScale,
+      this.deathOrigin.z + this.deathHitDir.z * distance
     );
-
-    switch (this.classDef.id) {
-      case ClassId.Templar:
-        // Heavy armored stagger backward
-        setUnityEuler(this.rig.root, -72 * easeOut, 0, 26 * easeOut);
-        break;
-      case ClassId.Ranger:
-        // Spinning airborne recoil
-        setUnityEuler(this.rig.root, -58 * easeOut, 165 * easeOut, 20 * easeOut);
-        break;
-      case ClassId.Necromancer:
-        // Lifted skyward in dark convulsion before shattering into bones
-        this.rig.root.position.set(0, 0.65 * easeOut * this.fighterScale, 0);
-        setUnityEuler(this.rig.root, -42 * easeOut, 0, Math.sin(t * 24) * 14);
-        break;
-      case ClassId.Pyromancer: {
-        // Swells white-hot right before supernova combustion!
-        const swell = this.fighterScale * (1 + 0.42 * easeOut);
-        this.rig.root.scale.set(swell, swell * (1 + 0.15 * t), swell);
-        setUnityEuler(this.rig.root, -28 * easeOut, t * 90, 0);
-        break;
-      }
-      default:
-        // Shadowblade glitch-shiver freeze right before shattering into mist
-        this.rig.root.position.set(Math.sin(t * 75) * 0.14, 0.18 * easeOut, 0);
-        setUnityEuler(this.rig.root, -22 * easeOut, 0, Math.cos(t * 70) * 12);
-        break;
-    }
+    setUnityEuler(this.rig.root, -24 * easeOut, 0, 6 * easeOut);
 
     if (this.deathAnimElapsed >= DURATION) {
       this.deathAnimActive = false;

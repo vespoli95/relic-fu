@@ -2070,7 +2070,19 @@ class ArenaBuilderImpl {
       const isAlongX = stair.rampAxis === '+x' || stair.rampAxis === '-x';
       const stepSpan = (isAlongX ? stair.stairW : stair.stairD) / steps;
       const stepCross = isAlongX ? stair.stairD : stair.stairW;
-      const stepMat = isWood ? woodMat : mats.tileB;
+      const segCount = 3;
+      const stairStone = VisualFactory.createLitMaterial(rgb(0.64, 0.63, 0.59), 0, 0.22);
+      const blocks = new THREE.InstancedMesh(VisualFactory.getGeometry('cube'), stairStone, steps + 2 * segCount);
+      blocks.name = 'Staircase';
+      blocks.receiveShadow = true;
+      group.add(blocks);
+      const matrix = new THREE.Matrix4();
+      let index = 0;
+      const addBlock = (x: number, z: number, height: number, length: number, width: number) => {
+        matrix.makeScale(isAlongX ? length : width, height, isAlongX ? width : length);
+        matrix.setPosition(x, height * 0.5, z);
+        blocks.setMatrixAt(index++, matrix);
+      };
 
       for (let s = 0; s < steps; s++) {
         const frac = (s + 1) / steps;
@@ -2081,17 +2093,7 @@ class ArenaBuilderImpl {
         const tx = isAlongX ? stair.stairCx + signedOffset : stair.stairCx;
         const tz = isAlongX ? stair.stairCz : stair.stairCz + signedOffset;
 
-        VisualFactory.createPrimitiveVisual(
-          'cube',
-          group,
-          `StairTread_${s}`,
-          [tx, stepTop * 0.5, tz],
-          isAlongX
-            ? [stepSpan + 0.04, stepTop, stepCross]
-            : [stepCross, stepTop, stepSpan + 0.04],
-          s === steps - 1 ? mats.trim : stepMat,
-          false
-        );
+        addBlock(tx, tz, stepTop, stepSpan + 0.04, stepCross);
       }
 
       // Solid stair cheek walls (stepped visual parapets + sealed height-gated colliders)
@@ -2102,7 +2104,6 @@ class ArenaBuilderImpl {
       const colLen = railLen + 0.12;
       const colW = isAlongX ? colLen : railThickness;
       const colD = isAlongX ? railThickness : colLen;
-      const segCount = 3;
       const segLen = railLen / segCount;
 
       for (const sign of [-1, 1]) {
@@ -2132,15 +2133,7 @@ class ArenaBuilderImpl {
           const vx = isAlongX ? stair.stairCx + alongOff : stair.stairCx + sign * crossHalf;
           const vz = isAlongX ? stair.stairCz + sign * crossHalf : stair.stairCz + alongOff;
 
-          VisualFactory.createPrimitiveVisual(
-            'cube',
-            group,
-            `StairCheek_${sign > 0 ? 'R' : 'L'}_${seg}`,
-            [vx, segH * 0.5, vz],
-            isAlongX ? [segLen + 0.02, segH, railThickness] : [railThickness, segH, segLen + 0.02],
-            baseMat,
-            false
-          );
+          addBlock(vx, vz, segH, segLen + 0.02, railThickness);
         }
       }
     }

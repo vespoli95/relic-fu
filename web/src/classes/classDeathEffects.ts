@@ -49,7 +49,11 @@ class BouncingPropsEffect implements TransientEffect {
 
   addProp(prop: Omit<PhysicsProp, 'landed'>): void {
     this.group.add(prop.obj);
-    this.props.push({ ...prop, landed: false });
+    this.props.push({
+      ...prop, landed: false,
+      vx: prop.vx * 0.6, vy: prop.vy * 0.65, vz: prop.vz * 0.6,
+      rx: prop.rx * 0.6, ry: prop.ry * 0.6, rz: prop.rz * 0.6,
+    });
   }
 
   update(dt: number, unscaledDt: number): boolean {
@@ -152,7 +156,8 @@ class LightPillarEffect implements TransientEffect {
 
   constructor(scene: THREE.Scene, pos: THREE.Vector3, color: RgbaColor, duration = 1.05) {
     this.duration = duration;
-    this.group.position.set(pos.x, pos.y, pos.z);
+    this.group.position.copy(pos);
+    this.group.scale.setScalar(0.45);
 
     this.outerMat = VisualFactory.createTransparentMaterial(rgb(color.r, color.g, color.b, 0.55));
     this.coreMat = VisualFactory.createTransparentMaterial(rgb(1, 0.98, 0.85, 0.85));
@@ -248,7 +253,7 @@ class WraithAscentEffect implements TransientEffect {
 
     const spiralR = 0.45 * (1 - t * 0.55);
     const ang = this.elapsed * 9.5;
-    this.group.position.y = this.baseY + Math.pow(t, 0.85) * 7.8;
+    this.group.position.y = this.baseY + Math.pow(t, 0.85) * 3.6;
     this.core.position.set(Math.cos(ang) * spiralR, 0, Math.sin(ang) * spiralR);
     const stretch = 1 + t * 1.4;
     const slim = Math.max(0.08, 1 - t * 0.8);
@@ -330,8 +335,8 @@ class SupernovaFlashEffect implements TransientEffect {
 
     const flashT = Math.min(1, this.elapsed / 0.5);
     const ease = 1 - Math.pow(1 - flashT, 3);
-    const rOut = 0.6 + ease * 3.8;
-    const rIn = 0.4 + ease * 2.4;
+    const rOut = 0.6 + ease * 2.1;
+    const rIn = 0.4 + ease * 1.3;
     this.outer.scale.set(rOut, rOut, rOut);
     this.inner.scale.set(rIn, rIn, rIn);
     this.outerMat.opacity = Math.max(0, 0.85 * (1 - flashT));
@@ -363,6 +368,7 @@ class ShadowVortexEffect implements TransientEffect {
 
   constructor(scene: THREE.Scene, pos: THREE.Vector3) {
     this.group.position.set(pos.x, pos.y + 0.5, pos.z);
+    this.group.scale.setScalar(0.68);
     this.mat = VisualFactory.createTransparentMaterial(rgb(0.24, 0.88, 1.0, 0.72));
 
     for (let i = 0; i < 10; i++) {
@@ -429,28 +435,20 @@ export function spawnClassDeathSpectacle(
   const groundY = pos.y;
   const burstOrigin = new THREE.Vector3(pos.x, groundY + 0.95 * scale, pos.z);
 
-  // Double dramatic floor shockwave rings for every KO
   VisualFactory.spawnRingPulse(
     pos,
-    rgb(classDef.accentColor.r, classDef.accentColor.g, classDef.accentColor.b, 0.9),
-    0.35,
-    3.1 * scale,
-    0.38
-  );
-  VisualFactory.spawnRingPulse(
-    pos,
-    rgb(1, 0.96, 0.85, 0.75),
-    0.2,
-    2.1 * scale,
-    0.24
+    rgb(classDef.accentColor.r, classDef.accentColor.g, classDef.accentColor.b, 0.62),
+    0.3,
+    1.85 * scale,
+    0.32
   );
 
   switch (classDef.id) {
     case ClassId.Templar: {
       // SHATTERED CRUSADE: Holy Pillar of Light + clattering Great Helm, Kite Shield & Greatsword!
       VisualFactory.registerEffect(new LightPillarEffect(scene, pos, rgb(1, 0.84, 0.3), 1.15));
-      VisualFactory.spawnBurst(burstOrigin, rgb(1, 0.85, 0.3), 24, 12.5, 0.65, 0.24);
-      VisualFactory.spawnBurst(burstOrigin, rgb(0.86, 0.9, 0.96), 14, 9.5, 0.55, 0.2);
+      VisualFactory.spawnBurst(burstOrigin, rgb(1, 0.85, 0.3), 12, 6, 0.45, 0.18);
+      VisualFactory.spawnBurst(burstOrigin, rgb(0.86, 0.9, 0.96), 7, 5, 0.4, 0.15);
 
       const props = new BouncingPropsEffect(scene, pos, 3.2);
       const steel = props.trackMat(VisualFactory.createUniqueLitMaterial(rgb(0.84, 0.88, 0.94), 0.8, 0.82));
@@ -520,7 +518,7 @@ export function spawnClassDeathSpectacle(
 
     case ClassId.Ranger: {
       // SCATTERED QUIVER & LEAF TEMPEST: Tumbled Longbow + 6 Flying Arrows + 16 Fluttering Emerald Leaves!
-      VisualFactory.spawnBurst(burstOrigin, rgb(0.54, 0.96, 0.42), 18, 10.5, 0.55, 0.2);
+      VisualFactory.spawnBurst(burstOrigin, rgb(0.54, 0.96, 0.42), 10, 6, 0.4, 0.16);
 
       const props = new BouncingPropsEffect(scene, pos, 3.2);
       const wood = props.trackMat(VisualFactory.createUniqueLitMaterial(rgb(0.45, 0.27, 0.14), 0.1, 0.3));
@@ -548,9 +546,9 @@ export function spawnClassDeathSpectacle(
         floorY: groundY + 0.08 * scale,
       });
 
-      // 6 Scattered Arrows bursting from quiver
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + Math.random() * 0.4;
+      const arrowCount = 4;
+      for (let i = 0; i < arrowCount; i++) {
+        const ang = (i / arrowCount) * Math.PI * 2 + Math.random() * 0.4;
         const arr = new THREE.Group();
         arr.position.set(0, groundY + 1.15 * scale, 0);
         arr.scale.setScalar(scale);
@@ -572,9 +570,9 @@ export function spawnClassDeathSpectacle(
         });
       }
 
-      // 14 Fluttering Woodland Leaves drifting gracefully downward
-      for (let i = 0; i < 14; i++) {
-        const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.5;
+      const leafCount = 7;
+      for (let i = 0; i < leafCount; i++) {
+        const ang = (i / leafCount) * Math.PI * 2 + Math.random() * 0.5;
         const leaf = VisualFactory.createPrimitiveVisual(
           'cube',
           null,
@@ -608,7 +606,7 @@ export function spawnClassDeathSpectacle(
     case ClassId.Necromancer: {
       // BONE SHATTER & WRAITH SOUL ASCENT: Screaming violet spirit spirals skyward + Skull & 8 rattling bones scatter!
       VisualFactory.registerEffect(new WraithAscentEffect(scene, pos));
-      VisualFactory.spawnBurst(burstOrigin, rgb(0.68, 0.38, 1.0), 22, 11.5, 0.62, 0.22);
+      VisualFactory.spawnBurst(burstOrigin, rgb(0.68, 0.38, 1.0), 12, 6, 0.45, 0.17);
 
       const props = new BouncingPropsEffect(scene, pos, 3.2);
       const bone = props.trackMat(VisualFactory.createUniqueLitMaterial(rgb(0.92, 0.89, 0.8), 0.12, 0.42));
@@ -636,9 +634,9 @@ export function spawnClassDeathSpectacle(
         floorY: groundY + 0.22 * scale,
       });
 
-      // 8 Rattling Rib/Limb Bones exploding outward
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+      const boneCount = 5;
+      for (let i = 0; i < boneCount; i++) {
+        const ang = (i / boneCount) * Math.PI * 2 + Math.random() * 0.4;
         const b = VisualFactory.createPrimitiveVisual(
           'cube',
           null,
@@ -670,8 +668,8 @@ export function spawnClassDeathSpectacle(
     case ClassId.Pyromancer: {
       // PHOENIX SUPERNOVA & FLOATING WITCH HAT: Blazing combustion flash + scorch mark + Iconic Witch Hat pops skyward and floats softly down!
       VisualFactory.registerEffect(new SupernovaFlashEffect(scene, pos));
-      VisualFactory.spawnBurst(burstOrigin, rgb(1.0, 0.52, 0.12), 28, 13.5, 0.7, 0.26);
-      VisualFactory.spawnBurst(burstOrigin, rgb(1.0, 0.92, 0.4), 16, 9.5, 0.55, 0.18);
+      VisualFactory.spawnBurst(burstOrigin, rgb(1.0, 0.52, 0.12), 14, 7, 0.5, 0.18);
+      VisualFactory.spawnBurst(burstOrigin, rgb(1.0, 0.92, 0.4), 8, 5, 0.4, 0.14);
 
       const props = new BouncingPropsEffect(scene, pos, 3.4);
       const darkMat = props.trackMat(VisualFactory.createUniqueLitMaterial(classDef.secondaryColor, 0.2, 0.35));
@@ -714,8 +712,8 @@ export function spawnClassDeathSpectacle(
     default: {
       // SHADOWBLADE — SHATTERED SMOKE DECOY & CROSSED TWIN DAGGERS stabbing blade-down into the floor!
       VisualFactory.registerEffect(new ShadowVortexEffect(scene, pos));
-      VisualFactory.spawnBurst(burstOrigin, rgb(0.32, 0.92, 1.0), 22, 12, 0.56, 0.2);
-      VisualFactory.spawnBurst(burstOrigin, rgb(0.14, 0.2, 0.36), 14, 8.5, 0.5, 0.24);
+      VisualFactory.spawnBurst(burstOrigin, rgb(0.32, 0.92, 1.0), 11, 6, 0.4, 0.16);
+      VisualFactory.spawnBurst(burstOrigin, rgb(0.14, 0.2, 0.36), 7, 5, 0.4, 0.16);
 
       const props = new BouncingPropsEffect(scene, pos, 3.2);
       const darkMetal = props.trackMat(VisualFactory.createUniqueLitMaterial(rgb(0.2, 0.24, 0.32), 0.72, 0.65));

@@ -262,6 +262,13 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   },
 };
 
+const harborWater: MoatStyle = {
+  waterColor: rgb(0.08, 0.44, 0.66),
+  waterEmissive: rgb(0.06, 0.28, 0.46),
+  rimColor: rgb(0.32, 0.36, 0.42),
+  foamColor: rgb(0.68, 0.92, 1.0),
+};
+
 const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   id: 2,
   name: 'Sunken Moat Keep',
@@ -355,32 +362,9 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   moteScale: 0.12,
   interactables: {
     moats: [
-      {
-        nx: -0.12,
-        nz: 0.23,
-        width: 2.2,
-        depthFrac: 0.28,
-        name: 'Moat_SW',
-        style: {
-          waterColor: rgb(0.08, 0.44, 0.66),
-          waterEmissive: rgb(0.06, 0.28, 0.46),
-          rimColor: rgb(0.32, 0.36, 0.42),
-          foamColor: rgb(0.68, 0.92, 1.0),
-        },
-      },
-      {
-        nx: 0.28,
-        nz: 0.23,
-        width: 2.0,
-        depthFrac: 0.24,
-        name: 'Moat_E',
-        style: {
-          waterColor: rgb(0.08, 0.44, 0.66),
-          waterEmissive: rgb(0.06, 0.28, 0.46),
-          rimColor: rgb(0.32, 0.36, 0.42),
-          foamColor: rgb(0.68, 0.92, 1.0),
-        },
-      },
+      { nx: -0.12, nz: 0.23, width: 3.2, depthFrac: 0.32, name: 'Moat_SW', style: harborWater },
+      { nx: 0.28, nz: 0.23, width: 2.8, depthFrac: 0.28, name: 'Moat_E', style: harborWater },
+      { nx: -0.027, nz: -0.225, width: 2.8, depthFrac: 0.21, name: 'Moat_N', style: harborWater },
     ],
     barrels: [
       {
