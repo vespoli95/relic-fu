@@ -190,7 +190,7 @@ class ConfigManagerImpl {
 
     cfg.movement.baseMoveSpeed = clamp(cfg.movement.baseMoveSpeed, 2, 20);
     cfg.movement.dashSpeed = clamp(cfg.movement.dashSpeed, 6, 40);
-    cfg.movement.dashCooldown = clamp(cfg.movement.dashCooldown, 0.2, 5);
+    cfg.movement.dashRecoveryDelay = clamp(cfg.movement.dashRecoveryDelay, 0, 0.6);
 
     cfg.combat.fighterMaxHealth = clamp(Math.round(cfg.combat.fighterMaxHealth), 1, 6);
     cfg.combat.meleeRange = clamp(cfg.combat.meleeRange, 1.5, 4.5);
@@ -400,13 +400,13 @@ class ConfigManagerImpl {
       },
       {
         category: 'Movement',
-        label: 'Dash Cooldown (s)',
-        min: 0.3,
-        max: 2.5,
+        label: 'Dash Recovery Delay (s)',
+        min: 0,
+        max: 0.6,
         wholeNumbers: false,
         isToggle: false,
-        getter: (c) => c.movement.dashCooldown,
-        setter: (c, v) => (c.movement.dashCooldown = v),
+        getter: (c) => c.movement.dashRecoveryDelay,
+        setter: (c, v) => (c.movement.dashRecoveryDelay = v),
       },
 
       // Combat

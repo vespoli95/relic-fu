@@ -348,7 +348,8 @@ export class FighterController
   }
 
   get dashCooldownNormalized(): number {
-    return Math.max(0, Math.min(1, this.dashCooldownTimer / Math.max(0.01, this.effectiveDashCooldown())));
+    if (this.dashTimer > 0) return 1;
+    return Math.max(0, Math.min(1, this.dashCooldownTimer / Math.max(0.01, this.effectiveDashRecoveryDelay())));
   }
 
   get primaryCooldownNormalized(): number {
@@ -401,8 +402,9 @@ export class FighterController
     return this.teamIndex >= 0 && this.teamIndex === other.teamIndex;
   }
 
-  private effectiveDashCooldown(): number {
-    let cd = ConfigManager.current.movement.dashCooldown;
+  /** Short coyote-style grace delay after a dash ends before the next dash is allowed (no long cooldown). */
+  private effectiveDashRecoveryDelay(): number {
+    let cd = ConfigManager.current.movement.dashRecoveryDelay;
     if (this.activeBlessing === RelicBlessingType.HasteRune) cd *= 0.5;
     return cd;
   }
@@ -503,8 +505,13 @@ export class FighterController
   }
 
   private updateTimers(dt: number, unscaledDt: number): void {
-    if (this.dashTimer > 0) this.dashTimer -= dt;
-    if (this.dashCooldownTimer > 0) this.dashCooldownTimer -= dt;
+    if (this.dashTimer > 0) {
+      this.dashTimer -= dt;
+      // Dash just finished: start the short recovery delay before another dash is allowed.
+      if (this.dashTimer <= 0) this.dashCooldownTimer = this.effectiveDashRecoveryDelay();
+    } else if (this.dashCooldownTimer > 0) {
+      this.dashCooldownTimer -= dt;
+    }
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.primaryCooldownTimer > 0) this.primaryCooldownTimer -= dt;
     if (this.abilityCooldownTimer > 0) this.abilityCooldownTimer -= dt;
@@ -549,7 +556,6 @@ export class FighterController
     }
 
     this.dashTimer = moveCfg.dashDuration;
-    this.dashCooldownTimer = this.effectiveDashCooldown();
     this.invulnTimer = Math.max(this.invulnTimer, moveCfg.dashInvulnDuration);
     this.isDrawingBow = false;
 

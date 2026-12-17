@@ -24,7 +24,7 @@
         "acceleration": 44.0,
         "dashSpeed": 17.5,
         "dashDuration": 0.18,
-        "dashCooldown": 1.1,
+        "dashRecoveryDelay": 0.12,
         "dashInvulnDuration": 0.2,
         "knockbackForce": 10.0
     },

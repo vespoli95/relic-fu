@@ -46,7 +46,8 @@ export interface MovementConfig {
   acceleration: number;
   dashSpeed: number;
   dashDuration: number;
-  dashCooldown: number;
+  /** Grace delay (s) after a dash finishes before the next dash can start. */
+  dashRecoveryDelay: number;
   dashInvulnDuration: number;
   knockbackForce: number;
 }
@@ -178,7 +179,7 @@ export function createDefaultConfig(): GameConfigData {
       acceleration: 44.0,
       dashSpeed: 17.5,
       dashDuration: 0.18,
-      dashCooldown: 1.1,
+      dashRecoveryDelay: 0.12,
       dashInvulnDuration: 0.2,
       knockbackForce: 10.0,
     },
@@ -311,7 +312,7 @@ export function createHyperChaosPreset(): GameConfigData {
   cfg.match.shrineSpawnInterval = 6.5;
   cfg.movement.baseMoveSpeed = 8.8;
   cfg.movement.dashSpeed = 22;
-  cfg.movement.dashCooldown = 0.6;
+  cfg.movement.dashRecoveryDelay = 0.08;
   cfg.combat.arrowMaxSpeed = 30;
   cfg.combat.fireballSpeed = 18;
   cfg.combat.soulBoltSpeed = 16;
@@ -329,6 +330,6 @@ export function createTacticalDuelPreset(): GameConfigData {
   cfg.match.gamePaceScale = 0.68;
   cfg.match.enableRelicShrines = false;
   cfg.movement.baseMoveSpeed = 6.2;
-  cfg.movement.dashCooldown = 1.35;
+  cfg.movement.dashRecoveryDelay = 0.2;
   return cfg;
 }
