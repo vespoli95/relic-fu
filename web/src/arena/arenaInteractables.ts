@@ -255,23 +255,21 @@ export class RunicPortal {
   linkedPortal: RunicPortal | null = null;
   readonly portalColor: RgbaColor;
   readonly position: THREE.Vector3;
-  private spinRing: THREE.Mesh;
-  private innerGlyph: THREE.Mesh;
-  private floatingOrb: THREE.Mesh;
+  private static readonly rim = new THREE.TorusGeometry(1, 0.085, 10, 64);
+  private static readonly veil = new THREE.PlaneGeometry(2.8, 2.8);
   private cooldowns = new WeakMap<object, number>();
 
   private constructor(
     pos: THREE.Vector3,
     color: RgbaColor,
-    spinRing: THREE.Mesh,
-    innerGlyph: THREE.Mesh,
-    floatingOrb: THREE.Mesh
+    private vortex: THREE.ShaderMaterial
   ) {
     this.position = pos;
     this.portalColor = color;
-    this.spinRing = spinRing;
-    this.innerGlyph = innerGlyph;
-    this.floatingOrb = floatingOrb;
+  }
+
+  dispose(): void {
+    this.vortex.dispose();
   }
 
   static createPair(
@@ -299,95 +297,71 @@ export class RunicPortal {
     group.position.set(pos.x, 0.08, pos.z);
     parent.add(group);
 
-    const rimMat = VisualFactory.createLitMaterial(
-      color,
-      0.4,
-      0.8,
-      rgb(color.r * 1.4, color.g * 1.4, color.b * 1.4)
-    );
-    const stoneMat = VisualFactory.createLitMaterial(rgb(0.24, 0.2, 0.36), 0.2, 0.45);
-    const goldMat = VisualFactory.createLitMaterial(rgb(0.95, 0.78, 0.28), 0.65, 0.78);
-    const coreMat = VisualFactory.createTransparentMaterial(rgb(color.r, color.g, color.b, 0.45));
-
-    const ring = VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'PortalRim',
-      [0, 0, 0],
-      [2.15, 0.08, 2.15],
-      rimMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      group,
-      'PortalCore',
-      [0, 0.03, 0],
-      [1.65, 0.09, 1.65],
-      coreMat,
-      false
-    );
-    const innerGlyph = VisualFactory.createPrimitiveVisual(
-      'cube',
-      group,
-      'PortalInnerGlyph',
-      [0, 0.045, 0],
-      [1.05, 0.03, 1.05],
-      rimMat,
-      false
-    );
-
-    // Flanking celestial arch pylons (cosmetic rim ornaments)
-    for (const side of [-1, 1]) {
-      VisualFactory.createPrimitiveVisual(
-        'cube',
-        group,
-        `ArchPylon_${side > 0 ? 'R' : 'L'}`,
-        [side * 1.08, 0.36, 0],
-        [0.24, 0.72, 0.24],
-        stoneMat,
-        false
+    // Lean the opening back slightly to keep the ellipse readable from above.
+    const arch = new THREE.Group();
+    arch.position.y = 1.36;
+    arch.rotation.x = -0.28;
+    arch.scale.set(1.02, 1.52, 1);
+    group.add(arch);
+    const stone = VisualFactory.createLitMaterial(rgb(0.16, 0.12, 0.25), 0.55, 0.48);
+    const gold = VisualFactory.createLitMaterial(rgb(0.95, 0.65, 0.23), 0.65, 0.78);
+    arch.add(new THREE.Mesh(RunicPortal.rim, stone));
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5;
+      const shard = VisualFactory.createPrimitiveVisual(
+        'cube', arch, 'ArchRune', [Math.sin(a), Math.cos(a), 0],
+        [0.16, i === 0 ? 0.38 : 0.21, 0.22], gold, false
       );
-      VisualFactory.createPrimitiveVisual(
-        'cube',
-        group,
-        `ArchCap_${side > 0 ? 'R' : 'L'}`,
-        [side * 1.08, 0.76, 0],
-        [0.3, 0.1, 0.3],
-        goldMat,
-        false
-      );
+      shard.rotation.z = -a;
     }
 
-    const floatingOrb = VisualFactory.createPrimitiveVisual(
-      'sphere',
-      group,
-      'PortalBeaconOrb',
-      [0, 0.68, 0],
-      [0.24, 0.24, 0.24],
-      rimMat,
-      false
-    );
-
-    return new RunicPortal(
-      new THREE.Vector3(pos.x, 0.08, pos.z),
-      color,
-      ring,
-      innerGlyph,
-      floatingOrb
-    );
+    const vortex = new THREE.ShaderMaterial({
+      uniforms: {
+        time: { value: 0 },
+        tint: { value: new THREE.Vector3(color.r, color.g, color.b) },
+      },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: /* glsl */ `
+        varying vec2 p;
+        void main() {
+          p = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec2 p;
+        uniform float time;
+        uniform vec3 tint;
+        void main() {
+          float r = length(p);
+          float a = atan(p.y, p.x);
+          float wave = sin(5.0*a - time*3.0 + 11.0*r) + 0.5*sin(9.0*a + time*4.0);
+          float spiral = 0.5 + 0.5*sin(3.0*a + 18.0*r - time*4.0 + wave);
+          float edge = abs(r - 0.88 + 0.026*wave);
+          float glow = exp(-edge * 7.0);
+          float arc = exp(-edge * 32.0);
+          vec3 energy = tint * (glow + r * spiral * spiral * 0.52) + vec3(arc);
+          vec3 color = vec3(0.04,0.02,0.18) + energy;
+          float alpha = 0.72 * (1.0 - smoothstep(0.75,0.96,r)) + glow;
+          gl_FragColor = vec4(color, min(1.0, alpha) * (1.0 - smoothstep(1.1,1.35,r)));
+        }
+      `,
+    });
+    const veil = new THREE.Mesh(RunicPortal.veil, vortex);
+    veil.position.z = 0.025;
+    arch.add(veil);
+    return new RunicPortal(group.position.clone(), color, vortex);
   }
 
   update(
-    dt: number,
+    _dt: number,
     nowSec: number,
     gameplayActive: boolean,
     fighters: readonly ArenaFighterRef[],
     projectiles: readonly ArenaProjectileRef[]
   ): void {
-    this.spinRing.rotation.y += ((120 * Math.PI) / 180) * dt;
-    this.innerGlyph.rotation.y -= ((95 * Math.PI) / 180) * dt;
-    this.floatingOrb.position.y = 0.66 + Math.sin(nowSec * 3.8 + this.position.x) * 0.12;
+    this.vortex.uniforms.time.value = nowSec;
     if (!this.linkedPortal || !gameplayActive) return;
 
     for (const f of fighters) {

@@ -249,6 +249,7 @@ class ArenaBuilderImpl {
     this.elevatedAccessPoints = [];
     this.elevatedRamps = [];
     this.crates = [];
+    for (const portal of this.portals) portal.dispose();
     this.portals = [];
     this.moats = [];
     this.geysers = [];

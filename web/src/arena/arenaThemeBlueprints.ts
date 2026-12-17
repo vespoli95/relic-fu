@@ -615,8 +615,7 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
       wardColor: rgb(0.72, 0.56, 1.0),
     },
     portals: [
-      { ax: -0.36, az: 0.06, bx: -0.02, bz: -0.35, color: rgb(0.25, 0.88, 1), name: 'CyanPortals' },
-      { ax: 0.02, az: 0.35, bx: 0.4, bz: -0.09, color: rgb(0.88, 0.38, 1), name: 'VioletPortals' },
+      { ax: -0.36, az: 0.06, bx: 0.4, bz: -0.09, color: rgb(0.25, 0.88, 1), name: 'CyanPortals' },
     ],
     launchPads: [
       {
