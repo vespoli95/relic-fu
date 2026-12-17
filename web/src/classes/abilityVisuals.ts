@@ -1,3 +1,4 @@
+import { createFire } from '../combat/fireVisual';
 import * as THREE from 'three';
 import {
   rgb,
@@ -108,8 +109,7 @@ class SoulBlinkTetherEffect implements TransientEffect {
 
 class CinderNovaEffect implements TransientEffect {
   private root = new THREE.Group();
-  private flames: THREE.Mesh[] = [];
-  private dirs: THREE.Vector3[] = [];
+  private flames: THREE.ShaderMaterial;
   private mats: THREE.MeshBasicMaterial[] = [];
   private core: THREE.Mesh;
   private blastDome: THREE.Mesh;
@@ -122,10 +122,8 @@ class CinderNovaEffect implements TransientEffect {
     this.root.position.set(center.x, 0, center.z);
 
     const coreMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.94, 0.5, 0.92));
-    const flameMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.4, 0.08, 0.88));
-    const scorchMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.28, 0.04, 0.62));
     const domeMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.62, 0.14, 0.42));
-    this.mats.push(coreMat, flameMat, scorchMat, domeMat);
+    this.mats.push(coreMat, domeMat);
 
     this.core = VisualFactory.createPrimitiveVisual(
       'sphere',
@@ -145,34 +143,7 @@ class CinderNovaEffect implements TransientEffect {
       domeMat,
       false
     );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      this.root,
-      'ScorchZone',
-      [0, 0.06, 0],
-      [this.radius * 2.04, 0.05, this.radius * 2.04],
-      scorchMat,
-      false
-    );
-
-    const flameCount = 16;
-    for (let i = 0; i < flameCount; i++) {
-      const a = (i / flameCount) * Math.PI * 2;
-      const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-      const pillar = VisualFactory.createPrimitiveVisual(
-        'cube',
-        this.root,
-        `FlameTongue_${i}`,
-        [dir.x * (this.radius * 0.3), 0.55, dir.z * (this.radius * 0.3)],
-        [0.44, 1.35, 0.44],
-        i % 2 === 0 ? flameMat : coreMat,
-        false
-      );
-      setUnityEuler(pillar, 22, (a * 180) / Math.PI, 0);
-      this.flames.push(pillar);
-      this.dirs.push(dir);
-    }
-
+    this.flames = createFire(this.root, 'nova', this.radius);
     scene.add(this.root);
   }
 
@@ -186,16 +157,9 @@ class CinderNovaEffect implements TransientEffect {
     const ds = 0.8 + (this.radius * 2.0 - 0.8) * easeOut;
     this.blastDome.scale.set(ds, ds * 0.48, ds);
 
-    const dist = this.radius * 0.22 + (this.radius * 1.0 - this.radius * 0.22) * easeOut;
-    const height = Math.sin(t * Math.PI) * 1.85 + 0.2;
-    for (let i = 0; i < this.flames.length; i++) {
-      const f = this.flames[i];
-      const d = this.dirs[i];
-      f.position.set(d.x * dist, height * 0.5, d.z * dist);
-      f.scale.set(0.42 * (1 - t * 0.42), height, 0.42 * (1 - t * 0.42));
-    }
-
-    const startAlphas = [0.92, 0.88, 0.62, 0.42];
+    this.flames.uniforms.time.value += dt;
+    this.flames.uniforms.progress.value = t;
+    const startAlphas = [0.92, 0.42];
     for (let i = 0; i < this.mats.length; i++) {
       this.mats[i].opacity = startAlphas[i] * (1 - t * t);
     }
@@ -204,6 +168,7 @@ class CinderNovaEffect implements TransientEffect {
   }
 
   dispose(): void {
+    this.flames.dispose();
     this.root.parent?.remove(this.root);
     for (const m of this.mats) m.dispose();
   }

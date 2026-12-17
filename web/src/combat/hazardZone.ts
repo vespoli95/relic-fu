@@ -1,3 +1,4 @@
+import { createFire } from './fireVisual';
 import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
 import { SfxType, SoundFX } from '../audio/soundFX';
@@ -39,7 +40,7 @@ export class HazardZone {
   private elapsed = 0;
   private animRoot: THREE.Object3D | null = null;
   private pulseRing: THREE.Mesh | null = null;
-  private animatedParts: THREE.Mesh[] = [];
+  private fire?: THREE.ShaderMaterial;
   private ownedMaterials: THREE.Material[] = [];
   private destroyed = false;
   private detonated = false;
@@ -178,51 +179,9 @@ export class HazardZone {
     go.position.set(pos.x, 0.05, pos.z);
     scene.add(go);
 
-    const poolMat = VisualFactory.createTransparentMaterial(rgb(0.98, 0.32, 0.04, 0.68));
-    const coreMat = VisualFactory.createLitMaterial(
-      rgb(1, 0.84, 0.2),
-      0.1,
-      0.9,
-      rgb(1.9, 1.05, 0.2)
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      go,
-      'FirePool',
-      [0, 0, 0],
-      [radius * 2, 0.06, radius * 2],
-      poolMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      go,
-      'LavaCore',
-      [0, 0.025, 0],
-      [radius * 1.28, 0.07, radius * 1.28],
-      coreMat,
-      false
-    );
-
     const zone = new HazardZone(go, HazardType.FireEmber, owner, radius, duration, 1);
-    zone.ownedMaterials.push(poolMat);
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.57 + Math.random() * 0.4;
-      const fpX = Math.cos(a) * radius * 0.38;
-      const fpZ = Math.sin(a) * radius * 0.38;
-      const flame = VisualFactory.createPrimitiveVisual(
-        'cube',
-        go,
-        `EmberFlame_${i}`,
-        [fpX, 0.36, fpZ],
-        [0.26, 0.72, 0.26],
-        coreMat,
-        false
-      );
-      setUnityEuler(flame, 0, (a * 180) / Math.PI, 0);
-      zone.animatedParts.push(flame);
-    }
-
+    zone.fire = createFire(go, 'pool', radius);
+    zone.ownedMaterials.push(zone.fire);
     return zone;
   }
 
@@ -420,17 +379,9 @@ export class HazardZone {
           : 1;
       this.animRoot.scale.set(1, Math.max(0.05, ease * shrinkOut), 1);
       this.animRoot.rotation.y += ((12 * Math.PI) / 180) * dt;
-    } else if (this.type === HazardType.FireEmber) {
-      const fade =
-        this.elapsed > this.duration - 0.3
-          ? Math.min(1, Math.max(0, (this.duration - this.elapsed) / 0.3))
-          : 1;
-      for (let i = 0; i < this.animatedParts.length; i++) {
-        const part = this.animatedParts[i];
-        const flicker = 0.7 + 0.45 * Math.abs(Math.sin(this.elapsed * (11 + i * 3.5) + i));
-        part.scale.set(0.24 * fade, 0.55 * flicker * fade, 0.24 * fade);
-        part.rotation.y += ((140 * Math.PI) / 180) * dt;
-      }
+    } else if (this.fire) {
+      this.fire.uniforms.time.value += dt;
+      this.fire.uniforms.progress.value = Math.max(0, 1 - (this.duration - this.elapsed) / 0.3);
     }
 
     for (const f of fighters) {

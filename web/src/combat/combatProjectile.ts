@@ -1,3 +1,4 @@
+import { createFire } from './fireVisual';
 import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
 import { ArenaProjectileRef, RelicBlessingType } from '../arena/arenaInteractables';
@@ -53,6 +54,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
   private scene: THREE.Scene;
   private root = new THREE.Group();
   private visualRoot = new THREE.Group();
+  private fire?: THREE.ShaderMaterial;
   private spinPart: THREE.Object3D | null = null;
   private trailMeshes: THREE.Mesh[] = [];
   private trailPositions: THREE.Vector3[] = [];
@@ -286,47 +288,10 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         break;
       }
 
-      case ProjectileKind.Fireball: {
-        const coreMat = VisualFactory.createLitMaterial(
-          rgb(1.0, 0.92, 0.42),
-          0.1,
-          0.9,
-          rgb(1.9, 1.37, 0.29)
-        );
-        const shellMat = VisualFactory.createTransparentMaterial(rgb(1.0, 0.35, 0.06, 0.72));
-        this.ownedMaterials.push(shellMat);
-
-        VisualFactory.createPrimitiveVisual(
-          'sphere',
-          this.visualRoot,
-          'FireCore',
-          [0, 0, 0],
-          [0.64, 0.64, 0.64],
-          coreMat,
-          false
-        );
-        this.spinPart = VisualFactory.createPrimitiveVisual(
-          'cube',
-          this.visualRoot,
-          'FlameShell',
-          [0, 0, 0],
-          [0.72, 0.72, 0.72],
-          shellMat,
-          false
-        );
-        VisualFactory.createPrimitiveVisual(
-          'sphere',
-          this.visualRoot,
-          'OuterGlow',
-          [0, 0, 0],
-          [0.92, 0.92, 0.92],
-          shellMat,
-          false
-        );
-
-        this.addTrail(0.42, rgb(1.0, 0.42, 0.08, 0.72), scale);
+      case ProjectileKind.Fireball:
+        this.fire = createFire(this.visualRoot, 'fireball');
+        this.ownedMaterials.push(this.fire);
         break;
-      }
 
       case ProjectileKind.SoulBolt: {
         const coreMat = VisualFactory.createLitMaterial(
@@ -450,6 +415,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
   private update(dt: number, fighters: readonly ProjectileFighterRef[]): boolean {
     this.age += dt;
 
+    if (this.fire) this.fire.uniforms.time.value += dt;
     if (this.spinPart) {
       this.spinPart.rotation.x += ((240 * Math.PI) / 180) * dt;
       this.spinPart.rotation.y += ((420 * Math.PI) / 180) * dt;
