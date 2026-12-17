@@ -407,7 +407,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     deflector.recordDeflect();
     VisualFactory.spawnBurst(this.position, rgb(1, 1, 1), 10, 8, 0.26, 0.16);
     FloatingTextOverlay.spawn(this.position, 'DEFLECTED!', rgb(1, 1, 0), 0.85);
-    SoundFX.play(SfxType.Clash, 0.95);
+    SoundFX.play(SfxType.Clash, 0.95, 0.05, this.position.x);
     CameraRig.addShake(0.6, 0.1);
     this.matchHooks.triggerHitStop(0.6);
   }
@@ -467,7 +467,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
             this.explodeFireball(sweep.point, fighters, null);
           } else {
             VisualFactory.spawnBurst(sweep.point, this.accentColor, 6, 5, 0.2, 0.12);
-            SoundFX.play(SfxType.Clash, 0.32, 0.12);
+            SoundFX.play(SfxType.Clash, 0.32, 0.12, this.position.x);
           }
           return false;
         }
@@ -488,7 +488,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
           this.explodeFireball(this.position, fighters, null);
         } else {
           VisualFactory.spawnBurst(this.position.clone(), this.accentColor, 6, 5, 0.2, 0.12);
-          SoundFX.play(SfxType.Clash, 0.32, 0.12);
+          SoundFX.play(SfxType.Clash, 0.32, 0.12, this.position.x);
         }
         return false;
       }
@@ -614,7 +614,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
       0.2
     );
     VisualFactory.spawnRingPulse(center, rgb(1.0, 0.42, 0.08, 0.85), 0.25, r, 0.3);
-    SoundFX.play(SfxType.FireballExplode, 0.85);
+    SoundFX.play(SfxType.FireballExplode, 0.85, 0.05, this.position.x);
     CameraRig.addShake(0.45, 0.1);
 
     ArenaBuilder.smashCratesInCircle(center.x, center.z, r * 0.85, this.lethalAttacker);

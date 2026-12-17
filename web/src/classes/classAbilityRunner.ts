@@ -50,23 +50,23 @@ export class ClassAbilityRunner {
 
     switch (this.fighter.classDef.id) {
       case ClassId.Templar:
-        SoundFX.play(SfxType.AbilityTemplar, 0.9);
+        SoundFX.play(SfxType.AbilityTemplar, 0.9, 0.05, this.fighter.position.x);
         this.activateAegisSlam(tuning);
         return true;
       case ClassId.Ranger:
-        SoundFX.play(SfxType.AbilityRanger, 0.92);
+        SoundFX.play(SfxType.AbilityRanger, 0.92, 0.05, this.fighter.position.x);
         this.activateHuntersVolley(tuning);
         return true;
       case ClassId.Necromancer:
-        SoundFX.play(SfxType.AbilityNecromancer, 0.9);
+        SoundFX.play(SfxType.AbilityNecromancer, 0.9, 0.05, this.fighter.position.x);
         this.activateSoulBlink(tuning);
         return true;
       case ClassId.Pyromancer:
-        SoundFX.play(SfxType.AbilityPyromancer, 0.95);
+        SoundFX.play(SfxType.AbilityPyromancer, 0.95, 0.05, this.fighter.position.x);
         this.activateCinderNova(tuning);
         return true;
       case ClassId.Shadowblade:
-        SoundFX.play(SfxType.AbilityShadowblade, 0.9);
+        SoundFX.play(SfxType.AbilityShadowblade, 0.9, 0.05, this.fighter.position.x);
         this.activateVeilOfMist(tuning);
         return true;
       default:

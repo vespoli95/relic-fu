@@ -1,3 +1,4 @@
+import { clips } from './soundClips';
 import { ConfigManager } from '../config/configManager';
 import { ClassId } from '../config/types';
 import { AudioEngine } from './audioEngine';
@@ -18,6 +19,8 @@ export enum SfxType {
   Clash = 'Clash',
   Dash = 'Dash',
   Jump = 'Jump',
+  Land = 'Land',
+  Splash = 'Splash',
   Ability = 'Ability',
   AbilityTemplar = 'AbilityTemplar',
   AbilityRanger = 'AbilityRanger',
@@ -695,7 +698,46 @@ function synthDeathShadowblade(duration: number, seed: number): Float32Array {
   return softLimit(data);
 }
 
+type VoiceAction = 'Attack' | 'Ability' | 'Hurt' | 'Death' | 'Victory';
+const voiceNames = {
+  [ClassId.Templar]: 'templar',
+  [ClassId.Ranger]: 'ranger',
+  [ClassId.Necromancer]: 'necro',
+  [ClassId.Pyromancer]: 'pyro',
+  [ClassId.Shadowblade]: 'shadow',
+} as const;
+
+type Layer = [keyof typeof clips, number, number];
+const layers: Partial<Record<SfxType, Layer[]>> = {
+  HeavySlash: [['blade', 0.66, 0.84]],
+  QuickSlash: [['blade', 0.54, 1.32]],
+  Slash: [['blade', 0.5, 1]],
+  Clash: [['steel', 0.72, 1]],
+  HitDamage: [['hit', 0.85, 0.85]],
+  Kill: [['hit', 0.8, 0.7]],
+  Dash: [['cloth', 0.54, 1.35]],
+  Jump: [['step', 0.47, 1.2]],
+  Land: [['step', 0.85, 0.82]],
+  Splash: [['splash', 0.8, 1.16]],
+  CrateBreak: [['wood', 0.78, 1]],
+  BowRelease: [['bow', 0.54, 1.3]],
+  FireballCast: [['fire', 0.57, 1.4]],
+  FireballExplode: [['blast', 0.72, 1], ['fire', 0.46, 0.72]],
+  SoulBoltCast: [['warp', 0.32, 1.6]],
+  Portal: [['warp', 0.55, 0.88]],
+  AbilityTemplar: [['ward', 0.44, 1.1], ['hit', 0.6, 0.7]],
+  AbilityPyromancer: [['blast', 0.64, 0.8], ['fire', 0.57, 0.68]],
+  AbilityRanger: [['bow', 0.52, 0.92]],
+  AbilityNecromancer: [['warp', 0.48, 0.75]],
+  AbilityShadowblade: [['cloth', 0.48, 0.76]],
+};
+
 class SoundFXImpl {
+  private sprite?: AudioBuffer;
+  private output?: DynamicsCompressorNode;
+  private lastClip = new Map<keyof typeof clips, number>();
+  private nextVoice = 0;
+  private nextAttack = new Map<ClassId, number>();
   private buffers = new Map<SfxType, AudioBuffer>();
   private deathVoiceBanks = new Map<ClassId, Array<{ callout: string; buffer: AudioBuffer }>>();
   private lastVoiceVariant = new Map<ClassId, number>();
@@ -708,6 +750,21 @@ class SoundFXImpl {
     const ctx = AudioEngine.ensureContext();
     if (!ctx) return;
     this.initialized = true;
+    const output = ctx.createDynamicsCompressor();
+    output.threshold.value = -12;
+    output.ratio.value = 4;
+    output.knee.value = 10;
+    output.release.value = 0.16;
+    output.connect(AudioEngine.effectsOutput(ctx));
+    this.output = output;
+    void fetch(new URL('./combat.mp3', import.meta.url))
+      .then(response => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.arrayBuffer();
+      })
+      .then(data => ctx.decodeAudioData(data))
+      .then(buffer => { this.sprite = buffer; })
+      .catch(error => console.warn('Using synthesized effects only', error));
 
     const rawMap: Array<[SfxType, Float32Array]> = [
       [SfxType.BowRelease, synthBowRelease(0.16, 101)],
@@ -758,7 +815,52 @@ class SoundFXImpl {
     }
   }
 
-  play(type: SfxType, volumeScale = 1, pitchJitter = 0.05): void {
+  private start(ctx: AudioContext, buffer: AudioBuffer, volume: number, rate: number,
+    x: number, when: number, region?: readonly [number, number]): void {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = rate;
+    const gain = ctx.createGain();
+    gain.gain.value = clamp01(volume);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = clamp(1.5 * x / ConfigManager.current.arena.arenaWidth, -0.8, 0.8);
+    src.connect(gain).connect(pan).connect(this.output!);
+    if (region) src.start(when, region[0] / 1000, region[1] / 1000);
+    else src.start(when);
+  }
+
+  private pick(name: keyof typeof clips): readonly [number, number] {
+    const bank = clips[name];
+    const prev = this.lastClip.get(name);
+    const index = prev === undefined ? Math.floor(Math.random() * bank.length)
+      : (prev + 1 + Math.floor(Math.random() * (bank.length - 1))) % bank.length;
+    this.lastClip.set(name, index);
+    return bank[index];
+  }
+
+  voice(id: ClassId, action: VoiceAction, x: number): boolean {
+    const ctx = AudioEngine.context;
+    const master = ConfigManager.current.audio?.masterVolume ?? 0.65;
+    if (!ctx || ctx.state !== 'running' || !this.sprite || AudioEngine.isMuted ||
+        !AudioEngine.isUnlocked || master <= 0.001) return false;
+    const now = ctx.currentTime;
+    if (action !== 'Death' && action !== 'Victory') {
+      if (now < this.nextVoice) return false;
+      if (action === 'Attack') {
+        if (now < (this.nextAttack.get(id) ?? 0) || Math.random() > 0.38) return false;
+        this.nextAttack.set(id, now + 2.2);
+      }
+    }
+    const when = action === 'Victory' ? Math.max(now, this.lastDeathYellScheduledSec + 1.15)
+      : action === 'Death' ? this.scheduleDeath(now) : now;
+    const level = { Attack: 0.42, Ability: 0.63, Hurt: 0.48, Death: 0.84, Victory: 0.7 }[action];
+    const region = this.pick(`${voiceNames[id]}${action}`);
+    this.nextVoice = when + Math.min(0.95, region[1] / 1000 + 0.1);
+    this.start(ctx, this.sprite, master * level, 0.96 + Math.random() * 0.08, x, when, region);
+    return true;
+  }
+
+  play(type: SfxType, volumeScale = 1, pitchJitter = 0.05, x = 0): void {
     if (AudioEngine.isMuted || !AudioEngine.isUnlocked) return;
     const ctx = AudioEngine.context;
     if (!ctx || ctx.state !== 'running') return;
@@ -773,26 +875,25 @@ class SoundFXImpl {
     if (prev !== undefined && nowMs - prev < 35) return;
     this.lastPlayedMs.set(type, nowMs);
 
+    const rate = 1 + (Math.random() * 2 - 1) * pitchJitter;
+    const volume = master * volumeScale;
+    const extras = this.sprite && layers[type];
     const buffer = this.buffers.get(type);
-    if (!buffer) return;
-
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
-
-    const gain = ctx.createGain();
-    gain.gain.value = clamp01(master * volumeScale);
-
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
+    if (buffer) this.start(ctx, buffer, volume * (extras ? 0.68 : 1), rate, x, ctx.currentTime);
+    if (extras && this.sprite) {
+      for (const [name, level, pitch] of extras) {
+        this.start(ctx, this.sprite, volume * level, rate * pitch, x, ctx.currentTime, this.pick(name));
+      }
+    }
   }
 
-  /**
-   * Plays a funny class-authentic vocal death yell with no-immediate-repeat randomization
-   * and multi-kill cascade staggering. Always returns the matching comic callout text.
-   */
-  playClassDeathYell(classId: ClassId, volumeScale = 1.25, pitchJitter = 0.055): string {
+  private scheduleDeath(now: number): number {
+    this.lastDeathYellScheduledSec = Math.min(now + 0.35, Math.max(now, this.lastDeathYellScheduledSec + 0.085));
+    return this.lastDeathYellScheduledSec;
+  }
+
+  // The comic caption also appears when audio is disabled.
+  playClassDeathYell(classId: ClassId, volumeScale = 1.25, pitchJitter = 0.055, x = 0): string {
     const callouts = CLASS_DEATH_VOICE_CALLOUTS[classId] ?? CLASS_DEATH_VOICE_CALLOUTS[ClassId.Templar];
     const count = callouts.length;
     const prevIdx = this.lastVoiceVariant.get(classId);
@@ -818,29 +919,14 @@ class SoundFXImpl {
     const master = ConfigManager.current.audio?.masterVolume ?? 0.65;
     if (master <= 0.001) return callout;
 
+    if (this.voice(classId, 'Death', x)) return callout;
     const bank = this.deathVoiceBanks.get(classId);
     const entry = bank?.[idx];
     if (!entry) return callout;
 
-    const nowSec = ctx.currentTime;
-    const rawStartSec =
-      nowSec < this.lastDeathYellScheduledSec + 0.085
-        ? this.lastDeathYellScheduledSec + 0.085
-        : nowSec;
-    const startSec = Math.min(rawStartSec, nowSec + 0.35);
-    this.lastDeathYellScheduledSec = startSec;
-
-    const src = ctx.createBufferSource();
-    src.buffer = entry.buffer;
-    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
-
-    const gain = ctx.createGain();
-    gain.gain.value = clamp01(master * volumeScale);
-
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(startSec);
-
+    const startSec = this.scheduleDeath(ctx.currentTime);
+    const rate = 1 + (Math.random() * 2 - 1) * pitchJitter;
+    this.start(ctx, entry.buffer, master * volumeScale, rate, x, startSec);
     return callout;
   }
 }

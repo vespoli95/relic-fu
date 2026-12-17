@@ -133,7 +133,7 @@ export class DestructibleCrate {
     this.shattered = true;
     VisualFactory.spawnBurst(this.position, this.burstColor, 16, 8.5, 0.38, 0.22);
     VisualFactory.spawnBurst(this.position, this.bandColor, 5, 6.5, 0.3, 0.14);
-    SoundFX.play(SfxType.CrateBreak, 0.9);
+    SoundFX.play(SfxType.CrateBreak, 0.9, 0.05, this.position.x);
     this.mesh.parent?.remove(this.mesh);
     this.onShatterCallback(this);
   }
@@ -265,7 +265,7 @@ export class RunicPortal {
         f.teleportTo(this.linkedPortal.position.x, this.linkedPortal.position.z);
         VisualFactory.spawnRingPulse(this.position, this.portalColor, 0.2, 1.6, 0.25);
         VisualFactory.spawnRingPulse(this.linkedPortal.position, this.portalColor, 0.2, 1.6, 0.25);
-        SoundFX.play(SfxType.Portal, 0.85);
+        SoundFX.play(SfxType.Portal, 0.85, 0.05, this.position.x);
       }
     }
 
@@ -288,7 +288,7 @@ export class RunicPortal {
           0.22,
           0.16
         );
-        SoundFX.play(SfxType.Portal, 0.65, 0.14);
+        SoundFX.play(SfxType.Portal, 0.65, 0.14, this.position.x);
       }
     }
   }
@@ -707,7 +707,7 @@ export class SunstoneFountain {
       0.42,
       0.22
     );
-    SoundFX.play(SfxType.AbilityTemplar, 0.88);
+    SoundFX.play(SfxType.AbilityTemplar, 0.88, 0.05, this.center.x);
     CameraRig.addShake(0.35, 0.1);
 
     for (const f of fighters) {
@@ -981,7 +981,7 @@ export class AlchemistBarrel {
 
     this.warningRing.visible = true;
     this.callbacks.onUnblockCollider(this);
-    SoundFX.play(SfxType.FireballCast, 0.52, 0.12);
+    SoundFX.play(SfxType.FireballCast, 0.52, 0.12, this.position.x);
     VisualFactory.spawnBurst(
       new THREE.Vector3(this.position.x, 1.15, this.position.z),
       rgb(1, 0.62, 0.14),
@@ -1083,7 +1083,7 @@ export class AlchemistBarrel {
     const center = new THREE.Vector3(this.position.x, 0.55, this.position.z);
     VisualFactory.spawnBurst(center, rgb(1.0, 0.48, 0.1), 18, 10.5, 0.38, 0.24);
     VisualFactory.spawnRingPulse(this.position, rgb(1.0, 0.38, 0.08, 0.9), 0.4, r, 0.32);
-    SoundFX.play(SfxType.FireballExplode, 0.92);
+    SoundFX.play(SfxType.FireballExplode, 0.92, 0.05, this.position.x);
     CameraRig.addShake(0.65, 0.14);
 
     // Shatter nearby crates
@@ -1518,7 +1518,7 @@ export class RelicShrine {
             0.22
           );
           VisualFactory.spawnRingPulse(shrine.root.position, shrine.color, 0.3, 2.6, 0.32);
-          SoundFX.play(SfxType.ShrinePickup, 0.9);
+          SoundFX.play(SfxType.ShrinePickup, 0.9, 0.05, shrine.root.position.x);
           shrine.destroy();
           RelicShrine.active.splice(i, 1);
           break;

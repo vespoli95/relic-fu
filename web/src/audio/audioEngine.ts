@@ -5,6 +5,7 @@ class AudioEngineImpl {
   private ctx: AudioContext | null = null;
   private unlocked = false;
   private muted = false;
+  private effectsGain?: GainNode;
   private unlockListenersAttached = false;
   private unlockCallbacks: Array<() => void> = [];
 
@@ -22,11 +23,21 @@ class AudioEngineImpl {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
+    if (this.effectsGain) this.effectsGain.gain.value = muted ? 0 : 1;
   }
 
   toggleMuted(): boolean {
-    this.muted = !this.muted;
+    this.setMuted(!this.muted);
     return this.muted;
+  }
+
+  effectsOutput(ctx: AudioContext): GainNode {
+    if (!this.effectsGain) {
+      this.effectsGain = ctx.createGain();
+      this.effectsGain.gain.value = this.muted ? 0 : 1;
+      this.effectsGain.connect(ctx.destination);
+    }
+    return this.effectsGain;
   }
 
   ensureContext(): AudioContext | null {

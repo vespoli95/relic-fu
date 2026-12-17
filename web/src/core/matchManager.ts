@@ -643,6 +643,7 @@ class MatchManagerImpl {
       this.statusBanner = 'DOUBLE KO! DRAW ROUND';
     }
 
+    if (winner) SoundFX.voice(winner.classDef.id, 'Victory', winner.position.x);
     this.pendingMatchFinished = matchFinished;
     this.pendingWinnerHeadline = winnerHeadline;
     this.roundEndTimer = ConfigManager.current.match.roundEndDelay;

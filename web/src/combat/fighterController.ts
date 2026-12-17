@@ -122,6 +122,8 @@ export class FighterController
 
   private abilityCooldownTimer = 0;
   private walkAnimPhase = 0;
+  private wasSwimming = false;
+  private strokeCooldown = 0;
   private attackAnimTimer = 0;
   private attackAnimDuration = 0.22;
   private attackSwingParity = 1;
@@ -500,7 +502,20 @@ export class FighterController
     this.handleJumpInput(frame);
     this.handleAbilityInput(frame);
     this.handlePrimaryAttackInput(frame, dt);
+    const wasAirborne = this.airborneState;
     this.updateMovement(frame, dt);
+    const swimming = this.isSwimming;
+    this.strokeCooldown -= dt;
+    if (swimming && !this.wasSwimming) {
+      SoundFX.play(SfxType.Splash, 0.75, 0.1, this.position.x);
+      this.strokeCooldown = 0.5;
+    } else if (swimming && this.strokeCooldown <= 0 && this.velocity.lengthSq() > 0.2) {
+      SoundFX.play(SfxType.Splash, 0.26, 0.16, this.position.x);
+      this.strokeCooldown = Math.PI / 6;
+    } else if (wasAirborne && !this.airborneState && !swimming) {
+      SoundFX.play(SfxType.Land, 0.65, 0.08, this.position.x);
+    }
+    this.wasSwimming = swimming;
     this.updateVisualStates(dt, unscaledDt);
   }
 
@@ -571,7 +586,7 @@ export class FighterController
       0.24,
       0.14
     );
-    SoundFX.play(SfxType.Dash, 0.75);
+    SoundFX.play(SfxType.Dash, 0.75, 0.05, this.position.x);
     this.matchHooks.onFighterDash?.(this);
   }
 
@@ -610,13 +625,14 @@ export class FighterController
         0.22,
         0.11
       );
-      SoundFX.play(SfxType.Jump, 0.55);
+      SoundFX.play(SfxType.Jump, 0.55, 0.05, this.position.x);
     }
   }
 
   private handleAbilityInput(frame: FighterInputFrame): void {
     if (!frame.abilityPressed || this.abilityCooldownTimer > 0) return;
     if (this.abilityRunner.tryActivate()) {
+      SoundFX.voice(this.classDef.id, 'Ability', this.position.x);
       this.abilityCooldownTimer = this.tuning.abilityCooldown;
       this.abilityAnimDuration = 0.36;
       this.abilityAnimTimer = this.abilityAnimDuration;
@@ -671,7 +687,8 @@ export class FighterController
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
     const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 0.95 : cCfg.meleeArcDegrees * 0.92) * 0.5;
 
-    SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92);
+    SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
+    SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
 
     if (empoweredLunge) {
       const trailEnd = this.position.clone().addScaledVector(this.facing, reach * 1.1);
@@ -780,7 +797,8 @@ export class FighterController
       const label = isFullDraw ? 'Power Arrow' : 'Longbow Arrow';
 
       this.fireRangedVolley(kind, speed, range, dmg, label);
-      SoundFX.play(SfxType.BowRelease, isFullDraw ? 0.95 : 0.78);
+      SoundFX.play(SfxType.BowRelease, isFullDraw ? 0.95 : 0.78, 0.05, this.position.x);
+      SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
 
       const cd = this.effectiveAttackCooldown(cCfg.arrowCooldown);
       this.lastPrimaryCooldownMax = cd;
@@ -800,7 +818,8 @@ export class FighterController
       1,
       'Fireball'
     );
-    SoundFX.play(SfxType.FireballCast, 0.88);
+    SoundFX.play(SfxType.FireballCast, 0.88, 0.05, this.position.x);
+    SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
     VisualFactory.spawnBurst(this.muzzleWorldPosition, rgb(1, 0.55, 0.12), 5, 4, 0.18, 0.12);
 
     const cd = this.effectiveAttackCooldown(cCfg.fireballCooldown);
@@ -819,7 +838,8 @@ export class FighterController
       1,
       'Soul Bolt'
     );
-    SoundFX.play(SfxType.SoulBoltCast, 0.85);
+    SoundFX.play(SfxType.SoulBoltCast, 0.85, 0.05, this.position.x);
+    SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
     VisualFactory.spawnBurst(this.muzzleWorldPosition, rgb(0.72, 0.36, 1), 5, 4, 0.2, 0.12);
 
     const cd = this.effectiveAttackCooldown(cCfg.soulBoltCooldown);
@@ -1168,7 +1188,7 @@ export class FighterController
         0.3
       );
       FloatingTextOverlay.spawn(this.position, 'AEGIS BLOCK!', rgb(1, 0.85, 0.25));
-      SoundFX.play(SfxType.Clash, 0.9);
+      SoundFX.play(SfxType.Clash, 0.9, 0.05, this.position.x);
       CameraRig.addShake(0.55, 0.12);
       return;
     }
@@ -1183,7 +1203,7 @@ export class FighterController
         0.28
       );
       FloatingTextOverlay.spawn(this.position, 'IMMORTAL (DEV)', rgb(0.45, 0.95, 1), 0.8);
-      SoundFX.play(SfxType.Clash, 0.5, 0.1);
+      SoundFX.play(SfxType.Clash, 0.5, 0.1, this.position.x);
       return;
     }
 
@@ -1211,7 +1231,8 @@ export class FighterController
         0.28,
         0.16
       );
-      SoundFX.play(SfxType.HitDamage, 0.88);
+      SoundFX.play(SfxType.HitDamage, 0.88, 0.05, this.position.x);
+      SoundFX.voice(this.classDef.id, 'Hurt', this.position.x);
       CameraRig.addShake(0.45, 0.1);
       this.matchHooks.triggerHitStop(0.55);
       this.matchHooks.onFighterHit?.(this, attackerFighter, appliedDmg);
@@ -1264,7 +1285,7 @@ export class FighterController
     }
 
     // Play grounded class death grunt layered naturally with class death spectacle & impact punch
-    const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 0.68, 0.04);
+    const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 0.68, 0.04, this.position.x);
     if (deathYellText) {
       FloatingTextOverlay.spawn(
         this.position,
@@ -1274,8 +1295,8 @@ export class FighterController
         { className: 'death-yell', yOffset: showOneShotCallout ? 2.65 : 2.1 }
       );
     }
-    SoundFX.play(this.getClassDeathSfx(), 0.86, 0.04);
-    SoundFX.play(SfxType.Kill, 0.42, 0.04);
+    SoundFX.play(this.getClassDeathSfx(), 0.36, 0.04, this.position.x);
+    SoundFX.play(SfxType.Kill, 0.42, 0.04, this.position.x);
     CameraRig.addShake(1.25, 0.28);
     this.matchHooks.triggerHitStop(1.15);
 

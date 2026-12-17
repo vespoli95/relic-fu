@@ -303,7 +303,7 @@ export class HazardZone {
       0.22
     );
     VisualFactory.spawnRingPulse(center, rgb(0.76, 0.38, 1.0, 0.9), 0.3, this.radius, 0.34);
-    SoundFX.play(SfxType.FireballExplode, 0.72, 0.15);
+    SoundFX.play(SfxType.FireballExplode, 0.72, 0.15, center.x);
     CameraRig.addShake(0.6, 0.14);
     FloatingTextOverlay.spawn(center, 'WRAITH BLAST!', rgb(0.84, 0.55, 1.0), 0.9);
     ArenaBuilder.smashCratesInCircle(px, pz, this.radius, this.owner);
