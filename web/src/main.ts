@@ -13,6 +13,7 @@ import './styles.css';
 import { ClassPortraitStudio } from './ui/classPortraitStudio';
 import { ConfigSliderDrawer } from './ui/configSliderDrawer';
 import { FloatingTextOverlay } from './ui/floatingTextOverlay';
+import { FpsCounter } from './ui/fpsCounter';
 import { PartyHudUI } from './ui/partyHudUI';
 
 function setupLighting(scene: THREE.Scene): {
@@ -48,6 +49,7 @@ async function bootstrap(): Promise<void> {
   const hudRoot = document.getElementById('hud-root') as HTMLElement;
   const floatingRoot = document.getElementById('floating-text-root') as HTMLElement;
   const slidersRoot = document.getElementById('sliders-root') as HTMLElement;
+  const fpsCounterEl = document.getElementById('fps-counter');
 
   await ConfigManager.init();
 
@@ -91,6 +93,7 @@ async function bootstrap(): Promise<void> {
   FloatingTextOverlay.attach(floatingRoot);
   ConfigSliderDrawer.attach(slidersRoot);
   PartyHudUI.attach(hudRoot);
+  FpsCounter.attach(fpsCounterEl);
 
   const handleResize = (): void => {
     const w = Math.max(1, window.innerWidth);
@@ -103,6 +106,7 @@ async function bootstrap(): Promise<void> {
 
   let lastTime = performance.now();
   const loop = (now: number): void => {
+    FpsCounter.tick(now);
     const unscaledDt = Math.min(0.05, Math.max(0.0001, (now - lastTime) / 1000));
     lastTime = now;
 
