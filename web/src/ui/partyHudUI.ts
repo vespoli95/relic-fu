@@ -14,7 +14,13 @@ import { MAX_PLAYERS } from '../net/protocol';
 import { ClassPortraitStudio } from './classPortraitStudio';
 import { ConfigSliderDrawer } from './configSliderDrawer';
 
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
 interface FighterHudRefs {
+  lastHealth?: number;
+  lastGodMode?: boolean;
   fighter: FighterController;
   cardEl: HTMLElement;
   nameLabelEl: HTMLElement;
@@ -27,6 +33,7 @@ interface FighterHudRefs {
 }
 
 class PartyHudUIImpl {
+  private readonly projVec = new THREE.Vector3();
   private root: HTMLElement | null = null;
   private worldBarsLayer: HTMLElement | null = null;
   private fighterHudRefs: FighterHudRefs[] = [];
@@ -129,33 +136,30 @@ class PartyHudUIImpl {
   updateFrame(camera: THREE.PerspectiveCamera, width: number, height: number): void {
     if (!this.root) return;
 
-    if (MatchManager.state === MatchState.Lobby) {
-      ClassPortraitStudio.blitToCanvases(this.root);
-      return;
-    }
+    if (MatchManager.state === MatchState.Lobby) return;
 
     // Dynamic in-match HUD updates without rebuilding DOM
     if (this.timerBoxEl && this.timerValueEl && this.arenaNameEl) {
       this.timerBoxEl.classList.toggle('sudden-death', MatchManager.isSuddenDeath);
-      this.timerValueEl.textContent = MatchManager.isSuddenDeath
+      setText(this.timerValueEl, MatchManager.isSuddenDeath
         ? 'SUDDEN DEATH!'
-        : `R${MatchManager.roundNumber} • ${Math.max(0, Math.ceil(MatchManager.roundTimerRemaining))}s`;
-      this.arenaNameEl.textContent = ArenaBuilder.currentArenaName;
+        : `R${MatchManager.roundNumber} • ${Math.max(0, Math.ceil(MatchManager.roundTimerRemaining))}s`);
+      setText(this.arenaNameEl, ArenaBuilder.currentArenaName);
     }
 
     if (this.statusBannerEl) {
       const banner = MatchManager.statusBanner;
       this.statusBannerEl.style.display = banner ? 'flex' : 'none';
-      this.statusBannerEl.textContent = banner;
+      setText(this.statusBannerEl, banner);
     }
 
     if (this.killFeedEl) {
       const kf = MatchManager.killFeedText;
       this.killFeedEl.style.display = kf ? 'flex' : 'none';
-      this.killFeedEl.textContent = kf;
+      setText(this.killFeedEl, kf);
     }
 
-    const projVec = new THREE.Vector3();
+    const projVec = this.projVec;
     const showWorldBars =
       MatchManager.state === MatchState.Playing || MatchManager.state === MatchState.Countdown;
 
@@ -165,13 +169,12 @@ class PartyHudUIImpl {
       const hpTag = f.isAlive ? `${f.currentHealth}/${f.maxHealth}HP` : 'KO';
       const devTag = !f.isBot && ConfigManager.current.match.devUnkillablePlayer ? ' ★' : '';
       const slot = MatchManager.slots[f.slotIndex];
-      ref.nameLabelEl.textContent = `${slot.name} (${f.classDef.tuning.displayName})`;
-      ref.hpTagEl.textContent = `${hpTag}${devTag}`;
+      setText(ref.nameLabelEl, `${slot.name} (${f.classDef.tuning.displayName})`);
+      setText(ref.hpTagEl, `${hpTag}${devTag}`);
 
-      ref.blessingEl.textContent =
-        f.activeBlessing !== RelicBlessingType.None
+      setText(ref.blessingEl, f.activeBlessing !== RelicBlessingType.None
           ? `★ ${getBlessingDisplayName(f.activeBlessing)}`
-          : '';
+          : '');
 
       const abilReady = 1 - f.abilityCooldownNormalized;
       ref.abilFillEl.style.width = `${(abilReady * 100).toFixed(1)}%`;
@@ -200,13 +203,17 @@ class PartyHudUIImpl {
           ref.worldBarEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 8).toFixed(1)}px, 0) translate(-50%, -100%)`;
 
           const god = !f.isBot && ConfigManager.current.match.devUnkillablePlayer;
-          for (let h = 0; h < ref.worldSegEls.length; h++) {
-            const filled = h < f.currentHealth;
-            ref.worldSegEls[h].style.backgroundColor = filled
-              ? god
-                ? '#52f0ff'
-                : '#52eb6b'
-              : 'rgba(61, 36, 41, 0.85)';
+          if (ref.lastHealth !== f.currentHealth || ref.lastGodMode !== god) {
+            ref.lastHealth = f.currentHealth;
+            ref.lastGodMode = god;
+            for (let h = 0; h < ref.worldSegEls.length; h++) {
+              const filled = h < f.currentHealth;
+              ref.worldSegEls[h].style.backgroundColor = filled
+                ? god
+                  ? '#52f0ff'
+                  : '#52eb6b'
+                : 'rgba(61, 36, 41, 0.85)';
+            }
           }
         }
       }
@@ -237,7 +244,7 @@ class PartyHudUIImpl {
           } else if (cls.archetype === AttackArchetype.RangedFireball) {
             sub = 'Explosive splash (1 dmg)';
           }
-          this.dockAtkSubEl.textContent = sub;
+          setText(this.dockAtkSubEl, sub);
           const atkBar =
             cls.archetype === AttackArchetype.RangedBow && p1.chargeNormalized > 0.01
               ? p1.chargeNormalized
@@ -246,14 +253,14 @@ class PartyHudUIImpl {
         }
 
         if (this.dockJumpSubEl && this.dockJumpBarEl) {
-          this.dockJumpSubEl.textContent = p1.isAirborne ? 'AIRBORNE!' : 'Flip / Hop';
+          setText(this.dockJumpSubEl, p1.isAirborne ? 'AIRBORNE!' : 'Flip / Hop');
           this.dockJumpBarEl.style.width = p1.isAirborne ? '55%' : '100%';
           this.dockJumpBarEl.style.backgroundColor = p1.isAirborne ? '#ffe870' : '#8ae8b8';
         }
 
         if (this.dockDashSubEl && this.dockDashBarEl) {
           const dashReady = 1 - p1.dashCooldownNormalized;
-          this.dockDashSubEl.textContent = dashReady >= 0.99 ? 'Dodge / Moats' : 'Recharging...';
+          setText(this.dockDashSubEl, dashReady >= 0.99 ? 'Dodge / Moats' : 'Recharging...');
           this.dockDashBarEl.style.width = `${(dashReady * 100).toFixed(1)}%`;
           this.dockDashBarEl.style.backgroundColor =
             dashReady >= 0.99 ? '#a6ebff' : '#73809e';
@@ -273,18 +280,17 @@ class PartyHudUIImpl {
             activeRem > 0.05 || (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered);
           this.dockAbilTileEl.classList.toggle('ready', isReady);
           this.dockAbilTileEl.classList.toggle('active-buff', activeBuff);
-          this.dockAbilStatusEl.textContent =
-            activeRem > 0.05
+          setText(this.dockAbilStatusEl, activeRem > 0.05
               ? `ACTIVE (${activeRem.toFixed(1)}s)`
               : isReady
                 ? 'READY!'
-                : `${p1.abilityCooldownSecondsRemaining.toFixed(1)}s`;
+                : `${p1.abilityCooldownSecondsRemaining.toFixed(1)}s`);
 
           let hint = cls.abilityShortHint;
           if (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered) {
             hint = 'MEGA LUNGE READY — your next 1-shot dagger strike leaps 2.5x further!';
           }
-          this.dockAbilHintEl.textContent = hint;
+          setText(this.dockAbilHintEl, hint);
 
           const barCol =
             activeRem > 0.05
@@ -313,6 +319,7 @@ class PartyHudUIImpl {
     } else {
       this.renderInMatchHud();
     }
+    ClassPortraitStudio.bindCanvases(this.root);
   }
 
   private renderLobby(): void {
@@ -830,7 +837,6 @@ class PartyHudUIImpl {
       lobby.appendChild(this.buildPhoneQrModal());
     }
     this.root.appendChild(lobby);
-    ClassPortraitStudio.blitToCanvases(this.root);
   }
 
   private buildPhoneQrModal(): HTMLElement {

@@ -3,6 +3,7 @@ import {
   battlement, ember, floatingCrystal, flowerBed, gardenTree, pillarBody, rockyOutcrop,
   roofInlay, sparkle, stoneSlab, towerGarden, towerRoof,
 } from './arenaModels';
+import { instanceDecor } from './arenaInstances';
 import { terrain } from './terrain';
 import { ConfigManager } from '../config/configManager';
 import { rgb, setUnityEuler, VisualFactory } from '../core/visualFactory';
@@ -142,6 +143,9 @@ class ArenaBuilderImpl {
   private fountain: SunstoneFountain | null = null;
   private barrels: AlchemistBarrel[] = [];
   private foliage: InteractiveFoliage[] = [];
+  private staticDecor = new THREE.Group();
+  private animatedDecor = new THREE.Group();
+  private syncAnimatedDecor?: () => void;
   private wavingBanners: BannerSwayItem[] = [];
   private brazierFlames: BrazierFlameItem[] = [];
   private driftingMotes: SunMoteItem[] = [];
@@ -260,6 +264,8 @@ class ArenaBuilderImpl {
     this.fountain = null;
     this.barrels = [];
     this.foliage = [];
+    this.staticDecor = new THREE.Group();
+    this.animatedDecor = new THREE.Group();
     this.wavingBanners = [];
     this.brazierFlames = [];
     this.driftingMotes = [];
@@ -293,6 +299,9 @@ class ArenaBuilderImpl {
     this.buildElevatedStructures(bp, mats, w, d);
     this.buildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
     this.buildAmbientMotes(bp, w, d);
+    instanceDecor(this.staticDecor, this.arenaRoot);
+    this.staticDecor.clear();
+    this.syncAnimatedDecor = instanceDecor(this.animatedDecor, this.arenaRoot, true);
 
     // Sudden Death Ring
     this.suddenDeathRing = VisualFactory.createPrimitiveVisual(
@@ -1121,7 +1130,7 @@ class ArenaBuilderImpl {
       const outerLen = Math.max(0.8, seg.len - 1.5);
       const outerStrip = VisualFactory.createPrimitiveVisual(
         'cube',
-        this.arenaRoot,
+        this.staticDecor,
         `MosaicRunner_${i}`,
         [midX + seg.nx * 0.92, 0.017, midZ + seg.nz * 0.92],
         [outerLen, 0.015, 0.26],
@@ -1134,7 +1143,7 @@ class ArenaBuilderImpl {
         const innerLen = Math.max(0.6, seg.len - 2.1);
         const innerStrip = VisualFactory.createPrimitiveVisual(
           'cube',
-          this.arenaRoot,
+          this.staticDecor,
           `MosaicTrim_${i}`,
           [midX + seg.nx * 1.24, 0.019, midZ + seg.nz * 1.24],
           [innerLen, 0.015, 0.13],
@@ -1273,7 +1282,7 @@ class ArenaBuilderImpl {
 
       const wall = VisualFactory.createPrimitiveVisual(
         'cube',
-        this.arenaRoot,
+        this.staticDecor,
         `Wall_Edge_${i}`,
         [wx, wallH * 0.5, wz],
         [visualLen, wallH, wallThick],
@@ -1285,7 +1294,7 @@ class ArenaBuilderImpl {
       const corniceLen = visualLen + (startConvex ? 0.08 : 0) + (endConvex ? 0.08 : 0);
       const cornice = VisualFactory.createPrimitiveVisual(
         'cube',
-        this.arenaRoot,
+        this.staticDecor,
         `WallCornice_${i}`,
         [wx, wallH + 0.08, wz],
         [corniceLen, 0.18, wallThick + 0.22],
@@ -1691,7 +1700,7 @@ class ArenaBuilderImpl {
         holder.name = `WallDraping_${bannerIdx}`;
         holder.position.set(bx, bp.wallStyle === 'crumbled_ruin' ? 1.48 : 1.68, bz);
         holder.rotation.y = yaw;
-        this.arenaRoot.add(holder);
+        this.animatedDecor.add(holder);
 
         VisualFactory.createPrimitiveVisual(
           'cube',
@@ -2275,7 +2284,7 @@ class ArenaBuilderImpl {
       mote.name = `AmbientMote_${i}`;
       mote.position.set(bx, by, bz);
       mote.scale.set(s, s * 0.75, s);
-      this.arenaRoot.add(mote);
+      this.animatedDecor.add(mote);
       this.driftingMotes.push({
         mesh: mote,
         baseX: bx,
@@ -2357,6 +2366,7 @@ class ArenaBuilderImpl {
         m.baseZ + Math.cos(t * 0.8) * 1.1
       );
     }
+    this.syncAnimatedDecor?.();
     for (const item of this.bobbingDecor) {
       item.obj.position.y = item.baseY + Math.sin(elapsedScaled * item.speed + item.phase) * item.amp;
       if (item.spinY !== 0) {

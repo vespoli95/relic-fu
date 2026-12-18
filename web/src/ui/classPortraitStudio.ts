@@ -11,8 +11,7 @@ interface PortraitStage {
   camera: THREE.PerspectiveCamera;
   turntable: THREE.Group;
   rig: CharacterVisualRig;
-  offscreenCanvas: HTMLCanvasElement;
-  offscreenCtx: CanvasRenderingContext2D;
+  targets: CanvasRenderingContext2D[];
 }
 
 class ClassPortraitStudioImpl {
@@ -42,7 +41,6 @@ class ClassPortraitStudioImpl {
     for (const def of ClassCatalog.all) {
       this.stages.set(def.id, this.buildStage(def));
     }
-    this.renderAll(0, 0.016);
   }
 
   private buildStage(def: ClassDefinition): PortraitStage {
@@ -104,12 +102,17 @@ class ClassPortraitStudioImpl {
     camera.position.set(0, 1.55, tall ? 5.42 : 4.55);
     camera.lookAt(def.id === ClassId.Necromancer ? 0.18 : 0, tall ? 1.24 : 1.04, 0);
 
-    const offscreenCanvas = document.createElement('canvas');
-    offscreenCanvas.width = 384;
-    offscreenCanvas.height = 384;
-    const offscreenCtx = offscreenCanvas.getContext('2d')!;
+    return { id: def.id, scene, camera, turntable, rig, targets: [] };
+  }
 
-    return { id: def.id, scene, camera, turntable, rig, offscreenCanvas, offscreenCtx };
+  bindCanvases(root: HTMLElement): void {
+    for (const stage of this.stages.values()) stage.targets.length = 0;
+    for (const canvas of root.querySelectorAll<HTMLCanvasElement>('canvas[data-portrait-class]')) {
+      const stage = this.stages.get(Number(canvas.dataset.portraitClass));
+      const ctx = canvas.getContext('2d');
+      if (stage && ctx) stage.targets.push(ctx);
+    }
+    this.renderAll(this.elapsedUnscaled, 0);
   }
 
   update(unscaledDt: number, isLobby: boolean): void {
@@ -126,6 +129,10 @@ class ClassPortraitStudioImpl {
     if (!this.renderer) return;
     let idx = 0;
     for (const [, stage] of this.stages) {
+      if (!stage.targets.length) {
+        idx++;
+        continue;
+      }
       // Keep tall weapons on the outside of the portrait as the model turns.
       const sweep = Math.sin(time * 0.95 + idx * 1.1);
       const yawDeg = stage.id === ClassId.Ranger ? -9 + sweep * 10
@@ -153,21 +160,11 @@ class ClassPortraitStudioImpl {
         isEmpowered: false,
       });
       this.renderer.render(stage.scene, stage.camera);
-      stage.offscreenCtx.drawImage(this.renderer.domElement, 0, 0, 384, 384);
+      for (const ctx of stage.targets) {
+        ctx.drawImage(this.renderer.domElement, 0, 0, ctx.canvas.width, ctx.canvas.height);
+      }
       idx++;
     }
-  }
-
-  blitToCanvases(root: HTMLElement): void {
-    const canvases = root.querySelectorAll<HTMLCanvasElement>('canvas[data-portrait-class]');
-    canvases.forEach((canvas) => {
-      const id = Number(canvas.dataset.portraitClass) as ClassId;
-      const stage = this.stages.get(id);
-      if (!stage) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.drawImage(stage.offscreenCanvas, 0, 0, canvas.width, canvas.height);
-    });
   }
 }
 

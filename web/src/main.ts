@@ -30,7 +30,7 @@ function setupLighting(scene: THREE.Scene): {
   const sun = new THREE.DirectionalLight(0xfff0d6, 1.85);
   sun.position.set(16, 28, 18);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
   sun.shadow.camera.far = 110;
   const extent = 34;

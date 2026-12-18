@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { CameraRig } from '../core/cameraRig';
 import { cargoCask, fuseTrim, moatCoping } from './arenaModels';
+import { instanceDecor } from './arenaInstances';
 import { MoatSurface } from './moatSurface';
 import { rgb, RgbaColor, setUnityEuler, toThreeColor, VisualFactory } from '../core/visualFactory';
 import { AllyComparable } from '../input/types';
@@ -1113,9 +1114,11 @@ export class InteractiveFoliage {
     // Keep the push pivot aligned to world axes while the leaves vary locally.
     const swayGroup = new THREE.Group();
     const cluster = new THREE.Group();
-    cluster.rotation.y = pos.x * 0.75 - pos.z * 0.46;
-    cluster.scale.set(1, [1, 1.32, 0.84][variant], [1, 0.82, 1.2][variant]);
-    swayGroup.add(cluster);
+    const foliage = new THREE.Group();
+    foliage.rotation.y = pos.x * 0.75 - pos.z * 0.46;
+    foliage.scale.set(1, [1, 1.32, 0.84][variant], [1, 0.82, 1.2][variant]);
+    // Batch each plant locally so its collision response stays independent.
+    swayGroup.add(foliage);
     group.add(swayGroup);
 
     const shapeStyle = style.shapeStyle ?? 'flower_bush';
@@ -1242,6 +1245,7 @@ export class InteractiveFoliage {
       }
     }
 
+    instanceDecor(cluster, foliage);
     return new InteractiveFoliage(pos.clone(), swayGroup, petalColor);
   }
 
