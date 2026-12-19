@@ -35,12 +35,24 @@ export interface PlayerSlotSetup {
   isJoined: boolean;
   teamIndex: number;
   selectedClass: ClassId;
+  classPicked: boolean;
   score: number;
   matchKills: number;
   matchDeflects: number;
   phoneClientId?: string;
   phoneConnected?: boolean;
   phoneReady?: boolean;
+}
+
+function randomClass(): ClassId {
+  const enabled = ClassCatalog.all.filter((fighter) => fighter.tuning.enabled);
+  const pool = enabled.length ? enabled : ClassCatalog.all;
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
+
+function resetClass(slot: PlayerSlotSetup): void {
+  slot.selectedClass = randomClass();
+  slot.classPicked = false;
 }
 
 class MatchManagerImpl {
@@ -113,17 +125,6 @@ class MatchManagerImpl {
     const botCount = ConfigManager.current.match.botCount;
     const totalPlayers = Math.max(2, Math.min(MAX_PLAYERS, 1 + botCount));
 
-    const defaults: ClassId[] = [
-      ClassId.Ranger,
-      ClassId.Templar,
-      ClassId.Pyromancer,
-      ClassId.Necromancer,
-      ClassId.Shadowblade,
-      ClassId.Ranger,
-      ClassId.Templar,
-      ClassId.Pyromancer,
-    ];
-
     const pads = HumanInputSource.connectedGamepadCount;
     for (let i = 0; i < MAX_PLAYERS; i++) {
       const isHuman = i === 0 || i < pads;
@@ -135,7 +136,8 @@ class MatchManagerImpl {
         isBot: !isHuman,
         isJoined: joined,
         teamIndex: i % 2,
-        selectedClass: defaults[i % defaults.length],
+        selectedClass: randomClass(),
+        classPicked: false,
         score: 0,
         matchKills: 0,
         matchDeflects: 0,
@@ -167,13 +169,13 @@ class MatchManagerImpl {
     if (slotIndex < 0 || slotIndex >= this.slots.length) return;
     const count = ClassCatalog.all.length;
     const next = (this.slots[slotIndex].selectedClass + delta + count) % count;
-    this.slots[slotIndex].selectedClass = next as ClassId;
-    this.emitStateChanged();
+    this.setSlotClass(slotIndex, next as ClassId);
   }
 
   setSlotClass(slotIndex: number, classId: ClassId): void {
     if (slotIndex < 0 || slotIndex >= this.slots.length) return;
     const clamped = ((Math.round(classId) % ClassCatalog.all.length) + ClassCatalog.all.length) % ClassCatalog.all.length;
+    this.slots[slotIndex].classPicked = true;
     if (this.slots[slotIndex].selectedClass === clamped) return;
     this.slots[slotIndex].selectedClass = clamped as ClassId;
     this.emitStateChanged();
@@ -202,6 +204,7 @@ class MatchManagerImpl {
     if (slotIndex === 0) {
       // Allow Host (Slot 1) to toggle between Local Keyboard/Mouse and Open (for all-phone TV play!)
       if (slot.isJoined && slot.controlType === 'human') {
+        resetClass(slot);
         slot.isJoined = false;
         slot.controlType = 'bot';
         slot.isBot = true;
@@ -240,6 +243,7 @@ class MatchManagerImpl {
       PhoneRoomHost.kickSlot(slotIndex);
       return;
     }
+    resetClass(slot);
     slot.isJoined = false;
     slot.controlType = 'bot';
     slot.isBot = true;
@@ -266,6 +270,7 @@ class MatchManagerImpl {
   enableAllPhonesMode(): void {
     for (const slot of this.slots) {
       if (slot.controlType === 'phone' && slot.isJoined) continue;
+      resetClass(slot);
       slot.isJoined = false;
       slot.controlType = 'bot';
       slot.isBot = true;
@@ -313,6 +318,7 @@ class MatchManagerImpl {
 
     if (!target) return null;
 
+    if (this.state === MatchState.Lobby) resetClass(target);
     const fallbackName = `Phone P${target.slotIndex + 1}`;
     target.isJoined = true;
     target.controlType = 'phone';
@@ -349,6 +355,7 @@ class MatchManagerImpl {
   forceClearPhoneSlot(slotIndex: number): void {
     const slot = this.slots[slotIndex];
     if (!slot) return;
+    resetClass(slot);
     slot.phoneClientId = undefined;
     slot.phoneConnected = undefined;
     slot.phoneReady = undefined;
@@ -370,6 +377,7 @@ class MatchManagerImpl {
     let changed = false;
     for (const slot of this.slots) {
       if (slot.controlType === 'phone') {
+        resetClass(slot);
         slot.phoneClientId = undefined;
         slot.phoneConnected = undefined;
         slot.phoneReady = undefined;
@@ -429,6 +437,7 @@ class MatchManagerImpl {
     this.statusBanner = 'CHOOSE YOUR MYSTICAL CLASS';
     this.killFeedText = '';
     for (const s of this.slots) {
+      if (!s.classPicked) resetClass(s);
       if (s.controlType === 'phone') {
         s.phoneReady = false;
       }
