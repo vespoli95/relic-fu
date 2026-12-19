@@ -115,7 +115,7 @@ async function bootstrap(): Promise<void> {
     MatchManager.update(unscaledDt);
     PhoneRoomHost.update(unscaledDt);
     CameraRig.update(unscaledDt);
-    MusicPlayer.update(unscaledDt, MatchManager.inBattleMusicMode, MatchManager.isPaused);
+    MusicPlayer.update(unscaledDt, MatchManager.isMatchInProgress, MatchManager.isPaused);
     ClassPortraitStudio.update(unscaledDt, MatchManager.state === MatchState.Lobby);
 
     const w = window.innerWidth;

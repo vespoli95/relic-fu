@@ -1320,7 +1320,8 @@ body,
 }
 
 .sliders-title {
-  font-size: 14px;
+  letter-spacing: 1px;
+  font-size: 21px;
   font-weight: 800;
   color: #ffffff;
 }

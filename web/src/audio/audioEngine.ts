@@ -1,4 +1,4 @@
-const EFFECTS_MIX_GAIN = 0.5; // -6 dB relative to the music mix
+const EFFECTS_MIX_GAIN = 0.4; // -8 dB relative to the music mix
 
 /**
  * Shared Web Audio API context manager with safe browser gesture unlocking and mute control.

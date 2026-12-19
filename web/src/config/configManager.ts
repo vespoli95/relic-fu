@@ -75,6 +75,15 @@ class ConfigManagerImpl {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const saved = JSON.parse(raw) as Partial<GameConfigData>;
+      // Upgrade the old stock dimensions without overwriting custom arena sizes.
+      if (saved.match && 'devUnkillablePlayer' in saved.match) {
+        delete saved.match.devUnkillablePlayer;
+        if (saved.arena?.arenaWidth === 39 && saved.arena.arenaDepth === 25) {
+          const defaults = createDefaultConfig().arena;
+          saved.arena.arenaWidth = defaults.arenaWidth;
+          saved.arena.arenaDepth = defaults.arenaDepth;
+        }
+      }
       if (saved.combat?.soulBoltCooldown === 0.56) {
         saved.combat.soulBoltCooldown = createDefaultConfig().combat.soulBoltCooldown;
       }
@@ -220,16 +229,6 @@ class ConfigManagerImpl {
   buildSliderDescriptors(): SliderDescriptor[] {
     const list: SliderDescriptor[] = [
       // Match
-      {
-        category: 'Match',
-        label: 'Dev Unkillable Player',
-        min: 0,
-        max: 1,
-        wholeNumbers: true,
-        isToggle: true,
-        getter: (c) => (c.match.devUnkillablePlayer ? 1 : 0),
-        setter: (c, v) => (c.match.devUnkillablePlayer = v > 0.5),
-      },
       {
         category: 'Match',
         label: 'Game Pace Scale',

@@ -101,6 +101,9 @@ class PhoneRoomHostImpl {
     this.initialized = true;
 
     this.unsubMatch = MatchManager.onStateChanged(() => {
+      if (MatchManager.isPaused) {
+        for (const source of this.inputSources.values()) source.reset();
+      }
       if (this.status === 'open') {
         this.broadcastStateSync();
       }
@@ -558,6 +561,7 @@ class PhoneRoomHostImpl {
     if (!client) return;
 
     if (msg.type === 'input') {
+      if (MatchManager.isPaused) return;
       this.getInputSourceForSlot(client.slotIndex).applyPacket(msg);
       return;
     }
@@ -565,6 +569,12 @@ class PhoneRoomHostImpl {
     if (msg.type === 'lobby_action') {
       const slotIndex = client.slotIndex;
       switch (msg.action) {
+        case 'pause':
+        case 'resume':
+          if (MatchManager.isMatchInProgress && MatchManager.isPaused !== (msg.action === 'pause')) {
+            MatchManager.setTuningMenuOpen(msg.action === 'pause');
+          }
+          return;
         case 'set_class':
           if (typeof msg.classId === 'number') {
             MatchManager.setSlotClass(slotIndex, msg.classId as ClassId);
@@ -666,6 +676,7 @@ class PhoneRoomHostImpl {
       joinedCount,
       readyPhoneCount,
       connectedPhoneCount: connectedPhones.length,
+      paused: MatchManager.isPaused,
       lobbyAutoStartSec: Math.max(0, Math.ceil(MatchManager.lobbyAutoStartRemaining)),
     };
 

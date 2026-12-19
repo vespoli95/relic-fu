@@ -7,7 +7,6 @@ const TABS = ['All', 'Match', 'Movement', 'Combat', 'Arena', 'Classes'] as const
 
 class ConfigSliderDrawerImpl {
   private root: HTMLElement | null = null;
-  private isOpenState = false;
   private selectedTab = 0;
   private sliders: SliderDescriptor[] = [];
   private toastMessage = '';
@@ -16,23 +15,24 @@ class ConfigSliderDrawerImpl {
   private sourceEl: HTMLElement | null = null;
 
   get isOpen(): boolean {
-    return this.isOpenState;
+    return MatchManager.isPaused;
   }
 
   attach(root: HTMLElement): void {
     this.root = root;
     this.sliders = ConfigManager.buildSliderDescriptors();
+    MatchManager.onStateChanged(() => {
+      if (MatchManager.isPaused !== root.hasChildNodes()) this.render();
+    });
     this.render();
   }
 
   toggle(): void {
-    this.setOpen(!this.isOpenState);
+    this.setOpen(!MatchManager.isPaused);
   }
 
   setOpen(open: boolean): void {
-    this.isOpenState = open;
     MatchManager.setTuningMenuOpen(open);
-    this.render();
   }
 
   update(unscaledDt: number): void {
@@ -62,7 +62,7 @@ class ConfigSliderDrawerImpl {
 
   private render(): void {
     if (!this.root) return;
-    if (!this.isOpenState) {
+    if (!MatchManager.isPaused) {
       this.root.innerHTML = '';
       this.toastEl = null;
       this.sourceEl = null;
@@ -81,7 +81,8 @@ class ConfigSliderDrawerImpl {
     header.className = 'sliders-header';
     const title = document.createElement('div');
     title.className = 'sliders-title';
-    title.textContent = 'RELIC FU — LIVE CONFIG SLIDERS (game_config.json)';
+    const inMatch = MatchManager.isMatchInProgress;
+    title.textContent = inMatch ? 'MATCH PAUSED' : 'GAME SETTINGS';
     header.appendChild(title);
 
     const presetRow = document.createElement('div');
@@ -108,8 +109,8 @@ class ConfigSliderDrawerImpl {
     }
 
     const closeBtn = document.createElement('button');
-    closeBtn.className = 'rf-btn rf-btn-close';
-    closeBtn.textContent = 'CLOSE';
+    closeBtn.className = 'rf-btn rf-btn-accent';
+    closeBtn.textContent = inMatch ? 'RESUME [ESC]' : 'CLOSE [ESC]';
     closeBtn.onclick = () => this.setOpen(false);
     presetRow.appendChild(closeBtn);
     header.appendChild(presetRow);
@@ -262,7 +263,7 @@ class ConfigSliderDrawerImpl {
     panel.appendChild(sourceLine);
 
     overlay.appendChild(panel);
-    this.root.appendChild(overlay);
+    this.root.replaceChildren(overlay);
   }
 }
 

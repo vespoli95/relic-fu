@@ -1,2 +1,2 @@
-- for any work that touches design, UI, models, etc. dont commit & push right away - show screenshots in the screenshots/ dir accordingly (+ in the IDE if its being used).
+- for any work that touches design, UI, models, music/sound etc. dont commit & push right away - show screenshots in the screenshots/ dir accordingly (+ in the IDE if its being used).
 - for any other feature, bug fix that is implemented: commit & push to github

@@ -1780,19 +1780,22 @@ class ArenaBuilderImpl {
     if (desired <= 0) return;
 
     for (let i = 0; i < desired; i++) {
-      const [nx, nz] = bp.pillarLayout[i];
+      const [nx, nz, sizeScale = 1] = bp.pillarLayout[i];
       const px = nx * w;
       const pz = nz * d;
       const name = `RunePillar_${i}`;
 
       const style = bp.pillarStyle;
-      const width = style === 'sea_bastion_pier' ? 1.65 : style === 'crystal_obelisk' ? 1.45 : 1.55;
+      // Layouts may enlarge a tower, but never shrink it below the base footprint.
+      const size = Math.max(1, sizeScale);
+      const baseWidth = style === 'sea_bastion_pier' ? 1.65 : style === 'crystal_obelisk' ? 1.45 : 1.55;
+      const width = baseWidth * size;
       const variant = (i + Math.floor(i / 4)) % 3;
       const pillar = pillarBody(style, variant);
       pillar.name = name;
       pillar.position.set(px, 0, pz);
       // The octagonal base measures two units across its parallel faces.
-      pillar.scale.set(width / 2, [1, 0.86, 1.1][variant], width / 2);
+      pillar.scale.set(width / 2, [1, 0.86, 1.1][variant] * size, width / 2);
       this.arenaRoot.add(pillar);
       this.addObstacle(name, px, pz, width, width, false);
 

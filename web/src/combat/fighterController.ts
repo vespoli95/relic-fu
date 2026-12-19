@@ -1194,20 +1194,6 @@ export class FighterController
       return;
     }
 
-    if (!this.isBot && ConfigManager.current.match.devUnkillablePlayer) {
-      this.invulnTimer = Math.max(this.invulnTimer, 0.45);
-      VisualFactory.spawnRingPulse(
-        this.position,
-        rgb(0.35, 0.95, 1, 0.8),
-        0.3 * this.fighterScale,
-        1.5 * this.fighterScale,
-        0.28
-      );
-      FloatingTextOverlay.spawn(this.position, 'IMMORTAL (DEV)', rgb(0.45, 0.95, 1), 0.8);
-      SoundFX.play(SfxType.Clash, 0.5, 0.1, this.position.x);
-      return;
-    }
-
     const appliedDmg = isLethalOneShot ? this.currentHealth : Math.max(1, damage);
     this.currentHealth = Math.max(0, this.currentHealth - appliedDmg);
 

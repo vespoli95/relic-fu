@@ -37,7 +37,6 @@ export interface MatchConfig {
   shrineSpawnInterval: number;
   finalKillSlowMoScale: number;
   finalKillSlowMoDuration: number;
-  devUnkillablePlayer: boolean;
   gamePaceScale: number;
 }
 
@@ -171,7 +170,6 @@ export function createDefaultConfig(): GameConfigData {
       shrineSpawnInterval: 11.0,
       finalKillSlowMoScale: 0.25,
       finalKillSlowMoDuration: 0.55,
-      devUnkillablePlayer: true,
       gamePaceScale: 0.72,
     },
     movement: {
@@ -206,8 +204,8 @@ export function createDefaultConfig(): GameConfigData {
     },
     arena: {
       arenaPreset: 0,
-      arenaWidth: 39.0,
-      arenaDepth: 25.0,
+      arenaWidth: 46.0,
+      arenaDepth: 30.0,
       pillarCount: 8,
       destructibleCrateCount: 8,
       fighterScale: 0.86,

@@ -133,6 +133,7 @@ class PhoneControllerApp {
     blessingTag: HTMLElement;
     centerBanner: HTMLElement;
     scorePips: HTMLElement;
+    pauseBtn: HTMLButtonElement;
     pingTag: HTMLElement;
     stickZone: HTMLElement;
     stickBase: HTMLElement;
@@ -149,7 +150,7 @@ class PhoneControllerApp {
     overlay: HTMLElement;
     overlayTitle: HTMLElement;
     overlaySub: HTMLElement;
-    rematchBtn: HTMLButtonElement;
+    overlayBtn: HTMLButtonElement;
   } | null = null;
 
   // Live controller input state
@@ -269,6 +270,7 @@ class PhoneControllerApp {
       joinedCount: 1,
       readyPhoneCount: msg.ready ? 1 : 0,
       connectedPhoneCount: 1,
+      paused: false,
       lobbyAutoStartSec: 0,
     };
 
@@ -290,10 +292,12 @@ class PhoneControllerApp {
     const prevJoinedCount = this.sync?.joinedCount;
     const prevAutoStart = this.sync?.lobbyAutoStartSec ?? 0;
 
+    const pauseChanged = next.paused !== this.sync?.paused;
     this.sync = next;
     const targetView: ScreenView = next.matchState === 'Lobby' ? 'lobby' : 'match';
 
-    if (this.view !== targetView) {
+    // Rebuild touch targets on pause transitions to release held sticks and attacks.
+    if (this.view !== targetView || (targetView === 'match' && pauseChanged)) {
       this.view = targetView;
       this.resetInputs();
       this.matchEls = null;
@@ -425,7 +429,7 @@ class PhoneControllerApp {
   }
 
   private flushInputNow(): void {
-    if (!this.client.connected || this.view !== 'match') return;
+    if (!this.client.connected || this.view !== 'match' || this.sync?.paused) return;
 
     const outAimX = this.hasRightAim ? this.aimX : this.moveX;
     const outAimZ = this.hasRightAim ? this.aimZ : this.moveZ;
@@ -909,7 +913,12 @@ class PhoneControllerApp {
     fsBtn.title = 'Fullscreen Landscape';
     fsBtn.onclick = () => void this.enterImmersiveLandscape();
 
-    rightMeta.append(pingTag, fsBtn);
+    const pauseBtn = document.createElement('button');
+    pauseBtn.className = 'ctrl-mini-btn ctrl-pause-btn';
+    pauseBtn.textContent = 'Ⅱ';
+    pauseBtn.setAttribute('aria-label', 'Pause match');
+    pauseBtn.onclick = () => this.client.sendLobbyAction({ action: 'pause' });
+    rightMeta.append(pingTag, pauseBtn, fsBtn);
     top.append(leftMeta, centerMeta, rightMeta);
     screen.appendChild(top);
 
@@ -1021,16 +1030,16 @@ class PhoneControllerApp {
     overlayTitle.className = 'ctrl-overlay-title';
     const overlaySub = document.createElement('div');
     overlaySub.className = 'ctrl-overlay-sub';
-    const rematchBtn = document.createElement('button');
-    rematchBtn.className = 'ctrl-btn ctrl-btn-gold ctrl-rematch-btn';
-    rematchBtn.textContent = 'PLAY REMATCH';
-    rematchBtn.style.display = 'none';
-    rematchBtn.onclick = () => {
+    const overlayBtn = document.createElement('button');
+    overlayBtn.className = 'ctrl-btn ctrl-btn-gold ctrl-rematch-btn';
+    overlayBtn.textContent = 'PLAY REMATCH';
+    overlayBtn.style.display = 'none';
+    overlayBtn.onclick = () => {
       this.vibrate(25);
-      this.client.sendLobbyAction({ action: 'request_start' });
+      this.client.sendLobbyAction({ action: this.sync?.paused && this.sync.matchState !== 'MatchOver' ? 'resume' : 'request_start' });
     };
 
-    overlay.append(overlayTitle, overlaySub, rematchBtn);
+    overlay.append(overlayTitle, overlaySub, overlayBtn);
     screen.appendChild(overlay);
 
     this.root.appendChild(screen);
@@ -1043,6 +1052,7 @@ class PhoneControllerApp {
       blessingTag,
       centerBanner,
       scorePips,
+      pauseBtn,
       pingTag,
       stickZone,
       stickBase,
@@ -1059,7 +1069,7 @@ class PhoneControllerApp {
       overlay,
       overlayTitle,
       overlaySub,
-      rematchBtn,
+      overlayBtn,
     };
 
     this.updateMatchHud();
@@ -1300,24 +1310,33 @@ class PhoneControllerApp {
     els.jumpBtn.classList.toggle('airborne', s.isAirborne);
 
     // State overlays (KO / RoundOver / MatchOver)
-    if (s.matchState === 'MatchOver') {
+    els.pauseBtn.hidden = s.paused || s.matchState === 'MatchOver';
+    if (s.paused && s.matchState !== 'MatchOver') {
+      els.overlay.style.display = 'flex';
+      els.overlay.className = 'ctrl-match-overlay paused';
+      els.overlayTitle.textContent = 'MATCH PAUSED';
+      els.overlaySub.textContent = 'Adjust settings on the main screen.';
+      els.overlayBtn.textContent = 'RESUME';
+      els.overlayBtn.style.display = 'inline-flex';
+    } else if (s.matchState === 'MatchOver') {
+      els.overlayBtn.textContent = 'PLAY REMATCH';
       els.overlay.style.display = 'flex';
       els.overlay.className = 'ctrl-match-overlay matchover';
       els.overlayTitle.textContent = s.banner || 'MATCH OVER!';
       els.overlaySub.textContent = `Your Score: ${s.score} / ${s.pointsToWin}`;
-      els.rematchBtn.style.display = 'inline-flex';
+      els.overlayBtn.style.display = 'inline-flex';
     } else if (s.matchState === 'RoundOver') {
       els.overlay.style.display = 'flex';
       els.overlay.className = 'ctrl-match-overlay roundover';
       els.overlayTitle.textContent = s.banner || 'ROUND OVER';
       els.overlaySub.textContent = 'Get ready for the next round...';
-      els.rematchBtn.style.display = 'none';
+      els.overlayBtn.style.display = 'none';
     } else if (!s.alive && s.matchState === 'Playing') {
       els.overlay.style.display = 'flex';
       els.overlay.className = 'ctrl-match-overlay ko';
       els.overlayTitle.textContent = 'ELIMINATED';
       els.overlaySub.textContent = 'Watch the arena — next round starts soon!';
-      els.rematchBtn.style.display = 'none';
+      els.overlayBtn.style.display = 'none';
     } else {
       els.overlay.style.display = 'none';
     }

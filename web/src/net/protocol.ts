@@ -57,6 +57,8 @@ export interface PhoneLobbyActionMessage {
     | 'set_class'
     | 'cycle_class'
     | 'toggle_team'
+    | 'pause'
+    | 'resume'
     | 'toggle_ready'
     | 'set_name'
     | 'request_start';
@@ -117,6 +119,7 @@ export interface HostStateSyncMessage {
   joinedCount: number;
   readyPhoneCount: number;
   connectedPhoneCount: number;
+  paused: boolean;
   lobbyAutoStartSec: number;
 }
 

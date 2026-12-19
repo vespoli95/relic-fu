@@ -16,7 +16,6 @@
         "shrineSpawnInterval": 11.0,
         "finalKillSlowMoScale": 0.25,
         "finalKillSlowMoDuration": 0.550000011920929,
-        "devUnkillablePlayer": true,
         "gamePaceScale": 0.72
     },
     "movement": {
@@ -51,8 +50,8 @@
     },
     "arena": {
         "arenaPreset": 0,
-        "arenaWidth": 39.0,
-        "arenaDepth": 25.0,
+        "arenaWidth": 46.0,
+        "arenaDepth": 30.0,
         "pillarCount": 8,
         "destructibleCrateCount": 8,
         "fighterScale": 0.86,

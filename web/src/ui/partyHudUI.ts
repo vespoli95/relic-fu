@@ -20,7 +20,6 @@ function setText(el: HTMLElement, text: string): void {
 
 interface FighterHudRefs {
   lastHealth?: number;
-  lastGodMode?: boolean;
   fighter: FighterController;
   cardEl: HTMLElement;
   nameLabelEl: HTMLElement;
@@ -87,7 +86,9 @@ class PartyHudUIImpl {
       this.toggleFullscreen();
     }
 
-    if (HumanInputSource.wasMenuTogglePressed()) {
+    const escapeMenu = BrowserInput.wasKeyPressed('Escape') &&
+      (ConfigSliderDrawer.isOpen || MatchManager.isMatchInProgress);
+    if (escapeMenu || HumanInputSource.wasMenuTogglePressed()) {
       ConfigSliderDrawer.toggle();
       return;
     }
@@ -117,10 +118,6 @@ class PartyHudUIImpl {
     } else if (MatchManager.state === MatchState.MatchOver) {
       if (BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
         MatchManager.startNewMatch();
-      }
-    } else {
-      if (BrowserInput.wasKeyPressed('Escape')) {
-        MatchManager.returnToLobby();
       }
     }
   }
@@ -167,10 +164,9 @@ class PartyHudUIImpl {
       const f = ref.fighter;
       ref.cardEl.classList.toggle('ko', !f.isAlive);
       const hpTag = f.isAlive ? `${f.currentHealth}/${f.maxHealth}HP` : 'KO';
-      const devTag = !f.isBot && ConfigManager.current.match.devUnkillablePlayer ? ' ★' : '';
       const slot = MatchManager.slots[f.slotIndex];
       setText(ref.nameLabelEl, `${slot.name} (${f.classDef.tuning.displayName})`);
-      setText(ref.hpTagEl, `${hpTag}${devTag}`);
+      setText(ref.hpTagEl, hpTag);
 
       setText(ref.blessingEl, f.activeBlessing !== RelicBlessingType.None
           ? `★ ${getBlessingDisplayName(f.activeBlessing)}`
@@ -202,16 +198,12 @@ class PartyHudUIImpl {
           ref.worldBarEl.style.display = 'flex';
           ref.worldBarEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 8).toFixed(1)}px, 0) translate(-50%, -100%)`;
 
-          const god = !f.isBot && ConfigManager.current.match.devUnkillablePlayer;
-          if (ref.lastHealth !== f.currentHealth || ref.lastGodMode !== god) {
+          if (ref.lastHealth !== f.currentHealth) {
             ref.lastHealth = f.currentHealth;
-            ref.lastGodMode = god;
             for (let h = 0; h < ref.worldSegEls.length; h++) {
               const filled = h < f.currentHealth;
               ref.worldSegEls[h].style.backgroundColor = filled
-                ? god
-                  ? '#52f0ff'
-                  : '#52eb6b'
+                ? '#52eb6b'
                 : 'rgba(61, 36, 41, 0.85)';
             }
           }
@@ -1226,7 +1218,7 @@ class PartyHudUIImpl {
     btns.className = 'hud-quick-btns';
     const slBtn = document.createElement('button');
     slBtn.className = 'rf-btn';
-    slBtn.textContent = 'Sliders [F1]';
+    slBtn.textContent = 'Pause [Esc]';
     slBtn.onclick = () => ConfigSliderDrawer.toggle();
 
     const lobbyBtn = document.createElement('button');

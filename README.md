@@ -26,12 +26,13 @@ npm run preview
 ```
 
 ### Browser Controls & Tuning
-- **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `F1 / Tab` Live Config Sliders | `F11` Fullscreen
+- **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `Esc` Pause / Resume | `F1 / Tab` Config Sliders | `F11` Fullscreen
 - **Player 2 (Local Keyboard)**: `Arrow Keys` Move | `R-Shift / Numpad 1` Attack | `Enter / Numpad 0` Class Ability | `R-Ctrl / Numpad 3` Dash
 - **Gamepads**: Connected controllers via the Browser Gamepad API.
 - **Phone Controllers (Up to 8 Players via QR Code)**:
   - Click **`PHONE QR (UP TO 8)`** (or **`+ SCAN QR`**) in the Lobby to open a live room and display a scannable QR code + 4-character Room Code.
   - Up to **8 friends** scan the QR code with their phone camera to turn their phone into a lightweight horizontal landscape controller (`controller.html`, zero Three.js download) with a floating virtual analog stick, drag-to-aim Attack button, live cooldown rings for Ability/Dash/Jump, class selector, Ready button, and haptic feedback.
+  - Tap **Ⅱ** on any controller to pause the match for everyone. Adjust the sliders on the main screen. Tap **Resume** on any controller or press **Esc** on the host to continue.
   - Works automatically on both **GitHub Pages** (direct P2P WebRTC via PeerJS) and **local Wi-Fi `npm run dev` / `npm run preview`** (built-in ultra-low-latency LAN WebSocket relay with automatic LAN IP detection).
   - Click **`ALL-PHONES TV MODE`** in the QR modal to clear bots and free all 8 slots (`P1`–`P8`) for couch/TV play.
 - **Config Sliders (`F1`)**: Edit values live, save to browser `localStorage`, or click **EXPORT `game_config.json`** to download your tuned config for syncing back to Unity later.

@@ -663,6 +663,14 @@ input {
   padding: 0;
 }
 
+.ctrl-pause-btn {
+  width: 44px;
+  height: 32px;
+  color: #ffdb6b;
+  font-size: 18px;
+  font-weight: 900;
+}
+
 /* Split Gamepad Area */
 .ctrl-gamepad-area {
   flex: 1;
@@ -902,6 +910,7 @@ input {
   background: rgba(42, 10, 16, 0.78);
 }
 
+.ctrl-match-overlay.paused,
 .ctrl-match-overlay.roundover,
 .ctrl-match-overlay.matchover {
   border: 2px solid rgba(255, 219, 107, 0.55);

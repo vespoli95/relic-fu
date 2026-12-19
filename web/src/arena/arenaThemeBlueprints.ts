@@ -95,7 +95,8 @@ export interface ArenaThemeBlueprint {
   pillarStyle: PillarStyle;
   bannerStyle: BannerStyle;
   pillarDelta: number;
-  pillarLayout: ReadonlyArray<readonly [number, number]>;
+  /** [nx, nz, sizeScale?] — sizeScale enlarges a tower; 1 is the base size and the minimum. */
+  pillarLayout: ReadonlyArray<readonly [number, number] | readonly [number, number, number]>;
   crateLayout: ReadonlyArray<readonly [number, number]>;
   spawnLayout: ReadonlyArray<readonly [number, number]>;
   elevatedStructures: ReadonlyArray<ElevatedStructureSpec>;
@@ -174,14 +175,14 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'heraldic',
   pillarDelta: 0,
   pillarLayout: [
-    [-0.065, 0.235],
-    [0.105, -0.285],
-    [-0.24, 0.18],
-    [0.29, -0.18],
-    [-0.13, -0.315],
-    [0.185, 0.295],
-    [-0.385, -0.135],
-    [0.36, 0.045],
+    [-0.065, 0.235, 1.25],
+    [0.105, -0.285, 1.4],
+    [-0.24, 0.18, 1.1],
+    [0.29, -0.18, 1.15],
+    [-0.13, -0.315, 1.3],
+    [0.185, 0.295, 1.0],
+    [-0.385, -0.135, 1.2],
+    [0.36, 0.045, 1.35],
     [-0.145, 0.37],
     [0.225, -0.365],
   ],
@@ -244,6 +245,9 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   moteScale: 0.11,
   interactables: {
     centerWell: {},
+    portals: [
+      { ax: -0.205, az: 0.36, bx: 0.205, bz: -0.36, color: rgb(1.0, 0.62, 0.24), name: 'SunfirePortals' },
+    ],
     barrels: [
       { nx: -0.19, nz: 0.12, style: {} },
       { nx: 0.21, nz: -0.185, style: {} },
@@ -309,12 +313,12 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'nautical_pennant',
   pillarDelta: -2,
   pillarLayout: [
-    [-0.135, -0.255],
-    [0.055, -0.33],
-    [-0.355, -0.285],
-    [0.145, 0.115],
-    [-0.045, 0.045],
-    [0.335, 0.035],
+    [-0.135, -0.255, 1.3],
+    [0.055, -0.33, 1.15],
+    [-0.355, -0.285, 1.4],
+    [0.145, 0.115, 1.2],
+    [-0.115, -0.045, 1.0],
+    [0.335, 0.035, 1.1],
     [0.015, 0.31],
     [0.355, 0.285],
   ],
@@ -322,11 +326,11 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
     [-0.095, -0.125],
     [0.19, 0.285],
     [-0.235, -0.38],
-    [0.4, 0.19],
+    [0.25, 0.02],
     [-0.375, 0.115],
-    [0.32, 0.405],
+    [0.34, 0.41],
     [-0.05, 0.39],
-    [-0.16, -0.005],
+    [-0.2, 0.03],
   ],
   spawnLayout: [
     [-0.41, -0.37],
@@ -365,6 +369,9 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
       { nx: -0.12, nz: 0.23, width: 3.2, depthFrac: 0.32, name: 'Moat_SW', style: harborWater },
       { nx: 0.28, nz: 0.23, width: 2.8, depthFrac: 0.28, name: 'Moat_E', style: harborWater },
       { nx: -0.027, nz: -0.225, width: 2.8, depthFrac: 0.21, name: 'Moat_N', style: harborWater },
+    ],
+    portals: [
+      { ax: -0.423, az: -0.14, bx: 0.4, bz: 0.22, color: rgb(0.3, 1.0, 0.8), name: 'TidePortals' },
     ],
     barrels: [
       {
@@ -497,14 +504,14 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'arcane_tapestry',
   pillarDelta: 0,
   pillarLayout: [
-    [-0.105, -0.085],
-    [0.16, 0.155],
-    [-0.155, 0.18],
-    [0.115, -0.14],
-    [-0.26, 0.095],
-    [0.245, -0.16],
-    [0.155, -0.295],
-    [-0.105, 0.315],
+    [-0.105, -0.085, 1.0],
+    [0.16, 0.155, 1.3],
+    [-0.155, 0.18, 1.15],
+    [0.115, -0.14, 1.4],
+    [-0.26, 0.095, 1.2],
+    [0.245, -0.16, 1.0],
+    [0.155, -0.295, 1.35],
+    [-0.105, 0.315, 1.25],
     [-0.335, -0.08],
     [0.18, 0.29],
   ],
@@ -602,7 +609,7 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
       },
       {
         nx: 0.44,
-        nz: -0.14,
+        nz: -0.2,
         petalColor: rgb(0.88, 0.42, 1.0),
         style: {
           leafDarkColor: rgb(0.18, 0.16, 0.34),
@@ -704,25 +711,25 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'hanging_vines',
   pillarDelta: 2,
   pillarLayout: [
-    [-0.075, 0.235],
-    [0.055, -0.18],
-    [-0.27, 0.19],
-    [0.34, -0.11],
-    [-0.29, 0.355],
-    [0.325, -0.35],
-    [-0.075, -0.32],
-    [0.095, 0.31],
-    [-0.375, 0.065],
-    [0.14, 0.015],
+    [-0.075, 0.235, 1.2],
+    [0.055, -0.18, 1.0],
+    [-0.27, 0.19, 1.35],
+    [0.34, -0.11, 1.15],
+    [-0.29, 0.355, 1.4],
+    [0.325, -0.35, 1.25],
+    [-0.075, -0.32, 1.1],
+    [0.095, 0.31, 1.3],
+    [-0.375, 0.065, 1.0],
+    [0.14, 0.015, 1.2],
   ],
   crateLayout: [
-    [-0.115, 0.08],
+    [-0.105, 0.075],
     [0.088, -0.06],
     [-0.385, 0.235],
     [0.405, -0.235],
     [0.045, -0.345],
     [-0.09, 0.375],
-    [-0.205, 0.055],
+    [-0.235, -0.03],
     [0.04, 0.185],
   ],
   spawnLayout: [
@@ -770,6 +777,9 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
       calloutText: 'SYLVAN WARD!',
       wardColor: rgb(0.46, 0.98, 0.54),
     },
+    portals: [
+      { ax: -0.18, az: 0.13, bx: 0.244, bz: -0.02, color: rgb(0.78, 1.0, 0.3), name: 'GrovePortals' },
+    ],
     barrels: [
       {
         nx: -0.17,

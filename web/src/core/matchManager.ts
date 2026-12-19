@@ -100,7 +100,7 @@ class MatchManagerImpl {
     return this.isTuningMenuOpen;
   }
 
-  get inBattleMusicMode(): boolean {
+  get isMatchInProgress(): boolean {
     return (
       this.state === MatchState.Countdown ||
       this.state === MatchState.Playing ||
@@ -391,6 +391,7 @@ class MatchManagerImpl {
   }
 
   startNewMatch(): void {
+    if (this.isPaused) return;
     const joined = this.slots.filter((s) => s.isJoined);
     if (joined.length < 2) {
       // Ensure at least 1 bot joins if only 1 player is ready so a match can start cleanly
@@ -693,21 +694,20 @@ class MatchManagerImpl {
   }
 
   update(unscaledDt: number): void {
+    if (this.isPaused) return;
     const scaledDt = unscaledDt * this.timeScale;
     this.elapsedScaled += scaledDt;
 
-    if (!this.isTuningMenuOpen) {
-      let changed = false;
-      if (this.hitStopTimer > 0) {
-        this.hitStopTimer -= unscaledDt;
-        if (this.hitStopTimer <= 0) changed = true;
-      }
-      if (this.slowMoTimer > 0) {
-        this.slowMoTimer -= unscaledDt;
-        if (this.slowMoTimer <= 0) changed = true;
-      }
-      if (changed) this.refreshTimeScale();
+    let changed = false;
+    if (this.hitStopTimer > 0) {
+      this.hitStopTimer -= unscaledDt;
+      if (this.hitStopTimer <= 0) changed = true;
     }
+    if (this.slowMoTimer > 0) {
+      this.slowMoTimer -= unscaledDt;
+      if (this.slowMoTimer <= 0) changed = true;
+    }
+    if (changed) this.refreshTimeScale();
 
     if (this.killFeedTimer > 0) {
       this.killFeedTimer -= unscaledDt;
@@ -746,7 +746,7 @@ class MatchManagerImpl {
       this.lastLobbyAutoStartTick = 0;
     }
 
-    if (this.state === MatchState.Countdown && !this.isTuningMenuOpen) {
+    if (this.state === MatchState.Countdown) {
       this.countdownRemaining -= unscaledDt;
       const tick = Math.ceil(this.countdownRemaining);
       if (tick !== this.lastCountdownTick && tick > 0) {
@@ -765,7 +765,7 @@ class MatchManagerImpl {
         PhoneRoomHost.broadcastHaptic('round_start');
         this.emitStateChanged();
       }
-    } else if (this.state === MatchState.RoundOver && !this.isTuningMenuOpen) {
+    } else if (this.state === MatchState.RoundOver) {
       this.roundEndTimer -= unscaledDt;
       if (this.roundEndTimer <= 0) {
         this.slowMoTimer = 0;
