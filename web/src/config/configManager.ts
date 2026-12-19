@@ -84,6 +84,9 @@ class ConfigManagerImpl {
           saved.arena.arenaDepth = defaults.arenaDepth;
         }
       }
+      if (saved.combat?.fireballCooldown === 0.68) {
+        saved.combat.fireballCooldown = createDefaultConfig().combat.fireballCooldown;
+      }
       if (saved.combat?.soulBoltCooldown === 0.56) {
         saved.combat.soulBoltCooldown = createDefaultConfig().combat.soulBoltCooldown;
       }

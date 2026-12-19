@@ -194,7 +194,7 @@ export function createDefaultConfig(): GameConfigData {
       arrowCooldown: 0.45,
       arrowRange: 22.0,
       fireballSpeed: 13.5,
-      fireballCooldown: 0.68,
+      fireballCooldown: 0.58,
       fireballSplashRadius: 2.0,
       fireballRange: 19.0,
       soulBoltSpeed: 12.0,
