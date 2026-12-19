@@ -105,6 +105,7 @@ export interface HostStateSyncMessage {
   classId: number;
   teamIndex: number;
   ready: boolean;
+  wonRound?: boolean;
   wins: number;
   standings?: Standing[];
   pointsToWin: number;

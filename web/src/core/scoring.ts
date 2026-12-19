@@ -6,6 +6,7 @@ export interface Standing {
   name: string;
   classId: number;
   teamIndex: number;
+  wonRound: boolean;
   wins: number;
   kills: number;
   outlasted: number;

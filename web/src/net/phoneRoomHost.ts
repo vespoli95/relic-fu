@@ -657,6 +657,9 @@ class PhoneRoomHostImpl {
       classId: slot.selectedClass,
       teamIndex: slot.teamIndex,
       ready: Boolean(slot.phoneReady),
+      wonRound: MatchManager.state === MatchState.RoundOver
+        ? MatchManager.standings.find(row => row.slotIndex === slot.slotIndex)?.wonRound
+        : undefined,
       wins: slot.wins,
       standings: MatchManager.showingResults ? MatchManager.standings : undefined,
       pointsToWin: ConfigManager.current.match.pointsToWin,

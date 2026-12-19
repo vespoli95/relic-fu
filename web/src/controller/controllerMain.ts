@@ -552,7 +552,7 @@ class PhoneControllerApp {
         break;
       case 'round_win':
         this.vibrate([40, 30, 40, 30, 90]);
-        this.pulseFlash('#ffdb6b', 450);
+        this.pulseFlash('#47ff91', 450);
         break;
     }
   }
@@ -881,7 +881,9 @@ class PhoneControllerApp {
     const stage = document.createElement('strong');
     stage.textContent = final ? 'FINAL LEADERBOARD' : `ROUND ${s.roundNumber} • LEADERBOARD`;
     const heading = document.createElement('div');
-    heading.textContent = s.banner;
+    const won = s.standings.some(row => row.slotIndex === s.slotIndex && row.wonRound);
+    screen.classList.toggle('won', won);
+    heading.textContent = won ? (final ? 'You win the match!' : 'You win!') : s.banner;
     const key = document.createElement('small');
     key.textContent = scoringKey;
     const progress = document.createElement('span');
@@ -1360,9 +1362,11 @@ class PhoneControllerApp {
       els.overlayBtn.style.display = 'inline-flex';
     } else if (s.matchState === 'RoundOver') {
       els.overlay.style.display = 'flex';
-      els.overlay.className = 'ctrl-match-overlay roundover';
-      els.overlayTitle.textContent = s.banner || 'ROUND OVER';
-      els.overlaySub.textContent = 'Leaderboard coming up…';
+      els.overlay.className = s.wonRound ? 'ctrl-match-overlay victory' : 'ctrl-match-overlay roundover';
+      els.overlayTitle.textContent = s.wonRound ? 'You win!' : s.banner || 'ROUND OVER';
+      els.overlaySub.textContent = s.wonRound
+        ? `Round ${s.roundNumber}  •  ${s.wins} of ${s.pointsToWin} wins`
+        : 'Leaderboard coming up…';
       els.overlayBtn.style.display = 'none';
     } else if (!s.alive && s.matchState === 'Playing') {
       els.overlay.style.display = 'flex';

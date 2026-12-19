@@ -677,7 +677,7 @@ class MatchManagerImpl {
       const before = previous.find(row => row.slotIndex === f.slotIndex)?.points ?? 0;
       return {
         slotIndex: f.slotIndex, name: f.displayName, classId: f.classDef.id, teamIndex: f.teamIndex,
-        wins: slot.wins, kills: slot.matchKills, outlasted: slot.outlasted, points, gained: points - before,
+        wonRound: won, wins: slot.wins, kills: slot.matchKills, outlasted: slot.outlasted, points, gained: points - before,
       };
     }));
 
