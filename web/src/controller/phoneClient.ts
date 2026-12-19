@@ -1,3 +1,4 @@
+import { peerConfig } from '../net/peerConfig';
 import Peer, { DataConnection } from 'peerjs';
 import {
   HapticEvent,
@@ -266,33 +267,42 @@ export class PhoneControllerClient {
 
   private connectPeerJs(): void {
     const hostPeerId = makeHostPeerId(this.roomCode);
-    const peer = new Peer({
+    // A fresh ID per attempt avoids the extra PeerServer HTTP ID request
+    // and lets an old signaling session expire without blocking a retry.
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
+    const peer = new Peer('relicfu-phone-' + id, {
       debug: 0,
-      // Keep PeerJS default STUN and TURN servers for restrictive mobile networks.
+      config: peerConfig(),
     });
     this.peer = peer;
 
-    const connectTimeout = setTimeout(() => {
-      if (!this.isConnected && this.peer === peer) {
-        this.callbacks.onStatusChanged(
-          'error',
-          `Timed out finding room ${this.roomCode}. Make sure the Host room is open.`
-        );
-        this.disconnect(true);
-      }
-    }, 20_000);
+    let stage = 'Could not reach the PeerJS signaling service.';
+    const fail = (message: string) => {
+      if (this.peer !== peer || this.intentionalDisconnect) return;
+      clearTimeout(connectTimeout);
+      this.disconnect(true);
+      this.callbacks.onStatusChanged('error', message);
+    };
+    const connectTimeout = setTimeout(() => fail(stage), 20_000);
 
     peer.once('open', () => {
       if (this.peer !== peer) return;
+      stage = `Room ${this.roomCode} did not answer. Check the host room code.`;
       const conn = peer.connect(hostPeerId, {
         reliable: true,
         serialization: 'json',
       });
       this.conn = conn;
+      conn.peerConnection.addEventListener('signalingstatechange', () => {
+        if (conn.peerConnection?.remoteDescription && !conn.open) {
+          stage = 'Host answered but WebRTC could not connect. Try another network or mobile data.';
+        }
+      });
 
       conn.on('open', () => {
-        clearTimeout(connectTimeout);
         if (this.conn !== conn) return;
+        stage = 'Connected but the host did not confirm the join. Refresh the host and rescan.';
         this.isConnected = true;
         this.send({
           type: 'join',
@@ -303,7 +313,8 @@ export class PhoneControllerClient {
       });
 
       conn.on('data', (raw) => {
-        if (!raw || typeof raw !== 'object') return;
+        if (this.conn !== conn || !raw || typeof raw !== 'object') return;
+        if ((raw as HostToPhoneMessage).type === 'welcome') clearTimeout(connectTimeout);
         this.handleHostMessage(raw as HostToPhoneMessage);
       });
 
@@ -320,23 +331,23 @@ export class PhoneControllerClient {
           this.callbacks.onStatusChanged('connecting', 'Reconnecting to host...');
           this.scheduleReconnect();
         } else {
-          this.callbacks.onStatusChanged('error', `Could not reach room ${this.roomCode}.`);
+          fail(stage);
         }
       });
 
       conn.on('error', () => {
-        // Handled by close/peer error
+        if (!this.isConnected) fail(stage);
       });
     });
 
     peer.on('error', (err) => {
-      clearTimeout(connectTimeout);
       if (this.peer !== peer || this.intentionalDisconnect) return;
+      if (this.isConnected) return; // An established data channel survives signaling outages.
       const msg =
         err.type === 'peer-unavailable'
           ? `Room ${this.roomCode} not found. Check the code on the Host screen.`
           : `Connection error: ${err.message || err.type}`;
-      this.callbacks.onStatusChanged('error', msg);
+      fail(msg);
     });
   }
 

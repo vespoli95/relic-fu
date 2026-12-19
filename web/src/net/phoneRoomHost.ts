@@ -1,3 +1,4 @@
+import { peerConfig } from './peerConfig';
 import Peer, { DataConnection } from 'peerjs';
 import QRCode from 'qrcode';
 import { ArenaBuilder } from '../arena/arenaBuilder';
@@ -381,7 +382,7 @@ class PhoneRoomHostImpl {
     try {
       const peer = new Peer(peerId, {
         debug: 0,
-        // Keep PeerJS default STUN and TURN servers for restrictive mobile networks.
+        config: peerConfig(),
       });
       this.peer = peer;
 

@@ -696,7 +696,9 @@ class PhoneControllerApp {
     status.className = `ctrl-join-status ${this.connState}`;
     status.textContent = this.statusText;
     if (this.connState === 'error' && /Android/.test(navigator.userAgent)) {
-      status.textContent += ' Open this link in Chrome, use the host Wi-Fi and allow local network access if prompted.';
+      status.textContent += this.transportParam === 'ws'
+        ? ' Open in Chrome on the host Wi-Fi and allow local network access if prompted.'
+        : ' Open the scanned link directly in Chrome and allow local network access if prompted.';
     }
 
     form.append(codeLabel, nameLabel, joinBtn, status);
