@@ -89,7 +89,7 @@ export class ClassAbilityRunner {
   private activateAegisSlam(tuning: ClassTuning): void {
     const center = this.fighter.position.clone();
     this.fighter.grantAegisWard(tuning.abilityDuration);
-    this.fighter.applySpeedBuff(1.25, tuning.abilityDuration);
+    this.fighter.applySpeedBuff(1.12, tuning.abilityDuration);
 
     FloatingTextOverlay.spawn(
       center,
@@ -381,8 +381,8 @@ export class ClassAbilityRunner {
     for (const other of this.getFighters()) {
       if (!other.isAlive || other === this.fighter || this.fighter.isProtectedAlly(other)) continue;
       const dist = Math.hypot(other.position.x - center.x, other.position.z - center.z);
-      if (dist <= tuning.abilityRadius) {
-        other.applySlow(0.5, 1.6);
+      if (dist <= tuning.abilityRadius && !this.isBlastBlocked(center.x, center.y, center.z, other)) {
+        other.applySlow(0.65, 1.0);
       }
     }
   }

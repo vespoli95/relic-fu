@@ -20,15 +20,15 @@ export interface ClassDefinition {
 const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
   {
     id: ClassId.Templar,
-    archetype: AttackArchetype.MeleeOneShot,
+    archetype: AttackArchetype.Melee,
     isMelee: true,
     primaryColor: rgb(0.92, 0.94, 0.98),
     secondaryColor: rgb(0.18, 0.38, 0.78),
     accentColor: rgb(1.0, 0.84, 0.24),
     loreBlurb:
-      'Sworn guardian of the Sun Citadel. Cleaves rivals in one mighty greatsword strike.',
+      'Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.',
     basicAttackName: 'Radiant Cleave',
-    basicAttackSummary: '1-SHOT MELEE: Wide golden greatsword slash that cleaves rivals in 1 hit.',
+    basicAttackSummary: 'MELEE: A wide greatsword swing deals 2 damage to each foe in front.',
     abilityRoleTag: 'SHOCKWAVE • SHIELD',
     abilityShortHint:
       '4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.',
@@ -79,7 +79,7 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
   },
   {
     id: ClassId.Shadowblade,
-    archetype: AttackArchetype.MeleeOneShot,
+    archetype: AttackArchetype.Melee,
     isMelee: true,
     primaryColor: rgb(0.20, 0.34, 0.64),
     secondaryColor: rgb(0.12, 0.16, 0.26),
@@ -87,7 +87,7 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
     loreBlurb:
       'Whisper of the Moonlit Court. Lunges from the mist for instant twin-dagger kills.',
     basicAttackName: 'Twin Dagger Slash',
-    basicAttackSummary: '1-SHOT MELEE: Fast lunging X-slash that executes rivals instantly.',
+    basicAttackSummary: 'MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.',
     abilityRoleTag: 'SMOKE • MEGA LUNGE',
     abilityShortHint:
       'Slows nearby foes, cloaks +48% speed, & empowers next 1-shot slash with 2.5x lunge!',

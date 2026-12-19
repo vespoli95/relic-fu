@@ -233,8 +233,9 @@ class PartyHudUIImpl {
 
         if (this.dockAtkSubEl && this.dockAtkBarEl) {
           let sub = 'Homing bolt (1 dmg)';
-          if (cls.isMelee) sub = '1-SHOT MELEE KO!';
-          else if (cls.archetype === AttackArchetype.RangedBow) {
+          if (cls.isMelee) {
+            sub = p1.isShadowStrikeEmpowered ? '1-SHOT FROM STEALTH' : 'Melee slash (2 dmg)';
+          } else if (cls.archetype === AttackArchetype.RangedBow) {
             sub =
               p1.chargeNormalized > 0.01
                 ? `Drawing ${Math.round(p1.chargeNormalized * 100)}% (2 dmg!)`
@@ -515,7 +516,7 @@ class PartyHudUIImpl {
     const archPill = document.createElement('div');
     archPill.className = `spotlight-arch-pill ${focusedDef.isMelee ? 'melee' : 'ranged'}`;
     archPill.textContent = focusedDef.isMelee
-      ? 'MELEE • 1-SHOT KO STRIKES'
+      ? 'MELEE • 2 DAMAGE'
       : 'RANGED • 3 HP TACTICAL';
     portraitPane.appendChild(archPill);
 

@@ -7,7 +7,7 @@ export enum ClassId {
 }
 
 export enum AttackArchetype {
-  MeleeOneShot = 0,
+  Melee = 0,
   RangedBow = 1,
   RangedFireball = 2,
   RangedSoulBolt = 3,

@@ -643,9 +643,9 @@ export class FighterController
     const cCfg = ConfigManager.current.combat;
 
     switch (this.classDef.archetype) {
-      case AttackArchetype.MeleeOneShot:
+      case AttackArchetype.Melee:
         if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
-          this.executeMeleeOneShotStrike(cCfg);
+          this.executeMeleeStrike(cCfg);
         }
         break;
       case AttackArchetype.RangedBow:
@@ -664,28 +664,28 @@ export class FighterController
     }
   }
 
-  private executeMeleeOneShotStrike(cCfg: CombatConfig): void {
+  private executeMeleeStrike(cCfg: CombatConfig): void {
     const isTemplar = this.classDef.id === ClassId.Templar;
     const empoweredLunge = this.isShadowStrikeEmpowered;
     this.breakStealth();
 
-    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 0.95));
+    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 1.14));
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
     this.attackAnimDuration = isTemplar ? 0.32 : 0.22;
     this.attackAnimTimer = this.attackAnimDuration;
     this.attackSwingParity *= -1;
 
-    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78 : 1.15);
+    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78 : 1);
     if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
     this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
 
-    let reach = cCfg.meleeRange * (isTemplar ? 1.0 : 0.96);
-    if (empoweredLunge) reach *= 1.45;
+    let reach = cCfg.meleeRange * (isTemplar ? 1 : 0.88);
+    if (empoweredLunge) reach *= 1.3;
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
     const split = this.activeBlessing === RelicBlessingType.SplitRelic;
     // Split the dagger swing outward on both sides, keeping Shadowblade melee-only.
-    const halfArcDeg = cCfg.meleeArcDegrees * (isTemplar ? 0.95 : 0.92) * 0.5
+    const halfArcDeg = cCfg.meleeArcDegrees * (isTemplar ? 0.95 : 0.78) * 0.5
       + (split && !isTemplar ? 10 : 0);
 
     SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
@@ -768,8 +768,8 @@ export class FighterController
           );
           angleDeg = (Math.acos(dot) * 180) / Math.PI;
         }
-        if (angleDeg <= halfArcDeg || dist < 1.15) {
-          other.receiveHit(this, this.facing, other.maxHealth, attackLabel, true);
+        if (angleDeg <= halfArcDeg) {
+          other.receiveHit(this, this.facing, 2, attackLabel, empoweredLunge);
         }
       }
     }

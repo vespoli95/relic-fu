@@ -1,3 +1,4 @@
+import { ClassId } from '../config/types';
 import { leaderboard, scoringKey } from '../ui/leaderboard';
 import {
   HapticEvent,
@@ -34,7 +35,7 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     primaryHex: '#d6deeb',
     weaponName: 'Radiant Greatsword',
     basicAttackName: 'Radiant Cleave',
-    basicAttackSummary: '1-SHOT MELEE: Wide golden greatsword slash.',
+    basicAttackSummary: 'MELEE: Wide greatsword slash (2 damage).',
     abilityName: 'Aegis Slam',
     abilityRoleTag: 'SHOCKWAVE • SHIELD',
     abilityDescription: '4.0m golden blast (1 dmg), reflects projectiles, & 3.2s shield + haste.',
@@ -98,7 +99,7 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     primaryHex: '#26386b',
     weaponName: 'Twin Moonsteel Daggers',
     basicAttackName: 'Twin Dagger Slash',
-    basicAttackSummary: '1-SHOT MELEE: Fast lunging X-slash execution.',
+    basicAttackSummary: 'MELEE: 2 damage, or a one-hit KO from stealth.',
     abilityName: 'Veil of Mist',
     abilityRoleTag: 'SMOKE • MEGA LUNGE',
     abilityDescription: 'Slows nearby foes, +48% stealth speed & 2.5x lunge slash!',
@@ -141,6 +142,7 @@ class PhoneControllerApp {
     stickKnob: HTMLElement;
     atkBtn: HTMLElement;
     atkLabel: HTMLElement;
+    atkSub: HTMLElement;
     atkAimPip: HTMLElement;
     abilBtn: HTMLElement;
     abilName: HTMLElement;
@@ -783,7 +785,7 @@ class PhoneControllerApp {
     heroInfo.innerHTML = `
       <div class="ctrl-hero-head">
         <h2>${cls.name.toUpperCase()}</h2>
-        <span class="ctrl-role-tag ${cls.isMelee ? 'melee' : 'ranged'}">${cls.isMelee ? 'MELEE • 1-SHOT KO' : 'RANGED'}</span>
+        <span class="ctrl-role-tag ${cls.isMelee ? 'melee' : 'ranged'}">${cls.isMelee ? 'MELEE' : 'RANGED'}</span>
       </div>
       <div class="ctrl-hero-title">${cls.title} • ${cls.weaponName}</div>
       <div class="ctrl-skill-line"><strong>ATK:</strong> ${cls.basicAttackName} — ${cls.basicAttackSummary}</div>
@@ -1050,7 +1052,7 @@ class PhoneControllerApp {
     atkLabel.textContent = 'ATTACK';
     const atkSub = document.createElement('span');
     atkSub.className = 'ctrl-arc-sub';
-    atkSub.textContent = cls.isBow ? 'HOLD • DRAG AIM' : cls.isMelee ? '1-SHOT SLASH' : 'FIRE • DRAG AIM';
+    atkSub.textContent = cls.isBow ? 'HOLD • DRAG AIM' : 'FIRE • DRAG AIM';
     atkInner.append(atkLabel, atkSub);
 
     const atkAimPip = document.createElement('div');
@@ -1101,6 +1103,7 @@ class PhoneControllerApp {
       stickKnob,
       atkBtn,
       atkLabel,
+      atkSub,
       atkAimPip,
       abilBtn,
       abilName,
@@ -1329,6 +1332,10 @@ class PhoneControllerApp {
       cls.isBow && s.chargeNorm > 0.02
         ? `${Math.round(s.chargeNorm * 100)}%`
         : 'ATTACK';
+
+    if (cls.isMelee) {
+      els.atkSub.textContent = cls.id === ClassId.Shadowblade && s.abilityActiveRem > 0 ? '1-SHOT SLASH' : 'SLASH • 2 DMG';
+    }
 
     const abilReadyPct = (1 - s.abilityCd) * 100;
     const abilReady = s.abilityCd <= 0.01;
