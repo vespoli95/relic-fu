@@ -1,3 +1,4 @@
+import { leaderboard, scoringKey } from '../ui/leaderboard';
 import {
   HapticEvent,
   HostStateSyncMessage,
@@ -255,7 +256,7 @@ class PhoneControllerApp {
       classId: msg.classId,
       teamIndex: msg.teamIndex,
       ready: msg.ready,
-      score: 0,
+      wins: 0,
       pointsToWin: 5,
       alive: true,
       hp: 3,
@@ -292,12 +293,13 @@ class PhoneControllerApp {
     const prevJoinedCount = this.sync?.joinedCount;
     const prevAutoStart = this.sync?.lobbyAutoStartSec ?? 0;
 
+    const resultsChanged = Boolean(next.standings) !== Boolean(this.sync?.standings);
     const pauseChanged = next.paused !== this.sync?.paused;
     this.sync = next;
     const targetView: ScreenView = next.matchState === 'Lobby' ? 'lobby' : 'match';
 
     // Rebuild touch targets on pause transitions to release held sticks and attacks.
-    if (this.view !== targetView || (targetView === 'match' && pauseChanged)) {
+    if (this.view !== targetView || resultsChanged || (targetView === 'match' && pauseChanged)) {
       this.view = targetView;
       this.resetInputs();
       this.matchEls = null;
@@ -322,6 +324,16 @@ class PhoneControllerApp {
         prevAutoStart !== next.lobbyAutoStartSec;
       if (lobbyChanged) {
         this.render();
+      }
+      return;
+    }
+
+    if (next.standings) {
+      // Keep the ready button mounted while other players vote.
+      if (prevReady !== next.ready) this.render();
+      else if (prevReadyCount !== next.readyPhoneCount || prevConnCount !== next.connectedPhoneCount) {
+        const progress = this.root.querySelector('.ctrl-results footer span');
+        if (progress) progress.textContent = `${next.readyPhoneCount}/${next.connectedPhoneCount} phones ready`;
       }
       return;
     }
@@ -429,7 +441,7 @@ class PhoneControllerApp {
   }
 
   private flushInputNow(): void {
-    if (!this.client.connected || this.view !== 'match' || this.sync?.paused) return;
+    if (!this.client.connected || this.view !== 'match' || this.sync?.paused || this.sync?.standings) return;
 
     const outAimX = this.hasRightAim ? this.aimX : this.moveX;
     const outAimZ = this.hasRightAim ? this.aimZ : this.moveZ;
@@ -567,6 +579,8 @@ class PhoneControllerApp {
       this.renderJoinScreen();
     } else if (this.view === 'lobby') {
       this.renderLobbyScreen();
+    } else if (this.sync?.standings) {
+      this.renderResults(this.sync);
     } else {
       this.renderMatchScreen();
     }
@@ -859,6 +873,33 @@ class PhoneControllerApp {
     this.root.appendChild(screen);
   }
 
+  private renderResults(s: HostStateSyncMessage): void {
+    if (!s.standings) return;
+    const final = s.matchState === 'MatchOver';
+    const screen = document.createElement('section');
+    screen.className = 'ctrl-results';
+    const stage = document.createElement('strong');
+    stage.textContent = final ? 'FINAL LEADERBOARD' : `ROUND ${s.roundNumber} • LEADERBOARD`;
+    const heading = document.createElement('div');
+    heading.textContent = s.banner;
+    const key = document.createElement('small');
+    key.textContent = scoringKey;
+    const progress = document.createElement('span');
+    progress.textContent = `${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready`;
+    const button = document.createElement('button');
+    button.className = 'ctrl-btn ctrl-btn-gold ctrl-results-ready';
+    button.classList.toggle('ready', s.ready);
+    button.textContent = s.ready ? '✓ READY • TAP TO CANCEL' : final ? 'READY FOR REMATCH' : 'READY FOR NEXT ROUND';
+    button.onclick = () => {
+      this.vibrate(20);
+      this.client.sendLobbyAction({ action: 'toggle_ready' });
+    };
+    const footer = document.createElement('footer');
+    footer.append(progress, button);
+    screen.append(stage, heading, leaderboard(s.standings, s.slotIndex), key, footer);
+    this.root.appendChild(screen);
+  }
+
   private renderMatchScreen(): void {
     const s = this.sync;
     if (!s) return;
@@ -1032,11 +1073,10 @@ class PhoneControllerApp {
     overlaySub.className = 'ctrl-overlay-sub';
     const overlayBtn = document.createElement('button');
     overlayBtn.className = 'ctrl-btn ctrl-btn-gold ctrl-rematch-btn';
-    overlayBtn.textContent = 'PLAY REMATCH';
     overlayBtn.style.display = 'none';
     overlayBtn.onclick = () => {
       this.vibrate(25);
-      this.client.sendLobbyAction({ action: this.sync?.paused && this.sync.matchState !== 'MatchOver' ? 'resume' : 'request_start' });
+      this.client.sendLobbyAction({ action: 'resume' });
     };
 
     overlay.append(overlayTitle, overlaySub, overlayBtn);
@@ -1276,7 +1316,7 @@ class PhoneControllerApp {
     }
     for (let i = 0; i < ptsTarget; i++) {
       const pip = els.scorePips.children[i] as HTMLElement;
-      pip.classList.toggle('filled', i < s.score);
+      pip.classList.toggle('filled', i < s.wins);
     }
 
     // Button cooldown rings
@@ -1318,18 +1358,11 @@ class PhoneControllerApp {
       els.overlaySub.textContent = 'Adjust settings on the main screen.';
       els.overlayBtn.textContent = 'RESUME';
       els.overlayBtn.style.display = 'inline-flex';
-    } else if (s.matchState === 'MatchOver') {
-      els.overlayBtn.textContent = 'PLAY REMATCH';
-      els.overlay.style.display = 'flex';
-      els.overlay.className = 'ctrl-match-overlay matchover';
-      els.overlayTitle.textContent = s.banner || 'MATCH OVER!';
-      els.overlaySub.textContent = `Your Score: ${s.score} / ${s.pointsToWin}`;
-      els.overlayBtn.style.display = 'inline-flex';
     } else if (s.matchState === 'RoundOver') {
       els.overlay.style.display = 'flex';
       els.overlay.className = 'ctrl-match-overlay roundover';
       els.overlayTitle.textContent = s.banner || 'ROUND OVER';
-      els.overlaySub.textContent = 'Get ready for the next round...';
+      els.overlaySub.textContent = 'Leaderboard coming up…';
       els.overlayBtn.style.display = 'none';
     } else if (!s.alive && s.matchState === 'Playing') {
       els.overlay.style.display = 'flex';

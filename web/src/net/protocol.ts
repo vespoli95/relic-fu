@@ -1,3 +1,4 @@
+import type { Standing } from '../core/scoring';
 export const MAX_PLAYERS = 8;
 export const PEER_ID_PREFIX = 'relicfu-room-';
 
@@ -104,7 +105,8 @@ export interface HostStateSyncMessage {
   classId: number;
   teamIndex: number;
   ready: boolean;
-  score: number;
+  wins: number;
+  standings?: Standing[];
   pointsToWin: number;
   alive: boolean;
   hp: number;

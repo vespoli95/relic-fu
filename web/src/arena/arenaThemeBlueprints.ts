@@ -135,6 +135,13 @@ export interface ArenaThemeBlueprint {
   };
 }
 
+const sunstonePool: MoatStyle = {
+  waterColor: rgb(0.03, 0.55, 0.63),
+  waterEmissive: rgb(0.02, 0.3, 0.32),
+  rimColor: rgb(0.85, 0.57, 0.21),
+  foamColor: rgb(0.7, 1, 0.95),
+};
+
 const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   id: 1,
   name: 'Sunstone Courtyard',
@@ -175,28 +182,28 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'heraldic',
   pillarDelta: 0,
   pillarLayout: [
-    [-0.065, 0.235, 1.25],
-    [0.105, -0.285, 1.4],
-    [-0.24, 0.18, 1.1],
-    [0.29, -0.18, 1.15],
-    [-0.13, -0.315, 1.3],
-    [0.185, 0.295, 1.0],
-    [-0.385, -0.135, 1.2],
-    [0.36, 0.045, 1.35],
-    [-0.145, 0.37],
-    [0.225, -0.365],
+    [-0.15, 0.24, 1.25],
+    [0.15, -0.24, 1.25],
+    [-0.26, 0.17, 1.1],
+    [0.26, -0.17, 1.1],
+    [-0.165, -0.31, 1.3],
+    [0.165, 0.31, 1.3],
+    [-0.39, -0.14, 1.15],
+    [0.39, 0.14, 1.15],
+    [-0.39, 0.18],
+    [0.39, -0.18],
   ],
   crateLayout: [
-    [-0.125, 0.115],
-    [0.135, -0.105],
-    [-0.095, -0.155],
-    [0.055, 0.18],
-    [-0.37, 0.145],
-    [0.395, -0.16],
-    [-0.22, -0.29],
-    [0.26, 0.365],
-    [0.055, -0.39],
-    [-0.065, 0.395],
+    [-0.125, 0.1],
+    [0.125, -0.1],
+    [-0.12, -0.14],
+    [0.12, 0.14],
+    [-0.37, 0.105],
+    [0.37, -0.105],
+    [-0.24, -0.31],
+    [0.24, 0.31],
+    [0.075, -0.39],
+    [-0.075, 0.39],
   ],
   spawnLayout: [
     [-0.31, -0.28],
@@ -212,7 +219,7 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     {
       name: 'WestRoyalPavilion',
       style: 'royal_pavilion',
-      nx: -0.25,
+      nx: -0.27,
       nz: -0.06,
       width: 3.4,
       depth: 3.4,
@@ -225,15 +232,15 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     {
       name: 'EastGuardPlatform',
       style: 'royal_pavilion',
-      nx: 0.28,
-      nz: 0.13,
-      width: 2.8,
-      depth: 2.6,
-      topY: 1.15,
-      stairsSide: 'negZ',
-      stairsWidth: 1.8,
-      stairsLength: 1.8,
-      stepCount: 5,
+      nx: 0.27,
+      nz: 0.06,
+      width: 3.4,
+      depth: 3.4,
+      topY: 1.3,
+      stairsSide: 'negX',
+      stairsWidth: 2.0,
+      stairsLength: 2.0,
+      stepCount: 6,
     },
   ],
   crateStyle: {
@@ -245,13 +252,18 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   moteScale: 0.11,
   interactables: {
     centerWell: {},
+    moats: [
+      { nx: 0, nz: -0.27, width: 8, depthFrac: 0.105, name: 'NorthSunPool', style: sunstonePool },
+      { nx: 0, nz: 0.27, width: 8, depthFrac: 0.105, name: 'SouthSunPool', style: sunstonePool },
+    ],
     portals: [
       { ax: -0.205, az: 0.36, bx: 0.205, bz: -0.36, color: rgb(1.0, 0.62, 0.24), name: 'SunfirePortals' },
     ],
     barrels: [
-      { nx: -0.19, nz: 0.12, style: {} },
-      { nx: 0.21, nz: -0.185, style: {} },
-      { nx: -0.34, nz: 0.225, style: {} },
+      { nx: -0.19, nz: 0.083, style: {} },
+      { nx: 0.19, nz: -0.083, style: {} },
+      { nx: -0.33, nz: 0.205, style: {} },
+      { nx: 0.33, nz: -0.205, style: {} },
     ],
     foliage: [
       { nx: -0.31, nz: -0.4, petalColor: rgb(0.95, 0.24, 0.32), style: {} },

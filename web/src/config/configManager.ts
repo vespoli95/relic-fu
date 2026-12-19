@@ -75,20 +75,21 @@ class ConfigManagerImpl {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const saved = JSON.parse(raw) as Partial<GameConfigData>;
-      // Upgrade the old stock dimensions without overwriting custom arena sizes.
-      if (saved.match && 'devUnkillablePlayer' in saved.match) {
-        delete saved.match.devUnkillablePlayer;
-        if (saved.arena?.arenaWidth === 39 && saved.arena.arenaDepth === 25) {
-          const defaults = createDefaultConfig().arena;
-          saved.arena.arenaWidth = defaults.arenaWidth;
-          saved.arena.arenaDepth = defaults.arenaDepth;
-        }
+      const defaults = createDefaultConfig();
+      const match = saved.match;
+      const legacy = match && 'devUnkillablePlayer' in match;
+      if (legacy) delete match.devUnkillablePlayer;
+      const arena = saved.arena;
+      if (arena && ((legacy && arena.arenaWidth === 39 && arena.arenaDepth === 25) ||
+          (arena.arenaWidth === 46 && arena.arenaDepth === 30))) {
+        arena.arenaWidth = defaults.arena.arenaWidth;
+        arena.arenaDepth = defaults.arena.arenaDepth;
       }
       if (saved.combat?.fireballCooldown === 0.68) {
-        saved.combat.fireballCooldown = createDefaultConfig().combat.fireballCooldown;
+        saved.combat.fireballCooldown = defaults.combat.fireballCooldown;
       }
       if (saved.combat?.soulBoltCooldown === 0.56) {
-        saved.combat.soulBoltCooldown = createDefaultConfig().combat.soulBoltCooldown;
+        saved.combat.soulBoltCooldown = defaults.combat.soulBoltCooldown;
       }
       return saved;
     } catch {

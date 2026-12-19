@@ -25,6 +25,12 @@ npm run build
 npm run preview
 ```
 
+### Scoring and round breaks
+
+Each round win earns 100 points, each enemy knockout earns 10, and each opponent you outlast earns 1. Simultaneous knockouts share survival placement. In team games everyone on the winning team gets the win bonus. The leaderboard ranks players by total points, while the first player or team to reach the lobby’s round-win target takes the crown.
+
+After each round, the main screen and phones show the standings. Every connected phone must tap Ready for the next round or a rematch. With no phones connected, press Enter, Space, or the bottom gamepad face button, or use the on-screen button.
+
 ### Browser Controls & Tuning
 - **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `Esc` Pause / Resume | `F1 / Tab` Config Sliders | `F11` Fullscreen
 - **Player 2 (Local Keyboard)**: `Arrow Keys` Move | `R-Shift / Numpad 1` Attack | `Enter / Numpad 0` Class Ability | `R-Ctrl / Numpad 3` Dash

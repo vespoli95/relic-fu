@@ -204,8 +204,8 @@ export function createDefaultConfig(): GameConfigData {
     },
     arena: {
       arenaPreset: 0,
-      arenaWidth: 46.0,
-      arenaDepth: 30.0,
+      arenaWidth: 44.0,
+      arenaDepth: 28.0,
       pillarCount: 8,
       destructibleCrateCount: 8,
       fighterScale: 0.86,

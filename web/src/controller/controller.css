@@ -938,3 +938,36 @@ input {
   padding: 12px 26px;
   font-size: 15px;
 }
+
+.ctrl-results {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vh;
+  padding: 1vh max(3vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  text-align: center;
+}
+.ctrl-results strong { color: #ffd15c; font-size: 11px; letter-spacing: 0.12em; }
+.ctrl-results > div { color: #fff6d5; font: bold clamp(16px, 5vh, 28px) Georgia, serif; }
+.ctrl-results .leaderboard {
+  font-size: clamp(10px, min(3.6vh, 1.8vw), 16px);
+  border-spacing: 0 2px;
+}
+.ctrl-results .leaderboard td { padding: 0.54vh 0; }
+.ctrl-results small { font-size: 11px; color: #bccbe5; white-space: pre-wrap; }
+.ctrl-results footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ctrl-results-ready { font-size: 13px; padding: 12px 18px; min-height: 44px; }
+.ctrl-results-ready.ready { background: #164e42; color: #98ffd8; border-color: #58dbac; }
+@media (max-height: 350px) {
+  .ctrl-results small { display: none; }
+  .ctrl-results .leaderboard td { padding: 1px; }
+}

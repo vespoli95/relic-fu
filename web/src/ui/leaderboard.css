@@ -1,0 +1,57 @@
+.leaderboard {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  font-size: clamp(13px, 2.1vh, 18px);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard th {
+  font-size: 0.72em;
+  color: #a8b7d2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-bottom: 4px;
+}
+.leaderboard :is(th, td):first-child { width: 7%; color: #b1c2df; }
+.leaderboard :is(th, td):nth-child(2) { text-align: left; width: 31%; }
+.leaderboard :is(th, td):nth-child(5) { width: 16%; }
+.leaderboard td {
+  background: #222a40;
+  color: #f4f6ff;
+  padding: clamp(4px, 1vh, 10px) 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leaderboard td:first-child { border-radius: 5px 0 0 5px; }
+.leaderboard td:last-child {
+  border-radius: 0 5px 5px 0;
+  background: #303a54;
+  font-weight: 900;
+  font-size: 1.12em;
+}
+.leaderboard td:nth-child(6) { color: #80ebc7; }
+.leaderboard .leader td { background: #473720; }
+.leaderboard .leader td:is(:first-child, :nth-child(2)) { color: #ffdc74; }
+.leaderboard .leader td:last-child { background: #ffcf53; color: #30220e; }
+.leaderboard .me td:first-child { box-shadow: inset 4px 0 #6feccc; }
+.standing-slot {
+  display: inline-block;
+  color: #c5d5ed;
+  background: #111728;
+  font-size: 0.73em;
+  border-radius: 4px;
+  padding: 3px 5px;
+  margin-right: 8px;
+}
+.leaderboard .me .standing-slot { background: #6feccc; color: #102020; }
+
+.leaderboard small {
+  color: #b9c6dd;
+  font-size: 0.72em;
+  font-weight: 500;
+  margin-left: 0.55em;
+}

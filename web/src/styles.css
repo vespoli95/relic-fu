@@ -1222,66 +1222,80 @@ body,
   width: 100%;
 }
 
-/* Match Over Overlay */
+/* Round and match results */
 .matchover-overlay {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 26, 0.63);
   pointer-events: auto;
 }
 
 .matchover-card {
-  width: min(640px, 92vw);
-  background: rgba(18, 21, 33, 0.96);
-  border-top: 8px solid #ffd640;
-  border-radius: 6px;
-  padding: 22px 26px;
+  width: min(850px, 96vw);
+  max-height: 96vh;
+  overflow: auto;
+  background: #141a2afc;
+  border: 1px solid #52617a;
+  border-top: 5px solid #ffd05a;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px #080c1c88;
+  padding: clamp(12px, 2.6vh, 26px) 3%;
   text-align: center;
 }
 
-.matchover-title {
-  font-size: 20px;
-  font-weight: 900;
-  color: #ffffff;
-  margin-bottom: 14px;
-}
-
-.matchover-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.matchover-row {
-  font-size: 14px;
-  color: #dbe3f5;
-}
-
-.matchover-awards {
-  background: rgba(41, 36, 20, 0.9);
-  border-radius: 4px;
-  padding: 7px 12px;
+.matchover-stage {
+  color: #ffd05a;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
   font-size: 12px;
-  font-weight: 700;
-  color: #ffe878;
-  margin-bottom: 16px;
 }
 
+.matchover-title {
+  font: bold clamp(22px, 4.2vh, 38px) Georgia, serif;
+  color: #fff7db;
+  margin: 8px 0 1.8vh;
+  overflow-wrap: anywhere;
+}
+
+.matchover-key, .matchover-awards {
+  font-size: 13px;
+  color: #bfd0eb;
+  margin-top: 1vh;
+  white-space: pre-wrap;
+}
+.matchover-awards { color: #ffe48d; }
+
+.matchover-ready {
+  margin-top: 2vh;
+  padding-top: 1.6vh;
+  border-top: 1px solid #354059;
+  color: #e6ecfa;
+  font-size: 14px;
+  font-weight: 750;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.matchover-ready span {
+  padding: 5px 0;
+  width: 48px;
+  border-radius: 6px;
+  background: #2d374e;
+  color: #aabbd7;
+}
+.matchover-ready .ready { color: #85f3c9; background: #17453c; }
 .matchover-btns {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
+  margin-top: 2vh;
 }
-
-.matchover-btns .rf-btn {
-  min-width: 185px;
-  padding: 11px 18px;
-  font-size: 15px;
-}
+.matchover-btns .rf-btn { padding: 10px 20px; }
 
 /* Config Sliders Drawer */
 .sliders-backdrop {

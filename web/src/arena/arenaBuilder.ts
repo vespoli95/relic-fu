@@ -1156,20 +1156,20 @@ class ArenaBuilderImpl {
 
     // Center floor centerpiece unique to each map
     if (bp.floorStyle === 'checker_sunburst') {
-      for (let r = 0; r < 8; r++) {
-        const angleDeg = r * 45;
-        const rad = (angleDeg * Math.PI) / 180;
-        const rayDist = 3.05;
-        const ray = VisualFactory.createPrimitiveVisual(
-          'cube',
-          this.arenaRoot,
-          `SunRay_${r}`,
-          [Math.sin(rad) * rayDist, 0.016, Math.cos(rad) * rayDist],
-          [r % 2 === 0 ? 0.34 : 0.22, 0.015, r % 2 === 0 ? 2.1 : 1.5],
-          r % 2 === 0 ? mats.trim : mats.accentSecondary,
-          false
-        );
-        setUnityEuler(ray, 0, angleDeg, 0);
+      // Flatten the octahedra into diamond inlays around the fountain.
+      const scale = Math.min(1, w / 42, d / 27);
+      const gold = VisualFactory.createLitMaterial(rgb(1, 0.57, 0.06), 0.12, 0.36);
+      for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8;
+        const major = i % 2 === 0;
+        const radius = (major ? 3.55 : 3.1) * scale;
+        const ray = new THREE.Mesh(sparkle, major ? gold : mats.accentPrimary);
+        ray.name = 'SunRay';
+        ray.receiveShadow = true;
+        ray.position.set(Math.sin(angle) * radius, 0.035, Math.cos(angle) * radius);
+        ray.rotation.y = angle;
+        ray.scale.set((major ? 1.2 : 0.8) * scale, 0.025, (major ? 2.5 : 1.65) * scale);
+        this.staticDecor.add(ray);
       }
     } else if (bp.floorStyle === 'slate_cobble_harbor') {
       // Nautical compass rose inlay in center

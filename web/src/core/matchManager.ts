@@ -1,3 +1,4 @@
+import { rankStandings, Standing, totalPoints } from './scoring';
 import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
 import { RelicShrine } from '../arena/arenaInteractables';
@@ -22,6 +23,7 @@ export enum MatchState {
   Countdown = 'Countdown',
   Playing = 'Playing',
   RoundOver = 'RoundOver',
+  Standings = 'Standings',
   MatchOver = 'MatchOver',
 }
 
@@ -36,7 +38,8 @@ export interface PlayerSlotSetup {
   teamIndex: number;
   selectedClass: ClassId;
   classPicked: boolean;
-  score: number;
+  wins: number;
+  outlasted: number;
   matchKills: number;
   matchDeflects: number;
   phoneClientId?: string;
@@ -79,6 +82,8 @@ class MatchManagerImpl {
   private killFeedTimer = 0;
   private lastCountdownTick = 0;
   private lastLobbyAutoStartTick = 0;
+  standings: Standing[] = [];
+  private readonly knockoutTimes = new Map<number, number>();
   private roundEndTimer = 0;
   private pendingMatchFinished = false;
   private pendingWinnerHeadline = '';
@@ -112,6 +117,20 @@ class MatchManagerImpl {
     return this.isTuningMenuOpen;
   }
 
+  get showingResults(): boolean {
+    return this.state === MatchState.Standings || this.state === MatchState.MatchOver;
+  }
+
+  get connectedPhones(): PlayerSlotSetup[] {
+    return this.slots.filter(s => s.isJoined && s.controlType === 'phone' && s.phoneConnected);
+  }
+
+  continueFromResults(): void {
+    if (!this.showingResults || this.isPaused || this.connectedPhones.some(s => !s.phoneReady)) return;
+    if (this.state === MatchState.MatchOver) this.startNewMatch();
+    else this.startNextRound();
+  }
+
   get isMatchInProgress(): boolean {
     return (
       this.state === MatchState.Countdown ||
@@ -138,7 +157,8 @@ class MatchManagerImpl {
         teamIndex: i % 2,
         selectedClass: randomClass(),
         classPicked: false,
-        score: 0,
+        wins: 0,
+        outlasted: 0,
         matchKills: 0,
         matchDeflects: 0,
       });
@@ -336,12 +356,14 @@ class MatchManagerImpl {
     const slot = this.slots.find((s) => s.phoneClientId === clientId);
     if (!slot) return;
     slot.phoneConnected = connected;
+    if (!connected) slot.phoneReady = false;
     this.emitStateChanged();
   }
 
   togglePhoneReady(slotIndex: number): void {
     const slot = this.slots[slotIndex];
-    if (!slot || slot.controlType !== 'phone') return;
+    if (!slot || !slot.phoneConnected || slot.controlType !== 'phone') return;
+    if (this.state !== MatchState.Lobby && !this.showingResults) return;
     slot.phoneReady = !slot.phoneReady;
     this.emitStateChanged();
   }
@@ -355,10 +377,18 @@ class MatchManagerImpl {
   forceClearPhoneSlot(slotIndex: number): void {
     const slot = this.slots[slotIndex];
     if (!slot) return;
-    resetClass(slot);
     slot.phoneClientId = undefined;
     slot.phoneConnected = undefined;
     slot.phoneReady = undefined;
+    if (this.state !== MatchState.Lobby) {
+      // A lost controller must not leave the next round without an opponent.
+      slot.controlType = 'bot';
+      slot.isBot = true;
+      slot.name = `Bot P${slotIndex + 1}`;
+      this.emitStateChanged();
+      return;
+    }
+    resetClass(slot);
     if (slotIndex === 0 && !this.slots.some((s) => s.isJoined && s.slotIndex !== 0)) {
       slot.isJoined = true;
       slot.controlType = 'human';
@@ -415,13 +445,12 @@ class MatchManagerImpl {
     this.lobbyAutoStartRemaining = 0;
     this.lastLobbyAutoStartTick = 0;
     for (const s of this.slots) {
-      s.score = 0;
+      s.wins = 0;
+      s.outlasted = 0;
       s.matchKills = 0;
       s.matchDeflects = 0;
-      if (s.controlType === 'phone') {
-        s.phoneReady = false;
-      }
     }
+    this.standings = [];
     this.roundNumber = 0;
     this.startNextRound();
   }
@@ -445,7 +474,9 @@ class MatchManagerImpl {
     this.emitStateChanged();
   }
 
-  startNextRound(): void {
+  private startNextRound(): void {
+    this.knockoutTimes.clear();
+    for (const s of this.slots) s.phoneReady = false;
     this.slowMoTimer = 0;
     this.hitStopTimer = 0;
     this.refreshTimeScale();
@@ -479,17 +510,23 @@ class MatchManagerImpl {
       if (!slot.isJoined) continue;
       const classDef = ClassCatalog.get(slot.selectedClass);
       let input: IInputSource;
-      if (slot.controlType === 'bot') {
-        input = new BotInputSource(() => ({
+      if (slot.controlType === 'bot' || slot.controlType === 'phone') {
+        const bot = new BotInputSource(() => ({
           fighters: this.fighters,
           projectiles: CombatProjectile.allActive,
           suddenDeathRadius: this.currentSuddenDeathRadius,
           elapsedTime: this.elapsedScaled,
         }));
-      } else if (slot.controlType === 'phone') {
-        const phoneSrc = PhoneRoomHost.getInputSourceForSlot(slot.slotIndex);
-        phoneSrc.reset();
-        input = phoneSrc;
+        input = bot;
+        if (slot.controlType === 'phone') {
+          const phone = PhoneRoomHost.getInputSourceForSlot(slot.slotIndex);
+          phone.reset();
+          // Keep playing during a disconnect and hand control back on reconnect.
+          input = {
+            kind: phone.kind,
+            pollInput: (fighter, dt) => (slot.phoneConnected ? phone : bot).pollInput(fighter, dt),
+          };
+        }
       } else {
         input = new HumanInputSource(slot.slotIndex);
       }
@@ -504,7 +541,7 @@ class MatchManagerImpl {
         slot.name,
         classDef,
         input,
-        slot.controlType === 'bot',
+        slot.isBot,
         spawn,
         team,
         {
@@ -563,9 +600,12 @@ class MatchManagerImpl {
     attacker: FighterController | null,
     sourceLabel: string
   ): void {
+    if (this.state !== MatchState.Playing || this.knockoutTimes.has(victim.slotIndex)) return;
+    this.knockoutTimes.set(victim.slotIndex, this.elapsedScaled);
     if (
       attacker &&
       attacker !== victim &&
+      (victim.teamIndex < 0 || victim.teamIndex !== attacker.teamIndex) &&
       attacker.slotIndex >= 0 &&
       attacker.slotIndex < this.slots.length
     ) {
@@ -582,14 +622,12 @@ class MatchManagerImpl {
       BrowserInput.pulseRumble(attacker.slotIndex, 0.2, 0.5, 0.1);
       PhoneRoomHost.sendHaptic(attacker.slotIndex, 'kill');
     }
-
-    this.checkRoundEndCondition();
   }
 
   private checkRoundEndCondition(): void {
     if (this.state !== MatchState.Playing) return;
 
-    const isTeams = ConfigManager.current.match.teamMode;
+    const isTeams = this.fighters.some(f => f.teamIndex >= 0);
     let aliveCount = 0;
     let lastAlive: FighterController | null = null;
     let aliveTeamMask = 0;
@@ -619,43 +657,38 @@ class MatchManagerImpl {
 
   private beginRoundEnd(winner: FighterController | null, winningTeam: number): void {
     this.state = MatchState.RoundOver;
-    const isTeams = ConfigManager.current.match.teamMode;
+    // Resolve after the whole simulation step so simultaneous KOs share placement.
+    const previous = this.standings;
+    const timeAlive = (f: FighterController) => this.knockoutTimes.get(f.slotIndex) ?? Infinity;
+    const target = ConfigManager.current.match.pointsToWin;
     let matchFinished = false;
-    let winnerHeadline = '';
-
-    if (isTeams && winningTeam >= 0) {
-      const teamLabel = winningTeam === 0 ? 'SUN TEAM (GOLD)' : 'MOON TEAM (AZURE)';
-      this.statusBanner = `${teamLabel} WINS ROUND ${this.roundNumber}!`;
-      SoundFX.play(SfxType.RoundWin, 0.95);
-
-      for (const s of this.slots) {
-        if (s.isJoined && s.teamIndex === winningTeam) {
-          s.score++;
-          PhoneRoomHost.sendHaptic(s.slotIndex, 'round_win');
-          if (s.score >= ConfigManager.current.match.pointsToWin) {
-            matchFinished = true;
-            winnerHeadline = `${teamLabel} CLAIMS THE RELIC CROWN!`;
-          }
-        }
+    this.standings = rankStandings(this.fighters.map(f => {
+      const slot = this.slots[f.slotIndex];
+      const won = winningTeam >= 0 ? f.teamIndex === winningTeam : f === winner;
+      if (won) {
+        slot.wins++;
+        if (slot.wins >= target) matchFinished = true;
+        PhoneRoomHost.sendHaptic(f.slotIndex, 'round_win');
       }
-    } else if (winner) {
-      const slot = this.slots[winner.slotIndex];
-      slot.score++;
-      PhoneRoomHost.sendHaptic(slot.slotIndex, 'round_win');
-      this.statusBanner = `${slot.name} (${winner.classDef.tuning.displayName}) WINS ROUND ${this.roundNumber}!`;
-      SoundFX.play(SfxType.RoundWin, 0.95);
+      slot.outlasted += this.fighters.filter(other =>
+        (f.teamIndex < 0 || f.teamIndex !== other.teamIndex) && timeAlive(other) < timeAlive(f)
+      ).length;
+      const points = totalPoints(slot.wins, slot.matchKills, slot.outlasted);
+      const before = previous.find(row => row.slotIndex === f.slotIndex)?.points ?? 0;
+      return {
+        slotIndex: f.slotIndex, name: f.displayName, classId: f.classDef.id, teamIndex: f.teamIndex,
+        wins: slot.wins, kills: slot.matchKills, outlasted: slot.outlasted, points, gained: points - before,
+      };
+    }));
 
-      if (slot.score >= ConfigManager.current.match.pointsToWin) {
-        matchFinished = true;
-        winnerHeadline = `${slot.name} CLAIMS THE RELIC CROWN!`;
-      }
-    } else {
-      this.statusBanner = 'DOUBLE KO! DRAW ROUND';
+    const victor = winningTeam >= 0 ? (winningTeam === 0 ? 'Sun Team' : 'Moon Team') : winner?.displayName;
+    this.statusBanner = victor ? `${victor} wins round ${this.roundNumber}!` : 'Double KO! Round drawn';
+    if (winner) {
+      SoundFX.play(SfxType.RoundWin, 0.95);
+      SoundFX.voice(winner.classDef.id, 'Victory', winner.position.x);
     }
-
-    if (winner) SoundFX.voice(winner.classDef.id, 'Victory', winner.position.x);
     this.pendingMatchFinished = matchFinished;
-    this.pendingWinnerHeadline = winnerHeadline;
+    this.pendingWinnerHeadline = `${victor} claims the Relic Crown!`;
     this.roundEndTimer = ConfigManager.current.match.roundEndDelay;
     this.emitStateChanged();
   }
@@ -682,9 +715,7 @@ class MatchManagerImpl {
 
   private canAutoStartLobby(): boolean {
     if (this.state !== MatchState.Lobby || this.isTuningMenuOpen) return false;
-    const connectedPhones = this.slots.filter(
-      (s) => s.controlType === 'phone' && s.isJoined && s.phoneConnected
-    );
+    const connectedPhones = this.connectedPhones;
     if (connectedPhones.length === 0) return false;
     const joinedCount = this.slots.filter((s) => s.isJoined).length;
     if (joinedCount < 2) return false;
@@ -704,6 +735,11 @@ class MatchManagerImpl {
 
   update(unscaledDt: number): void {
     if (this.isPaused) return;
+    if (this.showingResults) {
+      const phones = this.connectedPhones;
+      if (phones.length && phones.every(s => s.phoneReady)) this.continueFromResults();
+      return;
+    }
     const scaledDt = unscaledDt * this.timeScale;
     this.elapsedScaled += scaledDt;
 
@@ -779,13 +815,11 @@ class MatchManagerImpl {
       if (this.roundEndTimer <= 0) {
         this.slowMoTimer = 0;
         this.refreshTimeScale();
-        if (this.pendingMatchFinished) {
-          this.state = MatchState.MatchOver;
-          this.statusBanner = this.pendingWinnerHeadline;
-          this.emitStateChanged();
-        } else {
-          this.startNextRound();
-        }
+        this.state = this.pendingMatchFinished ? MatchState.MatchOver : MatchState.Standings;
+        if (this.pendingMatchFinished) this.statusBanner = this.pendingWinnerHeadline;
+        for (const s of this.slots) s.phoneReady = false;
+        this.emitStateChanged();
+        return;
       }
     }
 
@@ -844,6 +878,7 @@ class MatchManagerImpl {
         }
       }
     }
+    if (this.knockoutTimes.size) this.checkRoundEndCondition();
   }
 }
 

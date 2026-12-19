@@ -561,13 +561,14 @@ class PhoneRoomHostImpl {
     if (!client) return;
 
     if (msg.type === 'input') {
-      if (MatchManager.isPaused) return;
+      if (MatchManager.isPaused || MatchManager.showingResults) return;
       this.getInputSourceForSlot(client.slotIndex).applyPacket(msg);
       return;
     }
 
     if (msg.type === 'lobby_action') {
       const slotIndex = client.slotIndex;
+      if (MatchManager.showingResults && msg.action !== 'toggle_ready') return;
       switch (msg.action) {
         case 'pause':
         case 'resume':
@@ -596,7 +597,7 @@ class PhoneRoomHostImpl {
           }
           break;
         case 'request_start':
-          if (MatchManager.state === MatchState.Lobby || MatchManager.state === MatchState.MatchOver) {
+          if (MatchManager.state === MatchState.Lobby) {
             MatchManager.startNewMatch();
           }
           break;
@@ -641,9 +642,7 @@ class PhoneRoomHostImpl {
 
     const fighter = MatchManager.fighters.find((f) => f.slotIndex === client.slotIndex) ?? null;
     const joinedCount = MatchManager.slots.filter((s) => s.isJoined).length;
-    const connectedPhones = MatchManager.slots.filter(
-      (s) => s.controlType === 'phone' && s.phoneConnected
-    );
+    const connectedPhones = MatchManager.connectedPhones;
     const readyPhoneCount = connectedPhones.filter((s) => s.phoneReady).length;
 
     const payload: HostStateSyncMessage = {
@@ -658,7 +657,8 @@ class PhoneRoomHostImpl {
       classId: slot.selectedClass,
       teamIndex: slot.teamIndex,
       ready: Boolean(slot.phoneReady),
-      score: slot.score,
+      wins: slot.wins,
+      standings: MatchManager.showingResults ? MatchManager.standings : undefined,
       pointsToWin: ConfigManager.current.match.pointsToWin,
       alive: fighter ? fighter.isAlive : true,
       hp: fighter ? fighter.currentHealth : ConfigManager.current.combat.fighterMaxHealth,

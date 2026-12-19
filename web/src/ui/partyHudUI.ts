@@ -1,3 +1,4 @@
+import { leaderboard, scoringKey } from './leaderboard';
 import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
 import { getBlessingDisplayName, RelicBlessingType } from '../arena/arenaInteractables';
@@ -86,6 +87,15 @@ class PartyHudUIImpl {
       this.toggleFullscreen();
     }
 
+    if (MatchManager.showingResults) {
+      const confirm = BrowserInput.getConnectedGamepads().some(pad =>
+        BrowserInput.wasPadButtonPressed(pad.index, pad, 0));
+      if (confirm || BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
+        MatchManager.continueFromResults();
+      }
+      return;
+    }
+
     const escapeMenu = BrowserInput.wasKeyPressed('Escape') &&
       (ConfigSliderDrawer.isOpen || MatchManager.isMatchInProgress);
     if (escapeMenu || HumanInputSource.wasMenuTogglePressed()) {
@@ -115,10 +125,6 @@ class PartyHudUIImpl {
       if (BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
         MatchManager.startNewMatch();
       }
-    } else if (MatchManager.state === MatchState.MatchOver) {
-      if (BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
-        MatchManager.startNewMatch();
-      }
     }
   }
 
@@ -133,7 +139,7 @@ class PartyHudUIImpl {
   updateFrame(camera: THREE.PerspectiveCamera, width: number, height: number): void {
     if (!this.root) return;
 
-    if (MatchManager.state === MatchState.Lobby) return;
+    if (MatchManager.state === MatchState.Lobby || MatchManager.showingResults) return;
 
     // Dynamic in-match HUD updates without rebuilding DOM
     if (this.timerBoxEl && this.timerValueEl && this.arenaNameEl) {
@@ -305,9 +311,8 @@ class PartyHudUIImpl {
 
     if (MatchManager.state === MatchState.Lobby) {
       this.renderLobby();
-    } else if (MatchManager.state === MatchState.MatchOver) {
-      this.renderInMatchHud();
-      this.renderMatchOverOverlay();
+    } else if (MatchManager.showingResults) {
+      this.renderResults();
     } else {
       this.renderInMatchHud();
     }
@@ -1131,7 +1136,7 @@ class PartyHudUIImpl {
       pips.className = 'hud-score-pips';
       for (let p = 0; p < targetScore; p++) {
         const pip = document.createElement('span');
-        pip.className = `hud-pip ${p < slot.score ? 'filled' : ''}`;
+        pip.className = `hud-pip ${p < slot.wins ? 'filled' : ''}`;
         pips.appendChild(pip);
       }
       card.appendChild(pips);
@@ -1358,60 +1363,54 @@ class PartyHudUIImpl {
     this.root.appendChild(hud);
   }
 
-  private renderMatchOverOverlay(): void {
+  private renderResults(): void {
     if (!this.root) return;
+    const final = MatchManager.state === MatchState.MatchOver;
+    const phones = MatchManager.connectedPhones;
     const overlay = document.createElement('div');
     overlay.className = 'matchover-overlay';
-
-    const card = document.createElement('div');
+    const card = document.createElement('section');
     card.className = 'matchover-card';
+    const line = (style: string, text: string) => {
+      const el = document.createElement('div');
+      el.className = style;
+      el.textContent = text;
+      card.appendChild(el);
+      return el;
+    };
 
-    const title = document.createElement('div');
-    title.className = 'matchover-title';
-    title.textContent = MatchManager.statusBanner;
-    card.appendChild(title);
+    const stage = final ? 'Final leaderboard' : 'Leaderboard';
+    line('matchover-stage', `${stage}  •  Round ${MatchManager.roundNumber}  •  First to ${ConfigManager.current.match.pointsToWin} wins`);
+    line('matchover-title', MatchManager.statusBanner);
+    card.appendChild(leaderboard(MatchManager.standings, undefined, id => ClassCatalog.get(id).tuning.displayName));
+    line('matchover-key', scoringKey);
+    const awards = final && MatchManager.buildAwardsSummary();
+    if (awards) line('matchover-awards', awards);
 
-    const rows = document.createElement('div');
-    rows.className = 'matchover-rows';
-    for (const s of MatchManager.slots) {
-      if (!s.isJoined) continue;
-      const clsName = ClassCatalog.get(s.selectedClass).tuning.displayName;
-      const teamTag = ConfigManager.current.match.teamMode
-        ? s.teamIndex === 0
-          ? '[SUN] '
-          : '[MOON] '
-        : '';
-      const row = document.createElement('div');
-      row.className = 'matchover-row';
-      row.textContent = `${teamTag}${s.name} (${clsName})  —  ${s.score} pts  |  ${s.matchKills} KOs  |  ${s.matchDeflects} Deflects`;
-      rows.appendChild(row);
+    const next = final ? 'Rematch' : 'Next round';
+    if (phones.length) {
+      const ready = phones.filter(s => s.phoneReady).length;
+      const progress = line('matchover-ready', `${next}  •  ${ready}/${phones.length} phones ready`);
+      for (const slot of phones) {
+        const pill = document.createElement('span');
+        pill.textContent = `P${slot.slotIndex + 1}${slot.phoneReady ? ' ✓' : ''}`;
+        if (slot.phoneReady) pill.className = 'ready';
+        progress.appendChild(pill);
+      }
     }
-    card.appendChild(rows);
-
-    const awards = MatchManager.buildAwardsSummary();
-    if (awards) {
-      const awardsBox = document.createElement('div');
-      awardsBox.className = 'matchover-awards';
-      awardsBox.textContent = awards;
-      card.appendChild(awardsBox);
+    const actions = line('matchover-btns', '');
+    if (!phones.length) {
+      const button = document.createElement('button');
+      button.className = 'rf-btn rf-btn-accent';
+      button.textContent = next.toUpperCase() + ' [ENTER]';
+      button.onclick = () => MatchManager.continueFromResults();
+      actions.appendChild(button);
     }
-
-    const btnRow = document.createElement('div');
-    btnRow.className = 'matchover-btns';
-
-    const rematchBtn = document.createElement('button');
-    rematchBtn.className = 'rf-btn rf-btn-accent';
-    rematchBtn.textContent = 'REMATCH';
-    rematchBtn.onclick = () => MatchManager.startNewMatch();
-
-    const lobbyBtn = document.createElement('button');
-    lobbyBtn.className = 'rf-btn';
-    lobbyBtn.textContent = 'CHANGE CLASSES';
-    lobbyBtn.onclick = () => MatchManager.returnToLobby();
-
-    btnRow.append(rematchBtn, lobbyBtn);
-    card.appendChild(btnRow);
-
+    const lobby = document.createElement('button');
+    lobby.className = 'rf-btn';
+    lobby.textContent = final ? 'CHANGE CLASSES' : 'BACK TO LOBBY';
+    lobby.onclick = () => MatchManager.returnToLobby();
+    actions.appendChild(lobby);
     overlay.appendChild(card);
     this.root.appendChild(overlay);
   }
