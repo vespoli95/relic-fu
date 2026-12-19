@@ -183,6 +183,9 @@ class PhoneControllerApp {
   constructor(root: HTMLElement) {
     this.root = root;
 
+    if (/iPhone|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches) {
+      document.documentElement.classList.add('ios-browser');
+    }
     const params = new URLSearchParams(window.location.search);
     const urlRoom = sanitizeRoomCode(params.get('room') || '');
     const urlT = params.get('t');
@@ -468,7 +471,7 @@ class PhoneControllerApp {
     this.pendingAbilityPressed = false;
   }
 
-  private async enterImmersiveLandscape(): Promise<void> {
+  private async enterImmersiveLandscape(showHelp = false): Promise<void> {
     try {
       if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
         await document.documentElement.requestFullscreen();
@@ -488,6 +491,10 @@ class PhoneControllerApp {
       // Orientation lock not permitted on some browsers/desktop
     }
 
+    if (showHelp && !document.fullscreenElement && /iPhone|iPod/.test(navigator.userAgent)
+        && !window.matchMedia('(display-mode: standalone)').matches) {
+      window.alert('Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.');
+    }
     await this.requestWakeLock();
   }
 
@@ -688,6 +695,9 @@ class PhoneControllerApp {
     const status = document.createElement('div');
     status.className = `ctrl-join-status ${this.connState}`;
     status.textContent = this.statusText;
+    if (this.connState === 'error' && /Android/.test(navigator.userAgent)) {
+      status.textContent += ' Open this link in Chrome, use the host Wi-Fi and allow local network access if prompted.';
+    }
 
     form.append(codeLabel, nameLabel, joinBtn, status);
     card.appendChild(form);
@@ -729,8 +739,8 @@ class PhoneControllerApp {
 
     const fsBtn = document.createElement('button');
     fsBtn.className = 'ctrl-btn ctrl-btn-sm';
-    fsBtn.textContent = 'FULLSCREEN';
-    fsBtn.onclick = () => void this.enterImmersiveLandscape();
+    fsBtn.textContent = document.documentElement.classList.contains('ios-browser') ? 'HIDE BAR' : 'FULLSCREEN';
+    fsBtn.onclick = () => void this.enterImmersiveLandscape(true);
 
     const leaveBtn = document.createElement('button');
     leaveBtn.className = 'ctrl-btn ctrl-btn-sm ctrl-btn-danger';
@@ -742,7 +752,12 @@ class PhoneControllerApp {
       this.render();
     };
 
-    metaRight.append(roomChip, pingChip, fsBtn, leaveBtn);
+    const qrBtn = document.createElement('button');
+    qrBtn.className = 'ctrl-btn ctrl-btn-sm';
+    qrBtn.textContent = 'QR';
+    qrBtn.setAttribute('aria-label', 'Toggle QR code on host');
+    qrBtn.onclick = () => this.client.sendLobbyAction({ action: 'toggle_qr' });
+    metaRight.append(roomChip, pingChip, qrBtn, fsBtn, leaveBtn);
     top.append(slotBadge, metaRight);
     screen.appendChild(top);
 
@@ -862,7 +877,8 @@ class PhoneControllerApp {
 
     const startBtn = document.createElement('button');
     startBtn.className = 'ctrl-btn ctrl-btn-gold ctrl-start-btn';
-    startBtn.textContent = 'START BRAWL ON HOST';
+    startBtn.disabled = s.joinedCount < 2;
+    startBtn.textContent = startBtn.disabled ? 'NEED 2 PLAYERS' : 'START BRAWL ON HOST';
     startBtn.onclick = () => {
       this.vibrate([25, 20, 45]);
       void this.enterImmersiveLandscape();
@@ -956,7 +972,7 @@ class PhoneControllerApp {
     fsBtn.className = 'ctrl-mini-btn';
     fsBtn.textContent = '⛶';
     fsBtn.title = 'Fullscreen Landscape';
-    fsBtn.onclick = () => void this.enterImmersiveLandscape();
+    fsBtn.onclick = () => void this.enterImmersiveLandscape(true);
 
     const pauseBtn = document.createElement('button');
     pauseBtn.className = 'ctrl-mini-btn ctrl-pause-btn';

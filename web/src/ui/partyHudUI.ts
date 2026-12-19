@@ -68,6 +68,10 @@ class PartyHudUIImpl {
     ConfigManager.onConfigChanged(() => {
       if (MatchManager.state === MatchState.Lobby) this.render();
     });
+    PhoneRoomHost.onToggleQr = () => {
+      this.qrModalOpen = !this.qrModalOpen;
+      this.render();
+    };
     PhoneRoomHost.onChanged(() => {
       if (MatchManager.state === MatchState.Lobby) this.render();
     });
@@ -822,8 +826,9 @@ class PartyHudUIImpl {
 
     const startBtn = document.createElement('button');
     startBtn.className = 'rf-btn rf-btn-accent lobby-start-btn';
+    startBtn.disabled = joinedCount < 2;
     startBtn.textContent =
-      autoSec > 0 ? `START NOW (${autoSec}s)` : 'START MATCH  (ENTER)';
+      joinedCount < 2 ? "NEED 2 PLAYERS" : autoSec > 0 ? `START NOW (${autoSec}s)` : 'START MATCH  (ENTER)';
     startBtn.onclick = () => MatchManager.startNewMatch();
     footerActions.appendChild(startBtn);
 
@@ -1073,7 +1078,8 @@ class PartyHudUIImpl {
 
     const startMatchBtn = document.createElement('button');
     startMatchBtn.className = 'rf-btn rf-btn-accent';
-    startMatchBtn.textContent = modalAutoSec > 0 ? `START NOW (${modalAutoSec}s)` : 'START BRAWL';
+    startMatchBtn.disabled = MatchManager.slots.filter(s => s.isJoined).length < 2;
+    startMatchBtn.textContent = startMatchBtn.disabled ? 'NEED 2 PLAYERS' : modalAutoSec > 0 ? `START NOW (${modalAutoSec}s)` : 'START BRAWL';
     startMatchBtn.onclick = () => {
       this.qrModalOpen = false;
       MatchManager.startNewMatch();
@@ -1174,7 +1180,7 @@ class PartyHudUIImpl {
           ? slotInfo.name
           : `P${f.slotIndex + 1}`
         : `BOT`;
-      worldTag.textContent = rawTag.slice(0, 6);
+      worldTag.textContent = rawTag;
       worldTag.style.color = toCssRgba(f.classDef.accentColor);
       worldBar.appendChild(worldTag);
 

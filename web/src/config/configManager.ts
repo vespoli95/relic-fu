@@ -7,7 +7,8 @@ import {
   SliderDescriptor,
 } from './types';
 
-const STORAGE_KEY = 'relic_fu_config_v6';
+const STORAGE_KEY = 'relic_fu_config_v7';
+const PREVIOUS_STORAGE_KEY = 'relic_fu_config_v6';
 
 type ConfigListener = (cfg: GameConfigData) => void;
 
@@ -72,15 +73,18 @@ class ConfigManagerImpl {
 
   private loadLocalOverride(): Partial<GameConfigData> | null {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const current = localStorage.getItem(STORAGE_KEY);
+      const raw = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
       if (!raw) return null;
       const saved = JSON.parse(raw) as Partial<GameConfigData>;
       const defaults = createDefaultConfig();
       const match = saved.match;
       const legacy = match && 'devUnkillablePlayer' in match;
       if (legacy) delete match.devUnkillablePlayer;
+      if (!current && match?.botCount === 3) match.botCount = defaults.match.botCount;
       const arena = saved.arena;
       if (arena && ((legacy && arena.arenaWidth === 39 && arena.arenaDepth === 25) ||
+          (!current && arena.arenaWidth === 44 && arena.arenaDepth === 28) ||
           (arena.arenaWidth === 46 && arena.arenaDepth === 30))) {
         arena.arenaWidth = defaults.arena.arenaWidth;
         arena.arenaDepth = defaults.arena.arenaDepth;
@@ -133,6 +137,7 @@ class ConfigManagerImpl {
   async reloadFromDefault(): Promise<void> {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PREVIOUS_STORAGE_KEY);
     } catch {
       // Ignore
     }

@@ -998,3 +998,20 @@ input {
 }
 .ctrl-results.won { box-shadow: inset 0 0 48px #22fa8070; }
 .ctrl-results.won > div { color: #7dffb2; }
+
+/* Give Safari a page to scroll while the controller stays in the visible viewport.
+   Gameplay touch zones keep their own touch-action: none. */
+html.ios-browser,
+.ios-browser body {
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.ios-browser body {
+  min-height: calc(100lvh + 120px);
+}
+.ios-browser #controller-root {
+  position: fixed;
+  inset: 0;
+  touch-action: pan-y;
+}

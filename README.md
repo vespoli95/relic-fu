@@ -40,6 +40,8 @@ After each round, the main screen and phones show the standings. Every connected
   - Up to **8 friends** scan the QR code with their phone camera to turn their phone into a lightweight horizontal landscape controller (`controller.html`, zero Three.js download) with a floating virtual analog stick, drag-to-aim Attack button, live cooldown rings for Ability/Dash/Jump, class selector, Ready button, and haptic feedback.
   - Tap **Ⅱ** on any controller to pause the match for everyone. Adjust the sliders on the main screen. Tap **Resume** on any controller or press **Esc** on the host to continue.
   - Works automatically on both **GitHub Pages** (direct P2P WebRTC via PeerJS) and **local Wi-Fi `npm run dev` / `npm run preview`** (built-in ultra-low-latency LAN WebSocket relay with automatic LAN IP detection).
+  - All eight slots start open. Join with two phones or add a keyboard player or bots manually. Unnamed players receive random names. Tap **QR** on a connected phone to show or hide the code on the host.
+  - On iPhone, swipe up on the header or tap **Hide Bar** for Safari instructions. On Android, open the scanned link in Chrome. For LAN games use the same Wi-Fi as the host and allow local network access if prompted.
   - Click **`ALL-PHONES TV MODE`** in the QR modal to clear bots and free all 8 slots (`P1`–`P8`) for couch/TV play.
 - **Config Sliders (`F1`)**: Edit values live, save to browser `localStorage`, or click **EXPORT `game_config.json`** to download your tuned config for syncing back to Unity later.
 

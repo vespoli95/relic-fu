@@ -103,10 +103,17 @@ export class PhoneControllerClient {
     }
     this.transport = chosen;
 
-    if (chosen === 'ws') {
-      this.connectWebSocket();
-    } else {
-      this.connectPeerJs();
+    try {
+      if (chosen === 'ws') {
+        this.connectWebSocket();
+      } else if (typeof RTCPeerConnection === 'undefined') {
+        this.callbacks.onStatusChanged('error', 'This browser lacks WebRTC. Open the link in your full browser.');
+      } else {
+        this.connectPeerJs();
+      }
+    } catch {
+      this.disconnect(true);
+      this.callbacks.onStatusChanged('error', 'The browser could not start the connection. Check network permissions and retry.');
     }
   }
 
@@ -261,12 +268,7 @@ export class PhoneControllerClient {
     const hostPeerId = makeHostPeerId(this.roomCode);
     const peer = new Peer({
       debug: 0,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-        ],
-      },
+      // Keep PeerJS default STUN and TURN servers for restrictive mobile networks.
     });
     this.peer = peer;
 
@@ -278,7 +280,7 @@ export class PhoneControllerClient {
         );
         this.disconnect(true);
       }
-    }, 11_000);
+    }, 20_000);
 
     peer.once('open', () => {
       if (this.peer !== peer) return;

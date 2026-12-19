@@ -115,6 +115,8 @@ class PhoneRoomHostImpl {
     });
   }
 
+  onToggleQr?: () => void;
+
   onChanged(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -379,12 +381,7 @@ class PhoneRoomHostImpl {
     try {
       const peer = new Peer(peerId, {
         debug: 0,
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-          ],
-        },
+        // Keep PeerJS default STUN and TURN servers for restrictive mobile networks.
       });
       this.peer = peer;
 
@@ -487,7 +484,7 @@ class PhoneRoomHostImpl {
     try {
       this.qrDataUrl = await QRCode.toDataURL(this.joinUrl, {
         width: 280,
-        margin: 2,
+        margin: 4,
         errorCorrectionLevel: 'M',
         color: {
           dark: '#101421',
@@ -570,6 +567,9 @@ class PhoneRoomHostImpl {
       const slotIndex = client.slotIndex;
       if (MatchManager.showingResults && msg.action !== 'toggle_ready') return;
       switch (msg.action) {
+        case 'toggle_qr':
+          if (MatchManager.state === MatchState.Lobby) this.onToggleQr?.();
+          return;
         case 'pause':
         case 'resume':
           if (MatchManager.isMatchInProgress && MatchManager.isPaused !== (msg.action === 'pause')) {

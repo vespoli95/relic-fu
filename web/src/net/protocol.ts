@@ -58,6 +58,7 @@ export interface PhoneLobbyActionMessage {
     | 'set_class'
     | 'cycle_class'
     | 'toggle_team'
+    | 'toggle_qr'
     | 'pause'
     | 'resume'
     | 'toggle_ready'

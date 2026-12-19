@@ -919,7 +919,8 @@ body,
 }
 
 .world-hp-tag {
-  font-size: 10px;
+  white-space: nowrap;
+  font-size: 13px;
   line-height: 1;
   font-weight: 900;
   letter-spacing: 0.6px;
@@ -976,7 +977,7 @@ body,
 }
 
 .hud-fighter-name {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: #eef3ff;
   white-space: nowrap;
@@ -1443,7 +1444,7 @@ body,
 }
 
 .hud-fighter-cards.compact .hud-fighter-name {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 /* Phone QR Trigger & Roster Pills */

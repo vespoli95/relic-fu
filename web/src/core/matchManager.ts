@@ -142,17 +142,13 @@ class MatchManagerImpl {
   initializeDefaultSlots(): void {
     this.slots.length = 0;
     const botCount = ConfigManager.current.match.botCount;
-    const totalPlayers = Math.max(2, Math.min(MAX_PLAYERS, 1 + botCount));
-
-    const pads = HumanInputSource.connectedGamepadCount;
     for (let i = 0; i < MAX_PLAYERS; i++) {
-      const isHuman = i === 0 || i < pads;
-      const joined = i < totalPlayers || isHuman;
+      const joined = i > 0 && i <= botCount;
       this.slots.push({
         slotIndex: i,
-        name: isHuman ? `Player ${i + 1}` : joined ? `Bot ${i}` : 'Open Slot',
-        controlType: isHuman ? 'human' : 'bot',
-        isBot: !isHuman,
+        name: joined ? `Bot ${i}` : 'Open Slot',
+        controlType: 'bot',
+        isBot: true,
         isJoined: joined,
         teamIndex: i % 2,
         selectedClass: randomClass(),
@@ -339,7 +335,10 @@ class MatchManagerImpl {
     if (!target) return null;
 
     if (this.state === MatchState.Lobby) resetClass(target);
-    const fallbackName = `Phone P${target.slotIndex + 1}`;
+    const names = ['Ember', 'Rune', 'Frost', 'Ash', 'Raven', 'Bolt', 'Sage', 'Luna',
+      'Flint', 'Wolf', 'Ivy', 'Nova', 'Onyx', 'Echo', 'Storm', 'Hawk']
+      .filter(name => !this.slots.some(s => s.isJoined && s.name.toLowerCase() === name.toLowerCase()));
+    const fallbackName = names[Math.floor(Math.random() * names.length)];
     target.isJoined = true;
     target.controlType = 'phone';
     target.isBot = false;
@@ -389,17 +388,10 @@ class MatchManagerImpl {
       return;
     }
     resetClass(slot);
-    if (slotIndex === 0 && !this.slots.some((s) => s.isJoined && s.slotIndex !== 0)) {
-      slot.isJoined = true;
-      slot.controlType = 'human';
-      slot.isBot = false;
-      slot.name = 'Player 1';
-    } else {
-      slot.isJoined = false;
-      slot.controlType = 'bot';
-      slot.isBot = true;
-      slot.name = 'Open Slot';
-    }
+    slot.isJoined = false;
+    slot.controlType = 'bot';
+    slot.isBot = true;
+    slot.name = 'Open Slot';
     this.emitStateChanged();
   }
 
@@ -411,17 +403,10 @@ class MatchManagerImpl {
         slot.phoneClientId = undefined;
         slot.phoneConnected = undefined;
         slot.phoneReady = undefined;
-        if (slot.slotIndex === 0) {
-          slot.isJoined = true;
-          slot.controlType = 'human';
-          slot.isBot = false;
-          slot.name = 'Player 1';
-        } else {
-          slot.isJoined = false;
-          slot.controlType = 'bot';
-          slot.isBot = true;
-          slot.name = 'Open Slot';
-        }
+        slot.isJoined = false;
+        slot.controlType = 'bot';
+        slot.isBot = true;
+        slot.name = 'Open Slot';
         changed = true;
       }
     }
@@ -431,16 +416,7 @@ class MatchManagerImpl {
   startNewMatch(): void {
     if (this.isPaused) return;
     const joined = this.slots.filter((s) => s.isJoined);
-    if (joined.length < 2) {
-      // Ensure at least 1 bot joins if only 1 player is ready so a match can start cleanly
-      const open = this.slots.find((s) => !s.isJoined);
-      if (open) {
-        open.isJoined = true;
-        open.controlType = 'bot';
-        open.isBot = true;
-        open.name = `Bot ${open.slotIndex || 1}`;
-      }
-    }
+    if (joined.length < 2) return;
 
     this.lobbyAutoStartRemaining = 0;
     this.lastLobbyAutoStartTick = 0;
