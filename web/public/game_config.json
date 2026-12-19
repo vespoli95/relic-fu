@@ -135,7 +135,7 @@
             "abilityCooldown": 4.8,
             "abilityDuration": 3.0,
             "abilityRadius": 2.8,
-            "abilityPower": 2.5,
+            "abilityPower": 1,
             "startingShieldCharges": 0
         }
     }
