@@ -200,7 +200,7 @@ export function createDefaultConfig(): GameConfigData {
       fireballSplashRadius: 2.0,
       fireballRange: 19.0,
       soulBoltSpeed: 12.0,
-      soulBoltCooldown: 0.56,
+      soulBoltCooldown: 0.5,
       soulBoltTurnRate: 2.6,
       soulBoltRange: 20.0,
     },

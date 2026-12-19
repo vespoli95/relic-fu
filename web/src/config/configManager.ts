@@ -74,7 +74,11 @@ class ConfigManagerImpl {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
-      return JSON.parse(raw) as Partial<GameConfigData>;
+      const saved = JSON.parse(raw) as Partial<GameConfigData>;
+      if (saved.combat?.soulBoltCooldown === 0.56) {
+        saved.combat.soulBoltCooldown = createDefaultConfig().combat.soulBoltCooldown;
+      }
+      return saved;
     } catch {
       return null;
     }

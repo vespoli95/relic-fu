@@ -139,7 +139,6 @@ export class FighterController
   private aegisTimer = 0;
   private shieldCharges = 0;
   private stealthTimer = 0;
-  private shadowStrikeEmpowered = false;
   private speedBuffTimer = 0;
   private speedBuffMult = 1;
   private slowTimer = 0;
@@ -342,7 +341,7 @@ export class FighterController
   }
 
   get isShadowStrikeEmpowered(): boolean {
-    return this.shadowStrikeEmpowered;
+    return this.isStealthed;
   }
 
   get hasAegisWard(): boolean {
@@ -468,7 +467,7 @@ export class FighterController
         attackSwingParity: this.attackSwingParity,
         abilityAnimProgress: 0,
         isStealthed: this.isStealthed,
-        isEmpowered: this.shadowStrikeEmpowered,
+        isEmpowered: this.isShadowStrikeEmpowered,
       });
       return;
     }
@@ -667,11 +666,10 @@ export class FighterController
 
   private executeMeleeOneShotStrike(cCfg: CombatConfig): void {
     const isTemplar = this.classDef.id === ClassId.Templar;
-    const empoweredLunge = this.shadowStrikeEmpowered;
-    this.shadowStrikeEmpowered = false;
+    const empoweredLunge = this.isShadowStrikeEmpowered;
     this.breakStealth();
 
-    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 0.85));
+    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 0.95));
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
     this.attackAnimDuration = isTemplar ? 0.32 : 0.22;
@@ -685,7 +683,10 @@ export class FighterController
     let reach = cCfg.meleeRange * (isTemplar ? 1.0 : 0.96);
     if (empoweredLunge) reach *= 1.45;
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
-    const halfArcDeg = (isTemplar ? cCfg.meleeArcDegrees * 0.95 : cCfg.meleeArcDegrees * 0.92) * 0.5;
+    const split = this.activeBlessing === RelicBlessingType.SplitRelic;
+    // Split the dagger swing outward on both sides, keeping Shadowblade melee-only.
+    const halfArcDeg = cCfg.meleeArcDegrees * (isTemplar ? 0.95 : 0.92) * 0.5
+      + (split && !isTemplar ? 10 : 0);
 
     SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
     SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
@@ -722,7 +723,7 @@ export class FighterController
       0.22
     );
 
-    if (this.activeBlessing === RelicBlessingType.SplitRelic) {
+    if (split && isTemplar) {
       CombatProjectile.spawn(
         this.scene,
         this,
@@ -1068,7 +1069,7 @@ export class FighterController
       attackSwingParity: this.attackSwingParity,
       abilityAnimProgress,
       isStealthed: this.isStealthed,
-      isEmpowered: this.shadowStrikeEmpowered,
+      isEmpowered: this.isShadowStrikeEmpowered,
     });
 
     if (this.rig.nockedArrow) {
@@ -1102,8 +1103,8 @@ export class FighterController
     this.shadowMistRig.root.visible = this.isStealthed;
     if (this.isStealthed) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
 
-    this.empoweredAura.visible = this.shadowStrikeEmpowered;
-    if (this.shadowStrikeEmpowered) {
+    this.empoweredAura.visible = this.isShadowStrikeEmpowered;
+    if (this.isShadowStrikeEmpowered) {
       const pulse = 1 + Math.sin(this.unscaledClock * 9) * 0.14;
       this.empoweredAura.scale.set(
         1.95 * this.fighterScale * pulse,
@@ -1382,7 +1383,6 @@ export class FighterController
 
   activateStealth(duration: number): void {
     this.stealthTimer = duration;
-    this.shadowStrikeEmpowered = true;
     this.setStealthVisual(true);
   }
 
