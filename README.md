@@ -25,6 +25,29 @@ npm run build
 npm run preview
 ```
 
+### Phone controller playtests
+
+Run these from `web/` after `npm ci`. The cross-browser test runs a local match host and eight isolated touch browser contexts. It uses the game's Vite relay and a manual simulation clock. It checks class selection, room capacity, simultaneous stick and attack touches, hit direction, pause and resume, cooldowns, rejoining and rematches.
+
+```bash
+npx playwright install --with-deps chromium webkit firefox
+npm run test:phone
+SCREENSHOTS=../screenshots/phone-playtest npm run test:phone
+P2P=1 npm run test:phone
+npm run test:balance
+CHARGED=1 REPEATS=5 npm run test:balance
+```
+
+- `P2P=1` uses the public PeerJS signaling service. At least one controller must connect over WebRTC. The last controller simulates a browser without WebRTC and must join the same room over WebSocket. Use `CHROMIUM_ONLY=1` for a quick single-engine run.
+- The balance test runs all ten class matchups in four arenas, reversing spawn order each time. Bots send decisions through the phone input buffer at 25 Hz. `CHARGED=1` holds Ranger shots until at least 80% draw. These results depend on bot strategy. Check changes in human matches too.
+- Device profiles exercise browser behavior and viewport sizes. Verify OS-specific behavior such as Safari zoom and Android network permissions on devices as well.
+
+### Phone connections
+
+For local games, run `npm run dev` or `npm run preview` on the host and connect the phones to the same Wi-Fi. Scan the host QR code. When WebRTC is selected and the local WebSocket relay is available, a phone can fall back to the relay without changing rooms.
+
+GitHub Pages has no local relay. If the host answers but WebRTC cannot connect, try another network or host locally. For a dedicated TURN service, set the GitHub Actions repository variable `VITE_ICE_SERVERS_URL` before building. It should point to an HTTPS endpoint that permits requests from the game origin and returns a JSON array of RTCIceServer objects with short-lived credentials. The endpoint URL is public. Keep API keys and shared secrets on the server. Without the variable the game uses the PeerJS defaults.
+
 ### Scoring and round breaks
 
 Each round win earns 100 points, each enemy knockout earns 10, and each opponent you outlast earns 1. Simultaneous knockouts share survival placement. In team games everyone on the winning team gets the win bonus. The leaderboard ranks players by total points, while the first player or team to reach the lobby’s round-win target takes the crown.

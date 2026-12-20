@@ -493,7 +493,11 @@ export class FighterController
     if (useLen > 0.2) {
       this.facing.set(useAimX / useLen, 0, useAimZ / useLen);
       const targetYaw = Math.atan2(this.facing.x, this.facing.z);
-      const turnStep = !this.isBot ? Math.min(1, unscaledDt * 24) : Math.min(1, dt * 18);
+      // Shots use facing immediately. Turn the phone fighter's muzzle and bow
+      // guide with the shot, even on a one-frame reversal.
+      const aiming = this.input.kind === 'remote_phone' &&
+        (frame.throwHeld || frame.throwPressed || frame.throwReleased || frame.abilityPressed);
+      const turnStep = aiming ? 1 : !this.isBot ? Math.min(1, unscaledDt * 24) : Math.min(1, dt * 18);
       this.root.rotation.y = lerpAngleY(this.root.rotation.y, targetYaw, turnStep);
     }
 

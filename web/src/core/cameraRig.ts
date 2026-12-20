@@ -23,6 +23,26 @@ class CameraRigImpl {
     this.camera.updateProjectionMatrix();
   }
 
+  // Convert a thumb vector in screen pixels to the ground plane at the
+  // fighter. Offset along the view ray to cancel Y without changing its
+  // projected direction. Perspective makes this depend on arena position.
+  groundDirection(position: THREE.Vector3, right: number, down: number, out: THREE.Vector3): void {
+    const camera = this.camera;
+    const length = Math.hypot(right, down);
+    if (!camera || !length || camera.position.y <= position.y) {
+      out.set(right, 0, down);
+      return;
+    }
+    const basis = camera.matrixWorld.elements;
+    const dy = basis[1] * right - basis[5] * down;
+    const offset = dy / (camera.position.y - position.y);
+    out.set(
+      basis[0] * right - basis[4] * down + offset * (position.x - camera.position.x),
+      0,
+      basis[2] * right - basis[6] * down + offset * (position.z - camera.position.z)
+    ).setLength(length);
+  }
+
   setTargets(fighters: readonly CameraTarget[]): void {
     this.targets = fighters;
   }

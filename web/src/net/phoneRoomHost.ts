@@ -25,6 +25,7 @@ import {
 export type RoomStatus = 'idle' | 'starting' | 'open' | 'error';
 
 interface ConnectedPhone {
+  transport: TransportKind;
   clientId: string;
   slotIndex: number;
   connected: boolean;
@@ -96,6 +97,7 @@ class PhoneRoomHostImpl {
   private unsubMatch: (() => void) | null = null;
   private unsubConfig: (() => void) | null = null;
   private initialized = false;
+  private generation = 0;
 
   init(): void {
     if (this.initialized) return;
@@ -146,7 +148,8 @@ class PhoneRoomHostImpl {
 
   async openRoom(preferredTransport?: TransportKind): Promise<void> {
     this.init();
-    this.closeRoom(false);
+    this.closeRoom();
+    const generation = this.generation;
 
     this.status = 'starting';
     this.statusMessage = 'Opening phone controller room...';
@@ -155,6 +158,7 @@ class PhoneRoomHostImpl {
 
     // Probe local Vite relay availability once
     const lanInfo = await this.probeLanInfo();
+    if (this.generation !== generation) return;
     this.lanRelayAvailable = Boolean(lanInfo?.relayAvailable);
     this.lanIps = Array.isArray(lanInfo?.ips) ? lanInfo.ips : [];
     if (lanInfo?.port) this.lanPort = lanInfo.port;
@@ -166,12 +170,15 @@ class PhoneRoomHostImpl {
       preferredTransport ?? (this.lanRelayAvailable ? 'ws' : 'webrtc');
     this.transport = chosen;
 
-    if (chosen === 'ws' && this.lanRelayAvailable) {
-      await this.startWsHost();
-    } else {
-      this.transport = 'webrtc';
-      await this.startPeerJsHost();
+    // A Vite-hosted P2P room can also accept phones whose networks block ICE.
+    if (this.lanRelayAvailable) await this.startWsHost();
+    if (this.generation !== generation) return;
+    if (this.transport === 'ws' && this.ws?.readyState === WebSocket.OPEN) {
+      await this.announceLocalRoom();
+      return;
     }
+    this.transport = 'webrtc';
+    await this.startPeerJsHost();
   }
 
   async switchTransport(next: TransportKind): Promise<void> {
@@ -186,6 +193,7 @@ class PhoneRoomHostImpl {
   }
 
   closeRoom(releaseSlots = true): void {
+    this.generation++;
     if (this.ws) {
       try {
         this.ws.close();
@@ -231,7 +239,7 @@ class PhoneRoomHostImpl {
 
   kickSlot(slotIndex: number): void {
     for (const [clientId, client] of this.clients.entries()) {
-      if (client.slotIndex === slotIndex) {
+      if (client.slotIndex === slotIndex && MatchManager.slots[slotIndex]?.phoneClientId === clientId) {
         if (client.graceTimer) clearTimeout(client.graceTimer);
         try {
           client.send({ type: 'kicked', reason: 'Removed by the host.' });
@@ -301,6 +309,7 @@ class PhoneRoomHostImpl {
   }
 
   private async startWsHost(): Promise<void> {
+    const generation = this.generation;
     const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProto}//${window.location.host}/ws-relay?room=${encodeURIComponent(this.roomCode)}&role=host`;
 
@@ -320,7 +329,9 @@ class PhoneRoomHostImpl {
         };
       });
 
+      if (this.ws !== ws) return;
       ws.onmessage = (ev) => {
+        if (this.ws !== ws) return;
         try {
           const msg = JSON.parse(String(ev.data)) as {
             _relayEvent?: string;
@@ -335,12 +346,12 @@ class PhoneRoomHostImpl {
             return;
           }
           if (msg._relayEvent === 'client_disconnected') {
-            this.handleClientDisconnect(clientId);
+            if (this.clients.get(clientId)?.transport === 'ws') this.handleClientDisconnect(clientId);
             return;
           }
           if (msg._relayEvent === 'message' && msg.payload) {
             this.handleClientMessage(
-              clientId,
+              'ws', clientId,
               msg.payload,
               (out) => {
                 if (this.ws && this.ws.readyState === WebSocket.OPEN) {
@@ -358,31 +369,42 @@ class PhoneRoomHostImpl {
       };
 
       ws.onclose = () => {
-        if (this.ws === ws && this.status === 'open') {
+        if (this.ws !== ws) return;
+        this.ws = null;
+        for (const client of this.clients.values()) {
+          if (client.transport === 'ws') this.handleClientDisconnect(client.clientId);
+        }
+        if (this.transport === 'ws') {
           this.status = 'error';
           this.statusMessage = 'Local Wi-Fi relay disconnected. Click Reopen Room.';
           this.emitChanged();
         }
       };
-
-      this.status = 'open';
-      this.statusMessage = 'Local Wi-Fi Relay Active (Ultra-Low Latency)';
-      await this.refreshJoinUrlAndQr();
-      this.emitChanged();
     } catch (err) {
-      // Fall back cleanly to PeerJS WebRTC
-      console.warn('[PhoneRoomHost] WS relay failed, falling back to WebRTC:', err);
-      this.transport = 'webrtc';
-      await this.startPeerJsHost();
+      if (generation !== this.generation) return;
+      this.ws?.close();
+      this.ws = null;
+      console.warn('[PhoneRoomHost] Local relay unavailable:', err);
     }
   }
 
+  private async announceLocalRoom(): Promise<void> {
+    this.transport = 'ws';
+    this.status = 'open';
+    this.statusMessage = 'Local Wi-Fi Relay Active (Ultra-Low Latency)';
+    await this.refreshJoinUrlAndQr();
+    this.emitChanged();
+  }
+
   private async startPeerJsHost(): Promise<void> {
+    const generation = this.generation;
     const peerId = makeHostPeerId(this.roomCode);
     try {
+      const config = await peerConfig();
+      if (generation !== this.generation) return;
       const peer = new Peer(peerId, {
         debug: 0,
-        config: peerConfig(),
+        config,
       });
       this.peer = peer;
 
@@ -401,37 +423,35 @@ class PhoneRoomHostImpl {
         });
       });
 
+      if (this.peer !== peer) return;
       peer.on('connection', (conn: DataConnection) => {
-        let boundClientId = conn.peer;
+        let boundClientId: string | undefined;
+        const close = () => conn.close();
+        const isCurrent = () => boundClientId && this.clients.get(boundClientId)?.close === close;
 
         conn.on('data', (raw) => {
           const msg = raw as PhoneToHostMessage;
           if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
-          if (msg.type === 'join' && msg.clientId) {
+          if (this.peer !== peer) return;
+          if (!boundClientId && msg.type === 'join' && msg.clientId) {
             boundClientId = msg.clientId;
-          }
+          } else if (!boundClientId || !isCurrent()) return;
           this.handleClientMessage(
-            boundClientId,
+            'webrtc', boundClientId,
             msg,
             (out) => {
               if (conn.open) conn.send(out);
             },
-            () => {
-              try {
-                conn.close();
-              } catch {
-                // ignore
-              }
-            }
+            close
           );
         });
 
-        conn.on('close', () => {
-          this.handleClientDisconnect(boundClientId);
-        });
-        conn.on('error', () => {
-          this.handleClientDisconnect(boundClientId);
-        });
+        // An old channel can close after a reload already reclaimed this slot.
+        const disconnected = () => {
+          if (boundClientId && isCurrent()) this.handleClientDisconnect(boundClientId);
+        };
+        conn.on('close', disconnected);
+        conn.on('error', disconnected);
       });
 
       peer.on('disconnected', () => {
@@ -456,6 +476,10 @@ class PhoneRoomHostImpl {
       await this.refreshJoinUrlAndQr();
       this.emitChanged();
     } catch (err) {
+      if (generation !== this.generation) return;
+      this.peer?.destroy();
+      this.peer = null;
+      if (this.ws?.readyState === WebSocket.OPEN) return this.announceLocalRoom();
       this.status = 'error';
       const detail = err instanceof Error ? err.message : String(err);
       this.statusMessage = `Unable to open room: ${detail}`;
@@ -464,7 +488,8 @@ class PhoneRoomHostImpl {
   }
 
   private async refreshJoinUrlAndQr(): Promise<void> {
-    const query = `?room=${encodeURIComponent(this.roomCode)}&t=${this.transport}`;
+    const fallback = this.transport === 'webrtc' && this.ws?.readyState === WebSocket.OPEN ? '&fallback=ws' : '';
+    const query = `?room=${encodeURIComponent(this.roomCode)}&t=${this.transport}${fallback}`;
     const localResolved = new URL(`./controller.html${query}`, window.location.href).toString();
     this.localTestUrl = localResolved;
 
@@ -498,6 +523,7 @@ class PhoneRoomHostImpl {
   }
 
   private handleClientMessage(
+    transport: TransportKind,
     clientId: string,
     msg: PhoneToHostMessage,
     send: (out: HostToPhoneMessage) => void,
@@ -525,6 +551,7 @@ class PhoneRoomHostImpl {
       }
 
       const client: ConnectedPhone = {
+        transport,
         clientId,
         slotIndex,
         connected: true,
@@ -533,6 +560,7 @@ class PhoneRoomHostImpl {
         graceTimer: null,
       };
       this.clients.set(clientId, client);
+      if (existing && existing.close !== close) existing.close();
       this.getInputSourceForSlot(slotIndex).reset();
 
       const slot = MatchManager.slots[slotIndex];
@@ -556,7 +584,7 @@ class PhoneRoomHostImpl {
     }
 
     const client = this.clients.get(clientId);
-    if (!client) return;
+    if (!client?.connected || client.transport !== transport || MatchManager.slots[client.slotIndex].phoneClientId !== clientId) return;
 
     if (msg.type === 'input') {
       if (MatchManager.isPaused || MatchManager.showingResults) return;
@@ -620,8 +648,9 @@ class PhoneRoomHostImpl {
     if (client.graceTimer) clearTimeout(client.graceTimer);
     client.graceTimer = setTimeout(() => {
       const cur = this.clients.get(clientId);
-      if (cur && !cur.connected) {
+      if (cur === client && !cur.connected) {
         this.clients.delete(clientId);
+        if (MatchManager.slots[cur.slotIndex].phoneClientId !== clientId) return;
         this.inputSources.get(cur.slotIndex)?.reset();
         MatchManager.releasePhoneSlot(clientId);
         this.emitChanged();

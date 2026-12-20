@@ -70,6 +70,9 @@ export class PhoneControllerClient {
   private intentionalDisconnect = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private attempt = 0;
+  private retries = 0;
+  private lastPong = 0;
   private seq = 0;
   private isConnected = false;
 
@@ -83,12 +86,14 @@ export class PhoneControllerClient {
   }
 
   async connect(roomCode: string, transport: TransportKind | 'auto', playerName?: string): Promise<void> {
+    this.retries = 0;
     this.disconnect(true);
+    const attempt = this.attempt;
     this.intentionalDisconnect = false;
     this.roomCode = sanitizeRoomCode(roomCode);
     this.playerName = playerName ? sanitizePlayerName(playerName, '') : loadSavedPlayerName();
 
-    if (this.roomCode.length < 3) {
+    if (this.roomCode.length !== 4) {
       this.callbacks.onStatusChanged('error', 'Enter a valid 4-character Room Code.');
       return;
     }
@@ -98,27 +103,45 @@ export class PhoneControllerClient {
     let chosen: TransportKind;
     if (transport === 'auto') {
       const hasLocalRelay = await this.probeLocalRelay();
+      if (this.attempt !== attempt) return;
       chosen = hasLocalRelay ? 'ws' : 'webrtc';
     } else {
       chosen = transport;
     }
     this.transport = chosen;
+    await this.startConnection();
+  }
+
+  private get hasLocalFallback(): boolean {
+    return this.transport === 'webrtc' && new URLSearchParams(location.search).get('fallback') === 'ws';
+  }
+
+  private async startConnection(): Promise<void> {
+    this.intentionalDisconnect = false;
 
     try {
-      if (chosen === 'ws') {
+      if (this.hasLocalFallback && typeof RTCPeerConnection === 'undefined') this.transport = 'ws';
+      if (this.transport === 'ws') {
         this.connectWebSocket();
       } else if (typeof RTCPeerConnection === 'undefined') {
         this.callbacks.onStatusChanged('error', 'This browser lacks WebRTC. Open the link in your full browser.');
       } else {
-        this.connectPeerJs();
+        const attempt = this.attempt;
+        const config = await peerConfig();
+        if (attempt === this.attempt) this.connectPeerJs(config);
       }
     } catch {
+      if (this.hasLocalFallback) {
+        this.retryConnection('Could not open WebRTC.');
+        return;
+      }
       this.disconnect(true);
       this.callbacks.onStatusChanged('error', 'The browser could not start the connection. Check network permissions and retry.');
     }
   }
 
   disconnect(silent = false): void {
+    this.attempt++;
     this.intentionalDisconnect = true;
     this.isConnected = false;
 
@@ -173,6 +196,7 @@ export class PhoneControllerClient {
 
   sendLobbyAction(action: Omit<PhoneLobbyActionMessage, 'type'>): void {
     if (!this.isConnected) return;
+    if (action.action === 'set_name' && action.name) this.playerName = action.name;
     this.send({
       type: 'lobby_action',
       ...action,
@@ -209,63 +233,47 @@ export class PhoneControllerClient {
     const ws = new WebSocket(wsUrl);
     this.ws = ws;
 
+    // An open relay socket doesn't guarantee a live game host.
     const timeout = setTimeout(() => {
-      if (ws.readyState !== WebSocket.OPEN) {
-        try {
-          ws.close();
-        } catch {
-          // ignore
-        }
+      if (this.ws === ws && !this.isConnected) {
+        this.retryConnection('The local host did not answer. Check the Wi-Fi and rescan the room.');
       }
     }, 5000);
 
     ws.onopen = () => {
-      clearTimeout(timeout);
-      this.isConnected = true;
-      this.send({
-        type: 'join',
-        clientId: this.clientId,
-        name: this.playerName || undefined,
-      });
-      this.startPingLoop();
+      if (this.ws === ws) this.sendJoin();
     };
 
     ws.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(String(ev.data)) as HostToPhoneMessage;
-        this.handleHostMessage(msg);
-      } catch {
-        // ignore malformed packets
-      }
-    };
-
-    ws.onclose = () => {
-      clearTimeout(timeout);
       if (this.ws !== ws) return;
-      this.ws = null;
-      const wasConnected = this.isConnected;
-      this.isConnected = false;
-      this.stopPingLoop();
-
-      if (this.intentionalDisconnect) return;
-
-      if (wasConnected) {
-        this.callbacks.onStatusChanged('connecting', 'Connection lost — reconnecting...');
-        this.scheduleReconnect();
-      } else {
-        this.callbacks.onStatusChanged(
-          'error',
-          `Could not join room ${this.roomCode}. Check that the Host QR room is open.`
-        );
+      let msg: HostToPhoneMessage;
+      try {
+        msg = JSON.parse(String(ev.data));
+      } catch {
+        return;
       }
+      if (!msg || typeof msg.type !== 'string') return;
+      if (msg.type === 'welcome') clearTimeout(timeout);
+      this.handleHostMessage(msg);
     };
 
-    ws.onerror = () => {
-      // Handled by onclose
+    ws.onclose = (event) => {
+      clearTimeout(timeout);
+      if (this.ws !== ws || this.intentionalDisconnect) return;
+      if (event.reason === 'Reconnected from same session') {
+        this.disconnect(true);
+        this.callbacks.onRejected('This controller is open in another tab.');
+        return;
+      }
+      this.retryConnection(`Could not join room ${this.roomCode}. Check that the host room is open.`);
     };
   }
 
-  private connectPeerJs(): void {
+  private sendJoin(): void {
+    this.send({ type: 'join', clientId: this.clientId, name: this.playerName || undefined });
+  }
+
+  private connectPeerJs(config: RTCConfiguration): void {
     const hostPeerId = makeHostPeerId(this.roomCode);
     // A fresh ID per attempt avoids the extra PeerServer HTTP ID request
     // and lets an old signaling session expire without blocking a retry.
@@ -273,7 +281,7 @@ export class PhoneControllerClient {
       byte => byte.toString(16).padStart(2, '0')).join('');
     const peer = new Peer('relicfu-phone-' + id, {
       debug: 0,
-      config: peerConfig(),
+      config,
     });
     this.peer = peer;
 
@@ -281,10 +289,9 @@ export class PhoneControllerClient {
     const fail = (message: string) => {
       if (this.peer !== peer || this.intentionalDisconnect) return;
       clearTimeout(connectTimeout);
-      this.disconnect(true);
-      this.callbacks.onStatusChanged('error', message);
+      this.retryConnection(message);
     };
-    const connectTimeout = setTimeout(() => fail(stage), 20_000);
+    const connectTimeout = setTimeout(() => fail(stage), this.hasLocalFallback ? 5500 : 11000);
 
     peer.once('open', () => {
       if (this.peer !== peer) return;
@@ -303,13 +310,7 @@ export class PhoneControllerClient {
       conn.on('open', () => {
         if (this.conn !== conn) return;
         stage = 'Connected but the host did not confirm the join. Refresh the host and rescan.';
-        this.isConnected = true;
-        this.send({
-          type: 'join',
-          clientId: this.clientId,
-          name: this.playerName || undefined,
-        });
-        this.startPingLoop();
+        this.sendJoin();
       });
 
       conn.on('data', (raw) => {
@@ -318,26 +319,8 @@ export class PhoneControllerClient {
         this.handleHostMessage(raw as HostToPhoneMessage);
       });
 
-      conn.on('close', () => {
-        clearTimeout(connectTimeout);
-        if (this.conn !== conn) return;
-        this.conn = null;
-        const wasConnected = this.isConnected;
-        this.isConnected = false;
-        this.stopPingLoop();
-
-        if (this.intentionalDisconnect) return;
-        if (wasConnected) {
-          this.callbacks.onStatusChanged('connecting', 'Reconnecting to host...');
-          this.scheduleReconnect();
-        } else {
-          fail(stage);
-        }
-      });
-
-      conn.on('error', () => {
-        if (!this.isConnected) fail(stage);
-      });
+      conn.on('close', () => fail(stage));
+      conn.on('error', () => fail(stage));
     });
 
     peer.on('error', (err) => {
@@ -354,6 +337,9 @@ export class PhoneControllerClient {
   private handleHostMessage(msg: HostToPhoneMessage): void {
     switch (msg.type) {
       case 'welcome':
+        this.isConnected = true;
+        this.retries = 0;
+        this.startPingLoop();
         this.callbacks.onStatusChanged('connected', `Joined Slot P${msg.slotIndex + 1}`);
         this.callbacks.onWelcome(msg);
         break;
@@ -364,15 +350,12 @@ export class PhoneControllerClient {
         this.callbacks.onHaptic(msg.event);
         break;
       case 'pong': {
+        this.lastPong = performance.now();
         const rtt = Math.max(1, Math.round(performance.now() - msg.t));
         this.callbacks.onPingMs(rtt);
         break;
       }
       case 'room_full':
-        this.intentionalDisconnect = true;
-        this.callbacks.onRejected(msg.reason);
-        this.disconnect(true);
-        break;
       case 'kicked':
         this.intentionalDisconnect = true;
         this.callbacks.onRejected(msg.reason);
@@ -382,29 +365,38 @@ export class PhoneControllerClient {
   }
 
   private startPingLoop(): void {
-    this.stopPingLoop();
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.lastPong = performance.now();
     const doPing = () => {
-      if (this.isConnected) {
-        this.send({ type: 'ping', t: performance.now() });
+      if (!this.isConnected) return;
+      if (performance.now() - this.lastPong > 8000) {
+        this.retryConnection('Lost contact with the host. Check your connection and retry.');
+        return;
       }
+      this.send({ type: 'ping', t: performance.now() });
     };
     doPing();
     this.pingTimer = setInterval(doPing, 2500);
   }
 
-  private stopPingLoop(): void {
-    if (this.pingTimer) {
-      clearInterval(this.pingTimer);
-      this.pingTimer = null;
+  private retryConnection(message: string): void {
+    if (this.intentionalDisconnect) return;
+    this.disconnect(true);
+    if (this.hasLocalFallback) {
+      this.transport = 'ws';
+      this.callbacks.onStatusChanged('connecting', 'Trying the local Wi-Fi relay...');
+      void this.startConnection();
+      return;
     }
-  }
-
-  private scheduleReconnect(): void {
-    if (this.reconnectTimer || this.intentionalDisconnect) return;
+    if (this.retries >= 2) {
+      this.callbacks.onStatusChanged('error', message);
+      return;
+    }
+    this.retries++;
+    this.callbacks.onStatusChanged('connecting', 'Reconnecting to host...');
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
-      if (this.intentionalDisconnect || !this.roomCode) return;
-      void this.connect(this.roomCode, this.transport, this.playerName);
-    }, 1800);
+      void this.startConnection();
+    }, this.retries * 750);
   }
 }

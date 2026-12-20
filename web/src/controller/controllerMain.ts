@@ -174,6 +174,7 @@ class PhoneControllerApp {
   private stickOriginX = 0;
   private stickOriginY = 0;
   private atkPointerId: number | null = null;
+  private attackTimer: number | undefined;
   private atkOriginX = 0;
   private atkOriginY = 0;
 
@@ -234,7 +235,7 @@ class PhoneControllerApp {
     this.startInputSendLoop();
     this.render();
 
-    if (urlRoom.length >= 3) {
+    if (urlRoom.length === 4) {
       void this.client.connect(urlRoom, this.transportParam, this.nameInput);
     }
   }
@@ -245,6 +246,7 @@ class PhoneControllerApp {
   }
 
   private handleWelcome(msg: HostWelcomeMessage): void {
+    this.resetInputs();
     if (Array.isArray(msg.classes) && msg.classes.length > 0) {
       this.classes = msg.classes;
     }
@@ -348,6 +350,8 @@ class PhoneControllerApp {
   }
 
   private resetInputs(): void {
+    window.clearTimeout(this.attackTimer);
+    this.keysDown.clear();
     this.moveX = 0;
     this.moveZ = 0;
     this.aimX = 0;
@@ -838,6 +842,7 @@ class PhoneControllerApp {
     saveNameBtn.textContent = 'SET';
     const commitName = () => {
       const clean = sanitizePlayerName(nameInput.value, s.name);
+      this.nameInput = clean;
       savePlayerName(clean);
       this.client.sendLobbyAction({ action: 'set_name', name: clean });
     };
@@ -1182,9 +1187,8 @@ class PhoneControllerApp {
       zone.setPointerCapture(e.pointerId);
 
       const rect = zone.getBoundingClientRect();
-      const margin = 74;
-      const localX = Math.max(margin, Math.min(rect.width - margin, e.clientX - rect.left));
-      const localY = Math.max(margin, Math.min(rect.height - margin, e.clientY - rect.top));
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
 
       this.stickOriginX = rect.left + localX;
       this.stickOriginY = rect.top + localY;
@@ -1213,6 +1217,7 @@ class PhoneControllerApp {
 
     zone.addEventListener('pointerup', releaseStick);
     zone.addEventListener('pointercancel', releaseStick);
+    zone.addEventListener('lostpointercapture', releaseStick);
   }
 
   private bindSimpleButton(btn: HTMLElement, onPress: () => void): void {
@@ -1234,33 +1239,39 @@ class PhoneControllerApp {
 
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
   }
 
   private bindAttackButton(btn: HTMLElement, aimPip: HTMLElement): void {
     const AIM_THRESHOLD = 14;
     const PIP_RADIUS = 50;
 
+    const beginAttack = () => {
+      window.clearTimeout(this.attackTimer);
+      this.attackHeld = true;
+      this.pendingAttackPressed = true;
+      this.flushInputNow();
+    };
+
     btn.addEventListener('pointerdown', (e) => {
+      if (this.atkPointerId !== null) return;
       e.preventDefault();
       this.atkPointerId = e.pointerId;
       btn.setPointerCapture(e.pointerId);
       btn.classList.add('pressed');
-
-      const rect = btn.getBoundingClientRect();
-      this.atkOriginX = rect.left + rect.width * 0.5;
-      this.atkOriginY = rect.top + rect.height * 0.5;
-
-      this.attackHeld = true;
-      this.pendingAttackPressed = true;
+      this.atkOriginX = e.clientX;
+      this.atkOriginY = e.clientY;
       this.hasRightAim = false;
       aimPip.style.opacity = '0';
       this.vibrate(12);
-      this.flushInputNow();
+
+      // Bows start drawing immediately. Give instant attacks a short chance
+      // to pick up a flick. A quick tap fires as soon as the thumb lifts.
+      if (this.getCurrentClass().isBow) beginAttack();
+      else this.attackTimer = window.setTimeout(beginAttack, 85);
     });
 
-    btn.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.atkPointerId) return;
-      e.preventDefault();
+    const updateAim = (e: PointerEvent) => {
       const dx = e.clientX - this.atkOriginX;
       const dy = e.clientY - this.atkOriginY;
       const dist = Math.hypot(dx, dy);
@@ -1276,21 +1287,34 @@ class PhoneControllerApp {
         this.hasRightAim = false;
         aimPip.style.opacity = '0';
       }
+    };
+
+    btn.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.atkPointerId) return;
+      e.preventDefault();
+      updateAim(e);
+      if (this.hasRightAim && !this.attackHeld) beginAttack();
     });
 
     const releaseAtk = (e: PointerEvent) => {
       if (e.pointerId !== this.atkPointerId) return;
+      window.clearTimeout(this.attackTimer);
       this.atkPointerId = null;
       btn.classList.remove('pressed');
+      if (e.type === 'pointerup') {
+        updateAim(e);
+        if (!this.attackHeld) this.pendingAttackPressed = true;
+      }
+      this.pendingAttackReleased = this.attackHeld || this.pendingAttackPressed;
       this.attackHeld = false;
-      this.pendingAttackReleased = true;
+      this.flushInputNow();
       this.hasRightAim = false;
       aimPip.style.opacity = '0';
-      this.flushInputNow();
     };
 
     btn.addEventListener('pointerup', releaseAtk);
     btn.addEventListener('pointercancel', releaseAtk);
+    btn.addEventListener('lostpointercapture', releaseAtk);
   }
 
   private updateMatchHud(): void {

@@ -52,6 +52,8 @@ jobs:
         run: npm run typecheck
 
       - name: Build production bundle
+        env:
+          VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
         run: npm run build
 
       - name: Upload Web bundle artifact
