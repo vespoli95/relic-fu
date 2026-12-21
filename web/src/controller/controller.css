@@ -29,6 +29,16 @@ input {
   -webkit-user-select: text;
 }
 
+/* Suppress Safari double-tap zoom without blocking header swipes or form input.
+   Keep text fields at 16px or larger so focusing them doesn't zoom either. */
+button, input {
+  touch-action: manipulation;
+}
+
+.ctrl-gamepad-area {
+  touch-action: none;
+}
+
 /* Screen Edge Haptic Glow Flash */
 .ctrl-edge-flash {
   position: fixed;
@@ -224,7 +234,7 @@ input {
 }
 
 .ctrl-text-input {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -330,7 +340,7 @@ input {
   gap: 10px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 540px) {
   .ctrl-lobby-body {
     grid-template-columns: 1fr;
   }
@@ -499,7 +509,7 @@ input {
   border-radius: 8px;
   padding: 7px 10px;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -548,6 +558,22 @@ input {
   font-size: 13px;
 }
 
+/* Keep Ready and class selection in the same view on compact phones. */
+@media (max-width: 960px) {
+  .ctrl-champ-pills { grid-template-columns: 0.82fr 0.75fr 1.2fr 1.14fr 1.17fr; }
+  .ctrl-champ-pill { padding-inline: 1px; font-size: clamp(8px, 1.23vw, 10px); }
+  .ctrl-champ-pill .dot { display: none; }
+}
+@media (min-width: 541px) and (max-width: 760px) {
+  .ctrl-lobby-body { grid-template-columns: minmax(0, 1fr) 30%; gap: 6px; }
+  .ctrl-class-panel, .ctrl-ready-panel, .ctrl-hero-card { padding: 6px; gap: 5px; }
+  .ctrl-arrow-btn { width: 30px; font-size: 15px; }
+  .ctrl-hero-head h2 { font-size: 17px; }
+  .ctrl-skill-line { font-size: 11px; }
+  .ctrl-ready-btn { font-size: 14px; padding-inline: 4px; }
+  .ctrl-start-btn { font-size: 11px; padding-inline: 4px; }
+}
+
 /* 3. IN-MATCH LANDSCAPE GAMEPAD */
 .ctrl-match-screen {
   --accent: #ffdb6b;
@@ -582,7 +608,16 @@ input {
   gap: 8px;
 }
 
+.ctrl-match-left { flex-shrink: 0; max-width: 48%; }
+.ctrl-match-center,
 .ctrl-match-slot {
+  min-width: 0;
+}
+
+.ctrl-match-slot {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 900;
   color: #ffffff;
@@ -612,6 +647,7 @@ input {
   box-shadow: 0 0 6px rgba(82, 235, 107, 0.5);
 }
 
+.ctrl-match-blessing:empty { display: none; }
 .ctrl-match-blessing {
   font-size: 11px;
   font-weight: 800;
@@ -619,6 +655,7 @@ input {
 }
 
 .ctrl-match-banner {
+  min-width: 0;
   font-size: 12px;
   font-weight: 900;
   color: #ffdb6b;
@@ -627,6 +664,12 @@ input {
   max-width: 34vw;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .ctrl-match-top, .ctrl-match-left, .ctrl-match-right { gap: 4px; }
+  .ctrl-match-banner { font-size: 10px; }
+  .ctrl-match-ping { display: none; }
 }
 
 .ctrl-match-pips {

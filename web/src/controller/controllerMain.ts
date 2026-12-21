@@ -102,7 +102,7 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     basicAttackSummary: 'MELEE: 2 damage, or a one-hit KO from stealth.',
     abilityName: 'Veil of Mist',
     abilityRoleTag: 'SMOKE • MEGA LUNGE',
-    abilityDescription: 'Slows nearby foes, +48% stealth speed & 2.5x lunge slash!',
+    abilityDescription: 'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
     abilityCooldown: 4.8,
   },
 ];
@@ -665,7 +665,7 @@ class PhoneControllerApp {
     codeLabel.innerHTML = `<span>ROOM CODE</span>`;
     const codeInput = document.createElement('input');
     codeInput.type = 'text';
-    codeInput.maxLength = 6;
+    codeInput.maxLength = 4;
     codeInput.autocomplete = 'off';
     codeInput.placeholder = 'ABCD';
     codeInput.className = 'ctrl-code-input';
@@ -993,6 +993,13 @@ class PhoneControllerApp {
     // 2. Main Split Gamepad Surface
     const pad = document.createElement('div');
     pad.className = 'ctrl-gamepad-area';
+    // Safari can recognize a second thumb as a pinch or repeated taps as zoom.
+    // Pointer events handle the pad, so no synthetic click is needed here.
+    const preventZoom = (event: Event) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    pad.addEventListener('gesturestart', preventZoom, { passive: false });
+    pad.addEventListener('touchend', preventZoom, { passive: false });
 
     // Left Zone: Floating Virtual Analog Stick
     const stickZone = document.createElement('div');

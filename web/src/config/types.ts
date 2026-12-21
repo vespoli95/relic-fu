@@ -288,7 +288,7 @@ export function createDefaultConfig(): GameConfigData {
         weaponName: 'Twin Moonsteel Daggers',
         abilityName: 'Veil of Mist',
         abilityDescription:
-          'Slows nearby foes, cloaks +48% speed, & empowers next 1-shot slash with 2.5x lunge!',
+          'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
         moveSpeedMultiplier: 1.1,
         attackSpeedMultiplier: 1.18,
         abilityCooldown: 4.8,

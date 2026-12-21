@@ -90,7 +90,7 @@ const rawDefinitions: Array<Omit<ClassDefinition, 'tuning'>> = [
     basicAttackSummary: 'MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.',
     abilityRoleTag: 'SMOKE • MEGA LUNGE',
     abilityShortHint:
-      'Slows nearby foes, cloaks +48% speed, & empowers next 1-shot slash with 2.5x lunge!',
+      'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
   },
 ];
 
