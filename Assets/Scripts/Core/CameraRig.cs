@@ -6,7 +6,7 @@ using UnityEngine;
 namespace RelicFu.Core
 {
     /// <summary>
-    /// Boomerang Fu-style angled top-down arena camera with gentle dynamic framing and screen shake.
+    /// Angled top-down arena camera with gentle dynamic framing and screen shake.
     /// </summary>
     public class CameraRig : MonoBehaviour
     {

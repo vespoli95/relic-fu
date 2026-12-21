@@ -35,7 +35,7 @@ namespace RelicFu.Core
     }
 
     /// <summary>
-    /// Orchestrates the Boomerang Fu-style couch party loop:
+    /// Orchestrates the fast-paced couch party loop:
     /// - Up to 6 fighters (Humans + AI Bots)
     /// - Free-For-All OR Team Mode (Sun vs Moon)
     /// - Rotating Medieval Arenas + Mid-Round Relic Shrines
@@ -385,7 +385,7 @@ namespace RelicFu.Core
 
             if (roundFinished)
             {
-                // Dramatic Boomerang Fu Final-Kill Slow-Mo!
+                // Dramatic Final-Kill Slow-Mo!
                 _slowMoTimer = ConfigManager.Current.match.finalKillSlowMoDuration;
                 RefreshTimeScale();
 

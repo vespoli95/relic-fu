@@ -1,6 +1,6 @@
 # Relic Fu
 
-A Boomerang Fu-inspired couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and future QR-code phone controllers) and as the preserved **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as the preserved **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
 ## Running the Browser Version (Recommended for Quick Testing)
 
@@ -162,7 +162,7 @@ Add the following repository secrets under **Settings → Secrets and variables 
 - **Sunken Moat Keep**: Swim through the moat at half speed, dash across it, or stick to the narrow stone paths.
 - **Arcane Portal Sanctum**: Paired Cyan & Violet Runic Portals that warp **both fighters and airborne boomerangs** for trick shots!
 - **Bramble Ruin**: Dense overgrown columns and extra destructible cover.
-- **Mid-Round Relic Shrines** *(toggleable in Lobby & `game_config.json`)*: Temporary round-only Boomerang Fu-style blessings (**Split Relic**, **Phantom Blade**, **Giant Relic**, **Haste Rune**) with zero persistent leveling.
+- **Mid-Round Relic Shrines** *(toggleable in Lobby & `game_config.json`)*: Temporary round-only arena blessings (**Split Relic**, **Phantom Blade**, **Giant Relic**, **Haste Rune**) with zero persistent leveling.
 
 ## Editable Config File, Sliders & Quick Presets
 
