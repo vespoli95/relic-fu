@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { weatherGround } from '../core/weathering';
 import type { ArenaThemeBlueprint, RuneKind } from './arenaThemeBlueprints';
-import { runeColors, isHazard } from './arenaRunes';
+import { runeColors, isHazard, runeRadius } from './arenaRunes';
 
 // Base stone, enamel, metal and number of points on the central medallion.
 const schemes: Record<RuneKind, [string, string, string, number]> = {
-  sun: ['#e4cda6','#205288','#ffb430',16],
+  sun: ['#dfc79e','#622b20','#d9a75a',16],
   tide: ['#80959d','#184452','#65eddc',8],
   arcane: ['#63548d','#382663','#97e6ff',6],
   thorn: ['#8f9c63','#214f35','#fee077',5],
@@ -61,33 +62,50 @@ export function mosaic(bp: ArenaThemeBlueprint, poly: Point[], w: number, d: num
   }
   c.fillStyle = stone;
   c.fillRect(-width/2,-depth/2,width,depth);
-  c.fillStyle = '#150f294a';
+  c.fillStyle = '#170e10aa';
   c.fillRect(-width/2,-depth/2,width,depth);
   const wood = kind === 'bloom' || kind === 'tide';
   const hex = kind === 'frost' || kind === 'storm' || kind === 'lava';
   const tw = hex ? 2.08 : wood ? 4.8 : kind === 'sand' ? 3 : 2.12;
-  const th = hex ? Math.sqrt(3)*tw/2 : wood ? .75 : 2.12;
+  const th = hex ? Math.sqrt(3)*tw/2 : wood ? .75 : 1.62;
   for (let j=-Math.ceil(depth/th);j<=Math.ceil(depth/th);j++) {
     for (let i=-Math.ceil(width/tw);i<=Math.ceil(width/tw);i++) {
-      const x = (i + (wood || hex || kind === 'thorn' ? (j&1)*.5 : 0))*tw, z = j*th;
+      const x = (i + (kind !== 'time' ? (j&1)*.5 : 0))*tw, z = j*th;
       if (Math.abs(x)>width/2+tw || Math.abs(z)>depth/2+th) continue;
       c.save();
       c.translate(x,z);
       if (hex) {
         path(Array.from({length:6},(_,k) => [1.18*Math.sin(tau*k/6),1.18*Math.cos(tau*k/6)]));
       } else {
-        c.beginPath();
-        c.roundRect(-tw*.49,-th*.48,tw*.98,th*.96, wood ? .035 : .06+rand()*.15);
+        // Chip each corner independently, keeping the joints aligned.
+        const x = tw * .495, z = th * .488;
+        const chip = () => wood ? .022 : .035 + .18 * rand();
+        path([[-x + chip(), -z], [x - chip(), -z], [x, -z + chip()],
+          [x, z - chip()], [x - chip(), z], [-x + chip(), z],
+          [-x, z - chip()], [-x, -z + chip()]]);
       }
       fill(stone);
-      fill('rgba(25,13,35,' + rand()*.17 + ')');
+      fill('rgba(36,24,19,' + rand()*.26 + ')');
       stroke('#180d292b',.055);
       c.clip();
-      c.translate(.036,.05);
-      stroke('#fff4d440',.055);
-      for (let k=0;k<7;k++) {
+      stroke('#24170f55',.124);
+      c.translate(.05,.065);
+      stroke('#fff4d48c',.07);
+      if (!wood && rand() < .32) {
+        const side = rand() < .5 ? -1 : 1;
+        c.beginPath();
+        let x = side * tw / 2, z = (rand() - .5) * th;
+        c.moveTo(x,z);
+        for (let split = 0; split < 5; split++) {
+          x -= side * (.055 + rand() * .21);
+          z += (rand() - .5) * .41;
+          c.lineTo(x,z);
+        }
+        stroke('#2a201c71',.041);
+      }
+      for (let k=0;k<(wood ? 24 : 7);k++) {
         c.fillStyle = k%2 ? '#ffefc319' : '#14082715';
-        c.fillRect((rand()-.5)*tw,(rand()-.5)*th,rand()*(wood?2:.24),.03+rand()*.045);
+        c.fillRect((rand()-.5)*tw,(rand()-.5)*th,rand()*(wood?2:.24),wood ? .022 : .03+rand()*.045);
       }
       if (wood) {
         c.fillStyle = '#39273488';
@@ -159,6 +177,13 @@ export function mosaic(bp: ArenaThemeBlueprint, poly: Point[], w: number, d: num
   stroke(gold,.12);
   c.restore();
 
+  // Soil along the foot of the walls, including concave corners.
+  path(poly);
+  stroke('#1a120c1a', 4.2);
+  stroke('#21130527', 2.7);
+  stroke('#120e0952', 1.35);
+  weatherGround(c, 440, .62);
+
   for (const [x,z,scale=1] of bp.pillarLayout.slice(0,Math.max(0,count+bp.pillarDelta))) {
     c.save();
     c.translate(x*w,z*d);
@@ -177,7 +202,7 @@ export function mosaic(bp: ArenaThemeBlueprint, poly: Point[], w: number, d: num
     c.translate(nx*w,nz*d);
     const hazard = isHazard(kind);
     const tint = '#' + runeColors[kind].toString(16).padStart(6,'0');
-    const size = hazard ? 1.85 : 1.1;
+    const size = runeRadius(kind, w, d);
     c.scale(size,size);
     circle(1.03);
     fill('#20162d');

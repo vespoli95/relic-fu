@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { weathered } from '../core/weathering';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { CameraRig } from '../core/cameraRig';
-import { cargoCask, fuseTrim, moatCoping } from './arenaModels';
+import { cargo, fuseTrim, moatCoping } from './arenaModels';
 import { instanceDecor } from './arenaInstances';
 import { MoatSurface } from './moatSurface';
 import { rgb, RgbaColor, setUnityEuler, toThreeColor, VisualFactory } from '../core/visualFactory';
@@ -120,10 +121,10 @@ export class DestructibleCrate {
     const bandCol = style.bandColor ?? rgb(0.22, 0.24, 0.28);
     const burstCol = style.burstColor ?? rgb(0.62, 0.38, 0.18);
 
-    const root = cargoCask(variant, toThreeColor(woodCol), toThreeColor(bandCol));
+    const root = cargo(variant, toThreeColor(woodCol), toThreeColor(bandCol));
     root.name = name;
     root.position.set(pos.x, 0, pos.z);
-    root.rotation.y = pos.x * 0.79 + pos.z * 0.56;
+    root.rotation.y = .075 * Math.sin(pos.x + pos.z);
     parent.add(root);
 
     return new DestructibleCrate(
@@ -461,15 +462,15 @@ export class SunstoneFountain {
 
     const rimCol = style.rimColor ?? rgb(0.95, 0.76, 0.24);
     const stoneCol = style.stoneColor ?? rgb(0.86, 0.78, 0.62);
-    const waterCol = style.waterColor ?? rgb(0.14, 0.78, 0.92);
-    const waterEm = style.waterEmissive ?? rgb(0.12, 0.56, 0.78);
+    const waterCol = style.waterColor ?? rgb(0.03, 0.44, 0.48);
+    const waterEm = style.waterEmissive ?? rgb(0.02, 0.11, 0.16);
     const crystalCol = style.crystalColor ?? rgb(1.0, 0.85, 0.25);
     const crystalEm = style.crystalEmissive ?? rgb(1.3, 0.98, 0.25);
     const chargeCol = style.chargeColor ?? rgb(1.0, 0.86, 0.22, 0.55);
 
-    const goldMat = VisualFactory.createLitMaterial(rimCol, 0.65, 0.78);
-    const stoneMat = VisualFactory.createLitMaterial(stoneCol, 0.12, 0.4);
-    const waterMat = VisualFactory.createLitMaterial(waterCol, 0.15, 0.92, waterEm);
+    const goldMat = weathered(VisualFactory.createLitMaterial(rimCol, 0.65, 0.78));
+    const stoneMat = weathered(VisualFactory.createLitMaterial(stoneCol, 0.12, 0.4));
+    const waterMat = weathered(VisualFactory.createLitMaterial(waterCol, 0.15, 0.92, waterEm));
     const crystalMat = VisualFactory.createUniqueLitMaterial(crystalCol, 0.35, 0.9, crystalEm);
     const chargeMat = VisualFactory.createTransparentMaterial(chargeCol);
 
@@ -502,6 +503,14 @@ export class SunstoneFountain {
       false
     );
 
+    const stones = new THREE.Group();
+    for (let i = 0; i < 20; i++) {
+      const angle = (i + .5) * Math.PI / 10;
+      const block = VisualFactory.createPrimitiveVisual('cube', stones, 'WellStone',
+        [Math.sin(angle) * 2, .085, Math.cos(angle) * 2], [.54, .097, .31], stoneMat, false);
+      block.rotation.y = angle;
+    }
+    instanceDecor(stones, group);
     const spouts: Array<[number, number]> = [
       [-1.75, 0],
       [1.75, 0],

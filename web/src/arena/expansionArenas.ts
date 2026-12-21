@@ -2,39 +2,25 @@ import { Color } from 'three';
 import type { ArenaThemeBlueprint, ElevatedStructureSpec, ElevatedStructureStyle } from './arenaThemeBlueprints';
 
 type Point = [number, number];
-type Pillar = Point | [number, number, number];
 type Arena = ArenaThemeBlueprint;
 
-// Opposite teams get the same angles, walking distances and access to cover.
-function paired<T extends Pillar>(...points: T[]): T[] {
-  return points.flatMap(p => [p, [-p[0], -p[1], ...p.slice(2)] as T]);
+function terrace(name: string, style: ElevatedStructureStyle, nx: number, nz: number,
+    stairsSide: ElevatedStructureSpec['stairsSide'], width = 3, depth = 2.8): ElevatedStructureSpec {
+  return { name, style, nx, nz, width, depth, topY: 1.32, stairsSide,
+    stairsWidth: 1.9, stairsLength: 1.8, stepCount: 5 };
 }
 
-function outline(...half: Point[]): Point[] {
-  return [...half, ...half.map(([x, z]): Point => [-x, -z])];
-}
-
-function terraces(style: ElevatedStructureStyle, x: number, z: number, vertical = false): ElevatedStructureSpec[] {
-  return paired([x, z]).map(([nx, nz], i) => ({
-    name: 'Lookout_' + i, style, nx, nz, width: 3, depth: 2.8, topY: 1.32,
-    stairsSide: vertical ? nz > 0 ? 'negZ' : 'posZ' : nx > 0 ? 'negX' : 'posX',
-    stairsWidth: 1.9, stairsLength: 1.8, stepCount: 5,
-  }));
-}
-
-function gates(x: number, z: number, color: number) {
-  return [{ ax: x, az: z, bx: -x, bz: -z, color: new Color(color), name: 'TwinGates' }];
+function gate(name: string, [ax, az]: Point, [bx, bz]: Point, color: number) {
+  return { ax, az, bx, bz, color: new Color(color), name };
 }
 
 function barrels(...points: Point[]) {
-  return paired(...points).map(([nx, nz]) => ({ nx, nz, style: {} }));
+  return points.map(([nx, nz]) => ({ nx, nz, style: {} }));
 }
 
-function canals(x: number, z: number, width: number, depthFrac: number, tint: number) {
-  return paired([x, z]).map(([nx, nz], i) => ({
-    nx, nz, width, depthFrac, name: 'Channel_' + i,
-    style: { waterColor: new Color(tint), rimColor: new Color(0x82758a) },
-  }));
+function canal(name: string, nx: number, nz: number, width: number, depthFrac: number, tint: number) {
+  return { nx, nz, width, depthFrac, name,
+    style: { waterColor: new Color(tint), rimColor: new Color(0x82758a) } };
 }
 
 function district(base: Arena, stone: number, wall: number, trim: number, banner: number, glow: number, sun: number) {
@@ -59,72 +45,108 @@ export function expansionArenas(keep: Arena, port: Arena, voidTemple: Arena, for
     {
       ...district(voidTemple, 0x675461, 0x53313b, 0xffba49, 0xb52f22, 0xff600c, 0xffceb1),
       id: 5, name: 'Cinder Forge', subtitle: 'Volcanic Foundry', rune: 'lava',
-      shape: outline([-.42,-.5],[-.13,-.5],[-.13,-.34],[.13,-.34],[.13,-.5],[.42,-.5],[.5,-.26],[.5,.26]),
-      pads: paired([.185,0],[0,.19]),
-      spawnLayout: paired([.33,-.38],[.33,.38],[.42,-.13],[.42,.13]),
-      pillarLayout: paired<Pillar>([.105,.11,1.25],[.105,-.11],[.31,.19,1.3],[.31,-.19,1.3]),
-      crateLayout: paired([.39,0],[.065,.265],[.225,.365],[.225,-.365]),
-      elevatedStructures: terraces('astral_observatory',.32,0),
-      interactables: { barrels: barrels([.19,.187],[.19,-.187]) },
+      // A single furnace gallery overlooks the dogleg between the two cutouts.
+      shape: [[-.431,-.5],[-.19,-.5],[-.19,-.325],[.05,-.325],[.05,-.5],[.5,-.5],
+        [.5,.116],[.408,.116],[.408,.5],[.19,.5],[.07,.368],[-.244,.5],[-.5,.26],[-.5,-.23]],
+      pads: [[-.247,.067],[.196,-.121],[.043,.155],[-.039,-.135]],
+      spawnLayout: [[.41,-.375],[-.285,.387],[-.345,-.397],[.292,.384],
+        [.429,-.055],[-.428,.16],[.126,-.41],[-.11,.314]],
+      pillarLayout: [[-.304,-.14,1.3],[.18,.103],[.25,-.323,1.22],[-.157,.24],[-.135,-.033,1.24],[.29,.01]],
+      crateLayout: [[-.399,.012],[.105,-.292],[-.072,.184],[.212,.317],[.37,-.154]],
+      elevatedStructures: [terrace('CastingGallery','astral_observatory',-.22,-.17,'posX',3.5)],
+      interactables: { barrels: barrels([.32,-.21],[-.257,.23],[.11,.011]) },
     },
     {
       ...district(port, 0x99cce2, 0x6395b8, 0xc0f8ff, 0x234277, 0x74ffff, 0xd0faff),
       id: 6, name: 'Frostglass Fjord', subtitle: 'Glacier Crossing', rune: 'frost',
-      shape: outline([-.34,-.5],[.205,-.5],[.205,-.32],[.42,-.32],[.5,-.16],[.5,.28]),
-      pads: paired([.24,.005],[0,.31]),
-      spawnLayout: paired([.39,.28],[.41,-.16],[.125,.405],[.125,-.405]),
-      pillarLayout: paired<Pillar>([.105,.15,1.25],[.305,-.185],[.36,.115,1.2],[.205,.275]),
-      crateLayout: paired([.105,-.045],[.26,.15],[.42,0],[.026,.15]),
-      elevatedStructures: terraces('harbor_watchhouse',.28,.365),
-      interactables: { moats: canals(.175,-.095,2.35,.31,0x258fcd), portals: gates(.308,-.015,0xa4ffff) },
+      // A long ice channel in the west and a short lateral crossing to the east.
+      shape: [[-.344,-.5],[.223,-.5],[.223,-.34],[.434,-.34],[.5,-.161],[.5,.31],
+        [.331,.5],[-.129,.5],[-.129,.32],[-.421,.32],[-.5,.151],[-.5,-.224]],
+      pads: [[-.033,-.27],[.295,-.059],[-.306,.074],[.046,.282]],
+      spawnLayout: [[-.305,-.398],[.348,.335],[.416,-.168],[-.42,.164],
+        [.135,-.41],[-.413,-.142],[.43,.16],[.161,.402]],
+      pillarLayout: [[.082,-.13,1.18],[-.32,-.058],[.287,.319,1.16],[-.07,.105],[.392,.015,1.2],[-.145,-.365]],
+      crateLayout: [[.151,-.252],[-.247,.198],[.284,-.218],[-.068,-.069],[.414,.272]],
+      elevatedStructures: [terrace('GlacierWatch','harbor_watchhouse',-.27,-.247,'posZ')],
+      interactables: {
+        moats: [canal('IceRun',-.176,-.051,2.55,.385,0x258fcd),canal('Inlet',.211,.145,6.3,.104,0x1685ba)],
+        portals: [gate('IceGates',[-.07,-.402],[.183,.309],0xa4ffff)],
+      },
     },
     {
       ...district(keep, 0xe8b867, 0xb46835, 0xffd75b, 0x087e88, 0xffb024, 0xffebc6),
       id: 7, name: 'Jackal Vault', subtitle: 'Tomb of the Two Suns', rune: 'sand',
-      shape: outline([-.28,-.5],[.28,-.5],[.5,-.16],[.5,.16]),
-      pads: paired([.295,0]).concat([[0,0]]),
-      spawnLayout: paired([.41,0],[.248,.347],[.248,-.347],[0,.415]),
-      pillarLayout: paired<Pillar>([.16,0,1.45],[.075,.235,1.16],[.075,-.235,1.16],[.31,.19]),
-      crateLayout: paired([.08,0],[.14,.38],[.14,-.38],[.325,-.125]),
-      elevatedStructures: terraces('royal_pavilion',.195,.212),
-      interactables: { barrels: barrels([.175,-.205],[.01,.175]), portals: gates(.016,.292,0xff9737) },
+      shape: [[-.325,-.5],[.111,-.5],[.111,-.388],[.366,-.388],[.5,-.067],
+        [.401,.289],[.244,.5],[-.227,.5],[-.5,.071],[-.5,-.23]],
+      pads: [[-.301,-.107],[.26,.088],[-.033,.045]],
+      spawnLayout: [[.411,.014],[-.414,-.23],[.299,-.264],[-.141,.393],
+        [.152,.412],[-.267,-.405],[.009,-.411],[-.341,.139]],
+      pillarLayout: [[.132,.004,1.45],[-.199,.188,1.1],[.026,-.243],[-.244,-.291,1.32],
+        [.284,.239],[.038,.292,1.17],[-.16,-.068]],
+      crateLayout: [[.327,-.081],[-.162,-.337],[.137,.171],[-.052,.373],[-.405,-.004],[.111,-.225]],
+      elevatedStructures: [
+        terrace('SunAltar','royal_pavilion',.205,-.222,'posZ',3.6),
+        terrace('BurialVault','royal_pavilion',-.104,-.212,'negX'),
+      ],
+      interactables: {
+        barrels: barrels([.018,-.109],[-.243,.003]),
+        portals: [gate('TombPassage',[.195,.286],[-.11,-.395],0xff9737)],
+      },
     },
     {
       ...district(forest, 0xb48077, 0x693e55, 0xffc87a, 0xc91f46, 0xff83b6, 0xffdcd0),
       id: 8, name: 'Lantern Grove', subtitle: 'The Blossom Festival', rune: 'bloom',
-      shape: outline([-.5,-.28],[-.29,-.28],[-.29,-.5],[.32,-.5],[.32,-.175],[.5,-.175]),
-      pads: paired([.175,-.08]),
-      spawnLayout: paired([.41,.165],[.41,-.08],[.19,.398],[.19,-.398]),
-      pillarLayout: paired<Pillar>([.09,.14,1.15],[.305,0,1.25],[.234,-.27],[.074,-.355]),
-      crateLayout: paired([.27,.156],[.07,-.229],[.361,.05],[.16,.07]),
-      elevatedStructures: terraces('ruined_chapel',.19,.266,true),
+      shape: [[-.5,-.322],[-.272,-.322],[-.272,-.5],[.356,-.5],[.356,-.096],
+        [.5,-.096],[.5,.328],[.17,.328],[.17,.5],[-.335,.5],[-.335,.13],[-.5,.13]],
+      pads: [[.237,-.045],[-.226,.181]],
+      spawnLayout: [[.416,.211],[-.412,-.209],[-.173,.409],[.27,-.401],
+        [.179,.23],[-.407,.035],[.026,.39],[-.145,-.42]],
+      pillarLayout: [[-.305,-.128,1.26],[.09,.147],[.26,-.244,1.13],[-.098,.254],[.026,-.357,1.16]],
+      crateLayout: [[-.17,-.252],[.147,-.039],[-.27,.03],[.264,.221],[-.071,.405]],
+      elevatedStructures: [terrace('LanternStage','ruined_chapel',-.22,-.092,'posX',3.4,3.5)],
       interactables: {
-        moats: canals(0,.252,2.15,.32,0x41b5a9), portals: gates(.077,0,0xff79b2),
-        foliage: paired([.245,-.385],[.432,.031],[.09,.305],[.135,-.252]).map(([nx,nz]) =>
-          ({ nx,nz,petalColor: new Color(0xff88cc), style: {} })),
+        moats: [canal('LilyPond',-.037,-.208,5.65,.14,0x41b5a9),canal('KoiRun',.348,.115,2.4,.229,0x379993)],
+        portals: [gate('GardenPath',[.143,-.336],[-.218,.346],0xff79b2)],
+        foliage: [[.295,-.124],[-.434,-.085],[-.256,.425],[.068,.255],[.432,.041]].map(([nx,nz],i) =>
+          ({ nx,nz,petalColor: new Color(i%2 ? 0xffbb77 : 0xff88cc), style: {} })),
       },
     },
     {
       ...district(port, 0x856350, 0x37435a, 0xffc355, 0xa45c25, 0xffdf7a, 0xffdfbb),
       id: 9, name: 'Brass Meridian', subtitle: 'Clockwork Viaduct', rune: 'time',
-      shape: outline([-.5,-.5],[-.23,-.5],[-.23,-.225],[.23,-.225],[.23,-.5],[.5,-.5]),
-      pads: paired([.265,0]).concat([[0,0]]),
-      spawnLayout: paired([.418,-.39],[.418,.39],[.295,-.39],[.295,.39]),
-      pillarLayout: paired<Pillar>([.12,.11],[.12,-.11],[.31,.18,1.3],[.31,-.18,1.3]),
-      crateLayout: paired([.222,.114],[.222,-.114],[.43,.195],[.43,-.195]),
-      elevatedStructures: terraces('harbor_watchhouse',.405,0),
-      interactables: { barrels: barrels([.06,0],[.36,.33]), portals: gates(.365,-.295,0xffbc38) },
+      // A narrow span joins the loading yard to an offset clock tower.
+      shape: [[-.5,-.5],[-.179,-.5],[-.179,-.19],[.206,-.19],[.206,-.407],[.5,-.407],
+        [.5,.344],[.38,.5],[.126,.5],[.126,.184],[-.234,.184],[-.234,.403],[-.5,.403]],
+      pads: [[-.347,.072],[.016,-.036],[.269,.267]],
+      spawnLayout: [[.417,-.285],[-.416,.276],[-.415,-.401],[.322,.409],
+        [.42,.194],[-.253,-.392],[.17,.397],[-.441,-.081]],
+      pillarLayout: [[-.226,.034,1.1],[.167,.081],[.29,-.183,1.25],[-.342,-.301],[-.069,.072],[.393,.312,1.15]],
+      crateLayout: [[-.116,-.092],[.247,.135],[-.277,-.209],[.324,-.302],[-.31,.273]],
+      elevatedStructures: [
+        terrace('WestDepot','harbor_watchhouse',-.359,-.104,'posX'),
+        terrace('ClockTower','harbor_watchhouse',.393,.017,'negZ',3.3,3.4),
+      ],
+      interactables: {
+        barrels: barrels([.114,-.072],[-.416,-.226]),
+        portals: [gate('Express',[-.232,-.282],[.174,.264],0xffbc38)],
+      },
     },
     {
       ...district(voidTemple, 0x454c85, 0x384778, 0x73fbff, 0x714be2, 0x75eaff, 0xe6deff),
       id: 10, name: 'Tempest Crown', subtitle: 'Skyborne Citadel', rune: 'storm',
-      shape: outline([-.24,-.5],[.24,-.5],[.24,-.345],[.5,-.345],[.5,-.1],[.36,-.1],[.36,.1],[.5,.1],[.5,.345]),
-      pads: paired([.205,0],[0,.335]).concat([[0,0]]),
-      spawnLayout: paired([.426,.242],[.426,-.242],[.166,.404],[.166,-.404]),
-      pillarLayout: paired<Pillar>([.09,-.17,1.2],[.09,.17,1.2],[.348,.23],[.348,-.23]),
-      crateLayout: paired([.274,0],[.095,.342],[.095,-.342],[.08,0]),
-      elevatedStructures: terraces('astral_observatory',.245,.223),
-      interactables: { portals: [...gates(.235,-.204,0x59e7ff),...gates(.025,-.16,0xeb82ff)] },
+      shape: [[-.211,-.5],[.29,-.5],[.29,-.245],[.5,-.245],[.5,.217],[.331,.217],
+        [.331,.438],[.088,.438],[.088,.5],[-.316,.5],[-.316,.154],[-.5,.154],[-.5,-.231],[-.333,-.366],[-.175,-.366]],
+      pads: [[-.31,-.085],[.123,-.303],[.325,.059],[-.12,.316],[0,0]],
+      spawnLayout: [[.416,-.147],[-.24,.399],[-.412,.015],[.247,.312],
+        [-.1,-.412],[.208,-.393],[.424,.095],[-.014,.402]],
+      pillarLayout: [[-.144,-.145,1.27],[.177,.174],[-.235,.077],[.24,-.117,1.18],
+        [.012,-.279],[-.004,.278,1.22]],
+      crateLayout: [[-.254,.258],[.138,-.133],[-.336,-.256],[.136,.336],[-.076,.126]],
+      elevatedStructures: [terrace('StormSpire','astral_observatory',-.206,-.27,'posX')],
+      interactables: {
+        portals: [gate('SkyGates',[-.396,-.123],[.223,.038],0x59e7ff),
+          gate('CloudGates',[.015,-.418],[-.202,.195],0xeb82ff)],
+      },
     },
   ];
 }

@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { patina, projectWear } from '../core/weathering';
 import type { PillarStyle, RuneKind } from './arenaThemeBlueprints';
 
 // A finite library shared across rounds. Bake each prop's parts and pigments
 // into a single flat-shaded mesh, including the darker undersides of foliage.
 const library = new Map<string, THREE.BufferGeometry>();
-const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
+const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: patina,
+  color: new THREE.Color(2.1, 2.2, 2.28) });
 const leaf = new THREE.IcosahedronGeometry(1);
 const box = new THREE.BoxGeometry();
 const gem = new THREE.OctahedronGeometry();
@@ -40,6 +42,7 @@ class Model {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
     geometry.computeVertexNormals();
+    projectWear(geometry, 0.31);
     return geometry;
   }
 }
@@ -60,7 +63,7 @@ function model(key: string, build: (m: Model) => void): THREE.Mesh {
 
 export function gardenTree(i: number, ancient: boolean, blossom = false): THREE.Mesh {
   const pine = !ancient && i % 2 === 0;
-  const colors = ancient ? [0xda5527, 0xf79f21, 0x62972f] : [0xee6595, 0xf5ac28, 0x48ae54];
+  const colors = ancient ? [0xda5527, 0xf79f21, 0x62972f] : [0xac4e24, 0xb58032, 0x768344];
   const tone = blossom ? [0xfd8fb0,0xf94b89,0xffc9d6][i%3] : colors[ancient ? i % 3 : Math.floor(i / 2) % 3];
   const tree = model(pine ? 'Cypress' : 'Oak_' + tone, m => {
     m.tier(0x583024, 0, 0.37, 0.17, 2.6, 7);
@@ -75,7 +78,7 @@ export function gardenTree(i: number, ancient: boolean, blossom = false): THREE.
       m.part(leaf, tone, x * 0.82, y, z * 0.82, 0.88, 0.84, 0.79, angle, 0.2, 0.66);
     }
     if (pine) {
-      [0x165142, 0x21785a, 0x37975b, 0x6abe65].forEach((color, j) => {
+      [0x1f4031, 0x36553a, 0x506943, 0x839053].forEach((color, j) => {
         const r = 1.22 - j * 0.19;
         const y = 1.04 + j * 0.82;
         m.tier(0x15483b, y - 0.2, r * 0.56, r, 0.2, 9, 0, 0, j);
@@ -96,17 +99,74 @@ export function gardenTree(i: number, ancient: boolean, blossom = false): THREE.
 }
 
 const finishes: Record<PillarStyle, [number, number, number]> = {
-  sunstone_column: [0x243353, 0x2257bc, 0xffc657],
-  sea_bastion_pier: [0x172e3a, 0x108788, 0xf09347],
-  crystal_obelisk: [0x241735, 0x6135b2, 0x72edff],
-  mossy_monolith: [0x283330, 0x35854d, 0xc6e765],
+  sunstone_column: [0x493e36, 0x8c3626, 0xe4aa57],
+  sea_bastion_pier: [0x39383c, 0x326664, 0xcf8542],
+  crystal_obelisk: [0x322a39, 0x65477a, 0x94d9e4],
+  mossy_monolith: [0x413d34, 0x637642, 0xc6b666],
 };
 
 const enamels: Partial<Record<RuneKind, [number, number, number]>> = {
-  lava: [0x2c1e31,0xab291b,0xff9b17], frost:[0x1a4071,0x4082d3,0xbdffff],
+  lava: [0x2c1e31,0xab291b,0xff9b17], frost:[0x1a4071,0x537e9f,0xbdffff],
   sand:[0x272139,0x08858c,0xffcf42], bloom:[0x442035,0xa81340,0xffab9c],
-  time:[0x2a1f25,0x8b4326,0xffca45], storm:[0x1a154a,0x454be9,0x61fff3],
+  time:[0x2a1f25,0x8b4326,0xffca45], storm:[0x1a154a,0x49588b,0x61fff3],
 };
+
+// Short landmarks share the full pillar footprint and block shots like the tall columns.
+export function lowCover(style: PillarStyle, kind: RuneKind): THREE.Mesh {
+  const [stone, enamel, rim] = enamels[kind] ?? finishes[style];
+  return model('Cover_' + kind, m => {
+    m.tier(stone, 0, 1.08, 1.08, .24);
+    m.tier(rim, .24, 1.08, .96, .1);
+    if (kind === 'frost' || kind === 'arcane') {
+      const colors = kind === 'frost' ? [0x2489cf,0xb7faff,0x56ccff] : [0x6034bb,0xee98ff,0x946dff];
+      for (const [i,x] of [-.53,.08,.55].entries()) {
+        const h = [1.27,2.27,1.54][i];
+        m.tier(colors[i], .34, .44, .35, h*.63, 5, x, i === 1 ? -.28 : .29);
+        m.tier(i === 1 ? 0xffffff : colors[i+1] ?? rim, .34+h*.63, .35, 0, h*.37, 5, x, i === 1 ? -.28 : .29);
+      }
+    } else if (kind === 'sand' || kind === 'bloom') {
+      const lantern = kind === 'bloom';
+      m.tier(enamel,.34,.84,.68,.62,4);
+      m.tier(lantern ? 0xffe083 : rim,.96,.68,.68,.61,4);
+      m.tier(stone,1.57,1.26,1.26,.12,4);
+      m.tier(enamel,1.69,1.26,.36,.46,4);
+      m.tier(rim,2.15,.32,0,.37,4);
+      for (const x of [-.46,.46]) for (const z of [-.46,.46]) {
+        m.part(box,stone,x,1.27,z,.1,.66,.1);
+      }
+    } else if (kind === 'time' || kind === 'tide') {
+      // A brass gear or a rope-wrapped capstan.
+      m.tier(enamel,.34,.72,.68,1.02);
+      for (let i=0;i<4;i++) m.tier(kind==='time' ? rim : 0xb67b40,.54+i*.16,.79,.76,.14,12);
+      m.tier(stone,1.36,.94,.94,.18,12);
+      if (kind === 'time') {
+        for (let i=0;i<10;i++) {
+          const a = i*turn/10;
+          m.part(box,rim,.84*Math.sin(a),1.62,.84*Math.cos(a),.27,.25,.28,a);
+        }
+      }
+      m.tier(rim,1.54,.79,.79,.19,10);
+      m.tier(stone,1.73,.47,.43,.19,6);
+    } else if (kind === 'thorn') {
+      m.tier(0x562e22,.34,.84,.68,1.3,7);
+      m.tier(0xd99954,1.64,.59,.59,.045,7);
+      m.tier(0x9e5928,1.685,.36,.36,.025,7);
+      for (let i=0;i<6;i++) {
+        const a = i*turn/6;
+        m.part(leaf,i%2 ? 0x519735 : 0x94ab36,.62*Math.sin(a),.76+i*.12,.62*Math.cos(a),.39,.52,.35,a);
+      }
+    } else {
+      // Open braziers with a raised bowl and three tongues of flame.
+      m.tier(enamel,.34,.82,.48,.71);
+      m.tier(stone,1.05,.5,1.04,.45);
+      m.tier(rim,1.5,1.04,1.04,.14);
+      const fire = kind === 'storm' ? 0x64ecff : kind === 'lava' ? 0xff4712 : 0xffae20;
+      for (const x of [-.42,0,.42]) {
+        m.part(gem,x ? fire : 0xffefa3,x,1.82,x ? .08 : -.12,.42,x ? .58 : .94,.46,0,-x*.6);
+      }
+    }
+  });
+}
 
 export function pillarBody(style: PillarStyle, variant: number, kind: RuneKind): THREE.Mesh {
   return model(kind + variant, m => {
@@ -202,7 +262,7 @@ export function towerRoof(style: PillarStyle, alternate: boolean, kind: RuneKind
       m.tier(rim,steps*.45,.59,0,.66,4);
       return;
     }
-    const contrast = style === 'sunstone_column' ? 0xc53e53 : style === 'crystal_obelisk' ? 0x246bd1 : 0xd77331;
+    const contrast = style === 'sunstone_column' ? 0x45434a : style === 'crystal_obelisk' ? 0x246bd1 : 0xd77331;
     const tile = alternate ? contrast : enamel;
     m.tier(stone, 0, 1.46, 1.84, 0.22, 12);
     m.tier(rim, 0.22, 1.84, 1.84, 0.09, 12);
@@ -289,37 +349,35 @@ export function flowerBed(i: number): THREE.Mesh {
   });
 }
 
-// Three recognizable cargo silhouettes, each with a different lid fastening.
-// Keep the largest belly inside the common 1.25-unit breakable footprint.
-export function cargoCask(variant: number, wood: THREE.Color, iron: THREE.Color): THREE.Mesh {
+// All breakables stay inside the same 1.25-unit collider.
+export function cargo(variant: number, wood: THREE.Color, iron: THREE.Color): THREE.Mesh {
   return model(`Cargo_${variant}_${wood.getHex()}_${iron.getHex()}`, m => {
-    const timber = wood.clone().multiplyScalar([0.78, 0.45, 1][variant]);
-    const stave = timber.getHex();
-    const groove = timber.clone().multiplyScalar(0.35).getHex();
-    const hoop = iron.clone().multiplyScalar(0.45).getHex();
-    const r = [0.55, 0.6, 0.51][variant];
-    const h = [1.2, 1.04, 1.35][variant];
-    const lip = r * 0.87;
-    m.tier(stave, 0, lip, r, h * 0.45, 12);
-    m.tier(stave, h * 0.45, r, lip, h * 0.55, 12);
-    for (const y of [0.15, 0.76]) {
-      m.tier(hoop, y * h, r * 0.98, r * 0.98, 0.11, 12);
-    }
-    m.tier(groove, h, lip, lip, 0.055, 12);
-    m.tier(stave, h + 0.055, lip * 0.86, lip * 0.86, 0.02, 12);
-    for (const z of [-0.16, 0.16]) {
-      m.part(box, groove, 0, h + 0.075, z, lip * 1.55, 0.012, 0.026);
-    }
-    if (variant === 0) {
-      m.tier(groove, h + 0.075, 0.09, 0.075, 0.055, 7, 0.23);
-    } else if (variant === 1) {
-      for (const a of [-0.78, 0.78]) {
-        m.part(box, 0xe7ba76, 0, h + 0.094 + a * 0.012, 0, lip * 1.91, 0.04, 0.105, a);
+    const stave = wood.getHex();
+    const groove = wood.clone().multiplyScalar(.35).getHex();
+    const hoop = iron.clone().multiplyScalar(.45).getHex();
+    if (variant === 1) {
+      m.part(box,groove,0,.54,0,1.04,1.08,1.04);
+      for (const side of [-1,1]) {
+        m.part(box,stave,0,.54,.53*side,1.03,.85,.05);
+        m.part(box,stave,.53*side,.54,0,.05,.85,1.03);
+        m.part(box,hoop,0,.54+side*.46,0,1.12,.13,1.12);
+        m.part(box,0xd39954,0,1.12,0,1.34,.06,.12,side*.785);
+        m.part(box,groove,0,.54,.56*side,1.14,.12,.04,0,.68);
       }
+    } else if (variant === 2) {
+      m.part(box,stave,0,.42,0,1.1,.84,.86);
+      m.part(box,groove,0,.78,0,1.14,.11,.91);
+      m.part(box,stave,0,.94,0,1.1,.22,.83);
+      for (const x of [-.38,.38]) m.part(box,hoop,x,.55,0,.12,1.08,.93);
+      m.part(box,0xf9bb52,0,.71,.478,.22,.31,.06);
     } else {
-      m.tier(hoop, h * 0.44, r + 0.02, r + 0.02, 0.09, 12);
-      m.part(box, hoop, 0, h + 0.09, 0, lip * 2, 0.04, 0.16);
-      m.tier(0xffc15c, h + 0.11, 0.145, 0.12, 0.04, 6);
+      m.tier(stave,0,.49,.58,.54,12);
+      m.tier(stave,.54,.58,.49,.66,12);
+      for (const y of [.18,.92]) m.tier(hoop,y,.56,.56,.11,12);
+      m.tier(groove,1.2,.49,.49,.055,12);
+      m.tier(stave,1.255,.43,.43,.02,12);
+      for (const z of [-.16,.16]) m.part(box,groove,0,1.28,z,.74,.012,.026);
+      m.tier(groove,1.28,.09,.075,.055,7,.23);
     }
   });
 }

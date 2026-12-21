@@ -141,7 +141,7 @@ const sunstonePool: MoatStyle = {
 };
 
 const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
-  rune: 'sun', pads: [[-.32, -.205], [.32, .205]],
+  rune: 'sun', pads: [[-.307, .205], [.337, -.152]],
   id: 1,
   name: 'Sunstone Courtyard',
   subtitle: 'Octagonal Royal Tournament Keep',
@@ -150,23 +150,23 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     skyColor: rgb(0.36, 0.64, 0.9),
     fogColor: rgb(0.53, 0.75, 0.92),
     fogDensity: 0.0068,
-    sunColor: 0xfff3d4,
+    sunColor: 0xffe4b7,
     sunIntensity: 2.15,
-    hemiSkyColor: 0xa8d8ff,
+    hemiSkyColor: 0xffebcc,
     hemiGroundColor: 0x8c6d46,
     hemiIntensity: 1.15,
-    ambientColor: 0x9eb2cc,
+    ambientColor: 0xb0a492,
     ambientIntensity: 1.15,
   },
   palette: {
     tileA: rgb(0.84, 0.74, 0.56),
-    wall: rgb(0.8, 0.73, 0.6),
+    wall: rgb(0.55, 0.49, 0.4),
     terrace: rgb(0.7, 0.62, 0.48),
     trim: rgb(0.95, 0.76, 0.24),
-    accentPrimary: rgb(0.16, 0.38, 0.78),
-    accentSecondary: rgb(0.82, 0.2, 0.22),
+    accentPrimary: rgb(0.21, 0.22, 0.24),
+    accentSecondary: rgb(0.68, 0.048, 0.027),
     accentTertiary: rgb(0.16, 0.58, 0.28),
-    cornice: rgb(0.78, 0.36, 0.22),
+    cornice: rgb(0.32, 0.27, 0.22),
     flameOuter: rgb(1.0, 0.55, 0.12),
     flameCore: rgb(1.0, 0.92, 0.35),
     moteA: rgb(1.0, 0.9, 0.4),
@@ -178,45 +178,23 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   bannerStyle: 'heraldic',
   pillarDelta: 0,
   pillarLayout: [
-    [-0.15, 0.24, 1.25],
-    [0.15, -0.24, 1.25],
-    [-0.26, 0.17, 1.1],
-    [0.26, -0.17, 1.1],
-    [-0.165, -0.31, 1.3],
-    [0.165, 0.31, 1.3],
-    [-0.39, -0.14, 1.15],
-    [0.39, 0.14, 1.15],
-    [-0.39, 0.18],
-    [0.39, -0.18],
+    [-.155, .204, 1.28], [.237, -.19, 1.13], [-.332, .085],
+    [.077, -.341, 1.35], [-.388, -.148, 1.16], [.392, .023], [.159, .304, 1.2],
   ],
   crateLayout: [
-    [-0.125, 0.1],
-    [0.125, -0.1],
-    [-0.12, -0.14],
-    [0.12, 0.14],
-    [-0.37, 0.105],
-    [0.37, -0.105],
-    [-0.24, -0.31],
-    [0.24, 0.31],
-    [0.075, -0.39],
-    [-0.075, 0.39],
+    [-.112, .062], [.109, -.123], [-.176, -.35],
+    [.038, .182], [-.374, .215], [.253, .331],
   ],
   spawnLayout: [
-    [-0.31, -0.28],
-    [0.31, 0.28],
-    [-0.33, 0.3],
-    [0.31, -0.3],
-    [0.0, -0.39],
-    [0.0, 0.39],
-    [-0.41, 0.02],
-    [0.41, -0.04],
+    [-.32, -.327], [.327, .351], [-.26, .388], [.369, -.29],
+    [.01, -.398], [-.035, .395], [-.413, .016], [.42, -.117],
   ],
   elevatedStructures: [
     {
       name: 'WestRoyalPavilion',
       style: 'royal_pavilion',
-      nx: -0.27,
-      nz: -0.06,
+      nx: -0.257,
+      nz: -0.11,
       width: 3.4,
       depth: 3.4,
       topY: 1.3,
@@ -228,12 +206,12 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     {
       name: 'EastGuardPlatform',
       style: 'royal_pavilion',
-      nx: 0.27,
-      nz: 0.06,
+      nx: 0.265,
+      nz: 0.124,
       width: 3.4,
       depth: 3.4,
       topY: 1.3,
-      stairsSide: 'negX',
+      stairsSide: 'negZ',
       stairsWidth: 2.0,
       stairsLength: 2.0,
       stepCount: 6,
@@ -249,27 +227,23 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
   interactables: {
     centerWell: {},
     moats: [
-      { nx: 0, nz: -0.27, width: 8, depthFrac: 0.105, name: 'NorthSunPool', style: sunstonePool },
-      { nx: 0, nz: 0.27, width: 8, depthFrac: 0.105, name: 'SouthSunPool', style: sunstonePool },
+      { nx: -.056, nz: -.24, width: 6.8, depthFrac: .112, name: 'NorthSunPool', style: sunstonePool },
+      { nx: .061, nz: .327, width: 3.25, depthFrac: .157, name: 'SouthSunPool', style: sunstonePool },
     ],
     portals: [
-      { ax: -0.205, az: 0.36, bx: 0.205, bz: -0.36, color: rgb(1.0, 0.62, 0.24), name: 'SunfirePortals' },
+      { ax: -.174, az: .379, bx: .211, bz: -.375, color: rgb(1.0, 0.62, 0.24), name: 'SunfirePortals' },
     ],
     barrels: [
-      { nx: -0.19, nz: 0.083, style: {} },
-      { nx: 0.19, nz: -0.083, style: {} },
-      { nx: -0.33, nz: 0.205, style: {} },
-      { nx: 0.33, nz: -0.205, style: {} },
+      { nx: -.24, nz: .079, style: {} },
+      { nx: .157, nz: .073, style: {} },
+      { nx: .387, nz: .22, style: {} },
     ],
     foliage: [
-      { nx: -0.31, nz: -0.4, petalColor: rgb(0.95, 0.24, 0.32), style: {} },
-      { nx: 0.31, nz: -0.4, petalColor: rgb(1.0, 0.78, 0.16), style: {} },
-      { nx: -0.31, nz: 0.4, petalColor: rgb(0.72, 0.42, 0.96), style: {} },
-      { nx: 0.36, nz: 0.385, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
-      { nx: -0.435, nz: -0.22, petalColor: rgb(0.95, 0.24, 0.32), style: {} },
-      { nx: -0.45, nz: 0.075, petalColor: rgb(0.72, 0.42, 0.96), style: {} },
-      { nx: 0.452, nz: -0.268, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
-      { nx: 0.445, nz: 0.23, petalColor: rgb(1.0, 0.78, 0.16), style: {} },
+      { nx: -0.24, nz: -0.408, petalColor: rgb(0.95, 0.24, 0.32), style: {} },
+      { nx: 0.397, nz: 0.323, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
+      { nx: -0.43, nz: -0.288, petalColor: rgb(0.95, 0.24, 0.32), style: {} },
+      { nx: -0.438, nz: 0.113, petalColor: rgb(0.72, 0.42, 0.96), style: {} },
+      { nx: 0.303, nz: -0.399, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
     ],
   },
 };
@@ -282,7 +256,7 @@ const harborWater: MoatStyle = {
 };
 
 const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
-  rune: 'tide', pads: [[-.3, .062], [.195, .025]],
+  rune: 'tide', pads: [[-.291, .055], [.199, .008]],
   id: 2,
   name: 'Sunken Moat Keep',
   subtitle: 'L-Shaped Tidal Harbor',
@@ -322,20 +296,18 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
     [-0.135, -0.255, 1.3],
     [0.055, -0.33, 1.15],
     [-0.355, -0.285, 1.4],
-    [0.145, 0.115, 1.2],
+    [0.103, 0.104, 1.2],
     [-0.115, -0.045, 1.0],
-    [0.335, 0.035, 1.1],
+    [0.357, 0.002, 1.1],
     [0.015, 0.31],
     [0.355, 0.285],
   ],
   crateLayout: [
-    [-0.095, -0.125],
     [0.19, 0.285],
     [-0.235, -0.38],
     [0.25, 0.02],
     [-0.375, 0.115],
-    [0.34, 0.41],
-    [-0.05, 0.39],
+    [0.302, 0.437],
     [-0.2, 0.03],
   ],
   spawnLayout: [
@@ -377,7 +349,7 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
       { nx: -0.027, nz: -0.225, width: 2.8, depthFrac: 0.21, name: 'Moat_N', style: harborWater },
     ],
     portals: [
-      { ax: -0.423, az: -0.14, bx: 0.4, bz: 0.22, color: rgb(0.3, 1.0, 0.8), name: 'TidePortals' },
+      { ax: -0.418, az: -0.152, bx: 0.404, bz: 0.199, color: rgb(0.3, 1.0, 0.8), name: 'TidePortals' },
     ],
     barrels: [
       {
@@ -407,16 +379,6 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
     ],
     foliage: [
       {
-        nx: -0.44,
-        nz: -0.41,
-        petalColor: rgb(0.76, 0.52, 0.24),
-        style: {
-          leafDarkColor: rgb(0.14, 0.4, 0.32),
-          leafBrightColor: rgb(0.22, 0.56, 0.42),
-          shapeStyle: 'sea_reeds',
-        },
-      },
-      {
         nx: 0.04,
         nz: -0.42,
         petalColor: rgb(0.76, 0.52, 0.24),
@@ -437,28 +399,8 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
         },
       },
       {
-        nx: 0.44,
-        nz: 0.41,
-        petalColor: rgb(0.76, 0.52, 0.24),
-        style: {
-          leafDarkColor: rgb(0.14, 0.4, 0.32),
-          leafBrightColor: rgb(0.22, 0.56, 0.42),
-          shapeStyle: 'sea_reeds',
-        },
-      },
-      {
-        nx: -0.44,
-        nz: 0.08,
-        petalColor: rgb(0.45, 0.88, 0.94),
-        style: {
-          leafDarkColor: rgb(0.14, 0.4, 0.32),
-          leafBrightColor: rgb(0.22, 0.56, 0.42),
-          shapeStyle: 'sea_reeds',
-        },
-      },
-      {
-        nx: 0.44,
-        nz: 0.04,
+        nx: -0.434,
+        nz: 0.141,
         petalColor: rgb(0.45, 0.88, 0.94),
         style: {
           leafDarkColor: rgb(0.14, 0.4, 0.32),
@@ -471,7 +413,7 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
 };
 
 const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
-  rune: 'arcane', pads: [[0, -.288], [0, .288]],
+  rune: 'arcane', pads: [[.018, -.267], [-.021, .296]],
   id: 3,
   name: 'Arcane Portal Sanctum',
   subtitle: 'Cruciform Floating Astral Island & Warp Gates',
@@ -510,24 +452,20 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
   pillarLayout: [
     [-0.105, -0.085, 1.0],
     [0.16, 0.155, 1.3],
-    [-0.155, 0.18, 1.15],
-    [0.115, -0.14, 1.4],
+    [0.133, -0.109, 1.4],
     [-0.26, 0.095, 1.2],
-    [0.245, -0.16, 1.0],
-    [0.155, -0.295, 1.35],
+    [0.191, -0.317, 1.22],
     [-0.105, 0.315, 1.25],
     [-0.335, -0.08],
     [0.18, 0.29],
   ],
   crateLayout: [
-    [-0.06, 0.14],
     [0.055, -0.145],
     [-0.26, -0.12],
     [0.33, -0.105],
     [-0.075, -0.365],
-    [0.08, 0.365],
     [-0.205, 0.035],
-    [0.165, -0.035],
+    [0.16, -0.005],
   ],
   spawnLayout: [
     [-0.43, 0.0],
@@ -602,38 +540,8 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
         },
       },
       {
-        nx: -0.44,
-        nz: 0.14,
-        petalColor: rgb(0.88, 0.42, 1.0),
-        style: {
-          leafDarkColor: rgb(0.18, 0.16, 0.34),
-          leafBrightColor: rgb(0.46, 0.34, 0.78),
-          shapeStyle: 'crystal_fern',
-        },
-      },
-      {
-        nx: 0.44,
-        nz: -0.2,
-        petalColor: rgb(0.88, 0.42, 1.0),
-        style: {
-          leafDarkColor: rgb(0.18, 0.16, 0.34),
-          leafBrightColor: rgb(0.46, 0.34, 0.78),
-          shapeStyle: 'crystal_fern',
-        },
-      },
-      {
         nx: 0.44,
         nz: 0.14,
-        petalColor: rgb(0.32, 0.92, 1.0),
-        style: {
-          leafDarkColor: rgb(0.18, 0.16, 0.34),
-          leafBrightColor: rgb(0.46, 0.34, 0.78),
-          shapeStyle: 'crystal_fern',
-        },
-      },
-      {
-        nx: -0.17,
-        nz: -0.42,
         petalColor: rgb(0.32, 0.92, 1.0),
         style: {
           leafDarkColor: rgb(0.18, 0.16, 0.34),
@@ -655,16 +563,6 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
         nx: -0.17,
         nz: 0.42,
         petalColor: rgb(0.88, 0.42, 1.0),
-        style: {
-          leafDarkColor: rgb(0.18, 0.16, 0.34),
-          leafBrightColor: rgb(0.46, 0.34, 0.78),
-          shapeStyle: 'crystal_fern',
-        },
-      },
-      {
-        nx: 0.17,
-        nz: 0.42,
-        petalColor: rgb(0.32, 0.92, 1.0),
         style: {
           leafDarkColor: rgb(0.18, 0.16, 0.34),
           leafBrightColor: rgb(0.46, 0.34, 0.78),
@@ -676,7 +574,7 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
 };
 
 const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
-  rune: 'thorn', pads: [[-.262, .082], [.21, -.365]],
+  rune: 'thorn', pads: [[-.277, .087], [.394, -.225]],
   id: 4,
   name: 'Bramble Ruin',
   subtitle: 'S-Stepped Autumn Druid Abbey',
@@ -711,13 +609,11 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
   wallStyle: 'crumbled_ruin',
   pillarStyle: 'mossy_monolith',
   bannerStyle: 'hanging_vines',
-  pillarDelta: 2,
+  pillarDelta: -1,
   pillarLayout: [
     [-0.075, 0.235, 1.2],
-    [0.055, -0.18, 1.0],
     [-0.27, 0.19, 1.35],
-    [0.34, -0.11, 1.15],
-    [-0.29, 0.355, 1.4],
+    [0.324, -0.086, 1.15],
     [0.325, -0.35, 1.25],
     [-0.075, -0.32, 1.1],
     [0.095, 0.31, 1.3],
@@ -728,10 +624,8 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     [-0.105, 0.075],
     [0.088, -0.06],
     [-0.385, 0.235],
-    [0.405, -0.235],
     [0.045, -0.345],
     [-0.09, 0.375],
-    [-0.235, -0.03],
     [0.04, 0.185],
   ],
   spawnLayout: [
@@ -742,7 +636,7 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     [0.01, -0.43],
     [0.02, 0.41],
     [-0.18, 0.39],
-    [0.2, -0.39],
+    [0.219, -0.394],
   ],
   elevatedStructures: [
     {
@@ -780,7 +674,7 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
       wardColor: rgb(0.46, 0.98, 0.54),
     },
     portals: [
-      { ax: -0.18, az: 0.13, bx: 0.244, bz: -0.02, color: rgb(0.78, 1.0, 0.3), name: 'GrovePortals' },
+      { ax: -0.19, az: 0.108, bx: 0.237, bz: -0.035, color: rgb(0.78, 1.0, 0.3), name: 'GrovePortals' },
     ],
     barrels: [
       {
@@ -822,26 +716,6 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     ],
     foliage: [
       {
-        nx: -0.44,
-        nz: 0.41,
-        petalColor: rgb(0.76, 0.38, 0.94),
-        style: {
-          leafDarkColor: rgb(0.18, 0.44, 0.18),
-          leafBrightColor: rgb(0.32, 0.58, 0.22),
-          shapeStyle: 'autumn_bramble',
-        },
-      },
-      {
-        nx: 0.44,
-        nz: -0.41,
-        petalColor: rgb(0.98, 0.76, 0.2),
-        style: {
-          leafDarkColor: rgb(0.18, 0.44, 0.18),
-          leafBrightColor: rgb(0.32, 0.58, 0.22),
-          shapeStyle: 'autumn_bramble',
-        },
-      },
-      {
         nx: -0.04,
         nz: -0.43,
         petalColor: rgb(0.95, 0.48, 0.18),
@@ -852,8 +726,8 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
         },
       },
       {
-        nx: 0.06,
-        nz: 0.43,
+        nx: 0.099,
+        nz: 0.425,
         petalColor: rgb(0.36, 0.92, 0.64),
         style: {
           leafDarkColor: rgb(0.24, 0.42, 0.16),

@@ -3,7 +3,6 @@ import { updateCharacterAnimation } from '../classes/classAnimator';
 import { ClassCatalog, ClassDefinition } from '../classes/classCatalog';
 import { CharacterVisualRig, ClassVisualBuilder } from '../classes/classVisualBuilder';
 import { ClassId } from '../config/types';
-import { rgb, VisualFactory } from '../core/visualFactory';
 
 interface PortraitStage {
   id: ClassId;
@@ -14,7 +13,23 @@ interface PortraitStage {
   targets: CanvasRenderingContext2D[];
 }
 
+function createContactShadow(): THREE.Mesh {
+  const shadow = document.createElement('canvas');
+  shadow.width = shadow.height = 64;
+  const ctx = shadow.getContext('2d')!;
+  const falloff = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  falloff.addColorStop(0, '#190d07fa');
+  falloff.addColorStop(1, '#190d0700');
+  ctx.fillStyle = falloff;
+  ctx.fillRect(0, 0, 64, 64);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.18),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadow), transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2;
+  return contact;
+}
+
 class ClassPortraitStudioImpl {
+  private readonly contactShadow = createContactShadow();
   private renderer: THREE.WebGLRenderer | null = null;
   private stages = new Map<ClassId, PortraitStage>();
   private renderAccum = 0;
@@ -48,50 +63,18 @@ class ClassPortraitStudioImpl {
     const scene = new THREE.Scene();
     scene.background = null;
 
-    const ambient = new THREE.AmbientLight(0xead7b7, 1.75);
-    scene.add(ambient);
-
-    const pedMat = VisualFactory.createLitMaterial(rgb(0.28, 0.22, 0.16), 0.18, 0.32);
-    const rimMat = VisualFactory.createLitMaterial(
-      def.accentColor,
-      0.4,
-      0.8,
-      rgb(def.accentColor.r * 0.9, def.accentColor.g * 0.9, def.accentColor.b * 0.9)
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      scene,
-      'Pedestal',
-      [0, -0.1, 0],
-      [1.55, 0.1, 1.55],
-      pedMat,
-      false
-    );
-    VisualFactory.createPrimitiveVisual(
-      'cylinder',
-      scene,
-      'PedestalRim',
-      [0, -0.02, 0],
-      [1.64, 0.03, 1.64],
-      rimMat,
-      false
-    );
+    scene.add(new THREE.HemisphereLight(0xffeed8, 0x916650, 1.3));
+    scene.add(this.contactShadow.clone());
 
     const turntable = new THREE.Group();
     scene.add(turntable);
     const rig = ClassVisualBuilder.buildCharacterMesh(turntable, def, false);
 
-    const keyLight = new THREE.PointLight(0xfff5e6, 2.8, 12, 0);
-    keyLight.position.set(-1.8, 2.8, 2.6);
+    const keyLight = new THREE.DirectionalLight(0xffebcf, 2.65);
+    keyLight.position.set(-2, 3, 4);
     scene.add(keyLight);
-
-    const rimLight = new THREE.PointLight(
-      new THREE.Color(def.accentColor.r, def.accentColor.g, def.accentColor.b),
-      2.3,
-      10,
-      0
-    );
-    rimLight.position.set(1.6, 2.2, -2.0);
+    const rimLight = new THREE.DirectionalLight(0xffaa50, 4);
+    rimLight.position.set(1.6, 1.1, -2);
     scene.add(rimLight);
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.2, 12);

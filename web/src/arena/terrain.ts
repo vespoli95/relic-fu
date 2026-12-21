@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { weatherGround } from '../core/weathering';
 import type { RuneKind, SurroundStyle } from './arenaThemeBlueprints';
 
 const surfaces = new Map<RuneKind, THREE.MeshStandardMaterial>();
@@ -20,7 +21,7 @@ export function terrain(style: SurroundStyle, kind: RuneKind): THREE.MeshStandar
   const forest = style === 'overgrown_forest';
   let seed = 8421;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  ctx.fillStyle = sky ? '#291a51' : ocean ? '#1876a3' : forest ? '#547739' : '#60ad72';
+  ctx.fillStyle = sky ? '#291a51' : ocean ? '#2f7283' : forest ? '#657043' : '#8b9249';
   ctx.fillStyle = backgrounds[kind] ?? ctx.fillStyle;
   ctx.fillRect(0, 0, size, size);
 
@@ -64,6 +65,7 @@ export function terrain(style: SurroundStyle, kind: RuneKind): THREE.MeshStandar
       spot((x + 4) % size, (y + 2) % size, 1.6, 2.1, color);
     }
   }
+  weatherGround(ctx, size, ocean || sky ? 0.45 : 0.94);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;

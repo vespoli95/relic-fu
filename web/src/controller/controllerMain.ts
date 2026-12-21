@@ -9,6 +9,7 @@ import {
   sanitizeRoomCode,
   TransportKind,
 } from '../net/protocol';
+import '../ui/manuscript.css';
 import './controller.css';
 import {
   ClientConnectionState,
@@ -666,7 +667,7 @@ class PhoneControllerApp {
     card.className = 'ctrl-join-card';
     card.innerHTML = `
       <div class="ctrl-brand">
-        <h1>RELIC FU</h1>
+        <h1>Relic Fu</h1>
         <span>PHONE CONTROLLER • UP TO 8 PLAYERS</span>
       </div>
     `;
@@ -829,7 +830,7 @@ class PhoneControllerApp {
     heroInfo.className = 'ctrl-hero-info';
     heroInfo.innerHTML = `
       <div class="ctrl-hero-head">
-        <h2>${cls.name.toUpperCase()}</h2>
+        <h2>${cls.name}</h2>
         <span class="ctrl-role-tag ${cls.isMelee ? 'melee' : 'ranged'}">${cls.isMelee ? 'MELEE' : 'RANGED'}</span>
       </div>
       <div class="ctrl-hero-title">${cls.title} • ${cls.weaponName}</div>
@@ -889,6 +890,7 @@ class PhoneControllerApp {
     }
 
     const readyBtn = document.createElement('button');
+    readyBtn.dataset.cardClass = ClassId[cls.id];
     readyBtn.className = `ctrl-btn ctrl-ready-btn ${s.ready ? 'is-ready' : ''} ${s.lobbyAutoStartSec > 0 ? 'counting-down' : ''}`;
     if (s.lobbyAutoStartSec > 0) {
       readyBtn.innerHTML = `<span>✓ STARTING IN ${s.lobbyAutoStartSec}...</span><small>All ${s.connectedPhoneCount} phones ready • Tap to cancel</small>`;
@@ -1001,7 +1003,7 @@ class PhoneControllerApp {
 
     const fsBtn = document.createElement('button');
     fsBtn.className = 'ctrl-mini-btn';
-    fsBtn.textContent = '⛶';
+    fsBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="2" d="M1 6V1h5m4 0h5v5m0 4v5h-5m-4 0H1v-5"/></svg>';
     fsBtn.title = 'Fullscreen Landscape';
     fsBtn.onclick = () => void this.enterImmersiveLandscape(true);
 

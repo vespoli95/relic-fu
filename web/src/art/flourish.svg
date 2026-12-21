@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 26">
+  <defs>
+    <g id="half" fill="#652c17">
+      <path d="M2 13l28-1 70 .4q24 0 33-7-2 5-9 7l16 1-16 1q7 2 9 7-9-7-33-7L30 14Z"/>
+      <path d="M118 8Q90-8 83 9q10-7 16-2l-6 1q15 5 25 0M118 17q-28 16-35-1 10 7 16 2l-6-1q15-5 25 0M57 13l9-4 8 4-8 4z"/>
+      <circle cx="78" cy="13" r="1.75"/>
+    </g>
+  </defs>
+  <use href="#half"/><use href="#half" transform="translate(300 0) scale(-1 1)"/>
+  <path fill="#812315" d="M150 0l4 8 8 5-8 5-4 8-4-8-8-5 8-5z"/>
+  <path fill="#e4b868" d="M150 6l4 7-4 7-4-7z"/>
+</svg>

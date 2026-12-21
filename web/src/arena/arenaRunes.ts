@@ -22,6 +22,10 @@ export function isHazard(kind: RuneKind): boolean {
   return kind === 'lava' || kind === 'sand' || kind === 'storm' || kind === 'frost';
 }
 
+export function runeRadius(kind: RuneKind, width: number, depth: number): number {
+  return (isHazard(kind) ? 1.85 : 1.1) * Math.min(1, width / 36, depth / 22);
+}
+
 export const runeColors: Record<RuneKind, number> = {
   sun: 0xffb52a, tide: 0x16edff, arcane: 0xd57aff, thorn: 0x97ff44,
   lava: 0xff4b0c, frost: 0x2cbaff, sand: 0xffaf35, bloom: 0xff68b1,
@@ -37,7 +41,6 @@ const palette = new Map<RuneKind, THREE.MeshBasicMaterial>();
 
 export class ArenaRune {
   readonly center: THREE.Vector3;
-  private readonly radius: number;
   private readonly gem: THREE.Mesh;
   private readonly halo: THREE.Mesh;
   private readonly material: THREE.MeshBasicMaterial;
@@ -45,10 +48,9 @@ export class ArenaRune {
   private readonly crossed = new WeakSet<ArenaProjectileRef>();
   private remaining: number;
 
-  constructor(root: THREE.Group, private kind: RuneKind, x: number, z: number, index: number) {
+  constructor(root: THREE.Group, private kind: RuneKind, x: number, z: number, index: number, readonly radius: number) {
     this.center = new THREE.Vector3(x, .062, z);
     this.hazard = isHazard(kind);
-    this.radius = this.hazard ? 1.85 : 1.1;
     this.remaining = this.hazard ? 3 + index * 1.15 : 0;
     if (!palette.has(kind)) palette.set(kind, new THREE.MeshBasicMaterial({color: runeColors[kind]}));
     this.material = palette.get(kind)!;
@@ -84,9 +86,10 @@ export class ArenaRune {
             pose.scale.set(.23*h,.97,.24*h);
           } else {
             const a = i*Math.PI/6 + (dust ? t*4 : .04);
-            const r = dust ? 1.72*(1-t) : this.radius*(i%2 ? .79 : .44);
+            const r = dust ? this.radius*.93*(1-t) : this.radius*(i%2 ? .79 : .44);
             pose.position.set(Math.cos(a)*r, dust ? t*1.4 : .18, Math.sin(a)*r);
-            pose.scale.set(.26, h*(dust ? .64 : this.kind==='lava' ? 2.9 : 1.43),.26);
+            const width = Math.min(.26, this.radius * .2);
+            pose.scale.set(width, h*(dust ? .64 : this.kind==='lava' ? 2.9 : 1.43),width);
           }
           pose.updateMatrix();
           shards.setMatrixAt(i,pose.matrix);

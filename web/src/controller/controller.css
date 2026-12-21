@@ -1,6 +1,4 @@
 :root {
-  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Liberation Serif', Georgia, serif;
-  --font-body: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Liberation Serif', Georgia, 'Times New Roman', serif;
   --ink: #211308;
   --ink-mid: #3f2814;
   --ink-muted: #5f4124;
@@ -84,6 +82,12 @@ input {
 
 .ctrl-gamepad-area {
   touch-action: none;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
 }
 
 /* Screen Edge Haptic Glow Flash */
@@ -125,18 +129,6 @@ input {
 
 .ctrl-btn:disabled {
   opacity: 0.55;
-}
-
-.ctrl-btn-gold {
-  background-image:
-    var(--parchment-grain),
-    radial-gradient(ellipse at 50% 25%, #a1291e 0%, #6d160e 68%, #4b0d07 100%);
-  border-color: #c99642;
-  color: #fff0c8;
-  text-shadow: 0 1px 2px rgba(26, 4, 2, 0.9);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 214, 148, 0.35),
-    0 4px 14px rgba(42, 8, 4, 0.52);
 }
 
 .ctrl-btn-sm {
@@ -186,7 +178,7 @@ input {
   background-image:
     var(--scroll-rod),
     var(--scroll-rod),
-    var(--parchment-grain),
+    var(--patina),
     var(--parchment-stains),
     radial-gradient(ellipse at 50% 42%, #f0deb4 0%, #d8b982 62%, #ab8046 92%, #7d5426 100%);
   background-size: 100% 8px, 100% 8px, 220px 220px, 100% 100%, 100% 100%;
@@ -231,7 +223,7 @@ input {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -266,7 +258,7 @@ input {
     var(--corner-tr),
     var(--corner-bl),
     var(--corner-br),
-    var(--parchment-grain),
+    var(--patina),
     var(--parchment-stains),
     radial-gradient(ellipse at 50% 42%, #f0deb4 0%, #d8b982 62%, #ab8046 92%, #7d5426 100%);
   background-size:
@@ -276,7 +268,7 @@ input {
     28px 28px,
     28px 28px,
     28px 28px,
-    220px 220px,
+    510px 510px,
     100% 100%,
     100% 100%;
   background-position:
@@ -305,11 +297,13 @@ input {
 
 .ctrl-brand h1 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 32px;
-  letter-spacing: 2.5px;
+  font-size: clamp(34px, 10vh, 48px);
   color: var(--rubric-deep);
   text-shadow: 0 1px 0 rgba(252, 240, 210, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .ctrl-brand span {
@@ -401,6 +395,26 @@ input {
   color: #1c445e;
 }
 
+@media (orientation: landscape) and (max-height: 460px) {
+  .ctrl-join-card {
+    width: min(530px, 94vw);
+    padding-block: 20px;
+    gap: 9px;
+  }
+
+  .ctrl-join-form {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 9px;
+  }
+
+  .ctrl-field { min-width: 0; }
+  .ctrl-field input { height: 44px; }
+  .ctrl-join-submit, .ctrl-join-status { grid-column: 1 / -1; }
+  .ctrl-join-submit { padding-block: 9px; }
+  .ctrl-brand { padding-bottom: 5px; }
+}
+
 /* 2. PHONE LOBBY SCREEN — HANDHELD WEATHERED PARCHMENT CODEX */
 .ctrl-lobby-screen {
   --accent: #b8832c;
@@ -421,9 +435,6 @@ input {
   justify-content: space-between;
   gap: 10px;
   padding: 6px 12px;
-  background-image:
-    var(--wood-grain),
-    linear-gradient(180deg, #3c2414 0%, #201209 100%);
   border: 1.5px solid #8c6430;
   border-radius: 3px;
   flex-shrink: 0;
@@ -509,7 +520,7 @@ input {
   background-image:
     var(--scroll-rod),
     var(--scroll-rod),
-    var(--parchment-grain),
+    var(--patina),
     var(--parchment-stains),
     radial-gradient(ellipse at 50% 42%, #f0deb4 0%, #d8b982 62%, #ab8046 92%, #7d5426 100%);
   background-size: 100% 7px, 100% 7px, 220px 220px, 100% 100%, 100% 100%;
@@ -554,14 +565,6 @@ input {
   border-radius: 50%;
   flex-shrink: 0;
   border: 1px solid rgba(30, 16, 6, 0.58);
-}
-
-.ctrl-champ-pill.active {
-  border-color: color-mix(in srgb, var(--pill-col, #b8832c) 68%, #b8832c);
-  background-image:
-    var(--wood-grain),
-    linear-gradient(180deg, #422615 0%, #201209 100%);
-  color: #fae9c2;
 }
 
 .ctrl-hero-card {
@@ -619,8 +622,7 @@ input {
 
 .ctrl-hero-head h2 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 21px;
+  font-size: clamp(22px, 7vh, 32px);
   color: #201106;
 }
 
@@ -770,7 +772,7 @@ input {
     font-size: 15px;
   }
   .ctrl-hero-head h2 {
-    font-size: 17px;
+    font-size: 22px;
   }
   .ctrl-skill-line {
     font-size: 11px;
@@ -796,6 +798,7 @@ input {
   padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
     max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   overflow: hidden;
+  background: radial-gradient(ellipse, #200e0773, #0e0907ed), var(--citadel) center 30% / cover;
 }
 
 .ctrl-match-top {
@@ -806,9 +809,6 @@ input {
   justify-content: space-between;
   gap: 10px;
   padding: 0 10px;
-  background-image:
-    var(--wood-grain),
-    linear-gradient(180deg, rgba(44, 27, 15, 0.95) 0%, rgba(22, 13, 7, 0.97) 100%);
   border: 1px solid color-mix(in srgb, var(--accent) 48%, #7a562a);
   border-radius: 3px;
 }
@@ -946,13 +946,6 @@ input {
 }
 
 /* Split Gamepad Area */
-.ctrl-gamepad-area {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
 
 /* Left Floating Analog Stick */
 .ctrl-stick-zone {
@@ -990,6 +983,8 @@ input {
   box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.52);
   pointer-events: none;
   transition: border-color 0.12s ease;
+  outline: 2px solid #573218;
+  outline-offset: 4px;
 }
 
 .ctrl-stick-base.active {
@@ -1013,8 +1008,8 @@ input {
     var(--accent) 44%,
     color-mix(in srgb, var(--accent) 45%, #201108) 100%
   );
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-  border: 2px solid rgba(244, 224, 182, 0.68);
+  box-shadow: 0 4px 9px black, inset 0 0 0 4px #20140f;
+  border: 4px ridge #ecc887;
 }
 
 /* Right Action Cluster */
@@ -1078,12 +1073,13 @@ input {
   color: #f8e9ca;
   letter-spacing: 0.5px;
   line-height: 1.05;
+  text-shadow: 0 1px 3px black;
 }
 
 .ctrl-arc-sub {
   font-size: 9px;
   font-weight: 800;
-  color: #cfb588;
+  color: #ffe2ac;
   letter-spacing: 0.4px;
 }
 
@@ -1195,7 +1191,7 @@ input {
   background-image:
     var(--scroll-rod),
     var(--scroll-rod),
-    var(--parchment-grain),
+    var(--patina),
     var(--parchment-stains),
     radial-gradient(ellipse at 50% 42%, #f0deb4 0%, #d8b982 62%, #ab8046 92%, #7d5426 100%);
   background-size: 100% 7px, 100% 7px, 220px 220px, 100% 100%, 100% 100%;
@@ -1209,11 +1205,8 @@ input {
 }
 
 .ctrl-overlay-title {
-  font-family: var(--font-display);
   font-size: 26px;
-  font-weight: 900;
   color: var(--rubric-deep);
-  letter-spacing: 1px;
 }
 
 .ctrl-match-overlay.ko .ctrl-overlay-title {
@@ -1243,7 +1236,7 @@ input {
   background-image:
     var(--scroll-rod),
     var(--scroll-rod),
-    var(--parchment-grain),
+    var(--patina),
     var(--parchment-stains),
     radial-gradient(ellipse at 50% 42%, #f0deb4 0%, #d8b982 62%, #ab8046 92%, #7d5426 100%);
   background-size: 100% 7px, 100% 7px, 220px 220px, 100% 100%, 100% 100%;
@@ -1321,9 +1314,9 @@ input {
 
 .ctrl-match-overlay.victory {
   inset: 0;
-  border: 3px solid #74ffaf;
-  background: radial-gradient(ellipse, #118649, #065536 58%, #022e24);
-  box-shadow: inset 0 0 60px #2cff8177;
+  border: 4px ridge var(--brass);
+  background: radial-gradient(ellipse, #46150d73, #190a05ed), var(--citadel) center 32% / cover;
+  box-shadow: inset 0 0 60px #240e08;
 }
 
 .ctrl-match-overlay.victory::before {
@@ -1351,13 +1344,13 @@ input {
 }
 
 .victory .ctrl-overlay-title {
-  color: #f4fff2;
+  color: var(--vellum);
   font-size: min(20vh, 14vw);
-  text-shadow: 0 4px 0 #004226, 0 0 24px #81ffac88;
+  text-shadow: 0 4px 0 #460d05, 0 0 24px #34110d;
 }
 
 .victory .ctrl-overlay-sub {
-  color: #ceffdc;
+  color: #fff4d2;
   font-size: clamp(14px, 4.5vh, 22px);
   font-weight: 750;
 }
@@ -1387,4 +1380,33 @@ html.ios-browser,
   position: fixed;
   inset: 0;
   touch-action: pan-y;
+}
+
+.ctrl-class-panel::before, .ctrl-ready-panel::before, .ctrl-portrait-card, .ctrl-results,
+.ctrl-match-overlay:is(.paused, .roundover, .matchover) {
+  background-blend-mode: normal, normal, soft-light, normal, normal;
+}
+
+.ctrl-brand h1::before { margin: 0; font-size: 34px; }
+.ctrl-ready-btn:not(.is-ready, .counting-down) {
+  background: linear-gradient(#180d0933, #130903aa 50%, #190d0955), var(--card-landscape, var(--citadel)) center 22% / cover #291811;
+  text-shadow: 0 1px 4px black;
+}
+.ctrl-gamepad-area::before {
+  content: '';
+  position: absolute;
+  inset: 30% 40%;
+  background: var(--arms) center / contain no-repeat;
+  opacity: .42;
+  pointer-events: none;
+}
+.ctrl-stick-base, .ctrl-arc-inner {
+  background-image: var(--iron);
+  background-size: 190px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border: 2px solid #c89956;
+  box-shadow: inset 0 0 0 3px #1c110a, inset 0 0 0 4px #926439, inset 0 0 15px black;
+}
+.ctrl-btn-attack .ctrl-arc-inner {
+  background-image: var(--oxblood);
 }

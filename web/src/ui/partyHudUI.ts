@@ -180,7 +180,7 @@ class PartyHudUIImpl {
       ref.cardEl.classList.toggle('ko', !f.isAlive);
       const hpTag = f.isAlive ? `${f.currentHealth}/${f.maxHealth}HP` : 'KO';
       const slot = MatchManager.slots[f.slotIndex];
-      setText(ref.nameLabelEl, `${slot.name} (${f.classDef.tuning.displayName})`);
+      setText(ref.nameLabelEl, slot.name);
       setText(ref.hpTagEl, hpTag);
 
       setText(ref.blessingEl, f.activeBlessing !== RelicBlessingType.None
@@ -341,7 +341,6 @@ class PartyHudUIImpl {
     const focusedDef = ClassCatalog.get(focusedSlot.selectedClass);
     const focusedTuning = focusedDef.tuning;
     const focusedAccent = toCssRgba(focusedDef.accentColor);
-    const focusedAccentSoft = toCssRgba(focusedDef.accentColor, 0.16);
 
     const lobby = document.createElement('div');
     lobby.className = 'lobby-screen';
@@ -356,8 +355,8 @@ class PartyHudUIImpl {
     const brand = document.createElement('div');
     brand.className = 'lobby-brand';
     brand.innerHTML = `
-      <h1 class="lobby-title">RELIC FU</h1>
-      <span class="lobby-subtitle">MEDIEVAL ARENA BRAWLER</span>
+      <h1 class="lobby-title">Relic Fu</h1>
+      <span class="lobby-subtitle">Medieval Arena Brawler</span>
     `;
 
     const utilityBtns = document.createElement('div');
@@ -497,18 +496,17 @@ class PartyHudUIImpl {
     }
     spotlight.appendChild(pickerBar);
 
-    // Spotlight Two-Pane Body (Clean 3D Portrait Left, Spacious Codex Right)
+    // Animated portrait and class manuscript
     const spotlightBody = document.createElement('div');
     spotlightBody.className = 'spotlight-body';
 
     const portraitPane = document.createElement('div');
     portraitPane.className = 'spotlight-portrait-pane';
-    portraitPane.style.setProperty('--accent', focusedAccent);
-    portraitPane.style.setProperty('--accent-soft', focusedAccentSoft);
+    portraitPane.dataset.cardClass = ClassId[focusedDef.id];
 
     const slotBadge = document.createElement('div');
     slotBadge.className = 'spotlight-editing-pill';
-    slotBadge.textContent = `EDITING: ${focusedSlot.name.toUpperCase()}${this.focusedSlotIndex === 0 && focusedSlot.controlType === 'human' ? ' (HOST)' : ''}`;
+    slotBadge.textContent = `${focusedSlot.name.toUpperCase()}${this.focusedSlotIndex === 0 && focusedSlot.controlType === 'human' ? ' (HOST)' : ''}`;
     portraitPane.appendChild(slotBadge);
 
     const canvasWrap = document.createElement('div');
@@ -539,7 +537,7 @@ class PartyHudUIImpl {
     codexPane.innerHTML = `
       <div class="codex-header">
         <div class="codex-name-row">
-          <h2 class="codex-champ-name">${focusedTuning.displayName.toUpperCase()}</h2>
+          <h2 class="codex-champ-name">${focusedTuning.displayName}</h2>
           <span class="codex-champ-title">${focusedTuning.title}</span>
         </div>
         <p class="codex-lore">${focusedDef.loreBlurb}</p>
@@ -597,7 +595,7 @@ class PartyHudUIImpl {
     const rosterHead = document.createElement('div');
     rosterHead.className = 'roster-header';
     rosterHead.innerHTML = `
-      <span class="roster-title">FIGHTERS (${joinedCount}/${MAX_PLAYERS})</span>
+      <span class="roster-title">Fighters <small>${joinedCount} / ${MAX_PLAYERS}</small></span>
     `;
 
     const rosterHeadActions = document.createElement('div');
@@ -649,6 +647,7 @@ class PartyHudUIImpl {
         continue;
       }
 
+      row.dataset.cardClass = ClassId[cls.id];
       row.onclick = () => {
         if (this.focusedSlotIndex !== i) {
           this.focusedSlotIndex = i;
@@ -859,7 +858,7 @@ class PartyHudUIImpl {
     header.className = 'phone-qr-header';
     header.innerHTML = `
       <div>
-        <h2 class="phone-qr-title">PHONE CONTROLLERS — SCAN TO JOIN</h2>
+        <h2 class="phone-qr-title">Phone Controllers — Scan to Join</h2>
         <div class="phone-qr-sub">Up to ${MAX_PLAYERS} friends turn their phones into horizontal arcade controllers — no app install needed.</div>
       </div>
     `;
@@ -1119,6 +1118,7 @@ class PartyHudUIImpl {
       const slot = MatchManager.slots[f.slotIndex];
       const card = document.createElement('div');
       card.className = 'hud-fighter-card';
+      card.dataset.cardClass = ClassId[f.classDef.id];
 
       const stripeCol =
         f.teamIndex === 0
@@ -1132,7 +1132,8 @@ class PartyHudUIImpl {
       headerRow.className = 'hud-fighter-header';
       const nameLabelEl = document.createElement('span');
       nameLabelEl.className = 'hud-fighter-name';
-      nameLabelEl.textContent = `${slot.name} (${f.classDef.tuning.displayName})`;
+      nameLabelEl.textContent = slot.name;
+      nameLabelEl.dataset.fighter = f.classDef.tuning.displayName;
       const hpTagEl = document.createElement('span');
       hpTagEl.className = 'hud-fighter-hp';
       hpTagEl.textContent = `${f.currentHealth}/${f.maxHealth}HP`;

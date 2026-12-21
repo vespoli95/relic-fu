@@ -9,6 +9,8 @@ import { MatchManager, MatchState } from './core/matchManager';
 import { VisualFactory } from './core/visualFactory';
 import { BrowserInput } from './input/humanInputSource';
 import { PhoneRoomHost } from './net/phoneRoomHost';
+import { weatheringReady } from './core/weathering';
+import './ui/manuscript.css';
 import './styles.css';
 import { ClassPortraitStudio } from './ui/classPortraitStudio';
 import { ConfigSliderDrawer } from './ui/configSliderDrawer';
@@ -28,7 +30,7 @@ function setupLighting(scene: THREE.Scene): {
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xfff0d6, 1.85);
-  sun.position.set(16, 28, 18);
+  sun.position.set(-24, 25, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
@@ -38,7 +40,8 @@ function setupLighting(scene: THREE.Scene): {
   sun.shadow.camera.right = extent;
   sun.shadow.camera.top = extent;
   sun.shadow.camera.bottom = -extent;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.025;
   scene.add(sun);
 
   return { ambient, hemi, sun };
@@ -51,7 +54,7 @@ async function bootstrap(): Promise<void> {
   const slidersRoot = document.getElementById('sliders-root') as HTMLElement;
   const fpsCounterEl = document.getElementById('fps-counter');
 
-  await ConfigManager.init();
+  await Promise.all([ConfigManager.init(), weatheringReady]);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -123,7 +126,8 @@ async function bootstrap(): Promise<void> {
     FloatingTextOverlay.update(unscaledDt, camera, w, h);
     PartyHudUI.updateFrame(camera, w, h);
 
-    renderer.render(scene, camera);
+    // In the lobby the opaque painting covers the entire arena.
+    if (MatchManager.state !== MatchState.Lobby) renderer.render(scene, camera);
     BrowserInput.endFrame();
     requestAnimationFrame(loop);
   };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { patina } from '../core/weathering';
 import { ClassId } from '../config/types';
 import { setUnityEuler } from '../core/visualFactory';
 import { ClassDefinition } from './classCatalog';
@@ -61,8 +62,8 @@ const sharedAccentRingGeo = new THREE.RingGeometry(0.55, 0.77, 32);
 type XYZ = [number, number, number];
 type Build = (g: CharacterGeometry) => void;
 const parts = new Map<string, ReturnType<CharacterGeometry['finish']>>();
-const ink = 0x101327, gold = 0xffb532, pale = 0xffeb93, steel = 0xb9d4ef;
-const leather = 0x643628, bone = 0xffeabb, violet = 0xc56bff, cyan = 0x3cfdff;
+const ink = 0x101327, gold = 0xe2a54c, pale = 0xffe1a1, steel = 0xb5bbc0;
+const leather = 0x784327, bone = 0xffeabb, violet = 0xc56bff, cyan = 0x3cfdff;
 const sides = [-1, 1] as const;
 
 function pivot(parent: THREE.Object3D, name: string, pos: XYZ, rotation: XYZ = [0, 0, 0]) {
@@ -91,8 +92,9 @@ export const ClassVisualBuilder = {
       : null;
     // Geometry is shared across lobby and match rigs. Hits and stealth affect only this fighter.
     const material = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.69, metalness: 0.06,
-      color: new THREE.Color(0.92, 0.92, 0.92),
+      vertexColors: true, roughness: 0.66, metalness: 0.14, map: patina,
+      // Offset the darker arena lighting so fighters stand out from the floor.
+      color: new THREE.Color(2.6, 2.65, 2.75).multiplyScalar(includeBaseRing ? 1.38 : 1),
     });
     const instanceMaterials = [material];
     function attach(parent: THREE.Object3D, name: string, build: Build) {
@@ -159,7 +161,7 @@ export const ClassVisualBuilder = {
     const warlord = id === ClassId.Warlord;
     const oracle = id === ClassId.Oracle;
     const fox = id === ClassId.Kitsune;
-    const cloth = warlord ? 0xb93a0e : oracle ? 0x2083af : fox ? 0xc51155 : knight ? 0x1959be : ranger ? 0x148359 : necro ? 0x62269d : pyro ? 0xd72e20 : 0x22449b;
+    const cloth = warlord ? 0xb93a0e : oracle ? 0x2083af : fox ? 0xc51155 : knight ? 0x2c4e86 : ranger ? 0x417441 : necro ? 0x673c82 : pyro ? 0xb12f1b : 0x22449b;
     const trim = oracle ? 0xb7ffff : necro ? bone : id === ClassId.Shadowblade ? cyan : gold;
     const bodyPivot = pivot(root, 'BodyPivot', [0, BODY_PIVOT_Y, 0]);
     const headPivot = pivot(bodyPivot, 'HeadPivot', [0, HEAD_PIVOT_Y - BODY_PIVOT_Y, 0]);
@@ -409,7 +411,13 @@ function shield(g: CharacterGeometry): void {
       [r * 0.83, -r * 0.48], [r, r * 0.66]], z, 0.069, z === 0 ? 0.04 : 0);
   };
   plate(gold, 0.37, 0);
-  plate(0x143b96, 0.309, 0.042);
+  plate(0x253d65, 0.309, 0.042);
+  for (const side of sides) {
+    for (const [x, y] of [[0.29, 0.19], [0.245, -0.13], [0.115, -0.3]]) {
+      g.oval(ink, side * x, y, 0.07, 0.027, 0.027, 0.015);
+      g.jewel(gold, side * x, y, 0.087, 0.023, 0.023, 0.014);
+    }
+  }
   g.panel(pale, [[-0.046, 0.22], [0.046, 0.22], [0.046, 0.086], [0.188, 0.086],
     [0.188, 0.005], [0.046, 0.005], [0, -0.31], [-0.046, 0.005], [-0.188, 0.005],
     [-0.188, 0.086], [-0.046, 0.086]], 0.083);
@@ -485,6 +493,11 @@ function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number)
   g.jewel(trim, 0, 0.109, 0.324, 0.143, 0.116, 0.053);
   g.jewel(cloth, 0, 0.109, 0.363, 0.075, 0.059, 0.035);
   for (const s of sides) {
+    // Leather belt with brass studs.
+    g.line(leather, [s * 0.1, 0.1, 0.321], [s * 0.3, 0.1, 0.22], 0.06);
+    for (let i = 0; i < 3; i++) {
+      g.jewel(gold, s * (0.137 + i * 0.06), 0.1, 0.36 - 0.03 * i, 0.019, 0.019, 0.017);
+    }
     const x = s * 0.45;
     const shoulder = knight ? steel : necro ? bone : shadow ? 0x23315c : cloth;
     const width = knight || id === ClassId.Warlord ? .283 : .217;
@@ -495,6 +508,10 @@ function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number)
     g.profile(shoulder, [[0.55, width, 0.22, x], [0.71, width * 0.93, 0.21, x],
       [0.83, width * 0.54, 0.145, x * 0.91]], 8);
     g.profile(trim, [[0.555, width + 0.016, 0.237, x], [0.622, width + 0.01, 0.23, x]], 8, 0);
+    for (const offset of [-0.09, 0.09]) {
+      g.jewel(ink, x + offset, 0.586, 0.214, 0.027, 0.027, 0.022);
+      g.jewel(pale, x + offset, 0.587, 0.226, 0.016, 0.016, 0.015);
+    }
     if (necro) g.line(bone, [x, 0.754, 0], [s * 0.59, 1.04, -0.09], 0.105, 0.005);
     if (knight) g.jewel(gold, x, 0.751, 0.146, 0.097, 0.091, 0.088);
   }

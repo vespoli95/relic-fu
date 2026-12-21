@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">
+  <defs>
+    <linearGradient id="brass" x2=".4" y2="1">
+      <stop stop-color="#fff0b6"/><stop offset=".32" stop-color="#d8a24a"/>
+      <stop offset=".67" stop-color="#ffde89"/><stop offset="1" stop-color="#905223"/>
+    </linearGradient>
+    <g id="sword" stroke="#29170d" stroke-width="2" stroke-linejoin="round">
+      <path fill="#e4d8bb" d="M6 9l13 5 63 58-8 8L10 20z"/>
+      <path fill="#938673" stroke="none" d="M7 10l70 65-3 4-63-59z"/>
+      <path fill="url(#brass)" d="M62 84l5-10 13-13 9-4-3 8-7 6 11 10 4-1 3 6-7 7-6-4 1-3-11-10-5 6z"/>
+    </g>
+  </defs>
+  <use href="#sword"/><use href="#sword" transform="translate(100 0) scale(-1 1)"/>
+  <path fill="url(#brass)" stroke="#311a0a" stroke-width="3" d="M50 6Q32 17 15 16l4 41q4 19 31 34 27-15 31-34l4-41Q68 17 50 6Z"/>
+  <path fill="#841f12" stroke="#52200d" stroke-width="2" d="M50 14q-14 8-28 8l4 34q3 14 24 27 21-13 24-27l4-34q-14 0-28-8Z"/>
+  <path fill="#48100f" d="M50 15v66q21-13 23-25l4-33q-14 0-27-8"/>
+  <path fill="url(#brass)" d="M50 20l6 12-3 5 9-2 9 6-9 6-9-2 2 12-5 16-5-16 2-12-9 2-9-6 9-6 9 2-3-5z"/>
+  <path fill="#8f2614" d="M50 35l5 6-5 6-5-6z"/>
+</svg>

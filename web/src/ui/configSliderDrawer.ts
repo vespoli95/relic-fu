@@ -82,7 +82,7 @@ class ConfigSliderDrawerImpl {
     const title = document.createElement('div');
     title.className = 'sliders-title';
     const inMatch = MatchManager.isMatchInProgress;
-    title.textContent = inMatch ? 'MATCH PAUSED' : 'GAME SETTINGS';
+    title.textContent = inMatch ? 'Match Paused' : 'Game Settings';
     header.appendChild(title);
 
     const presetRow = document.createElement('div');
@@ -175,12 +175,22 @@ class ConfigSliderDrawerImpl {
         input.max = String(s.max);
         input.step = s.wholeNumbers ? '1' : String((s.max - s.min) / 200);
         input.value = String(curVal);
+        input.setAttribute('aria-label', s.label);
+        input.onkeydown = (event) => {
+          if (event.key.startsWith('Arrow')) event.stopPropagation();
+        };
+        const updateTrack = () => {
+          const fraction = (input.valueAsNumber - s.min) / (s.max - s.min);
+          input.style.setProperty('--fill', (fraction * 100) + '%');
+        };
+        updateTrack();
 
         const valOut = document.createElement('span');
         valOut.className = 'sliders-row-val';
         valOut.textContent = s.wholeNumbers ? String(Math.round(curVal)) : curVal.toFixed(2);
 
         input.oninput = () => {
+          updateTrack();
           let next = parseFloat(input.value);
           if (s.wholeNumbers) next = Math.round(next);
           s.setter(ConfigManager.current, next);

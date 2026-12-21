@@ -1,0 +1,88 @@
+@import '@fontsource/grenze-gotisch/latin-700.css';
+@import '@fontsource/alegreya/latin-500.css';
+@import '@fontsource/alegreya/latin-500-italic.css';
+@import '@fontsource/alegreya/latin-700.css';
+
+:root {
+  --font-heading: 'Grenze Gotisch', Georgia, serif;
+  --font-display: 'Alegreya', 'Palatino Linotype', Georgia, serif;
+  --font-body: var(--font-display);
+  --patina: url('../art/patina.webp');
+  --arms: url('../art/arms.svg');
+  --flourish: url('../art/flourish.svg');
+  --citadel: url('../art/citadel.webp');
+  --iron: var(--patina), linear-gradient(#504338, #251f1a 40%, #14110e);
+  --oxblood: var(--patina), linear-gradient(175deg, #bf4528, #8b1d10 50%, #4a110c);
+  --brass: #c69451;
+  --vellum: #ffe5aa;
+}
+
+/* ClassId keys keep the art independent of player names and translated labels. */
+[data-card-class="Templar"]     { --card-landscape: url('../art/cards/templar.webp'); }
+[data-card-class="Ranger"]      { --card-landscape: url('../art/cards/ranger.webp'); }
+[data-card-class="Necromancer"] { --card-landscape: url('../art/cards/necromancer.webp'); }
+[data-card-class="Pyromancer"]  { --card-landscape: url('../art/cards/pyromancer.webp'); }
+[data-card-class="Shadowblade"] { --card-landscape: url('../art/cards/shadowblade.webp'); }
+[data-card-class="Warlord"]     { --card-landscape: url('../art/cards/warlord.webp'); }
+[data-card-class="Oracle"]      { --card-landscape: url('../art/cards/oracle.webp'); }
+[data-card-class="Kitsune"]     { --card-landscape: url('../art/cards/kitsune.webp'); }
+
+.lobby-screen, .matchover-overlay, .ctrl-join-screen, .ctrl-lobby-screen {
+  background: radial-gradient(ellipse, #1c110b9c, #120906dc), var(--citadel) center 32% / cover;
+}
+
+.lobby-topbar, .lobby-footer, .ctrl-lobby-top, .ctrl-match-top, .hud-action-dock,
+.hud-fighter-card, .hud-timer-box, .phone-room-code-box {
+  background-image: var(--iron);
+  background-size: 420px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #87623b;
+  box-shadow: inset 0 1px #ffdf9370, inset 0 -3px #0e0b09b3, 0 5px 14px #140904af;
+}
+
+.rf-btn, .ctrl-btn, .champ-crest-btn, .ctrl-champ-pill, .lobby-rule-pill {
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+}
+
+.rf-btn.rf-btn-accent, .ctrl-btn.ctrl-btn-gold, .champ-crest-btn.active, .ctrl-champ-pill.active,
+.leaderboard .leader td:last-child {
+  background-image: var(--oxblood);
+  background-blend-mode: overlay, normal;
+  background-size: 280px, 100% 100%;
+  border-color: var(--brass);
+  color: var(--vellum);
+  text-shadow: 0 2px 2px #320904;
+  box-shadow: inset 0 0 0 2px #2b110879, inset 0 0 0 3px #e7b0676e, 0 3px 8px #210e066b;
+}
+
+.lobby-title, .codex-champ-name, .roster-title, .sliders-title, .phone-qr-title,
+.arena-picker h2, .matchover-title, .ctrl-brand h1, .ctrl-hero-head h2, .ctrl-overlay-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: .025em;
+  line-height: 1.04;
+}
+
+.lobby-brand::before, .ctrl-brand h1::before, .matchover-stage::before {
+  content: '';
+  display: block;
+  width: 1.3em;
+  height: 1.2em;
+  background: var(--arms) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #1e0906a6);
+}
+
+.lobby-brand::before { font-size: 42px; }
+.matchover-stage::before { font-size: clamp(30px, 5.5vh, 52px); margin: 0 auto 6px; }
+
+/* Keep the stains beneath the writing and controls. */
+.lobby-spotlight::before, .matchover-card, .phone-qr-modal, .sliders-panel::before, .arena-picker,
+.ctrl-join-card::before {
+  background-blend-mode: normal, normal, normal, normal, normal, normal, soft-light, normal, normal;
+}
+
+.hud-pip, .ctrl-score-pip {
+  transform: rotate(45deg) scale(.78);
+  box-shadow: inset 1px 1px #ffe6a766, 1px 1px 1px #150b08;
+}

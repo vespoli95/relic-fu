@@ -13,6 +13,28 @@ function check(condition, message) {
   if (!condition) throw Error(message);
 }
 
+function checkSealPlacement(bp) {
+  const { arenaWidth: w, arenaDepth: d } = config.current.arena;
+  const label = bp.name + ' ' + w + 'x' + d;
+  check(arena.runes.length === bp.pads.length, label + ' missing seal');
+  for (const [i, { center: p, radius }] of arena.runes.entries()) {
+    check(arena.isPointInsidePlayableFloor(p.x,p.z,radius) &&
+      !arena.overlapsAnyObstacle(p.x,p.z,radius), label + ' seal access');
+    for (const { center: q } of arena.runes.slice(0,i)) {
+      check(p.distanceTo(q) > radius * 2, label + ' overlapping seals');
+    }
+    for (const spawn of arena.spawnPoints) {
+      check(Math.hypot(spawn.x-p.x, spawn.z-p.z) > radius + .7, label + ' seal on spawn');
+    }
+    // The swim trigger is inset .25 and stone corners extend a further .4.
+    for (const m of arena.getMoatBounds()) {
+      const dx = Math.max(0, m.minX - p.x - .65, p.x - m.maxX - .65);
+      const dz = Math.max(0, m.minZ - p.z - .65, p.z - m.maxZ - .65);
+      check(Math.hypot(dx,dz) > radius * 1.065, label + ' seal on pool rim');
+    }
+  }
+}
+
 function checkRune(bp) {
   const [f, rival] = match.fighters;
   const seal = arena.runes[0];
@@ -98,9 +120,7 @@ function run() {
       check(arena.isPointInsidePlayableFloor(p.x,p.z,.7) && !arena.isInMoat(p) &&
         !arena.overlapsAnyObstacle(p.x,p.z,.7), bp.name + ' spawn ' + f.slotIndex);
     }
-    for (const { center: p } of arena.runes) {
-      check(!arena.overlapsAnyObstacle(p.x,p.z,.9) && !arena.isInMoat(p), bp.name + ' seal access');
-    }
+    checkSealPlacement(bp);
     checkRune(bp);
   }
   match.startNextRound();
@@ -111,12 +131,21 @@ function run() {
     checkAttack(id,true,true);
   }
   match.returnToLobby();
+  const saved = { ...config.current.arena };
+  for (const [arenaWidth, arenaDepth] of [[14,10], [16,12], [28,18], [52,36]]) {
+    for (const bp of maps.filter(map => map.interactables.moats)) {
+      Object.assign(config.current.arena, { arenaWidth, arenaDepth, arenaPreset: bp.id });
+      arena.buildArena();
+      checkSealPlacement(bp);
+    }
+  }
+  Object.assign(config.current.arena, saved);
 }
 
 const results = document.getElementById('results');
 try {
   run();
-  results.textContent = 'PASS — 10 arenas, 80 spawns, 10 seal powers, 8 fighters and new attacks in solo and team combat.';
+  results.textContent = 'PASS — 10 arenas, 80 spawns, pool clearance at 5 sizes, 10 seal powers, 8 fighters and new attacks in solo and team combat.';
 } catch (error) {
   results.textContent = 'FAIL — ' + error.message;
   throw error;

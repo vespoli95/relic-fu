@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { projectWear } from '../core/weathering';
 
 type Point = [number, number, number];
 type Ring = [y: number, radiusX: number, radiusZ: number, x?: number, z?: number];
@@ -88,6 +89,7 @@ export class CharacterGeometry {
     surface.setAttribute('position', new THREE.Float32BufferAttribute(this.vertices, 3));
     surface.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
     surface.computeVertexNormals();
+    projectWear(surface, 0.83);
     const outline = this.hull.length ? new THREE.BufferGeometry() : null;
     outline?.setAttribute('position', new THREE.Float32BufferAttribute(this.hull, 3));
     return { surface, outline };

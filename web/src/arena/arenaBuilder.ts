@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { weathered } from '../core/weathering';
 import {
-  battlement, landmark, wallRelief, ember, floatingCrystal, flowerBed, gardenTree, pillarBody, rockyOutcrop,
+  battlement, landmark, wallRelief, ember, floatingCrystal, flowerBed, gardenTree, lowCover, pillarBody, rockyOutcrop,
   roofInlay, sparkle, towerGarden, towerRoof,
 } from './arenaModels';
 import { instanceDecor } from './arenaInstances';
-import { ArenaRune, runeHints } from './arenaRunes';
+import { ArenaRune, runeHints, runeRadius } from './arenaRunes';
 import { mosaic } from './mosaic';
 import { terrain } from './terrain';
 import { ARENA_COUNT } from '../config/types';
@@ -31,6 +33,19 @@ import {
   RampAxis,
   StairSide,
 } from './arenaThemeBlueprints';
+
+const ashlar = new RoundedBoxGeometry(1, 1, 1, 1, .075);
+// A creased, split-ended pennant. The rear towers keep the cloth clear of play.
+const pennant = new THREE.BufferGeometry();
+pennant.setAttribute('position', new THREE.Float32BufferAttribute([
+  0,0,0, 0,-1.45,0, 1.12,-.16,.26, 1.12,-1.49,.26,
+  2.94,.08,-.08, 2.03,-.85,.04, 2.82,-1.31,-.12,
+], 3));
+pennant.setAttribute('uv', new THREE.Float32BufferAttribute([
+  0,1, 0,0, .4,1, .4,0, 1,1, .72,.46, .96,0,
+], 2));
+pennant.setIndex([0,1,2, 2,1,3, 2,3,5, 2,5,4, 5,3,6]);
+pennant.computeVertexNormals();
 
 const armillaryRing = new THREE.TorusGeometry(1.12, 0.08, 6, 28);
 
@@ -188,14 +203,14 @@ class ArenaBuilderImpl {
   private createThemeMaterials(bp: ArenaThemeBlueprint): ThemeMaterials {
     const p = bp.palette;
     return {
-      tileA: VisualFactory.createLitMaterial(p.tileA, 0.02, 0.18),
-      wall: VisualFactory.createLitMaterial(p.wall, 0.12, 0.32),
-      terrace: VisualFactory.createLitMaterial(p.terrace, 0.1, 0.28),
-      trim: VisualFactory.createLitMaterial(p.trim, 0.65, 0.78),
-      accentPrimary: VisualFactory.createLitMaterial(p.accentPrimary, 0.22, 0.65),
-      accentSecondary: VisualFactory.createLitMaterial(p.accentSecondary, 0.2, 0.58),
-      accentTertiary: VisualFactory.createLitMaterial(p.accentTertiary, 0.14, 0.48),
-      cornice: VisualFactory.createLitMaterial(p.cornice, 0.14, 0.38),
+      tileA: weathered(VisualFactory.createLitMaterial(p.tileA, 0.02, 0.18)),
+      wall: weathered(VisualFactory.createLitMaterial(p.wall, 0.12, 0.32)),
+      terrace: weathered(VisualFactory.createLitMaterial(p.terrace, 0.1, 0.28)),
+      trim: weathered(VisualFactory.createLitMaterial(p.trim, 0.65, 0.78)),
+      accentPrimary: weathered(VisualFactory.createLitMaterial(p.accentPrimary, 0.22, 0.65)),
+      accentSecondary: weathered(VisualFactory.createLitMaterial(p.accentSecondary, 0.2, 0.58)),
+      accentTertiary: weathered(VisualFactory.createLitMaterial(p.accentTertiary, 0.14, 0.48)),
+      cornice: weathered(VisualFactory.createLitMaterial(p.cornice, 0.14, 0.38)),
       flameOuter: VisualFactory.createLitMaterial(
         p.flameOuter,
         0.1,
@@ -208,7 +223,7 @@ class ArenaBuilderImpl {
         0.9,
         rgb(p.flameCore.r * 2.0, p.flameCore.g * 1.9, p.flameCore.b * 1.6)
       ),
-      slit: VisualFactory.createLitMaterial(rgb(0.12, 0.13, 0.18), 0.1, 0.2),
+      slit: weathered(VisualFactory.createLitMaterial(rgb(0.12, 0.13, 0.18), 0.1, 0.2)),
     };
   }
 
@@ -219,12 +234,12 @@ class ArenaBuilderImpl {
     this.scene.fog = at.fogColor
       ? new THREE.FogExp2(
           new THREE.Color(at.fogColor.r, at.fogColor.g, at.fogColor.b).getHex(),
-          at.fogDensity
+          at.fogDensity * .72
         )
       : null;
 
     if (this.sunLight) {
-      this.sunLight.color.setHex(at.sunColor);
+      this.sunLight.color.setHex(at.sunColor).multiply(new THREE.Color(0xffecd4));
       this.sunLight.intensity = at.sunIntensity;
     }
     if (this.hemiLight) {
@@ -234,7 +249,7 @@ class ArenaBuilderImpl {
     }
     if (this.ambientLight) {
       this.ambientLight.color.setHex(at.ambientColor);
-      this.ambientLight.intensity = at.ambientIntensity;
+      this.ambientLight.intensity = at.ambientIntensity * .77;
     }
   }
 
@@ -290,7 +305,18 @@ class ArenaBuilderImpl {
         ? ((Math.max(1, roundNumber) - 1) % ARENA_COUNT) + 1
         : Math.max(1, Math.min(ARENA_COUNT, Math.round(cfg.arenaPreset)));
 
-    const bp = getArenaThemeBlueprint(theme);
+    // Limit prop density on compact custom floors.
+    const themeSpec = getArenaThemeBlueprint(theme);
+    const capacity = Math.floor(w * d / 90);
+    const bp = {
+      ...themeSpec,
+      interactables: {
+        ...themeSpec.interactables,
+        moats: themeSpec.interactables.moats?.map(m => ({ ...m, width: m.width * Math.min(1, w / 36) })),
+      },
+      pillarLayout: themeSpec.pillarLayout.slice(0, capacity),
+      crateLayout: themeSpec.crateLayout.slice(0, capacity),
+    };
     this.currentArenaThemeIndex = bp.id;
     this.currentArenaName = bp.name;
 
@@ -300,16 +326,22 @@ class ArenaBuilderImpl {
     this.applyBlueprintAtmosphere(bp);
     const mats = this.createThemeMaterials(bp);
 
-    // Repeatable 6-stage procedural arena assembly pipeline
     this.buildSurroundings(bp, mats, w, d);
     this.buildHorizon(bp, w, d);
-    this.buildFloorAndMosaic(bp, w, d);
     this.buildPerimeterAndLandmarks(bp, mats, w, d);
     this.buildThemedPillars(bp, mats, w, d, cfg.pillarCount);
     this.buildElevatedStructures(bp, mats, w, d);
     this.buildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
+    for (const [nx, nz] of bp.spawnLayout) {
+      this.spawnPoints.push(this.clampToSafeArenaPoint(new THREE.Vector3(nx * w, 0, nz * d)));
+    }
+
+    // Bake the same resolved positions that trigger the powers in play.
+    const radius = runeRadius(bp.rune, w, d);
+    const pads = this.placeRunePads(bp, w, d, radius);
+    this.buildFloorAndMosaic({ ...bp, pads }, w, d);
     const root = this.arenaRoot;
-    this.runes = bp.pads.map(([x, z], i) => new ArenaRune(root, bp.rune, x * w, z * d, i));
+    this.runes = pads.map(([x, z], i) => new ArenaRune(root, bp.rune, x * w, z * d, i, radius));
     this.buildAmbientMotes(bp, w, d);
     instanceDecor(this.staticDecor, this.arenaRoot);
     this.staticDecor.clear();
@@ -326,10 +358,51 @@ class ArenaBuilderImpl {
       false
     );
     this.suddenDeathRing.visible = false;
+  }
 
-    for (const [nx, nz] of bp.spawnLayout) {
-      this.spawnPoints.push(this.clampToSafeArenaPoint(new THREE.Vector3(nx * w, 0, nz * d)));
+  private placeRunePads(bp: ArenaThemeBlueprint, w: number, d: number, radius: number): [number, number][] {
+    const pads: [number, number][] = [];
+    // Include the painted outline. Swimming bounds are inset from the water,
+    // so measure from the blueprint and allow for the stone coping as well.
+    const edge = radius * 1.065 + .08;
+    const blocked = [
+      ...this.elevatedRamps,
+      ...(bp.interactables.moats ?? []).map(m => ({
+        minX: m.nx * w - m.width / 2 - .4, maxX: m.nx * w + m.width / 2 + .4,
+        minZ: (m.nz - m.depthFrac / 2) * d - .4, maxZ: (m.nz + m.depthFrac / 2) * d + .4,
+      })),
+    ];
+    const fits = (x: number, z: number) =>
+      this.isPointInsidePlayableFloor(x, z, edge + .2) &&
+      !this.overlapsAnyObstacle(x, z, edge) &&
+      !blocked.some(b => Math.hypot(
+        Math.max(b.minX - x, 0, x - b.maxX),
+        Math.max(b.minZ - z, 0, z - b.maxZ)
+      ) < edge) &&
+      !(this.fountain && Math.hypot(x, z) < edge + 2.2) &&
+      !this.portals.some(p => Math.hypot(p.position.x - x, p.position.z - z) < edge + 1.3) &&
+      !this.spawnPoints.some(p => Math.hypot(p.x - x, p.z - z) < edge + .8) &&
+      !pads.some(([px, pz]) => Math.hypot(px * w - x, pz * d - z) < edge * 2);
+
+    // Custom arena sizes compress distances between fixed-size objects. Search
+    // outward from each authored center, omitting a seal only if none fits.
+    const step = Math.min(.5, radius / 3);
+    const diagonal = Math.hypot(w, d);
+    for (const [nx, nz] of bp.pads) {
+      search: for (let r = 0; r < diagonal; r += step) {
+        const steps = Math.max(1, Math.ceil(2 * Math.PI * r / step));
+        for (let i = 0; i < steps; i++) {
+          const angle = i * 2 * Math.PI / steps;
+          const x = nx * w + Math.cos(angle) * r;
+          const z = nz * d + Math.sin(angle) * r;
+          if (fits(x, z)) {
+            pads.push([x / w, z / d]);
+            break search;
+          }
+        }
+      }
     }
+    return pads;
   }
 
   private buildArenaPolygon(shape: ArenaShapeKind, w: number, d: number): Array<[number, number]> {
@@ -340,24 +413,24 @@ class ArenaBuilderImpl {
     if (typeof shape !== 'string') return shape.map(([x, z]) => [x * w, z * d]);
     switch (shape) {
       case 'chamfered_citadel': {
-        const cx = hw * 0.72;
-        const cz = hd * 0.66;
+        const cx = hw * 0.76;
+        const cz = hd * 0.72;
         pts = [
           [-cx, -hd],
-          [cx, -hd],
-          [hw, -cz],
+          [hw * .65, -hd],
+          [hw, -hd * .55],
           [hw, cz],
           [cx, hd],
-          [-cx, hd],
-          [-hw, cz],
+          [-hw * .63, hd],
+          [-hw, hd * .58],
           [-hw, -cz],
         ];
         break;
       }
       case 'harbor_cove': {
         // L/U cutaway fortress: large open ocean bay at (+X, -Z) and rocky inlet at (-X, +Z)
-        const bayX = hw * 0.28;
-        const bayZ = -hd * 0.18;
+        const bayX = hw * 0.39;
+        const bayZ = -hd * 0.25;
         const coveX = -hw * 0.58;
         const coveZ = hd * 0.42;
         pts = [
@@ -374,9 +447,9 @@ class ArenaBuilderImpl {
       }
       case 'cruciform_sanctum': {
         // 4-arm floating cross island with slightly wider NW observatory alcove
-        const armX = hw * 0.52;
+        const armX = hw * 0.55;
         const nwArmX = hw * 0.62;
-        const armZ = hd * 0.48;
+        const armZ = hd * 0.51;
         pts = [
           [-armX, -hd],
           [armX, -hd],
@@ -384,7 +457,8 @@ class ArenaBuilderImpl {
           [hw, -armZ],
           [hw, armZ],
           [armX, armZ],
-          [armX, hd],
+          [armX, hd * .78],
+          [hw * .4, hd],
           [-armX, hd],
           [-armX, armZ],
           [-hw, armZ],
@@ -397,15 +471,16 @@ class ArenaBuilderImpl {
       }
       case 'stepped_abbey': {
         // S-stepped woodland abbey: NW oak cliff cutout and SE bramble cliff cutout
-        const nwX = -hw * 0.28;
-        const nwZ = -hd * 0.2;
-        const seX = hw * 0.32;
-        const seZ = hd * 0.24;
+        const nwX = -hw * 0.36;
+        const nwZ = -hd * 0.27;
+        const seX = hw * 0.41;
+        const seZ = hd * 0.26;
         pts = [
           [nwX, -hd],
           [hw, -hd],
           [hw, seZ],
-          [seX, seZ],
+          [hw * .65, seZ],
+          [seX, hd * .51],
           [seX, hd],
           [-hw, hd],
           [-hw, nwZ],
@@ -731,8 +806,8 @@ class ArenaBuilderImpl {
         0.65,
         rgb(0.08, 0.3, 0.44)
       );
-      const seaRockMat = VisualFactory.createLitMaterial(rgb(0.22, 0.26, 0.3), 0.1, 0.24);
-      const timberMat = VisualFactory.createLitMaterial(rgb(0.42, 0.28, 0.17), 0.05, 0.25);
+      const seaRockMat = weathered(VisualFactory.createLitMaterial(rgb(0.22, 0.26, 0.3), 0.1, 0.24));
+      const timberMat = weathered(VisualFactory.createLitMaterial(rgb(0.42, 0.28, 0.17), 0.05, 0.25));
 
       VisualFactory.createPrimitiveVisual(
         'cube',
@@ -1155,8 +1230,37 @@ class ArenaBuilderImpl {
         true
       );
       wall.rotation.y = yaw;
+      // Stagger the stone courses over the continuous wall. These are static
+      // instances, so the number of courses does not affect draw calls.
+      const count = Math.max(1, Math.round(visualLen / 1.42));
+      const span = visualLen / count;
+      for (let row = 0; row < 3; row++) {
+        const offset = row % 2 * .5;
+        for (let col = 0; col < count + offset; col++) {
+          const left = Math.max(0, col - offset);
+          const right = Math.min(count, col + 1 - offset);
+          const along = (left + right - count) * span / 2;
+          const block = new THREE.Mesh(ashlar, mats.wall);
+          block.position.set(wx + seg.tx * along, (row + .5) * wallH / 3, wz + seg.tz * along);
+          block.rotation.y = yaw;
+          block.scale.set((right - left) * span - .028, wallH / 3 - .024,
+            wallThick + .06 + .034 * ((col + row + i) % 3));
+          block.receiveShadow = true;
+          this.staticDecor.add(block);
+        }
+      }
 
       const corniceLen = visualLen + (startConvex ? 0.08 : 0) + (endConvex ? 0.08 : 0);
+      // Individual coping stones keep the grain at the same scale on long walls.
+      for (let j = 0; j < count; j++) {
+        const along = ((j + .5) / count - .5) * corniceLen;
+        const slab = new THREE.Mesh(ashlar, mats.cornice);
+        slab.position.set(wx + along * seg.tx, wallH + .135, wz + along * seg.tz);
+        slab.scale.set(corniceLen / count - .025, .14, wallThick + .27);
+        slab.rotation.y = yaw;
+        slab.receiveShadow = true;
+        this.staticDecor.add(slab);
+      }
       const cornice = VisualFactory.createPrimitiveVisual(
         'cube',
         this.staticDecor,
@@ -1183,7 +1287,7 @@ class ArenaBuilderImpl {
 
           const cx = midX + seg.tx * along - seg.nx * (wallThick * 0.5);
           const cz = midZ + seg.tz * along - seg.nz * (wallThick * 0.5);
-          if (c < crestCount) {
+          if (c < crestCount && (c % 3 === 1 || crestCount === 1)) {
             const spacing = usableSpan / crestCount;
             const panel = wallRelief(bp.rune, bp.pillarStyle);
             panel.position.set(cx + seg.tx*spacing/2,wallH+.2,cz + seg.tz*spacing/2);
@@ -1206,7 +1310,8 @@ class ArenaBuilderImpl {
             crest.scale.y += 0.24;
             crest.position.y += 0.12;
           }
-          crest.rotation.y = yaw;
+          crest.rotation.y = yaw + .04 * Math.sin(7 * c + i);
+          crest.rotation.z = .045 * Math.sin(c + i);
           crest.updateMatrix();
           placements.push(crest.matrix.clone());
         }
@@ -1385,6 +1490,18 @@ class ArenaBuilderImpl {
           false
         );
       }
+      if (p.tz < 0) {
+        const top = bp.wallStyle === 'crumbled_ruin' ? 4.2
+          : bp.wallStyle === 'astral_colonnade' ? 5.15 : 7.1;
+        VisualFactory.createPrimitiveVisual('cylinder', this.staticDecor, 'StandardPole',
+          [p.tx, top + 1, p.tz], [.12, 1.58, .12], mats.slit);
+        VisualFactory.createPrimitiveVisual('sphere', this.staticDecor, 'StandardFinial',
+          [p.tx, top + 2.6, p.tz], [.28, .33, .28], mats.trim);
+        const flag = new THREE.Mesh(pennant, mats.accentSecondary);
+        flag.position.set(p.tx, top + 2.39, p.tz);
+        this.animatedDecor.add(flag);
+        this.wavingBanners.push({ pivot: flag, phase: towerIdx * 1.3 });
+      }
       towerIdx++;
     }
 
@@ -1445,7 +1562,7 @@ class ArenaBuilderImpl {
     gate.rotation.y = Math.atan2(-seg.nx, -seg.nz);
     this.staticDecor.add(gate);
 
-    const archVoidMat = VisualFactory.createLitMaterial(rgb(0.14, 0.13, 0.16), 0.1, 0.2);
+    const archVoidMat = weathered(VisualFactory.createLitMaterial(rgb(0.14, 0.13, 0.16), 0.1, 0.2));
 
     VisualFactory.createPrimitiveVisual(
       'cube',
@@ -1664,13 +1781,15 @@ class ArenaBuilderImpl {
       const baseWidth = style === 'sea_bastion_pier' ? 1.65 : style === 'crystal_obelisk' ? 1.45 : 1.55;
       const width = baseWidth * size;
       const variant = (i + Math.floor(i / 4)) % 3;
-      const pillar = pillarBody(style, variant, bp.rune);
+      const low = i === 1 || i === 4;
+      const pillar = low ? lowCover(style, bp.rune) : pillarBody(style, variant, bp.rune);
       pillar.name = name;
       pillar.position.set(px, 0, pz);
       // The octagonal base measures two units across its parallel faces.
       pillar.scale.set(width / 2, [1, 0.86, 1.1][variant] * size, width / 2);
       this.arenaRoot.add(pillar);
       this.addObstacle(name, px, pz, width, width, false);
+      if (low) continue;
 
       if (style === 'sea_bastion_pier') {
         VisualFactory.createPrimitiveVisual(
@@ -1742,8 +1861,8 @@ class ArenaBuilderImpl {
   ): void {
     if (!this.arenaRoot || !bp.elevatedStructures || bp.elevatedStructures.length === 0) return;
 
-    const woodMat = VisualFactory.createLitMaterial(rgb(0.46, 0.3, 0.16), 0.06, 0.28);
-    const woodDarkMat = VisualFactory.createLitMaterial(rgb(0.3, 0.19, 0.1), 0.06, 0.22);
+    const woodMat = weathered(VisualFactory.createLitMaterial(rgb(0.46, 0.3, 0.16), 0.06, 0.28));
+    const woodDarkMat = weathered(VisualFactory.createLitMaterial(rgb(0.3, 0.19, 0.1), 0.06, 0.22));
 
     for (let idx = 0; idx < bp.elevatedStructures.length; idx++) {
       const spec = bp.elevatedStructures[idx];
@@ -1956,7 +2075,7 @@ class ArenaBuilderImpl {
       const stepSpan = (isAlongX ? stair.stairW : stair.stairD) / steps;
       const stepCross = isAlongX ? stair.stairD : stair.stairW;
       const segCount = 3;
-      const stairStone = VisualFactory.createLitMaterial(rgb(0.64, 0.63, 0.59), 0, 0.22);
+      const stairStone = weathered(VisualFactory.createLitMaterial(rgb(0.64, 0.63, 0.59), 0, 0.22));
       const blocks = new THREE.InstancedMesh(VisualFactory.getGeometry('cube'), stairStone, steps + 2 * segCount);
       blocks.name = 'Staircase';
       blocks.receiveShadow = true;

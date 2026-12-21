@@ -12,6 +12,8 @@
     "test:phone": "node tests/phone.mjs"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1",
     "peerjs": "^1.5.5",
     "qrcode": "^1.5.4",
     "three": "^0.172.0"
