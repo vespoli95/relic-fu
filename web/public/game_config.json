@@ -137,6 +137,51 @@
             "abilityRadius": 2.8,
             "abilityPower": 1,
             "startingShieldCharges": 0
+        },
+        "warlord": {
+            "enabled": true,
+            "displayName": "Warlord",
+            "title": "Breaker of the Forge",
+            "weaponName": "Basalt Maul",
+            "abilityName": "Fault Line",
+            "abilityDescription": "Crack the ground ahead for 2 damage and knock rivals back.",
+            "moveSpeedMultiplier": 0.91,
+            "attackSpeedMultiplier": 0.85,
+            "abilityCooldown": 5.5,
+            "abilityDuration": 1.3,
+            "abilityRadius": 7,
+            "abilityPower": 1.25,
+            "startingShieldCharges": 0
+        },
+        "oracle": {
+            "enabled": true,
+            "displayName": "Oracle",
+            "title": "Seer of the Fjord",
+            "weaponName": "Frostglass Scepter",
+            "abilityName": "Polar Star",
+            "abilityDescription": "Pull nearby rivals together ahead of you for 1 damage and slow them.",
+            "moveSpeedMultiplier": 1.0,
+            "attackSpeedMultiplier": 1.06,
+            "abilityCooldown": 5,
+            "abilityDuration": 1.55,
+            "abilityRadius": 4,
+            "abilityPower": 1.1,
+            "startingShieldCharges": 0
+        },
+        "kitsune": {
+            "enabled": true,
+            "displayName": "Kitsune",
+            "title": "Lantern Spirit",
+            "weaponName": "Twin Silk Fans",
+            "abilityName": "Petal Dance",
+            "abilityDescription": "Throw seven razor petals for 1 damage each and gain a burst of speed.",
+            "moveSpeedMultiplier": 1.08,
+            "attackSpeedMultiplier": 1.13,
+            "abilityCooldown": 4.6,
+            "abilityDuration": 1.65,
+            "abilityRadius": 8,
+            "abilityPower": 1,
+            "startingShieldCharges": 0
         }
     }
 }

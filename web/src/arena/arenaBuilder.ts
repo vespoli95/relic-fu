@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import {
-  battlement, ember, floatingCrystal, flowerBed, gardenTree, pillarBody, rockyOutcrop,
-  roofInlay, sparkle, stoneSlab, towerGarden, towerRoof,
+  battlement, landmark, wallRelief, ember, floatingCrystal, flowerBed, gardenTree, pillarBody, rockyOutcrop,
+  roofInlay, sparkle, towerGarden, towerRoof,
 } from './arenaModels';
 import { instanceDecor } from './arenaInstances';
+import { ArenaRune, runeHints } from './arenaRunes';
+import { mosaic } from './mosaic';
 import { terrain } from './terrain';
+import { ARENA_COUNT } from '../config/types';
 import { ConfigManager } from '../config/configManager';
 import { rgb, setUnityEuler, VisualFactory } from '../core/visualFactory';
 import { AllyComparable } from '../input/types';
@@ -28,6 +31,8 @@ import {
   RampAxis,
   StairSide,
 } from './arenaThemeBlueprints';
+
+const armillaryRing = new THREE.TorusGeometry(1.12, 0.08, 6, 28);
 
 export interface WallSegmentCollider {
   ax: number;
@@ -78,9 +83,7 @@ interface BobbingDecorItem {
 }
 
 interface ThemeMaterials {
-  grout: THREE.Material;
   tileA: THREE.Material;
-  tileB: THREE.Material;
   wall: THREE.Material;
   terrace: THREE.Material;
   trim: THREE.Material;
@@ -127,6 +130,7 @@ class ArenaBuilderImpl {
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
 
+  private floorMaterial?: THREE.MeshStandardMaterial;
   private arenaRoot: THREE.Group | null = null;
   private suddenDeathRing: THREE.Mesh | null = null;
   private spawnPoints: THREE.Vector3[] = [];
@@ -142,6 +146,9 @@ class ArenaBuilderImpl {
 
   private fountain: SunstoneFountain | null = null;
   private barrels: AlchemistBarrel[] = [];
+  private runes: ArenaRune[] = [];
+  private readonly runeBlocked = (a: ArenaFighterRef, b: ArenaFighterRef) =>
+    this.isAttackBlocked(a.position.x, a.position.y + .8, a.position.z, b.position.x, b.position.y + .8, b.position.z);
   private foliage: InteractiveFoliage[] = [];
   private staticDecor = new THREE.Group();
   private animatedDecor = new THREE.Group();
@@ -175,15 +182,13 @@ class ArenaBuilderImpl {
   }
 
   getThemeSubtitle(themeIndex: number): string {
-    return getArenaThemeBlueprint(themeIndex).subtitle;
+    return runeHints[getArenaThemeBlueprint(themeIndex).rune];
   }
 
   private createThemeMaterials(bp: ArenaThemeBlueprint): ThemeMaterials {
     const p = bp.palette;
     return {
-      grout: VisualFactory.createLitMaterial(p.grout, 0.02, 0.14),
       tileA: VisualFactory.createLitMaterial(p.tileA, 0.02, 0.18),
-      tileB: VisualFactory.createLitMaterial(p.tileB, 0.02, 0.16),
       wall: VisualFactory.createLitMaterial(p.wall, 0.12, 0.32),
       terrace: VisualFactory.createLitMaterial(p.terrace, 0.1, 0.28),
       trim: VisualFactory.createLitMaterial(p.trim, 0.65, 0.78),
@@ -237,7 +242,11 @@ class ArenaBuilderImpl {
     if (!this.scene) return;
 
     if (this.arenaRoot) {
+      this.floorMaterial?.map?.dispose();
+      this.floorMaterial?.dispose();
+      if (this.suddenDeathRing) (this.suddenDeathRing.material as THREE.Material).dispose();
       this.arenaRoot.traverse(obj => {
+        if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.ExtrudeGeometry) obj.geometry.dispose();
         if (obj instanceof THREE.InstancedMesh) obj.dispose();
       });
       this.scene.remove(this.arenaRoot);
@@ -278,8 +287,8 @@ class ArenaBuilderImpl {
 
     const theme =
       cfg.arenaPreset === 0
-        ? ((Math.max(1, roundNumber) - 1) % 4) + 1
-        : Math.max(1, Math.min(4, Math.round(cfg.arenaPreset)));
+        ? ((Math.max(1, roundNumber) - 1) % ARENA_COUNT) + 1
+        : Math.max(1, Math.min(ARENA_COUNT, Math.round(cfg.arenaPreset)));
 
     const bp = getArenaThemeBlueprint(theme);
     this.currentArenaThemeIndex = bp.id;
@@ -293,11 +302,14 @@ class ArenaBuilderImpl {
 
     // Repeatable 6-stage procedural arena assembly pipeline
     this.buildSurroundings(bp, mats, w, d);
-    this.buildFloorAndMosaic(bp, mats, w, d);
+    this.buildHorizon(bp, w, d);
+    this.buildFloorAndMosaic(bp, w, d);
     this.buildPerimeterAndLandmarks(bp, mats, w, d);
     this.buildThemedPillars(bp, mats, w, d, cfg.pillarCount);
     this.buildElevatedStructures(bp, mats, w, d);
     this.buildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
+    const root = this.arenaRoot;
+    this.runes = bp.pads.map(([x, z], i) => new ArenaRune(root, bp.rune, x * w, z * d, i));
     this.buildAmbientMotes(bp, w, d);
     instanceDecor(this.staticDecor, this.arenaRoot);
     this.staticDecor.clear();
@@ -325,6 +337,7 @@ class ArenaBuilderImpl {
     const hd = d * 0.5;
     let pts: Array<[number, number]>;
 
+    if (typeof shape !== 'string') return shape.map(([x, z]) => [x * w, z * d]);
     switch (shape) {
       case 'chamfered_citadel': {
         const cx = hw * 0.72;
@@ -652,6 +665,31 @@ class ArenaBuilderImpl {
   // =========================================================================
   // STAGE 1: OUTER LANDSCAPE & SURROUNDINGS
   // =========================================================================
+  private buildHorizon(bp: ArenaThemeBlueprint, w: number, d: number): void {
+    const kind = bp.rune;
+    const gate = this.findNorthGateSegmentIndex();
+    const towers = this.getTowerPlacements(bp).map(t => [t.tx,t.tz] as [number,number]);
+    const spots = [[-.4,-.4],[.4,.4],[.4,-.4],[-.4,.4],[0,-.462],[0,.46],
+      [-.62,-.18],[.62,.18],[.62,-.24],[-.62,.28],[-.25,-.72],[.25,-.72],[0,-.77]];
+    for (const [i,[nx,nz]] of spots.entries()) {
+      const x = nx*w, z = nz*d;
+      if (!this.isExteriorPropClear(x,z,3.8,gate,towers,3.6)) continue;
+      if (kind === 'arcane' && (i > 3 || i === 1)) continue;
+      if ((kind === 'tide' || kind === 'thorn') && i >= 6) continue;
+      if ((kind === 'sun' || kind === 'time') && i > 9) continue;
+      const prop = landmark(kind);
+      const y = kind === 'storm' ? -2.6 : kind === 'arcane' ? .1 : -.54;
+      prop.position.set(x,y,z);
+      prop.scale.setScalar((i%2 ? 1.08 : .87) * (kind === 'time' ? 1.25 : 1));
+      prop.rotation.y = kind === 'sun' ? 0 : i*.55;
+      if (kind === 'time' || kind === 'tide' || kind === 'arcane' || kind === 'storm') {
+        this.animatedDecor.add(prop);
+        this.bobbingDecor.push({obj:prop, baseY:y, amp:kind==='tide' ? .07 : .25, speed:1.5,
+          phase:i, spinY:kind === 'time' ? (i%2 ? .36 : -.36) : kind==='arcane' ? -.25 : 0});
+      } else this.staticDecor.add(prop);
+    }
+  }
+
   private buildSurroundings(
     bp: ArenaThemeBlueprint,
     mats: ThemeMaterials,
@@ -671,7 +709,7 @@ class ArenaBuilderImpl {
         'CastleMeadow',
         [0, -0.85, 0],
         [w + 46, 0.8, d + 46],
-        terrain(bp.surroundStyle),
+        terrain(bp.surroundStyle, bp.rune),
         false
       );
       meadow.receiveShadow = true;
@@ -685,7 +723,7 @@ class ArenaBuilderImpl {
         mats.terrace,
         false
       );
-      this.buildOuterGardenAndTrees(w, d, gateSegIdx, towerPositions);
+      if (bp.rune !== 'sand') this.buildOuterGardenAndTrees(w, d, gateSegIdx, towerPositions);
     } else if (bp.surroundStyle === 'sea_cliffs') {
       const waveFoamMat = VisualFactory.createLitMaterial(
         rgb(0.22, 0.62, 0.8),
@@ -702,7 +740,7 @@ class ArenaBuilderImpl {
         'OuterOcean',
         [0, -0.95, 0],
         [w + 56, 0.7, d + 56],
-        terrain(bp.surroundStyle),
+        terrain(bp.surroundStyle, bp.rune),
         false
       );
       const harborTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.0);
@@ -715,6 +753,7 @@ class ArenaBuilderImpl {
         false
       );
 
+      if (bp.rune !== 'tide') return;
       const rockReefs: Array<[number, number, number]> = [
         [-w * 0.5 - 5.4, -d * 0.34, 1.35],
         [-w * 0.45, d * 0.42, 1.15],
@@ -837,7 +876,7 @@ class ArenaBuilderImpl {
         bp.palette.accentPrimary,
         0.3,
         0.85,
-        rgb(0.2, 0.78, 1.0)
+        bp.rune === 'lava' ? rgb(1,.13,.015) : rgb(0.2, 0.78, 1.0)
       );
       VisualFactory.createPrimitiveVisual(
         'cube',
@@ -845,7 +884,7 @@ class ArenaBuilderImpl {
         'AstralAbyssFloor',
         [0, -4.6, 0],
         [w + 80, 0.6, d + 80],
-        terrain(bp.surroundStyle),
+        terrain(bp.surroundStyle, bp.rune),
         false
       );
       // Floating sanctum plinth & glowing celestial leyline halo matching cruciform polygon
@@ -869,6 +908,7 @@ class ArenaBuilderImpl {
       );
 
       // Levitating Crystal Shard Islands hovering cleanly in the 4 open quadrants & outer flanks
+      if (bp.rune !== 'arcane') return;
       const islandSpots: Array<[number, number]> = [
         [-w * 0.42, -d * 0.38],
         [w * 0.4, -d * 0.38],
@@ -933,7 +973,7 @@ class ArenaBuilderImpl {
         'ForestLoam',
         [0, -0.85, 0],
         [w + 48, 0.8, d + 48],
-        terrain(bp.surroundStyle),
+        terrain(bp.surroundStyle, bp.rune),
         false
       );
       const ruinTerracePoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -2.0);
@@ -966,7 +1006,7 @@ class ArenaBuilderImpl {
       for (let i = 0; i < forestSpots.length; i++) {
         const [fx, fz] = forestSpots[i];
         if (!this.isExteriorPropClear(fx, fz, 4.4, gateSegIdx, towerPositions, 3.6)) continue;
-        const tree = gardenTree(i, true);
+        const tree = gardenTree(i, true, bp.rune === 'bloom');
         tree.name = `AncientOak_${i}`;
         tree.position.set(fx, -0.45, fz);
         this.arenaRoot.add(tree);
@@ -1066,185 +1106,10 @@ class ArenaBuilderImpl {
   // =========================================================================
   // STAGE 2: ARENA FLOOR & INLAID MOSAICS
   // =========================================================================
-  private buildFloorAndMosaic(
-    bp: ArenaThemeBlueprint,
-    mats: ThemeMaterials,
-    w: number,
-    d: number
-  ): void {
-    if (!this.arenaRoot) return;
-
+  private buildFloorAndMosaic(bp: ArenaThemeBlueprint, w: number, d: number): void {
     const floorPoly = this.offsetPolygon(this.arenaPolygon, this.wallSegments, -0.55);
-    this.createExtrudedPolygonMesh(floorPoly, 'CourtyardFloor', 1.0, 0, mats.grout, true);
-
-    const tilesX = Math.max(4, Math.round(w / 2.2));
-    const tilesZ = Math.max(4, Math.round(d / 2.2));
-    const tileW = w / tilesX;
-    const tileZ = d / tilesZ;
-
-    const batches = new Map<THREE.Material, THREE.InstancedMesh>();
-    const pose = new THREE.Matrix4();
-    for (let ix = 0; ix < tilesX; ix++) {
-      for (let iz = 0; iz < tilesZ; iz++) {
-        const px = -w * 0.5 + (ix + 0.5) * tileW;
-        const pz = -d * 0.5 + (iz + 0.5) * tileZ;
-        if (!this.isPointInsidePlayableFloor(px, pz, 0.35)) continue;
-
-        let mat = (ix + iz) % 2 === 0 ? mats.tileA : mats.tileB;
-        let tw = tileW * 0.94;
-        let tz = tileZ * 0.94;
-        if (bp.floorStyle === 'slate_cobble_harbor') {
-          // Staggered brick-bond harbor slabs
-          mat = (ix + iz * 2) % 3 === 0 ? mats.tileA : mats.tileB;
-          tw = tileW * 0.92;
-          tz = tileZ * 0.91;
-        } else if (bp.floorStyle === 'mossy_ruin_circle') {
-          // Organic mossy flagstone variation
-          mat = (ix * 3 + iz * 5) % 4 === 0 ? mats.terrace : (ix + iz) % 2 === 0 ? mats.tileA : mats.tileB;
-        }
-
-        let tiles = batches.get(mat);
-        if (!tiles) {
-          tiles = new THREE.InstancedMesh(stoneSlab, mat, tilesX * tilesZ);
-          tiles.name = 'StoneTiles';
-          tiles.receiveShadow = true;
-          tiles.count = 0;
-          batches.set(mat, tiles);
-          this.arenaRoot.add(tiles);
-        }
-        pose.makeScale(tw, 1, tz).setPosition(px, 0, pz);
-        tiles.setMatrixAt(tiles.count, pose);
-        const tint = 0.93 + 0.09 * Math.sin(ix * 24.7 + iz * 38.6);
-        tiles.setColorAt(tiles.count++, new THREE.Color().setScalar(tint));
-      }
-    }
-
-    // Polygon-aligned Perimeter Mosaic Runner Border
-    for (let i = 0; i < this.wallSegments.length; i++) {
-      const seg = this.wallSegments[i];
-      if (seg.len < 2.2) continue;
-      const midX = (seg.ax + seg.bx) * 0.5;
-      const midZ = (seg.az + seg.bz) * 0.5;
-      const yaw = Math.atan2(-seg.tz, seg.tx);
-
-      const outerLen = Math.max(0.8, seg.len - 1.5);
-      const outerStrip = VisualFactory.createPrimitiveVisual(
-        'cube',
-        this.staticDecor,
-        `MosaicRunner_${i}`,
-        [midX + seg.nx * 0.92, 0.017, midZ + seg.nz * 0.92],
-        [outerLen, 0.015, 0.26],
-        mats.accentPrimary,
-        false
-      );
-      outerStrip.rotation.y = yaw;
-
-      if (seg.len >= 3.2) {
-        const innerLen = Math.max(0.6, seg.len - 2.1);
-        const innerStrip = VisualFactory.createPrimitiveVisual(
-          'cube',
-          this.staticDecor,
-          `MosaicTrim_${i}`,
-          [midX + seg.nx * 1.24, 0.019, midZ + seg.nz * 1.24],
-          [innerLen, 0.015, 0.13],
-          mats.trim,
-          false
-        );
-        innerStrip.rotation.y = yaw;
-      }
-    }
-
-    // Center floor centerpiece unique to each map
-    if (bp.floorStyle === 'checker_sunburst') {
-      // Flatten the octahedra into diamond inlays around the fountain.
-      const scale = Math.min(1, w / 42, d / 27);
-      const gold = VisualFactory.createLitMaterial(rgb(1, 0.57, 0.06), 0.12, 0.36);
-      for (let i = 0; i < 16; i++) {
-        const angle = i * Math.PI / 8;
-        const major = i % 2 === 0;
-        const radius = (major ? 3.55 : 3.1) * scale;
-        const ray = new THREE.Mesh(sparkle, major ? gold : mats.accentPrimary);
-        ray.name = 'SunRay';
-        ray.receiveShadow = true;
-        ray.position.set(Math.sin(angle) * radius, 0.035, Math.cos(angle) * radius);
-        ray.rotation.y = angle;
-        ray.scale.set((major ? 1.2 : 0.8) * scale, 0.025, (major ? 2.5 : 1.65) * scale);
-        this.staticDecor.add(ray);
-      }
-    } else if (bp.floorStyle === 'slate_cobble_harbor') {
-      // Nautical compass rose inlay in center
-      for (let r = 0; r < 4; r++) {
-        const angleDeg = r * 45;
-        const spoke = VisualFactory.createPrimitiveVisual(
-          'cube',
-          this.arenaRoot,
-          `CompassSpoke_${r}`,
-          [0, 0.016, 0],
-          [r % 2 === 0 ? 5.6 : 4.2, 0.015, 0.3],
-          r % 2 === 0 ? mats.trim : mats.accentPrimary,
-          false
-        );
-        setUnityEuler(spoke, 0, angleDeg, 0);
-      }
-    } else if (bp.floorStyle === 'indigo_astrolabe') {
-      // Concentric glowing astral rings + leyline crosshairs connecting portals
-      VisualFactory.createPrimitiveVisual(
-        'cylinder',
-        this.arenaRoot,
-        'AstrolabeOuterRing',
-        [0, 0.015, 0],
-        [7.4, 0.016, 7.4],
-        mats.accentPrimary,
-        false
-      );
-      VisualFactory.createPrimitiveVisual(
-        'cylinder',
-        this.arenaRoot,
-        'AstrolabeInnerDisk',
-        [0, 0.018, 0],
-        [6.8, 0.016, 6.8],
-        mats.tileA,
-        false
-      );
-      VisualFactory.createPrimitiveVisual(
-        'cube',
-        this.arenaRoot,
-        'LeyAxisX',
-        [0, 0.019, 0],
-        [w * 0.68, 0.014, 0.22],
-        mats.accentPrimary,
-        false
-      );
-      VisualFactory.createPrimitiveVisual(
-        'cube',
-        this.arenaRoot,
-        'LeyAxisZ',
-        [0, 0.019, 0],
-        [0.22, 0.014, d * 0.44],
-        mats.accentSecondary,
-        false
-      );
-    } else {
-      // Mossy Druid stone circle inlay
-      VisualFactory.createPrimitiveVisual(
-        'cylinder',
-        this.arenaRoot,
-        'DruidRingOuter',
-        [0, 0.015, 0],
-        [6.4, 0.016, 6.4],
-        mats.accentPrimary,
-        false
-      );
-      VisualFactory.createPrimitiveVisual(
-        'cylinder',
-        this.arenaRoot,
-        'DruidRingInner',
-        [0, 0.018, 0],
-        [5.6, 0.016, 5.6],
-        mats.tileB,
-        false
-      );
-    }
+    this.floorMaterial = mosaic(bp, this.arenaPolygon, w, d, ConfigManager.current.arena.pillarCount);
+    this.createExtrudedPolygonMesh(floorPoly, 'CourtyardFloor', 1, 0, this.floorMaterial, true);
   }
 
   // =========================================================================
@@ -1318,6 +1183,14 @@ class ArenaBuilderImpl {
 
           const cx = midX + seg.tx * along - seg.nx * (wallThick * 0.5);
           const cz = midZ + seg.tz * along - seg.nz * (wallThick * 0.5);
+          if (c < crestCount) {
+            const spacing = usableSpan / crestCount;
+            const panel = wallRelief(bp.rune, bp.pillarStyle);
+            panel.position.set(cx + seg.tx*spacing/2,wallH+.2,cz + seg.tz*spacing/2);
+            panel.rotation.y = yaw;
+            panel.scale.x = Math.max(.45,spacing-1.1);
+            this.staticDecor.add(panel);
+          }
           const crestH =
             bp.wallStyle === 'crumbled_ruin'
               ? 0.35 + ((c + i) % 3) * 0.34
@@ -1393,7 +1266,7 @@ class ArenaBuilderImpl {
           mats.trim,
           false
         );
-        const cap = towerRoof(bp.pillarStyle, !alt);
+        const cap = towerRoof(bp.pillarStyle, !alt, bp.rune);
         cap.position.y = 4.54;
         cap.scale.y = 0.83;
         tower.add(cap);
@@ -1434,7 +1307,7 @@ class ArenaBuilderImpl {
           alt ? mats.accentPrimary : mats.accentSecondary,
           false
         );
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.08, 10, 28), mats.trim);
+        const ring = new THREE.Mesh(armillaryRing, mats.trim);
         ring.name = 'ArmillaryRing';
         ring.position.set(0, 5.65, 0);
         setUnityEuler(ring, 28, 45 * towerIdx, 20);
@@ -1498,7 +1371,7 @@ class ArenaBuilderImpl {
           mats.slit,
           false
         );
-        const cap = towerRoof(bp.pillarStyle, alt);
+        const cap = towerRoof(bp.pillarStyle, alt, bp.rune);
         cap.position.y = 4.5;
         cap.scale.y = 1;
         tower.add(cap);
@@ -1521,7 +1394,7 @@ class ArenaBuilderImpl {
       if (!this.arenaRoot) return;
       VisualFactory.createPrimitiveVisual(
         'cylinder',
-        this.arenaRoot,
+        this.staticDecor,
         `BrazierBase_${brazierIdx}`,
         [bx, wallH + 0.18, bz],
         [0.68, 0.26, 0.68],
@@ -1532,7 +1405,7 @@ class ArenaBuilderImpl {
       flame.name = `BrazierFlame_${brazierIdx}`;
       flame.position.set(bx, wallH + 0.72, bz);
       flame.scale.set(0.55, 0.68, 0.55);
-      this.arenaRoot.add(flame);
+      this.animatedDecor.add(flame);
       const tip = new THREE.Mesh(sparkle, mats.flameCore);
       tip.position.set(0.08, 0.33, 0);
       tip.scale.set(0.58, 1, 0.58);
@@ -1570,7 +1443,7 @@ class ArenaBuilderImpl {
     gate.name = 'NorthLandmark';
     gate.position.set(midX - seg.nx * 1.35, 0, midZ - seg.nz * 1.35);
     gate.rotation.y = Math.atan2(-seg.nx, -seg.nz);
-    this.arenaRoot.add(gate);
+    this.staticDecor.add(gate);
 
     const archVoidMat = VisualFactory.createLitMaterial(rgb(0.14, 0.13, 0.16), 0.1, 0.2);
 
@@ -1623,7 +1496,7 @@ class ArenaBuilderImpl {
       );
     } else {
       for (const side of [-1, 1]) {
-        const cap = towerRoof(bp.pillarStyle, side > 0 && bp.wallStyle === 'astral_colonnade');
+        const cap = towerRoof(bp.pillarStyle, side > 0 && bp.wallStyle === 'astral_colonnade', bp.rune);
         cap.position.set(side * 2.1, 4.55, 0);
         cap.scale.set(0.55, 0.58, 0.55);
         gate.add(cap);
@@ -1791,7 +1664,7 @@ class ArenaBuilderImpl {
       const baseWidth = style === 'sea_bastion_pier' ? 1.65 : style === 'crystal_obelisk' ? 1.45 : 1.55;
       const width = baseWidth * size;
       const variant = (i + Math.floor(i / 4)) % 3;
-      const pillar = pillarBody(style, variant);
+      const pillar = pillarBody(style, variant, bp.rune);
       pillar.name = name;
       pillar.position.set(px, 0, pz);
       // The octagonal base measures two units across its parallel faces.
@@ -1804,7 +1677,7 @@ class ArenaBuilderImpl {
           'sphere', pillar, 'ShipLantern', [0, 2.71, 0], [0.56, 0.63, 0.56], mats.flameCore, false
         );
       } else if (style === 'crystal_obelisk') {
-        const crown = floatingCrystal(i % 2 === 0);
+        const crown = bp.rune === 'lava' ? new THREE.Mesh(ember, mats.flameOuter) : floatingCrystal(i % 2 === 0);
         crown.scale.set(1, [1, 0.77, 1.16][variant], 1);
         crown.position.y = 3.3;
         pillar.add(crown);
@@ -2348,6 +2221,9 @@ class ArenaBuilderImpl {
     for (const barrel of this.barrels) {
       barrel.update(dt, elapsedScaled, gameplayActive, fighters, this.barrels);
     }
+    for (const rune of this.runes) {
+      rune.update(dt, elapsedScaled, gameplayActive, fighters, projectiles, this.runeBlocked);
+    }
     for (const bush of this.foliage) {
       bush.update(dt, elapsedScaled, fighters, projectiles);
     }
@@ -2369,7 +2245,6 @@ class ArenaBuilderImpl {
         m.baseZ + Math.cos(t * 0.8) * 1.1
       );
     }
-    this.syncAnimatedDecor?.();
     for (const item of this.bobbingDecor) {
       item.obj.position.y = item.baseY + Math.sin(elapsedScaled * item.speed + item.phase) * item.amp;
       if (item.spinY !== 0) {
@@ -2377,6 +2252,7 @@ class ArenaBuilderImpl {
       }
     }
 
+    this.syncAnimatedDecor?.();
     RelicShrine.updateAll(dt, elapsedScaled, gameplayActive, fighters);
   }
 

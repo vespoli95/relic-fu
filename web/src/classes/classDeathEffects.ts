@@ -444,6 +444,13 @@ export function spawnClassDeathSpectacle(
   );
 
   switch (classDef.id) {
+    case ClassId.Oracle:
+    case ClassId.Kitsune:
+    case ClassId.Warlord:
+      VisualFactory.registerEffect(new LightPillarEffect(scene, pos, classDef.accentColor, .85));
+      VisualFactory.spawnBurst(burstOrigin, classDef.primaryColor, 18, 8, .48, .23);
+      VisualFactory.spawnBurst(burstOrigin, classDef.accentColor, 9, 6, .62, .14);
+      break;
     case ClassId.Templar: {
       // SHATTERED CRUSADE: Holy Pillar of Light + clattering Great Helm, Kite Shield & Greatsword!
       VisualFactory.registerEffect(new LightPillarEffect(scene, pos, rgb(1, 0.84, 0.3), 1.15));

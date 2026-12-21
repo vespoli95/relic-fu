@@ -25,6 +25,27 @@ npm run build
 npm run preview
 ```
 
+### Browser arenas and fighters
+
+Open **Arena** in Match Rules to preview the ten layouts, lock one for the match or rotate through all ten. The countdown shows the special rule for the current arena. Floating crystals mark available powers. Jump or dash clear of flashing traps.
+
+| Arena | Special rule |
+| --- | --- |
+| Sunstone Courtyard | Sun seals grant a brief ward and haste. |
+| Sunken Moat Keep | Tide seals launch fighters and accelerate shots. |
+| Arcane Portal Sanctum | Violet seals recharge a spent special. |
+| Bramble Ruin | Leaf seals slow nearby opponents in sight. |
+| Cinder Forge | Vents erupt in sequence and deal one damage. |
+| Frostglass Fjord | Ice seals freeze the ground and slow fighters. |
+| Jackal Vault | Sand traps pull fighters inward. |
+| Lantern Grove | Blossoms restore one missing heart. |
+| Brass Meridian | Clock seals halve remaining cooldown and slow shots. |
+| Tempest Crown | Lightning strikes marked positions between two portal pairs. |
+
+The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Shadowblade, Warlord, Oracle and Kitsune. Warlord breaks cover with **Fault Line**, Oracle pulls targets into **Polar Star**, and Kitsune scatters seven projectiles with **Petal Dance**.
+
+With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and the three new fighters' attacks.
+
 ### Phone controller playtests
 
 Run these from `web/` after `npm ci`. The cross-browser test runs a local match host and eight isolated touch browser contexts. It uses the game's Vite relay and a manual simulation clock. It checks class selection, room capacity, simultaneous stick and attack touches, hit direction, pause and resume, cooldowns, rejoining and rematches.
@@ -39,7 +60,7 @@ CHARGED=1 REPEATS=5 npm run test:balance
 ```
 
 - `P2P=1` uses the public PeerJS signaling service. At least one controller must connect over WebRTC. The last controller simulates a browser without WebRTC and must join the same room over WebSocket. Use `CHROMIUM_ONLY=1` for a quick single-engine run.
-- The balance test runs all ten class matchups in four arenas, reversing spawn order each time. Bots send decisions through the phone input buffer at 25 Hz. `CHARGED=1` holds Ranger shots until at least 80% draw. These results depend on bot strategy. Check changes in human matches too.
+- The balance test runs all class matchups in four arenas, reversing spawn order each time. Bots send decisions through the phone input buffer at 25 Hz. `CHARGED=1` holds Ranger shots until at least 80% draw. These results depend on bot strategy. Check changes in human matches too.
 - Device profiles exercise browser behavior and viewport sizes. Verify OS-specific behavior such as Safari zoom and Android network permissions on devices as well.
 
 ### Phone connections

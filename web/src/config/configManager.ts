@@ -1,4 +1,5 @@
 import {
+  ARENA_COUNT,
   ClassTuning,
   createDefaultConfig,
   createHyperChaosPreset,
@@ -118,6 +119,9 @@ class ConfigManagerImpl {
         necromancer: { ...defaults.classes.necromancer, ...(partial.classes?.necromancer ?? {}) },
         pyromancer: { ...defaults.classes.pyromancer, ...(partial.classes?.pyromancer ?? {}) },
         shadowblade: { ...defaults.classes.shadowblade, ...(partial.classes?.shadowblade ?? {}) },
+        warlord: { ...defaults.classes.warlord, ...(partial.classes?.warlord ?? {}) },
+        oracle: { ...defaults.classes.oracle, ...(partial.classes?.oracle ?? {}) },
+        kitsune: { ...defaults.classes.kitsune, ...(partial.classes?.kitsune ?? {}) },
       },
     };
   }
@@ -199,6 +203,9 @@ class ConfigManagerImpl {
       necromancer: { ...def.classes.necromancer, ...(cfg.classes?.necromancer ?? {}) },
       pyromancer: { ...def.classes.pyromancer, ...(cfg.classes?.pyromancer ?? {}) },
       shadowblade: { ...def.classes.shadowblade, ...(cfg.classes?.shadowblade ?? {}) },
+      warlord: { ...def.classes.warlord, ...(cfg.classes?.warlord ?? {}) },
+      oracle: { ...def.classes.oracle, ...(cfg.classes?.oracle ?? {}) },
+      kitsune: { ...def.classes.kitsune, ...(cfg.classes?.kitsune ?? {}) },
     };
 
     cfg.match.pointsToWin = clamp(Math.round(cfg.match.pointsToWin), 1, 15);
@@ -222,7 +229,7 @@ class ConfigManagerImpl {
     cfg.combat.fireballSpeed = clamp(cfg.combat.fireballSpeed, 6, 32);
     cfg.combat.soulBoltSpeed = clamp(cfg.combat.soulBoltSpeed, 6, 30);
 
-    cfg.arena.arenaPreset = clamp(Math.round(cfg.arena.arenaPreset), 0, 4);
+    cfg.arena.arenaPreset = clamp(Math.round(cfg.arena.arenaPreset), 0, ARENA_COUNT);
     cfg.arena.arenaWidth = clamp(cfg.arena.arenaWidth, 14, 52);
     cfg.arena.arenaDepth = clamp(cfg.arena.arenaDepth, 10, 36);
     cfg.arena.pillarCount = clamp(Math.round(cfg.arena.pillarCount), 0, 14);
@@ -506,9 +513,9 @@ class ConfigManagerImpl {
       // Arena
       {
         category: 'Arena',
-        label: 'Arena Map (0=Rot,1-4)',
+        label: 'Arena Map (0 = rotate)',
         min: 0,
-        max: 4,
+        max: ARENA_COUNT,
         wholeNumbers: true,
         isToggle: false,
         getter: (c) => c.arena.arenaPreset,
@@ -591,6 +598,9 @@ class ConfigManagerImpl {
     this.addClassSliders(list, 'Necromancer', (c) => c.classes.necromancer);
     this.addClassSliders(list, 'Pyromancer', (c) => c.classes.pyromancer);
     this.addClassSliders(list, 'Shadowblade', (c) => c.classes.shadowblade);
+    this.addClassSliders(list, 'Warlord', (c) => c.classes.warlord);
+    this.addClassSliders(list, 'Oracle', (c) => c.classes.oracle);
+    this.addClassSliders(list, 'Kitsune', (c) => c.classes.kitsune);
 
     return list;
   }

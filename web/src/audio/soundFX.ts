@@ -705,6 +705,9 @@ const voiceNames = {
   [ClassId.Necromancer]: 'necro',
   [ClassId.Pyromancer]: 'pyro',
   [ClassId.Shadowblade]: 'shadow',
+  [ClassId.Warlord]: 'templar',
+  [ClassId.Oracle]: 'pyro',
+  [ClassId.Kitsune]: 'ranger',
 } as const;
 
 type Layer = [keyof typeof clips, number, number];

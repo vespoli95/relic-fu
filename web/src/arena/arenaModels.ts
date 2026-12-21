@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { PillarStyle } from './arenaThemeBlueprints';
+import type { PillarStyle, RuneKind } from './arenaThemeBlueprints';
 
 // A finite library shared across rounds. Bake each prop's parts and pigments
 // into a single flat-shaded mesh, including the darker undersides of foliage.
@@ -58,10 +58,10 @@ function model(key: string, build: (m: Model) => void): THREE.Mesh {
   return mesh;
 }
 
-export function gardenTree(i: number, ancient: boolean): THREE.Mesh {
+export function gardenTree(i: number, ancient: boolean, blossom = false): THREE.Mesh {
   const pine = !ancient && i % 2 === 0;
   const colors = ancient ? [0xda5527, 0xf79f21, 0x62972f] : [0xee6595, 0xf5ac28, 0x48ae54];
-  const tone = colors[ancient ? i % 3 : Math.floor(i / 2) % 3];
+  const tone = blossom ? [0xfd8fb0,0xf94b89,0xffc9d6][i%3] : colors[ancient ? i % 3 : Math.floor(i / 2) % 3];
   const tree = model(pine ? 'Cypress' : 'Oak_' + tone, m => {
     m.tier(0x583024, 0, 0.37, 0.17, 2.6, 7);
     for (let j = 0; j < 6; j++) {
@@ -102,9 +102,15 @@ const finishes: Record<PillarStyle, [number, number, number]> = {
   mossy_monolith: [0x283330, 0x35854d, 0xc6e765],
 };
 
-export function pillarBody(style: PillarStyle, variant: number): THREE.Mesh {
-  return model(style + variant, m => {
-    const [stone, primary, rim] = finishes[style];
+const enamels: Partial<Record<RuneKind, [number, number, number]>> = {
+  lava: [0x2c1e31,0xab291b,0xff9b17], frost:[0x1a4071,0x4082d3,0xbdffff],
+  sand:[0x272139,0x08858c,0xffcf42], bloom:[0x442035,0xa81340,0xffab9c],
+  time:[0x2a1f25,0x8b4326,0xffca45], storm:[0x1a154a,0x454be9,0x61fff3],
+};
+
+export function pillarBody(style: PillarStyle, variant: number, kind: RuneKind): THREE.Mesh {
+  return model(kind + variant, m => {
+    const [stone, primary, rim] = enamels[kind] ?? finishes[style];
     const enamel = variant === 1 ? stone : primary;
     const dark = 0x131829;
     m.tier(dark, 0, 1.08, 1.08, 0.18);
@@ -183,31 +189,19 @@ export function floatingCrystal(blue: boolean): THREE.Mesh {
   });
 }
 
-// The grout closes the underside. Only render the top and four bevels.
-function slabGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.BufferGeometry();
-  const vertices: number[] = [];
-  const indices: number[] = [0, 1, 2, 0, 2, 3];
-  for (const r of [0.48, 0.5]) {
-    const y = r === 0.48 ? 0.015 : 0;
-    vertices.push(-r, y, r, r, y, r, r, y, -r, -r, y, -r);
-  }
-  for (let i = 0; i < 4; i++) {
-    const next = (i + 1) % 4;
-    indices.push(i, i + 4, next, next, i + 4, next + 4);
-  }
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices);
-  const slab = geometry.toNonIndexed();
-  slab.computeVertexNormals();
-  return slab;
-}
-
-export const stoneSlab = slabGeometry();
-
-export function towerRoof(style: PillarStyle, alternate: boolean): THREE.Mesh {
-  const [stone, enamel, rim] = finishes[style];
-  return model('Roof_' + style + alternate, m => {
+export function towerRoof(style: PillarStyle, alternate: boolean, kind: RuneKind): THREE.Mesh {
+  const [stone, enamel, rim] = enamels[kind] ?? finishes[style];
+  return model('Roof_' + kind + alternate, m => {
+    if (kind === 'sand' || kind === 'time' || kind === 'frost') {
+      const steps = kind === 'time' ? 3 : 5;
+      for (let j=0;j<steps;j++) {
+        const rad = 2.24 - j*(1.66/steps);
+        m.tier(j%2 ? enamel : stone,j*.45,rad,rad-.24,.36,4);
+        m.tier(rim,j*.45+.36,rad-.24,rad-.24,.09,4);
+      }
+      m.tier(rim,steps*.45,.59,0,.66,4);
+      return;
+    }
     const contrast = style === 'sunstone_column' ? 0xc53e53 : style === 'crystal_obelisk' ? 0x246bd1 : 0xd77331;
     const tile = alternate ? contrast : enamel;
     m.tier(stone, 0, 1.46, 1.84, 0.22, 12);
@@ -389,4 +383,101 @@ export function moatCoping(width: number, depth: number, stone: THREE.Color): TH
   mesh.name = 'MoatCoping';
   mesh.receiveShadow = true;
   return mesh;
+}
+
+// Silhouettes outside the playable polygon. Each motif shares one painted
+// geometry, even the individual teeth, petals and sail stripes.
+export function landmark(kind: RuneKind): THREE.Mesh {
+  return model('Horizon_' + kind, m => {
+    const gold = 0xffc451, dark = 0x242138, ivory = 0xffefbb;
+    if (kind === 'tide') {
+      m.tier(0xc0faff,0,2.5,2.5,.06,12);
+      m.tier(0x5e3225,.04,.94,1.44,.73,6);
+      m.tier(gold,.77,1.47,1.47,.1,6);
+      m.tier(0x934a24,.87,.1,.08,3.35);
+      for (let j=-2;j<=2;j++) {
+        const z = .55-.098*j*j;
+        m.part(box, j%2 ? 0x117491 : ivory,0,2.51+j*.45,z,2.65-Math.abs(j)*.24,.49,.15,0,0,.45);
+      }
+      m.part(box,0xfe4824,.52,3.99,0,1.12,.38,.1);
+    } else if (kind === 'thorn' || kind === 'bloom') {
+      for (let i=0;i<4;i++) {
+        const x = i ? Math.cos(i*2)*1.45 : 0, z = i ? Math.sin(i*2)*1.45 : 0;
+        const r = i ? .61 : 1.49;
+        m.tier(0xffdfb6,0,r*.42,r*.22,r*1.54,7,x,z);
+        m.tier(0xffcc88,r*1.34,r*.53,r,.22*r,9,x,z);
+        m.tier(i%2 ? 0xec344a : 0xea5a21,r*1.56,r,.48*r,.55*r,9,x,z);
+        m.tier(ivory,r*2.11,.48*r,.18*r,.11*r,8,x,z);
+        for (let j=0;j<6;j++) {
+          const a = j*turn/6;
+          m.part(gem,ivory,x+.74*r*Math.sin(a),1.88*r,z+.74*r*Math.cos(a),.14*r,.13*r,.14*r);
+        }
+      }
+    } else if (kind==='lava' || kind==='frost') {
+      const ice = kind==='frost';
+      for (let i=0;i<8;i++) {
+        const a = i*turn/7, x = i ? Math.cos(a)*1.44 : 0, z = i ? Math.sin(a)*1.44 : 0;
+        const h = i ? .57 + (i%3)*.61 : 3.3;
+        m.tier(ice ? 0x46aecf : 0x382539,0,.99,.8,h,6,x,z);
+        m.tier(ice ? 0xbbffff : 0xff651a,h,.81,.78,.22,6,x,z);
+        m.tier(ice ? 0xe5fcff : 0x512c35,h+.22,.8,ice ? .08 : .71,.53,6,x,z);
+      }
+    } else if (kind === 'sand') {
+      for (let i=0;i<6;i++) m.tier(i===5 ? gold : 0xc97930,i*.7,4-i*.65,3.42-i*.65,.68,4);
+      m.tier(0x955126,0,.33,.17,3,7,2,1.55);
+      for (let i=0;i<9;i++) {
+        const a = i*turn/9;
+        m.part(leaf,i%2 ? 0x358652 : 0x64b441,2+Math.cos(a),3.1,1.55-Math.sin(a),1.34,.23,.45,a,.26);
+      }
+    } else if (kind==='storm') {
+      for (let i=0;i<8;i++) {
+        m.part(leaf,i%3 ? 0x898bd9 : 0xd5cdff,Math.sin(i*2)*2.6,i%2,Math.cos(i*2)*1.38,2,1.6,1.95,i,0,.67);
+      }
+    } else if (kind==='sun') {
+      m.tier(0xf0cf90,0,1.29,.85,3.4);
+      m.tier(0x3e53bb,3.4,1.2,0,1.55);
+      for (let i=0;i<4;i++) {
+        const a = i*Math.PI/2+.46;
+        m.part(box,0x8c4921,Math.cos(a)*1.18,2.9+Math.sin(a)*1.18,1.25,2.47,.12,.16,0,a);
+        m.part(box,ivory,Math.cos(a)*1.64,2.9+Math.sin(a)*1.64,1.29,1.62,.52,.12,0,a);
+      }
+      m.part(leaf,gold,0,2.9,1.5,.32,.32,.26);
+    } else {
+      const clock = kind==='time';
+      m.tier(dark,0,2.52,2.52,.3,24);
+      m.tier(clock ? gold : 0x858aff,.3,2.5,2.5,.18,24);
+      m.tier(dark,.48,2.19,2.19,.05,24);
+      for (let i=0;i<16;i++) {
+        const a = i*turn/16;
+        if (clock) m.part(box,0xe09238,Math.sin(a)*2.52,.22,Math.cos(a)*2.52,.6,.41,.63,a);
+        m.part(gem,ivory,Math.sin(a)*1.88,.56,Math.cos(a)*1.88,.12,.11,.25,a);
+      }
+      if (!clock) {
+        for (let j=0;j<3;j++) {
+          const arc = new THREE.TorusGeometry(1.63,.064,5,24);
+          m.part(arc,j ? gold : 0xa7faff,0,1,0,1,1,1,j*turn/3);
+          const angle = j*turn/3;
+          m.part(leaf,0xa6cfff,1.64*Math.sin(angle),1,1.64*Math.cos(angle),.26,.26,.26);
+        }
+        m.part(gem,0x84eaff,0,1,0,.81,1.47,.81);
+        return;
+      }
+      m.part(box,gold,.76,.6,0,1.62,.1,.125);
+      m.part(box,gold,0,.6,.55,.19,.12,1.19);
+      m.part(leaf,0xeb5a27,0,.65,0,.42,.55,.42);
+    }
+  });
+}
+
+export function wallRelief(kind: RuneKind, style: PillarStyle): THREE.Mesh {
+  const [stone, enamel, rim] = enamels[kind] ?? finishes[style];
+  return model('Relief_' + kind, m => {
+    m.part(box,stone,0,0,0,.94,.15,.96);
+    m.part(box,enamel,0,.09,0,.89,.048,.78);
+    m.part(gem,rim,0,.14,0,.32,.07,.31);
+    for (const s of [-1,1]) {
+      m.part(box,rim,s*.414,.112,0,.048,.085,.86);
+      m.part(box,rim,0,.112,s*.38,.84,.088,.06);
+    }
+  });
 }

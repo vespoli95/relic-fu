@@ -4,6 +4,9 @@ export enum ClassId {
   Necromancer = 2,
   Pyromancer = 3,
   Shadowblade = 4,
+  Warlord = 5,
+  Oracle = 6,
+  Kitsune = 7,
 }
 
 export enum AttackArchetype {
@@ -11,6 +14,7 @@ export enum AttackArchetype {
   RangedBow = 1,
   RangedFireball = 2,
   RangedSoulBolt = 3,
+  RangedIce = 4,
 }
 
 export enum ArenaPresetMode {
@@ -19,7 +23,15 @@ export enum ArenaPresetMode {
   SunkenMoatKeep = 2,
   ArcanePortalSanctum = 3,
   BrambleRuin = 4,
+  CinderForge = 5,
+  FrostglassFjord = 6,
+  JackalVault = 7,
+  LanternGrove = 8,
+  BrassMeridian = 9,
+  TempestCrown = 10,
 }
+
+export const ARENA_COUNT = ArenaPresetMode.TempestCrown;
 
 export interface MatchConfig {
   pointsToWin: number;
@@ -39,6 +51,8 @@ export interface MatchConfig {
   finalKillSlowMoDuration: number;
   gamePaceScale: number;
 }
+
+export const KNOCKBACK_DECELERATION = 28;
 
 export interface MovementConfig {
   baseMoveSpeed: number;
@@ -111,6 +125,9 @@ export interface ClassesConfig {
   necromancer: ClassTuning;
   pyromancer: ClassTuning;
   shadowblade: ClassTuning;
+  warlord: ClassTuning;
+  oracle: ClassTuning;
+  kitsune: ClassTuning;
 }
 
 export interface GameConfigData {
@@ -146,6 +163,12 @@ export function getClassTuning(cfg: GameConfigData, id: ClassId): ClassTuning {
       return cfg.classes.pyromancer;
     case ClassId.Shadowblade:
       return cfg.classes.shadowblade;
+    case ClassId.Warlord:
+      return cfg.classes.warlord;
+    case ClassId.Oracle:
+      return cfg.classes.oracle;
+    case ClassId.Kitsune:
+      return cfg.classes.kitsune;
     default:
       return cfg.classes.templar;
   }
@@ -281,6 +304,51 @@ export function createDefaultConfig(): GameConfigData {
         abilityPower: 1.35,
         startingShieldCharges: 0,
       },
+      warlord: {
+        enabled: true,
+        displayName: 'Warlord',
+        title: 'Breaker of the Forge',
+        weaponName: 'Basalt Maul',
+        abilityName: 'Fault Line',
+        abilityDescription: 'Crack the ground ahead for 2 damage and knock rivals back.',
+        moveSpeedMultiplier: 0.91,
+        attackSpeedMultiplier: 0.85,
+        abilityCooldown: 5.5,
+        abilityDuration: 1.3,
+        abilityRadius: 7,
+        abilityPower: 1.25,
+        startingShieldCharges: 0,
+      },
+      oracle: {
+        enabled: true,
+        displayName: 'Oracle',
+        title: 'Seer of the Fjord',
+        weaponName: 'Frostglass Scepter',
+        abilityName: 'Polar Star',
+        abilityDescription: 'Pull nearby rivals together ahead of you for 1 damage and slow them.',
+        moveSpeedMultiplier: 1.0,
+        attackSpeedMultiplier: 1.06,
+        abilityCooldown: 5,
+        abilityDuration: 1.55,
+        abilityRadius: 4,
+        abilityPower: 1.1,
+        startingShieldCharges: 0,
+      },
+      kitsune: {
+        enabled: true,
+        displayName: 'Kitsune',
+        title: 'Lantern Spirit',
+        weaponName: 'Twin Silk Fans',
+        abilityName: 'Petal Dance',
+        abilityDescription: 'Throw seven razor petals for 1 damage each and gain a burst of speed.',
+        moveSpeedMultiplier: 1.08,
+        attackSpeedMultiplier: 1.13,
+        abilityCooldown: 4.6,
+        abilityDuration: 1.65,
+        abilityRadius: 8,
+        abilityPower: 1,
+        startingShieldCharges: 0,
+      },
       shadowblade: {
         enabled: true,
         displayName: 'Shadowblade',
@@ -319,6 +387,9 @@ export function createHyperChaosPreset(): GameConfigData {
   cfg.classes.necromancer.abilityCooldown = 2.5;
   cfg.classes.pyromancer.abilityCooldown = 3.0;
   cfg.classes.shadowblade.abilityCooldown = 3.0;
+  cfg.classes.warlord.abilityCooldown = 3.3;
+  cfg.classes.oracle.abilityCooldown = 3.0;
+  cfg.classes.kitsune.abilityCooldown = 2.8;
   return cfg;
 }
 

@@ -55,11 +55,15 @@ function applyArmOffset(
 }
 
 /**
- * Drives unique, expressive procedural animations for all 5 medieval classes
+ * Drives unique, expressive procedural animations for the medieval classes
  * across Idle (also used in Lobby portraits), Walk/Run, Dash, Jump/Flip, Attack, and Ability Cast.
  */
 export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimState): void {
-  const { classId, dt, clock, fighterScale, planarSpeed, walkPhase } = s;
+  const { dt, clock, fighterScale, planarSpeed, walkPhase } = s;
+  // Heavy weapons, casting implements and paired blades share locomotion.
+  const classId = s.classId === ClassId.Warlord ? ClassId.Templar
+    : s.classId === ClassId.Oracle ? ClassId.Pyromancer
+    : s.classId === ClassId.Kitsune ? ClassId.Shadowblade : s.classId;
   const speedNorm = Math.min(1, planarSpeed / 7.5);
   const lerpFast = Math.min(1, dt * 16);
   const lerpMed = Math.min(1, dt * 11);
@@ -651,7 +655,25 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
   // =========================================================================
   if (s.abilityAnimProgress > 0) {
     const a = Math.sin(s.abilityAnimProgress * Math.PI);
-    switch (classId) {
+    switch (s.classId) {
+      case ClassId.Warlord:
+        rArmX += 74*a;
+        bodyPitch += 27*a;
+        bodyYOff -= .15*a;
+        lArmZ -= 48*a;
+        break;
+      case ClassId.Kitsune:
+        bodyYaw += 340*s.abilityAnimProgress;
+        lArmZ -= 64*a;
+        rArmZ += 64*a;
+        rootY += .29*a;
+        break;
+      case ClassId.Oracle:
+        rootY += .22*a;
+        rArmZ -= 56*a;
+        lArmX -= 80*a;
+        headPitch -= 18*a;
+        break;
       case ClassId.Templar:
         // Paladin Vow: raises greatsword skyward, thrusts golden shield forward!
         rArmX -= 110 * a;
@@ -738,6 +760,10 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
   const ex = rig.extras;
   const wind = speedNorm + (s.isDashing ? 1.15 : 0) + (s.isAirborne ? 0.65 : 0);
 
+  if (ex.foxTails) {
+    ex.foxTails.rotation.y = Math.sin(clock*4)*.26;
+    ex.foxTails.rotation.x = .09*Math.sin(clock*6)-wind*.28;
+  }
   if (ex.capePivot) {
     const billow = 14 + wind * 32 + Math.sin(clock * (4.5 + wind * 6)) * (4 + wind * 8);
     ex.capePivot.quaternion.slerp(eulerToQuat(billow, 0, Math.sin(clock * 3.5) * 4), lerpMed);

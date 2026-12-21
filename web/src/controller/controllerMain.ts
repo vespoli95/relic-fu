@@ -105,6 +105,30 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     abilityDescription: 'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
     abilityCooldown: 4.8,
   },
+  {
+    id: ClassId.Warlord, name: 'Warlord', title: 'Breaker of the Forge',
+    isMelee: true, isBow: false, accentHex: '#ff9229', primaryHex: '#a54a21',
+    weaponName: 'Basalt Maul', basicAttackName: 'Maul Sweep',
+    basicAttackSummary: 'A slow, long-reaching hammer swing deals 2 damage.',
+    abilityName: 'Fault Line', abilityRoleTag: 'LINE BREAK • PUSH',
+    abilityDescription: 'Crack the ground ahead for 2 damage and knock rivals back.', abilityCooldown: 5.5,
+  },
+  {
+    id: ClassId.Oracle, name: 'Oracle', title: 'Seer of the Fjord',
+    isMelee: false, isBow: false, accentHex: '#9bf6ff', primaryHex: '#428cf2',
+    weaponName: 'Frostglass Scepter', basicAttackName: 'Ice Lance',
+    basicAttackSummary: 'Fire a fast, straight shard that pierces crates and deals 1 damage.',
+    abilityName: 'Polar Star', abilityRoleTag: 'PULL • SLOW',
+    abilityDescription: 'Pull nearby rivals together ahead of you for 1 damage and slow them.', abilityCooldown: 5,
+  },
+  {
+    id: ClassId.Kitsune, name: 'Kitsune', title: 'Lantern Spirit',
+    isMelee: true, isBow: false, accentHex: '#ff75be', primaryHex: '#ce2253',
+    weaponName: 'Twin Silk Fans', basicAttackName: 'Silk Flurry',
+    basicAttackSummary: 'Sweep both fans in a wide, short arc for 2 damage.',
+    abilityName: 'Petal Dance', abilityRoleTag: 'FAN VOLLEY • HASTE',
+    abilityDescription: 'Throw seven razor petals for 1 damage each and gain a burst of speed.', abilityCooldown: 4.6,
+  },
 ];
 
 class PhoneControllerApp {

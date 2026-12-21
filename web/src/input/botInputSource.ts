@@ -398,6 +398,16 @@ export class BotInputSource implements IInputSource {
           case ClassId.Pyromancer:
             shouldCast = distToTarget < self.tuning.abilityRadius * 1.02;
             break;
+          case ClassId.Oracle:
+            shouldCast = distToTarget < 10 && hasLos;
+            frame.hasCursorWorldPos = true;
+            frame.cursorWorldX = self.position.x + dirX * distToTarget;
+            frame.cursorWorldZ = self.position.z + dirZ * distToTarget;
+            break;
+          case ClassId.Warlord:
+          case ClassId.Kitsune:
+            shouldCast = distToTarget < self.tuning.abilityRadius && hasLos;
+            break;
           case ClassId.Shadowblade:
             shouldCast = distToTarget > 2.8 && distToTarget < 11.5;
             break;

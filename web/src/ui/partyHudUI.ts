@@ -1,3 +1,4 @@
+import { openArenaPicker } from './arenaPicker';
 import { leaderboard, scoringKey } from './leaderboard';
 import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
@@ -6,7 +7,7 @@ import { AudioEngine } from '../audio/audioEngine';
 import { ClassCatalog } from '../classes/classCatalog';
 import { FighterController } from '../combat/fighterController';
 import { ConfigManager } from '../config/configManager';
-import { AttackArchetype, ClassId } from '../config/types';
+import { ARENA_COUNT, AttackArchetype, ClassId } from '../config/types';
 import { MatchManager, MatchState } from '../core/matchManager';
 import { toCssRgba } from '../core/visualFactory';
 import { BrowserInput, HumanInputSource } from '../input/humanInputSource';
@@ -62,6 +63,7 @@ class PartyHudUIImpl {
     MatchManager.onStateChanged(() => {
       if (MatchManager.state !== MatchState.Lobby) {
         this.qrModalOpen = false;
+        document.querySelector<HTMLDialogElement>('dialog.arena-picker[open]')?.close();
       }
       this.render();
     });
@@ -158,6 +160,9 @@ class PartyHudUIImpl {
       const banner = MatchManager.statusBanner;
       this.statusBannerEl.style.display = banner ? 'flex' : 'none';
       setText(this.statusBannerEl, banner);
+      const hint = MatchManager.state === MatchState.Countdown
+        ? ArenaBuilder.getThemeSubtitle(ArenaBuilder.currentArenaThemeIndex) : '';
+      if (this.statusBannerEl.dataset.hint !== hint) this.statusBannerEl.dataset.hint = hint;
     }
 
     if (this.killFeedEl) {
@@ -236,9 +241,9 @@ class PartyHudUIImpl {
         const priReady = 1 - p1.primaryCooldownNormalized;
 
         if (this.dockAtkSubEl && this.dockAtkBarEl) {
-          let sub = 'Homing bolt (1 dmg)';
+          let sub = cls.id === ClassId.Oracle ? 'Ice lance (1 dmg)' : 'Homing bolt (1 dmg)';
           if (cls.isMelee) {
-            sub = p1.isShadowStrikeEmpowered ? '1-SHOT FROM STEALTH' : 'Melee slash (2 dmg)';
+            sub = p1.isShadowStrikeEmpowered ? '1-SHOT FROM STEALTH' : cls.basicAttackName + ' (2 dmg)';
           } else if (cls.archetype === AttackArchetype.RangedBow) {
             sub =
               p1.chargeNormalized > 0.01
@@ -424,17 +429,20 @@ class PartyHudUIImpl {
 
     const arenaValue =
       cfg.arena.arenaPreset === 0
-        ? 'ROTATE ALL 4'
+        ? `ROTATE ALL ${ARENA_COUNT}`
         : ArenaBuilder.getThemeName(cfg.arena.arenaPreset).toUpperCase();
     const arenaTitle =
       cfg.arena.arenaPreset === 0
-        ? 'Rotates through all 4 distinct maps every round (click to lock a map)'
-        : `${ArenaBuilder.getThemeSubtitle(cfg.arena.arenaPreset)} (click to cycle maps)`;
+        ? 'Play a different arena every round. Click to pick one.'
+        : `${ArenaBuilder.getThemeSubtitle(cfg.arena.arenaPreset)} (click to choose)`;
     const arenaBtn = makeRulePill('ARENA', arenaValue, arenaTitle, () => {
-      cfg.arena.arenaPreset = (cfg.arena.arenaPreset + 1) % 5;
-      ConfigManager.notifyLiveEdit();
-      ArenaBuilder.buildArena(1);
+      openArenaPicker(cfg.arena.arenaPreset, id => {
+        ConfigManager.current.arena.arenaPreset = id;
+        ConfigManager.notifyLiveEdit();
+        ArenaBuilder.buildArena(1);
+      });
     });
+    arenaBtn.setAttribute('aria-haspopup', 'dialog');
 
     const shrineBtn = makeRulePill(
       'SHRINES',
@@ -468,7 +476,7 @@ class PartyHudUIImpl {
     spotlight.className = 'lobby-spotlight';
     spotlight.style.borderColor = toCssRgba(focusedDef.accentColor, 0.48);
 
-    // Top 5 Champion Crest Picker Bar (2-row stack so full class names never truncate)
+    // Champion picker
     const pickerBar = document.createElement('div');
     pickerBar.className = 'champ-picker-bar';
     for (const def of ClassCatalog.all) {

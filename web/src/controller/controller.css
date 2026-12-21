@@ -358,7 +358,7 @@ button, input {
 
 .ctrl-champ-pills {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 
@@ -560,13 +560,13 @@ button, input {
 
 /* Keep Ready and class selection in the same view on compact phones. */
 @media (max-width: 960px) {
-  .ctrl-champ-pills { grid-template-columns: 0.82fr 0.75fr 1.2fr 1.14fr 1.17fr; }
   .ctrl-champ-pill { padding-inline: 1px; font-size: clamp(8px, 1.23vw, 10px); }
   .ctrl-champ-pill .dot { display: none; }
 }
 @media (min-width: 541px) and (max-width: 760px) {
   .ctrl-lobby-body { grid-template-columns: minmax(0, 1fr) 30%; gap: 6px; }
   .ctrl-class-panel, .ctrl-ready-panel, .ctrl-hero-card { padding: 6px; gap: 5px; }
+  .ctrl-champ-pill { padding: 4px 1px; }
   .ctrl-arrow-btn { width: 30px; font-size: 15px; }
   .ctrl-hero-head h2 { font-size: 17px; }
   .ctrl-skill-line { font-size: 11px; }
