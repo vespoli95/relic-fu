@@ -28,9 +28,10 @@ class ClassPortraitStudioImpl {
     try {
       this.renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       });
+      this.renderer.setClearColor(0x000000, 0);
       this.renderer.setSize(384, 384, false);
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } catch {
@@ -45,16 +46,12 @@ class ClassPortraitStudioImpl {
 
   private buildStage(def: ClassDefinition): PortraitStage {
     const scene = new THREE.Scene();
-    const bg = new THREE.Color(0.07, 0.08, 0.13).lerp(
-      new THREE.Color(def.primaryColor.r, def.primaryColor.g, def.primaryColor.b),
-      0.22
-    );
-    scene.background = bg;
+    scene.background = null;
 
-    const ambient = new THREE.AmbientLight(0xb5bdd0, 1.7);
+    const ambient = new THREE.AmbientLight(0xead7b7, 1.75);
     scene.add(ambient);
 
-    const pedMat = VisualFactory.createLitMaterial(rgb(0.22, 0.24, 0.3), 0.2, 0.35);
+    const pedMat = VisualFactory.createLitMaterial(rgb(0.28, 0.22, 0.16), 0.18, 0.32);
     const rimMat = VisualFactory.createLitMaterial(
       def.accentColor,
       0.4,
@@ -162,6 +159,7 @@ class ClassPortraitStudioImpl {
       });
       this.renderer.render(stage.scene, stage.camera);
       for (const ctx of stage.targets) {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
         ctx.drawImage(this.renderer.domElement, 0, 0, ctx.canvas.width, ctx.canvas.height);
       }
       idx++;

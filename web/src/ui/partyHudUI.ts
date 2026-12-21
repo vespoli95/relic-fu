@@ -474,7 +474,7 @@ class PartyHudUIImpl {
     // LEFT: Champion Spotlight & Codex Panel
     const spotlight = document.createElement('section');
     spotlight.className = 'lobby-spotlight';
-    spotlight.style.borderColor = toCssRgba(focusedDef.accentColor, 0.48);
+    spotlight.style.setProperty('--accent', focusedAccent);
 
     // Champion picker
     const pickerBar = document.createElement('div');
@@ -485,10 +485,6 @@ class PartyHudUIImpl {
       btn.className = `champ-crest-btn ${isActive ? 'active' : ''}`;
       const colCss = toCssRgba(def.accentColor);
       btn.style.setProperty('--crest-col', colCss);
-      if (isActive) {
-        btn.style.borderColor = colCss;
-        btn.style.background = `linear-gradient(180deg, ${toCssRgba(def.accentColor, 0.24)} 0%, rgba(22, 26, 40, 0.96) 100%)`;
-      }
       btn.innerHTML = `
         <span class="champ-crest-top">
           <span class="champ-crest-dot" style="background:${colCss}"></span>
@@ -507,8 +503,8 @@ class PartyHudUIImpl {
 
     const portraitPane = document.createElement('div');
     portraitPane.className = 'spotlight-portrait-pane';
-    portraitPane.style.borderColor = toCssRgba(focusedDef.accentColor, 0.65);
-    portraitPane.style.boxShadow = `inset 0 0 42px ${focusedAccentSoft}`;
+    portraitPane.style.setProperty('--accent', focusedAccent);
+    portraitPane.style.setProperty('--accent-soft', focusedAccentSoft);
 
     const slotBadge = document.createElement('div');
     slotBadge.className = 'spotlight-editing-pill';
@@ -544,7 +540,7 @@ class PartyHudUIImpl {
       <div class="codex-header">
         <div class="codex-name-row">
           <h2 class="codex-champ-name">${focusedTuning.displayName.toUpperCase()}</h2>
-          <span class="codex-champ-title" style="color:${focusedAccent}">${focusedTuning.title}</span>
+          <span class="codex-champ-title">${focusedTuning.title}</span>
         </div>
         <p class="codex-lore">${focusedDef.loreBlurb}</p>
       </div>
@@ -557,15 +553,15 @@ class PartyHudUIImpl {
         <div class="codex-stat-bars">
           <div class="codex-stat-item">
             <span>SPEED</span>
-            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${movePct}%;background:${focusedAccent}"></div></div>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${movePct}%"></div></div>
           </div>
           <div class="codex-stat-item">
             <span>ATTACK</span>
-            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${atkPct}%;background:${focusedAccent}"></div></div>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${atkPct}%"></div></div>
           </div>
           <div class="codex-stat-item">
             <span>ABILITY CD</span>
-            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${cdPct}%;background:${focusedAccent}"></div></div>
+            <div class="codex-bar-track"><div class="codex-bar-fill" style="width:${cdPct}%"></div></div>
           </div>
         </div>
       </div>
@@ -579,11 +575,11 @@ class PartyHudUIImpl {
         <p class="codex-skill-desc">${focusedDef.basicAttackSummary}</p>
       </div>
 
-      <div class="codex-skill-card signature" style="border-color:${toCssRgba(focusedDef.accentColor, 0.55)};background:linear-gradient(135deg, ${toCssRgba(focusedDef.accentColor, 0.14)} 0%, rgba(15, 18, 30, 0.94) 100%)">
+      <div class="codex-skill-card signature">
         <div class="codex-skill-head">
-          <kbd class="codex-keycap accent" style="border-color:${focusedAccent};color:${focusedAccent}">RMB / E</kbd>
+          <kbd class="codex-keycap accent">RMB / E</kbd>
           <span class="codex-skill-name">${focusedTuning.abilityName}</span>
-          <span class="codex-skill-badge" style="background:${toCssRgba(focusedDef.accentColor, 0.25)};color:${focusedAccent}">${focusedDef.abilityRoleTag}</span>
+          <span class="codex-skill-badge signature-badge">${focusedDef.abilityRoleTag}</span>
           <span class="codex-cd-pill">${focusedTuning.abilityCooldown.toFixed(1)}s CD</span>
         </div>
         <p class="codex-skill-desc">${focusedTuning.abilityDescription}</p>
@@ -638,10 +634,7 @@ class PartyHudUIImpl {
 
       const row = document.createElement('div');
       row.className = `roster-row ${slot.isJoined ? 'joined' : 'open'} ${isFocused ? 'focused' : ''} ${slot.controlType === 'phone' ? 'is-phone' : ''}`;
-      if (isFocused) {
-        row.style.borderColor = colCss;
-        row.style.background = `linear-gradient(90deg, ${toCssRgba(cls.accentColor, 0.18)} 0%, rgba(25, 30, 46, 0.96) 100%)`;
-      }
+      row.style.setProperty('--row-col', colCss);
 
       if (!slot.isJoined) {
         const addBtn = document.createElement('button');
@@ -769,7 +762,6 @@ class PartyHudUIImpl {
       const clsLabel = document.createElement('span');
       clsLabel.className = 'roster-champ-label';
       clsLabel.textContent = cls.tuning.displayName.toUpperCase();
-      clsLabel.style.color = colCss;
 
       const nextBtn = document.createElement('button');
       nextBtn.className = 'rf-btn roster-arrow-btn';
@@ -984,7 +976,7 @@ class PartyHudUIImpl {
       const isPhone = slot.controlType === 'phone' && slot.isJoined;
       cell.className = `phone-slot-cell ${isPhone ? 'connected' : slot.isJoined ? 'occupied' : 'open'}`;
       if (isPhone) {
-        cell.style.borderColor = toCssRgba(cls.accentColor, 0.8);
+        cell.style.setProperty('--slot-col', toCssRgba(cls.accentColor));
       }
       const statusLabel = isPhone
         ? slot.phoneReady
