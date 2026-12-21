@@ -15,6 +15,8 @@ export enum ProjectileKind {
   ChargedArrow = 'ChargedArrow',
   Fireball = 'Fireball',
   SoulBolt = 'SoulBolt',
+  Ice = 'Ice',
+  Petal = 'Petal',
 }
 
 export interface ProjectileFighterRef extends AllyComparable {
@@ -158,6 +160,12 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         this.hitRadius = 0.72;
         this.splashRadius = combatCfg.fireballSplashRadius * (this.isGiant ? 1.35 : 1.0);
         break;
+      case ProjectileKind.Ice:
+      case ProjectileKind.Petal:
+        this.accentColor = kind === ProjectileKind.Ice ? rgb(.35,.92,1) : rgb(1,.16,.51);
+        this.hitRadius = .59;
+        this.pierceCrates = kind === ProjectileKind.Ice;
+        break;
       case ProjectileKind.SoulBolt:
         this.accentColor = rgb(0.7, 0.36, 1.0);
         this.hitRadius = 0.68;
@@ -293,6 +301,18 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         this.ownedMaterials.push(this.fire);
         break;
 
+      case ProjectileKind.Ice:
+      case ProjectileKind.Petal: {
+        const ice = this.kind === ProjectileKind.Ice;
+        const color = this.accentColor;
+        const mat = VisualFactory.createLitMaterial(color, .28, .7, color);
+        const shard = VisualFactory.createPrimitiveVisual('cone', this.visualRoot, this.kind,
+          [0,0,0], ice ? [.43,1.35,.43] : [.63,.85,.22],mat,false);
+        shard.rotation.x = Math.PI / 2;
+        if (ice) this.addTrail(.27, color, scale);
+        else this.spinPart = shard;
+        break;
+      }
       case ProjectileKind.SoulBolt: {
         const coreMat = VisualFactory.createLitMaterial(
           rgb(0.9, 0.76, 1.0),
@@ -386,7 +406,7 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
     const maxSpeed = this.initialSpeed * 1.8;
     const nextSpeed = Math.min(maxSpeed, curSpeed * multiplier);
     this.velocity.multiplyScalar(nextSpeed / curSpeed);
-    this.remainingDistance += 3.5;
+    if (multiplier > 1) this.remainingDistance += 3.5;
   }
 
   deflect(deflector: ProjectileFighterRef, reflectDir: THREE.Vector3, speedBoost = 1.3): void {

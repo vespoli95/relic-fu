@@ -1,23 +1,27 @@
 import * as THREE from 'three';
-import type { SurroundStyle } from './arenaThemeBlueprints';
+import type { RuneKind, SurroundStyle } from './arenaThemeBlueprints';
 
-const surfaces = new Map<SurroundStyle, THREE.MeshStandardMaterial>();
+const surfaces = new Map<RuneKind, THREE.MeshStandardMaterial>();
 
 // One small, repeatable canvas per landscape. Paint wrapped marks at the
 // edges so the ground can extend with the arena without visible seams.
-export function terrain(style: SurroundStyle): THREE.MeshStandardMaterial {
-  const cached = surfaces.get(style);
+export function terrain(style: SurroundStyle, kind: RuneKind): THREE.MeshStandardMaterial {
+  const cached = surfaces.get(kind);
   if (cached) return cached;
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  const ocean = style === 'sea_cliffs';
-  const sky = style === 'astral_void';
+  const backgrounds: Partial<Record<RuneKind,string>> = {
+    lava:'#ba331b', frost:'#277cab', sand:'#d69045', time:'#272437', bloom:'#304545', storm:'#353067',
+  };
+  const ocean = style === 'sea_cliffs' && kind !== 'time';
+  const sky = style === 'astral_void' && kind !== 'lava';
   const forest = style === 'overgrown_forest';
   let seed = 8421;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   ctx.fillStyle = sky ? '#291a51' : ocean ? '#1876a3' : forest ? '#547739' : '#60ad72';
+  ctx.fillStyle = backgrounds[kind] ?? ctx.fillStyle;
   ctx.fillRect(0, 0, size, size);
 
   function spot(x: number, y: number, w: number, h: number, color: string): void {
@@ -35,13 +39,17 @@ export function terrain(style: SurroundStyle): THREE.MeshStandardMaterial {
   for (let i = 0; i < 95; i++) {
     const x = random() * size, y = random() * size;
     const r = 14 + random() * 48;
-    const tint = sky ? '#9762fc09' : ocean ? '#63ebf51a' :
+    const tint = kind==='lava' ? i%2 ? '#ffac184d' : '#64163166' :
+      kind==='sand' ? '#ffe8882b' : kind==='time' ? '#100d293d' : sky ? '#9762fc09' : ocean ? '#63ebf51a' :
       i % 2 ? '#213e3516' : '#c1dc671a';
     spot(x, y, r, r * (ocean ? 0.23 : 0.67), tint);
   }
   for (let i = 0; i < 240; i++) {
     const x = random() * size, y = random() * size;
-    if (sky) {
+    if (kind==='lava' || kind==='sand' || kind==='time' || kind==='bloom') {
+      const color = kind==='lava' ? '#ffcf45' : kind==='time' ? '#feb65399' : kind==='bloom' ? '#ff9abac9' : '#8743155c';
+      spot(x,y,kind==='lava' ? 9 : 3,1.6,color);
+    } else if (sky) {
       spot(x, y, 1.4, 1.4, '#d5dfffaa');
       if (i % 12 === 0) {
         spot(x, y, 6, 0.9, '#acccff');
@@ -61,6 +69,6 @@ export function terrain(style: SurroundStyle): THREE.MeshStandardMaterial {
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.repeat.set(5, 4);
   const material = new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
-  surfaces.set(style, material);
+  surfaces.set(kind, material);
   return material;
 }

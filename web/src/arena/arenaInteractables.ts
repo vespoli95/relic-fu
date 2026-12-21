@@ -32,6 +32,13 @@ export interface ObstacleCollider {
 export interface ArenaFighterRef extends AllyComparable {
   readonly isAlive: boolean;
   readonly isDashing: boolean;
+  readonly isAirborne: boolean;
+  isProtectedAlly(other: AllyComparable): boolean;
+  applySpeedBuff(multiplier: number, duration: number): void;
+  applySlow(factor: number, duration: number): void;
+  launchFromRune(): void;
+  reduceAbilityCooldown(fraction: number): boolean;
+  restoreHeart(): boolean;
   readonly isSwimming: boolean;
   readonly isStealthed: boolean;
   readonly isInvulnerable: boolean;

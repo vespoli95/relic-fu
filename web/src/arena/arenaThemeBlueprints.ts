@@ -1,3 +1,4 @@
+import { expansionArenas } from './expansionArenas';
 import { rgb, RgbaColor } from '../core/visualFactory';
 import {
   BarrelStyle,
@@ -11,14 +12,10 @@ export type ArenaShapeKind =
   | 'chamfered_citadel'
   | 'harbor_cove'
   | 'cruciform_sanctum'
-  | 'stepped_abbey';
+  | 'stepped_abbey'
+  | ReadonlyArray<readonly [number, number]>;
 
 export type SurroundStyle = 'meadow' | 'sea_cliffs' | 'astral_void' | 'overgrown_forest';
-export type FloorStyle =
-  | 'checker_sunburst'
-  | 'slate_cobble_harbor'
-  | 'indigo_astrolabe'
-  | 'mossy_ruin_circle';
 export type WallStyle =
   | 'crenellated_castle'
   | 'fortress_bastion'
@@ -66,9 +63,7 @@ export interface ArenaAtmosphereSpec {
 }
 
 export interface ArenaPaletteSpec {
-  grout: RgbaColor;
   tileA: RgbaColor;
-  tileB: RgbaColor;
   wall: RgbaColor;
   terrace: RgbaColor;
   trim: RgbaColor;
@@ -82,7 +77,11 @@ export interface ArenaPaletteSpec {
   moteB: RgbaColor;
 }
 
+export type RuneKind = 'sun' | 'tide' | 'arcane' | 'thorn' | 'lava' | 'frost' | 'sand' | 'bloom' | 'time' | 'storm';
+
 export interface ArenaThemeBlueprint {
+  rune: RuneKind;
+  pads: ReadonlyArray<readonly [number, number]>;
   id: number;
   name: string;
   subtitle: string;
@@ -90,7 +89,6 @@ export interface ArenaThemeBlueprint {
   atmosphere: ArenaAtmosphereSpec;
   palette: ArenaPaletteSpec;
   surroundStyle: SurroundStyle;
-  floorStyle: FloorStyle;
   wallStyle: WallStyle;
   pillarStyle: PillarStyle;
   bannerStyle: BannerStyle;
@@ -143,6 +141,7 @@ const sunstonePool: MoatStyle = {
 };
 
 const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
+  rune: 'sun', pads: [[-.32, -.205], [.32, .205]],
   id: 1,
   name: 'Sunstone Courtyard',
   subtitle: 'Octagonal Royal Tournament Keep',
@@ -160,9 +159,7 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     ambientIntensity: 1.15,
   },
   palette: {
-    grout: rgb(0.58, 0.5, 0.38),
     tileA: rgb(0.84, 0.74, 0.56),
-    tileB: rgb(0.75, 0.64, 0.46),
     wall: rgb(0.8, 0.73, 0.6),
     terrace: rgb(0.7, 0.62, 0.48),
     trim: rgb(0.95, 0.76, 0.24),
@@ -176,7 +173,6 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
     moteB: rgb(1.0, 0.68, 0.8),
   },
   surroundStyle: 'meadow',
-  floorStyle: 'checker_sunburst',
   wallStyle: 'crenellated_castle',
   pillarStyle: 'sunstone_column',
   bannerStyle: 'heraldic',
@@ -272,8 +268,8 @@ const SUNSTONE_BLUEPRINT: ArenaThemeBlueprint = {
       { nx: 0.36, nz: 0.385, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
       { nx: -0.435, nz: -0.22, petalColor: rgb(0.95, 0.24, 0.32), style: {} },
       { nx: -0.45, nz: 0.075, petalColor: rgb(0.72, 0.42, 0.96), style: {} },
-      { nx: 0.44, nz: -0.225, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
-      { nx: 0.425, nz: 0.17, petalColor: rgb(1.0, 0.78, 0.16), style: {} },
+      { nx: 0.452, nz: -0.268, petalColor: rgb(0.32, 0.76, 1.0), style: {} },
+      { nx: 0.445, nz: 0.23, petalColor: rgb(1.0, 0.78, 0.16), style: {} },
     ],
   },
 };
@@ -286,6 +282,7 @@ const harborWater: MoatStyle = {
 };
 
 const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
+  rune: 'tide', pads: [[-.3, .062], [.195, .025]],
   id: 2,
   name: 'Sunken Moat Keep',
   subtitle: 'L-Shaped Tidal Harbor',
@@ -303,9 +300,7 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
     ambientIntensity: 1.15,
   },
   palette: {
-    grout: rgb(0.24, 0.3, 0.36),
     tileA: rgb(0.38, 0.46, 0.54),
-    tileB: rgb(0.3, 0.38, 0.46),
     wall: rgb(0.36, 0.42, 0.48),
     terrace: rgb(0.28, 0.34, 0.4),
     trim: rgb(0.84, 0.58, 0.26),
@@ -319,7 +314,6 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
     moteB: rgb(0.45, 0.85, 0.96),
   },
   surroundStyle: 'sea_cliffs',
-  floorStyle: 'slate_cobble_harbor',
   wallStyle: 'fortress_bastion',
   pillarStyle: 'sea_bastion_pier',
   bannerStyle: 'nautical_pennant',
@@ -477,6 +471,7 @@ const SUNKEN_MOAT_BLUEPRINT: ArenaThemeBlueprint = {
 };
 
 const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
+  rune: 'arcane', pads: [[0, -.288], [0, .288]],
   id: 3,
   name: 'Arcane Portal Sanctum',
   subtitle: 'Cruciform Floating Astral Island & Warp Gates',
@@ -494,9 +489,7 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
     ambientIntensity: 1.28,
   },
   palette: {
-    grout: rgb(0.14, 0.12, 0.24),
     tileA: rgb(0.24, 0.2, 0.38),
-    tileB: rgb(0.32, 0.28, 0.48),
     wall: rgb(0.28, 0.24, 0.44),
     terrace: rgb(0.2, 0.17, 0.34),
     trim: rgb(0.95, 0.78, 0.3),
@@ -510,7 +503,6 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
     moteB: rgb(0.88, 0.44, 1.0),
   },
   surroundStyle: 'astral_void',
-  floorStyle: 'indigo_astrolabe',
   wallStyle: 'astral_colonnade',
   pillarStyle: 'crystal_obelisk',
   bannerStyle: 'arcane_tapestry',
@@ -684,6 +676,7 @@ const ARCANE_PORTAL_BLUEPRINT: ArenaThemeBlueprint = {
 };
 
 const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
+  rune: 'thorn', pads: [[-.262, .082], [.21, -.365]],
   id: 4,
   name: 'Bramble Ruin',
   subtitle: 'S-Stepped Autumn Druid Abbey',
@@ -701,9 +694,7 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     ambientIntensity: 1.15,
   },
   palette: {
-    grout: rgb(0.24, 0.32, 0.2),
     tileA: rgb(0.48, 0.52, 0.38),
-    tileB: rgb(0.36, 0.44, 0.28),
     wall: rgb(0.46, 0.48, 0.38),
     terrace: rgb(0.32, 0.4, 0.26),
     trim: rgb(0.88, 0.62, 0.22),
@@ -717,7 +708,6 @@ const BRAMBLE_RUIN_BLUEPRINT: ArenaThemeBlueprint = {
     moteB: rgb(0.96, 0.58, 0.24),
   },
   surroundStyle: 'overgrown_forest',
-  floorStyle: 'mossy_ruin_circle',
   wallStyle: 'crumbled_ruin',
   pillarStyle: 'mossy_monolith',
   bannerStyle: 'hanging_vines',
@@ -900,6 +890,7 @@ export const ARENA_THEME_BLUEPRINTS: readonly ArenaThemeBlueprint[] = [
   SUNKEN_MOAT_BLUEPRINT,
   ARCANE_PORTAL_BLUEPRINT,
   BRAMBLE_RUIN_BLUEPRINT,
+  ...expansionArenas(SUNSTONE_BLUEPRINT, SUNKEN_MOAT_BLUEPRINT, ARCANE_PORTAL_BLUEPRINT, BRAMBLE_RUIN_BLUEPRINT),
 ];
 
 export function getArenaThemeBlueprint(themeIndex: number): ArenaThemeBlueprint {

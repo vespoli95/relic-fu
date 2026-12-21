@@ -11,6 +11,9 @@ export const CLASS_DEATH_VOICE_CALLOUTS: Record<ClassId, readonly string[]> = {
   [ClassId.Necromancer]: ['GRAAH...', 'CURSES!', 'HSSSS...'],
   [ClassId.Pyromancer]: ['AAAH!', 'YOWCH!', 'HOT!'],
   [ClassId.Shadowblade]: ['KHH...!', 'GAH!', 'TCHK!'],
+  [ClassId.Warlord]: ['GHRR!', 'OAF!', 'ARGH!'],
+  [ClassId.Oracle]: ['AH!', 'NO!', 'OH!'],
+  [ClassId.Kitsune]: ['YIP!', 'EEP!', 'ACK!'],
 };
 
 const SAMPLE_RATE = 44100;

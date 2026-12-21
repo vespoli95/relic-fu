@@ -9,7 +9,7 @@ import { ClassDefinition } from '../classes/classCatalog';
 import { spawnClassDeathSpectacle } from '../classes/classDeathEffects';
 import { CharacterVisualRig, ClassVisualBuilder } from '../classes/classVisualBuilder';
 import { ConfigManager } from '../config/configManager';
-import { AttackArchetype, ClassId, ClassTuning, CombatConfig, getClassTuning } from '../config/types';
+import { AttackArchetype, ClassId, ClassTuning, CombatConfig, getClassTuning, KNOCKBACK_DECELERATION } from '../config/types';
 import { CameraRig, CameraTarget } from '../core/cameraRig';
 import { rgb, setUnityEuler, VisualFactory } from '../core/visualFactory';
 import { AllyComparable, FighterInputFrame, FighterInputView, IInputSource } from '../input/types';
@@ -656,6 +656,16 @@ export class FighterController
           this.firePyromancerFireball(cCfg);
         }
         break;
+      case AttackArchetype.RangedIce:
+        if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
+          this.fireRangedVolley(ProjectileKind.Ice, cCfg.arrowMinSpeed * 1.22, cCfg.arrowRange, 1, 'Ice Lance');
+          this.lastPrimaryCooldownMax = this.effectiveAttackCooldown(cCfg.soulBoltCooldown);
+          this.primaryCooldownTimer = this.lastPrimaryCooldownMax;
+          this.attackAnimDuration = this.attackAnimTimer = .27;
+          SoundFX.play(SfxType.SoulBoltCast, .72, .16, this.position.x);
+          SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
+        }
+        break;
       case AttackArchetype.RangedSoulBolt:
         if ((frame.throwPressed || frame.throwHeld) && this.primaryCooldownTimer <= 0) {
           this.fireNecromancerSoulBolt(cCfg);
@@ -666,29 +676,31 @@ export class FighterController
 
   private executeMeleeStrike(cCfg: CombatConfig): void {
     const isTemplar = this.classDef.id === ClassId.Templar;
+    const maul = this.classDef.id === ClassId.Warlord;
+    const fans = this.classDef.id === ClassId.Kitsune;
     const empoweredLunge = this.isShadowStrikeEmpowered;
     this.breakStealth();
 
-    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28 : 1.14));
+    const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar || maul ? 1.28 : 1.14));
     this.lastPrimaryCooldownMax = cd;
     this.primaryCooldownTimer = cd;
-    this.attackAnimDuration = isTemplar ? 0.32 : 0.22;
+    this.attackAnimDuration = isTemplar || maul ? 0.32 : 0.22;
     this.attackAnimTimer = this.attackAnimDuration;
     this.attackSwingParity *= -1;
 
-    let lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78 : 1);
+    let lungeDist = cCfg.meleeLungeDistance * (isTemplar || maul ? 0.78 : 1);
     if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
     this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
 
-    let reach = cCfg.meleeRange * (isTemplar ? 1 : 0.88);
+    let reach = cCfg.meleeRange * (maul ? 1.18 : isTemplar ? 1 : fans ? .82 : .88);
     if (empoweredLunge) reach *= 1.3;
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
     const split = this.activeBlessing === RelicBlessingType.SplitRelic;
     // Split the dagger swing outward on both sides, keeping Shadowblade melee-only.
-    const halfArcDeg = cCfg.meleeArcDegrees * (isTemplar ? 0.95 : 0.78) * 0.5
+    const halfArcDeg = cCfg.meleeArcDegrees * (fans ? 1.18 : isTemplar ? 0.95 : 0.78) * 0.5
       + (split && !isTemplar ? 10 : 0);
 
-    SoundFX.play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
+    SoundFX.play(isTemplar || maul ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
     SoundFX.voice(this.classDef.id, 'Attack', this.position.x);
 
     if (empoweredLunge) {
@@ -918,7 +930,7 @@ export class FighterController
       moveTowardsVecXZ(this.velocity, ix * speed, iz * speed, moveCfg.acceleration * dt);
     }
 
-    moveTowardsVecXZ(this.knockbackVel, 0, 0, 28 * dt);
+    moveTowardsVecXZ(this.knockbackVel, 0, 0, KNOCKBACK_DECELERATION * dt);
 
     const prevX = this.root.position.x;
     const prevZ = this.root.position.z;
@@ -1292,8 +1304,10 @@ export class FighterController
 
   private getClassDeathSfx(): SfxType {
     switch (this.classDef.id) {
+      case ClassId.Warlord:
       case ClassId.Templar:
         return SfxType.DeathTemplar;
+      case ClassId.Oracle:
       case ClassId.Ranger:
         return SfxType.DeathRanger;
       case ClassId.Necromancer:
@@ -1356,6 +1370,27 @@ export class FighterController
   private consumeWardOrShield(): void {
     if (this.aegisTimer > 0) this.aegisTimer = 0;
     else if (this.shieldCharges > 0) this.shieldCharges--;
+  }
+
+  launchFromRune(): void {
+    this.velY = JUMP_VELOCITY * 1.18;
+    this.airborneState = true;
+    this.coyoteTimer = 0;
+    this.jumpFlipActive = true;
+    this.jumpFlipProgress = 0;
+    this.applyKnockback(this.facing.clone().multiplyScalar(17));
+  }
+
+  reduceAbilityCooldown(fraction: number): boolean {
+    if (this.abilityCooldownTimer <= 0) return false;
+    this.abilityCooldownTimer *= 1 - fraction;
+    return true;
+  }
+
+  restoreHeart(): boolean {
+    if (this.currentHealth >= this.maxHealth) return false;
+    this.currentHealth++;
+    return true;
   }
 
   grantAegisWard(duration: number): void {

@@ -25,6 +25,27 @@ npm run build
 npm run preview
 ```
 
+### Browser arenas and fighters
+
+Open **Arena** in Match Rules to preview the ten layouts, lock one for the match or rotate through all ten. The countdown shows the special rule for the current arena. Floating crystals mark available powers. Jump or dash clear of flashing traps.
+
+| Arena | Special rule |
+| --- | --- |
+| Sunstone Courtyard | Sun seals grant a brief ward and haste. |
+| Sunken Moat Keep | Tide seals launch fighters and accelerate shots. |
+| Arcane Portal Sanctum | Violet seals recharge a spent special. |
+| Bramble Ruin | Leaf seals slow nearby opponents in sight. |
+| Cinder Forge | Vents erupt in sequence and deal one damage. |
+| Frostglass Fjord | Ice seals freeze the ground and slow fighters. |
+| Jackal Vault | Sand traps pull fighters inward. |
+| Lantern Grove | Blossoms restore one missing heart. |
+| Brass Meridian | Clock seals halve remaining cooldown and slow shots. |
+| Tempest Crown | Lightning strikes marked positions between two portal pairs. |
+
+The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Shadowblade, Warlord, Oracle and Kitsune. Warlord breaks cover with **Fault Line**, Oracle pulls targets into **Polar Star**, and Kitsune scatters seven projectiles with **Petal Dance**.
+
+With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and the three new fighters' attacks.
+
 ### Scoring and round breaks
 
 Each round win earns 100 points, each enemy knockout earns 10, and each opponent you outlast earns 1. Simultaneous knockouts share survival placement. In team games everyone on the winning team gets the win bonus. The leaderboard ranks players by total points, while the first player or team to reach the lobby’s round-win target takes the crown.

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ArenaBuilder } from '../arena/arenaBuilder';
 import { SfxType, SoundFX } from '../audio/soundFX';
 import { ConfigManager } from '../config/configManager';
-import { ClassId, ClassTuning } from '../config/types';
+import { ClassId, ClassTuning, KNOCKBACK_DECELERATION } from '../config/types';
 import { CameraRig } from '../core/cameraRig';
 import { rgb, VisualFactory } from '../core/visualFactory';
 import { FloatingTextOverlay } from '../ui/floatingTextOverlay';
@@ -12,6 +12,8 @@ import { CombatProjectile, ProjectileFighterRef, ProjectileKind, ProjectileMatch
 import { HazardFighterRef, HazardZone } from '../combat/hazardZone';
 
 export interface AbilityFighterContext extends ProjectileFighterRef, HazardFighterRef {
+  readonly currentHealth: number;
+  readonly isInvulnerable: boolean;
   readonly classDef: ClassDefinition;
   readonly tuning: ClassTuning;
   readonly muzzleWorldPosition: THREE.Vector3;
@@ -65,6 +67,15 @@ export class ClassAbilityRunner {
         SoundFX.play(SfxType.AbilityPyromancer, 0.95, 0.05, this.fighter.position.x);
         this.activateCinderNova(tuning);
         return true;
+      case ClassId.Warlord:
+        this.faultLine(tuning);
+        return true;
+      case ClassId.Oracle:
+        this.polarStar(tuning);
+        return true;
+      case ClassId.Kitsune:
+        this.petalDance(tuning);
+        return true;
       case ClassId.Shadowblade:
         SoundFX.play(SfxType.AbilityShadowblade, 0.9, 0.05, this.fighter.position.x);
         this.activateVeilOfMist(tuning);
@@ -84,6 +95,92 @@ export class ClassAbilityRunner {
       other.position.y + 0.85 * other.fighterScale,
       other.position.z
     );
+  }
+
+  private announce(sound: SfxType): void {
+    const f = this.fighter;
+    SoundFX.play(sound, .84, .06, f.position.x);
+    FloatingTextOverlay.spawn(f.position, f.tuning.abilityName.toUpperCase(), f.classDef.accentColor,
+      .85, {className: 'ability-cast', yOffset: 2.2});
+  }
+
+  private faultLine(t: ClassTuning): void {
+    this.announce(SfxType.HeavySlash);
+    const f = this.fighter, start = f.position, forward = f.facingDirection;
+    const color = f.classDef.accentColor;
+    CameraRig.addShake(.66, .18);
+    // Stop the entire fissure at solid cover, even if its edges are exposed.
+    let reach = 0;
+    for (let i=1; i<=8; i++) {
+      const distance = t.abilityRadius*i/8;
+      const pt = start.clone().addScaledVector(forward,distance);
+      if (ArenaBuilder.isAttackBlocked(start.x,start.y+.8,start.z,pt.x,pt.y+.8,pt.z)) break;
+      reach = distance;
+      ArenaBuilder.smashCratesInCircle(pt.x,pt.z,1.18,f);
+      VisualFactory.spawnBurst(pt,color,5,4+i*.44,.18+i*.026,.29);
+      if (i%2 === 0) VisualFactory.spawnRingPulse(pt,color,.1,1.25,.26);
+    }
+    const delta = new THREE.Vector3();
+    for (const other of this.getFighters()) {
+      if (!other.isAlive || other === f || f.isProtectedAlly(other) || other.isInvulnerable) continue;
+      delta.subVectors(other.position,start);
+      const along = delta.dot(forward);
+      if (along < 0 || along > reach || Math.abs(delta.x*forward.z-delta.z*forward.x)>1.3 ||
+          this.isBlastBlocked(start.x,start.y,start.z,other)) continue;
+      const health = other.currentHealth;
+      other.receiveHit(f, forward, 2, t.abilityName);
+      if (other.isAlive && other.currentHealth < health) {
+        other.applyKnockback(forward.clone().multiplyScalar(10*t.abilityPower));
+        other.applySlow(.68,t.abilityDuration);
+      }
+    }
+  }
+
+  private polarStar(t: ClassTuning): void {
+    this.announce(SfxType.AbilityNecromancer);
+    const f = this.fighter, start = f.position, color = f.classDef.accentColor;
+    const distance = f.hasCursorTarget ? Math.min(7, Math.hypot(f.cursorTargetWorldPos.x-start.x,
+      f.cursorTargetWorldPos.z-start.z)) : 5;
+    const center = start.clone();
+    const next = start.clone();
+    const forward = f.facingDirection;
+    for (let i = 1; i <= 12; i++) {
+      next.copy(start).addScaledVector(forward, distance * i / 12);
+      if (ArenaBuilder.isAttackBlocked(start.x,start.y+.8,start.z,next.x,next.y+.8,next.z)) break;
+      center.copy(next);
+    }
+    VisualFactory.spawnRingPulse(center,color,t.abilityRadius,.12,.46);
+    VisualFactory.spawnBurst(center,color,25,7,.4,.21);
+    for (const other of this.getFighters()) {
+      if (!other.isAlive || other===f || other.isInvulnerable || f.isProtectedAlly(other) ||
+          this.isBlastBlocked(center.x,center.y,center.z,other)) continue;
+      const pull = center.clone().sub(other.position);
+      pull.y = 0;
+      const length = pull.length();
+      if (length > t.abilityRadius) continue;
+      const health = other.currentHealth;
+      other.receiveHit(f, pull.normalize(), 1, t.abilityName);
+      if (other.isAlive && other.currentHealth < health) {
+        // Account for the impulse already applied by receiveHit. With constant
+        // deceleration the stopping distance is speed squared divided by 2a.
+        const speed = Math.sqrt(2 * KNOCKBACK_DECELERATION * length) * t.abilityPower;
+        const hitSpeed = ConfigManager.current.movement.knockbackForce * .75;
+        other.applyKnockback(pull.multiplyScalar(speed - hitSpeed));
+        other.applySlow(.42,t.abilityDuration);
+      }
+    }
+  }
+
+  private petalDance(t: ClassTuning): void {
+    this.announce(SfxType.AbilityRanger);
+    const f = this.fighter, origin = f.muzzleWorldPosition, up = new THREE.Vector3(0,1,0);
+    f.applySpeedBuff(1+.33*t.abilityPower,t.abilityDuration);
+    VisualFactory.spawnRingPulse(f.position,f.classDef.accentColor,.35,2.7,.32);
+    for (let i=-3; i<=3; i++) {
+      const direction = f.facingDirection.clone().applyAxisAngle(up,i*Math.PI/14);
+      CombatProjectile.spawn(this.scene,f,ProjectileKind.Petal,origin,direction,19,t.abilityRadius,
+        1,t.abilityName,this.matchHooks);
+    }
   }
 
   private activateAegisSlam(tuning: ClassTuning): void {
