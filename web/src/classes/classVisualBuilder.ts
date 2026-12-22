@@ -588,7 +588,7 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
   if (id === ClassId.Witch) {
     const hair = 0xb1c9ef;
     g.oval(hair, 0, -.09, -.115, .394, .45, .37, .036);
-    g.oval(0x995654, 0, -.03, .102, .292, .267, .275);
+    g.oval(0xffd8cb, 0, -.03, .102, .292, .267, .275);
     for (const s of sides) {
       g.profile(hair, [[-.53, .044, .05, s*.431, .17], [-.31, .114, .143, s*.29, .21],
         [.04, .116, .171, s*.305, .13], [.2, .082, .13, s*.243, .1]], 8);
@@ -603,7 +603,7 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
   }
   if (id === ClassId.Priest) {
     const beard = 0xe7dcca;
-    g.oval(0xb96a48, 0, -.016, .017, .334, .306, .34, .033);
+    g.oval(0xffbf99, 0, -.016, .017, .334, .306, .34, .033);
     g.profile(beard, [[-.43, .053, .062, 0, .289], [-.247, .263, .218, 0, .18],
       [-.102, .328, .203, 0, .119]], 10);
     for (const s of sides) {
@@ -612,7 +612,7 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
       g.line(beard, [s*.045, .065, .358], [s*.213, .085, .265], .031, .047);
       g.line(beard, [0, -.094, .364], [s*.209, -.155, .297], .055, .073);
     }
-    g.oval(0xe8905b, 0, -.057, .36, .069, .055, .059);
+    g.oval(0xffa381, 0, -.057, .36, .069, .055, .059);
     g.profile(ivory, [[.118, .355, .34], [.504, .372, .29], [.772, .023, .181]], 10);
     g.profile(gold, [[.107, .372, .352], [.193, .374, .343]], 10, 0);
     g.panel(garnet, [[-.117, .187], [-.117, .566], [0, .724], [.117, .566], [.117, .187]], .308, .07);
@@ -623,7 +623,7 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
   if (id === ClassId.Bandit) {
     const felt = 0x241f2c;
     g.oval(0x542820, 0, -.02, -.073, .36, .31, .335, .037);
-    g.oval(0xbb6743, 0, -.02, .091, .31, .266, .29);
+    g.oval(0xffca9f, 0, -.02, .091, .31, .266, .29);
     for (const s of sides) {
       g.oval(ink, s*.113, .026, .363, .054, .068, .029);
       g.oval(ivory, s*.111, .044, .391, .016, .023, .008);
