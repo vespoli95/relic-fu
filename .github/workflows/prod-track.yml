@@ -1,0 +1,108 @@
+name: Prod Track — Verify & Manual Release
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: 'Optional release notes for this manual production publish'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: prod-track-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Verify Typecheck, Unit Tests (≥50% Coverage) & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests with coverage threshold (50%)
+        run: npm run test:coverage
+
+      - name: Build production bundle
+        env:
+          VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
+        run: npm run build
+
+      - name: Upload production web bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelicFu-Web-Prod
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-prod:
+    name: Publish Production Release (Manual Only)
+    needs: verify-and-build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Enforce main branch for production publish
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Production publish can only be triggered manually from branch 'main' (got '${{ github.ref }}')."
+            exit 1
+          fi
+
+      - name: Download verified production bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: RelicFu-Web-Prod
+          path: prod-dist
+
+      - name: Verify production bundle contents
+        run: |
+          for req in prod-dist/index.html prod-dist/controller.html; do
+            if [ ! -f "$req" ]; then
+              echo "::error::Missing expected production bundle file: $req"
+              exit 1
+            fi
+          done
+          ls -lh prod-dist
+
+      - name: Production deploy placeholder
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          echo "TODO: Plug in chosen production deploy step here (e.g. Cloudflare Pages, Vercel, Netlify, S3/CloudFront, or custom host)."
+          echo "Verified prod bundle is ready in prod-dist/."
+          if [ -n "$RELEASE_NOTES" ]; then
+            echo "Release notes: $RELEASE_NOTES"
+          fi
