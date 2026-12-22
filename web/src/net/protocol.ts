@@ -98,6 +98,7 @@ export interface HostStateSyncMessage {
   type: 'state_sync';
   matchState: string;
   roundNumber: number;
+  nextRoundIn?: number;
   arenaName: string;
   banner: string;
   teamMode: boolean;

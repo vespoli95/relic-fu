@@ -8,7 +8,8 @@ import {
   SliderDescriptor,
 } from './types';
 
-const STORAGE_KEY = 'relic_fu_config_v7';
+const STORAGE_KEY = 'relic_fu_config_v8';
+const V7_STORAGE_KEY = 'relic_fu_config_v7';
 const PREVIOUS_STORAGE_KEY = 'relic_fu_config_v6';
 
 type ConfigListener = (cfg: GameConfigData) => void;
@@ -74,7 +75,8 @@ class ConfigManagerImpl {
 
   private loadLocalOverride(): Partial<GameConfigData> | null {
     try {
-      const current = localStorage.getItem(STORAGE_KEY);
+      const latest = localStorage.getItem(STORAGE_KEY);
+      const current = latest ?? localStorage.getItem(V7_STORAGE_KEY);
       const raw = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
       if (!raw) return null;
       const saved = JSON.parse(raw) as Partial<GameConfigData>;
@@ -83,6 +85,8 @@ class ConfigManagerImpl {
       const legacy = match && 'devUnkillablePlayer' in match;
       if (legacy) delete match.devUnkillablePlayer;
       if (!current && match?.botCount === 3) match.botCount = defaults.match.botCount;
+      if (!latest && saved.combat?.fighterMaxHealth === 3) saved.combat.fighterMaxHealth = defaults.combat.fighterMaxHealth;
+      if (!latest && saved.movement?.dashRecoveryDelay === 0.12) saved.movement.dashRecoveryDelay = defaults.movement.dashRecoveryDelay;
       const arena = saved.arena;
       if (arena && ((legacy && arena.arenaWidth === 39 && arena.arenaDepth === 25) ||
           (!current && arena.arenaWidth === 44 && arena.arenaDepth === 28) ||
@@ -141,6 +145,7 @@ class ConfigManagerImpl {
   async reloadFromDefault(): Promise<void> {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(V7_STORAGE_KEY);
       localStorage.removeItem(PREVIOUS_STORAGE_KEY);
     } catch {
       // Ignore
@@ -219,7 +224,7 @@ class ConfigManagerImpl {
 
     cfg.movement.baseMoveSpeed = clamp(cfg.movement.baseMoveSpeed, 2, 20);
     cfg.movement.dashSpeed = clamp(cfg.movement.dashSpeed, 6, 40);
-    cfg.movement.dashRecoveryDelay = clamp(cfg.movement.dashRecoveryDelay, 0, 0.6);
+    cfg.movement.dashRecoveryDelay = clamp(cfg.movement.dashRecoveryDelay, 0, 3);
 
     cfg.combat.fighterMaxHealth = clamp(Math.round(cfg.combat.fighterMaxHealth), 1, 6);
     cfg.combat.meleeRange = clamp(cfg.combat.meleeRange, 1.5, 4.5);
@@ -419,9 +424,9 @@ class ConfigManagerImpl {
       },
       {
         category: 'Movement',
-        label: 'Dash Recovery Delay (s)',
+        label: 'Dash Cooldown (s)',
         min: 0,
-        max: 0.6,
+        max: 3,
         wholeNumbers: false,
         isToggle: false,
         getter: (c) => c.movement.dashRecoveryDelay,
@@ -431,7 +436,7 @@ class ConfigManagerImpl {
       // Combat
       {
         category: 'Combat',
-        label: 'Fighter Max HP (Melee=1-Shot)',
+        label: 'Fighter Max HP',
         min: 1,
         max: 5,
         wholeNumbers: true,

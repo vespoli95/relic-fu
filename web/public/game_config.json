@@ -23,12 +23,12 @@
         "acceleration": 44.0,
         "dashSpeed": 17.5,
         "dashDuration": 0.18,
-        "dashRecoveryDelay": 0.12,
+        "dashRecoveryDelay": 1,
         "dashInvulnDuration": 0.2,
         "knockbackForce": 10.0
     },
     "combat": {
-        "fighterMaxHealth": 3,
+        "fighterMaxHealth": 5,
         "hitInvulnDuration": 0.42,
         "meleeRange": 2.55,
         "meleeCooldown": 0.52,

@@ -679,6 +679,7 @@ class PhoneRoomHostImpl {
       type: 'state_sync',
       matchState: MatchManager.state,
       roundNumber: MatchManager.roundNumber,
+      nextRoundIn: MatchManager.state === MatchState.Standings ? Math.ceil(MatchManager.countdownRemaining) : undefined,
       arenaName: ArenaBuilder.currentArenaName,
       banner: MatchManager.statusBanner,
       teamMode: ConfigManager.current.match.teamMode,

@@ -1469,10 +1469,11 @@ class PartyHudUIImpl {
     const awards = final && MatchManager.buildAwardsSummary();
     if (awards) line('matchover-awards', awards);
 
-    const next = final ? 'Rematch' : 'Next round';
-    if (phones.length) {
+    if (!final) {
+      line('matchover-ready round-countdown', `Next round in ${Math.ceil(MatchManager.countdownRemaining)}`);
+    } else if (phones.length) {
       const ready = phones.filter(s => s.phoneReady).length;
-      const progress = line('matchover-ready', `${next}  •  ${ready}/${phones.length} phones ready`);
+      const progress = line('matchover-ready', `Rematch  •  ${ready}/${phones.length} phones ready`);
       for (const slot of phones) {
         const pill = document.createElement('span');
         pill.textContent = `P${slot.slotIndex + 1}${slot.phoneReady ? ' ✓' : ''}`;
@@ -1481,10 +1482,10 @@ class PartyHudUIImpl {
       }
     }
     const actions = line('matchover-btns', '');
-    if (!phones.length) {
+    if (final && !phones.length) {
       const button = document.createElement('button');
       button.className = 'rf-btn rf-btn-accent';
-      button.textContent = next.toUpperCase() + ' [ENTER]';
+      button.textContent = 'REMATCH [ENTER]';
       button.onclick = () => MatchManager.continueFromResults();
       actions.appendChild(button);
     }

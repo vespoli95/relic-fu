@@ -185,7 +185,7 @@ await playtest(async ({ browser, base, host }) => {
         return match.fighters[i].facingDirection.toArray();
       }, i);
       if (i === 1) {
-        assert.deepEqual(await host.evaluate(() => match.fighters.slice(5, 7).map(f => f.currentHealth)), [1, 3]);
+        assert.deepEqual(await host.evaluate(() => match.fighters.slice(5, 7).map(f => f.currentHealth)), [3, 5]);
       }
       assert.ok(facing[2] < -0.99, profiles[i] + ' aimed ' + facing);
       await hands.release();

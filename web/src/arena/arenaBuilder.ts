@@ -417,22 +417,22 @@ class ArenaBuilderImpl {
         const cz = hd * 0.72;
         pts = [
           [-cx, -hd],
-          [hw * .65, -hd],
-          [hw, -hd * .55],
+          [cx, -hd],
+          [hw, -cz],
           [hw, cz],
           [cx, hd],
-          [-hw * .63, hd],
-          [-hw, hd * .58],
+          [-cx, hd],
+          [-hw, cz],
           [-hw, -cz],
         ];
         break;
       }
       case 'harbor_cove': {
         // L/U cutaway fortress: large open ocean bay at (+X, -Z) and rocky inlet at (-X, +Z)
-        const bayX = hw * 0.39;
-        const bayZ = -hd * 0.25;
-        const coveX = -hw * 0.58;
-        const coveZ = hd * 0.42;
+        const bayX = hw * 0.5;
+        const bayZ = -hd * 0.34;
+        const coveX = -bayX;
+        const coveZ = -bayZ;
         pts = [
           [-hw, -hd],
           [bayX, -hd],
@@ -446,9 +446,8 @@ class ArenaBuilderImpl {
         break;
       }
       case 'cruciform_sanctum': {
-        // 4-arm floating cross island with slightly wider NW observatory alcove
+        // 4-arm floating cross island
         const armX = hw * 0.55;
-        const nwArmX = hw * 0.62;
         const armZ = hd * 0.51;
         pts = [
           [-armX, -hd],
@@ -457,15 +456,12 @@ class ArenaBuilderImpl {
           [hw, -armZ],
           [hw, armZ],
           [armX, armZ],
-          [armX, hd * .78],
-          [hw * .4, hd],
+          [armX, hd],
           [-armX, hd],
           [-armX, armZ],
           [-hw, armZ],
           [-hw, -armZ],
-          [-nwArmX, -armZ],
-          [-nwArmX, -hd * 0.72],
-          [-armX, -hd * 0.72],
+          [-armX, -armZ],
         ];
         break;
       }
@@ -473,8 +469,8 @@ class ArenaBuilderImpl {
         // S-stepped woodland abbey: NW oak cliff cutout and SE bramble cliff cutout
         const nwX = -hw * 0.36;
         const nwZ = -hd * 0.27;
-        const seX = hw * 0.41;
-        const seZ = hd * 0.26;
+        const seX = -nwX;
+        const seZ = -nwZ;
         pts = [
           [nwX, -hd],
           [hw, -hd],
@@ -484,7 +480,8 @@ class ArenaBuilderImpl {
           [seX, hd],
           [-hw, hd],
           [-hw, nwZ],
-          [nwX, nwZ],
+          [-hw * .65, nwZ],
+          [nwX, -hd * .51],
         ];
         break;
       }

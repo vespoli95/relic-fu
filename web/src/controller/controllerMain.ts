@@ -288,8 +288,8 @@ class PhoneControllerApp {
       wins: 0,
       pointsToWin: 5,
       alive: true,
-      hp: 3,
-      maxHp: 3,
+      hp: 5,
+      maxHp: 5,
       primaryCd: 0,
       abilityCd: 0,
       abilityActiveRem: 0,
@@ -358,6 +358,11 @@ class PhoneControllerApp {
     }
 
     if (next.standings) {
+      if (next.nextRoundIn !== undefined) {
+        const progress = this.root.querySelector('.ctrl-results footer span');
+        if (progress) progress.textContent = `Next round in ${next.nextRoundIn}`;
+        return;
+      }
       // Keep the ready button mounted while other players vote.
       if (prevReady !== next.ready) this.render();
       else if (prevReadyCount !== next.readyPhoneCount || prevConnCount !== next.connectedPhoneCount) {
@@ -995,17 +1000,22 @@ class PhoneControllerApp {
     const key = document.createElement('small');
     key.textContent = scoringKey;
     const progress = document.createElement('span');
-    progress.textContent = `${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready`;
-    const button = document.createElement('button');
-    button.className = 'ctrl-btn ctrl-btn-gold ctrl-results-ready';
-    button.classList.toggle('ready', s.ready);
-    button.textContent = s.ready ? '✓ READY • TAP TO CANCEL' : final ? 'READY FOR REMATCH' : 'READY FOR NEXT ROUND';
-    button.onclick = () => {
-      this.vibrate(20);
-      this.client.sendLobbyAction({ action: 'toggle_ready' });
-    };
     const footer = document.createElement('footer');
-    footer.append(progress, button);
+    footer.append(progress);
+    if (!final) {
+      progress.textContent = `Next round in ${s.nextRoundIn}`;
+    } else {
+      progress.textContent = `${s.readyPhoneCount}/${s.connectedPhoneCount} phones ready`;
+      const button = document.createElement('button');
+      button.className = 'ctrl-btn ctrl-btn-gold ctrl-results-ready';
+      button.classList.toggle('ready', s.ready);
+      button.textContent = s.ready ? '✓ READY • TAP TO CANCEL' : 'READY FOR REMATCH';
+      button.onclick = () => {
+        this.vibrate(20);
+        this.client.sendLobbyAction({ action: 'toggle_ready' });
+      };
+      footer.append(button);
+    }
     screen.append(stage, heading, leaderboard(s.standings, s.slotIndex), key, footer);
     this.root.appendChild(screen);
   }

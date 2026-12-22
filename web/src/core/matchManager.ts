@@ -128,9 +128,8 @@ class MatchManagerImpl {
   }
 
   continueFromResults(): void {
-    if (!this.showingResults || this.isPaused || this.connectedPhones.some(s => !s.phoneReady)) return;
-    if (this.state === MatchState.MatchOver) this.startNewMatch();
-    else this.startNextRound();
+    if (this.state !== MatchState.MatchOver || this.isPaused || this.connectedPhones.some(s => !s.phoneReady)) return;
+    this.startNewMatch();
   }
 
   get isMatchInProgress(): boolean {
@@ -388,7 +387,7 @@ class MatchManagerImpl {
   togglePhoneReady(slotIndex: number): void {
     const slot = this.slots[slotIndex];
     if (!slot || !slot.phoneConnected || slot.controlType !== 'phone') return;
-    if (this.state !== MatchState.Lobby && !this.showingResults) return;
+    if (this.state !== MatchState.Lobby && this.state !== MatchState.MatchOver) return;
     slot.phoneReady = !slot.phoneReady;
     this.emitStateChanged();
   }
@@ -476,7 +475,7 @@ class MatchManagerImpl {
     this.emitStateChanged();
   }
 
-  private startNextRound(): void {
+  private startNextRound(afterStandings = false): void {
     this.knockoutTimes.clear();
     for (const s of this.slots) s.phoneReady = false;
     this.slowMoTimer = 0;
@@ -495,10 +494,23 @@ class MatchManagerImpl {
     this.currentSuddenDeathRadius = Math.max(arenaCfg.arenaWidth, arenaCfg.arenaDepth) * 0.65;
     ArenaBuilder.updateSuddenDeathVisual(false, this.currentSuddenDeathRadius);
 
+    if (afterStandings) {
+      this.beginPlay();
+      return;
+    }
     this.state = MatchState.Countdown;
     this.countdownRemaining = matchCfg.roundStartCountdown;
     this.lastCountdownTick = Math.ceil(this.countdownRemaining);
     this.statusBanner = `ROUND ${this.roundNumber} • ${ArenaBuilder.currentArenaName.toUpperCase()}`;
+    this.emitStateChanged();
+  }
+
+  private beginPlay(): void {
+    this.countdownRemaining = 0;
+    SoundFX.play(SfxType.Ability, 0.65);
+    this.state = MatchState.Playing;
+    this.statusBanner = '';
+    PhoneRoomHost.broadcastHaptic('round_start');
     this.emitStateChanged();
   }
 
@@ -737,7 +749,17 @@ class MatchManagerImpl {
 
   update(unscaledDt: number): void {
     if (this.isPaused) return;
-    if (this.showingResults) {
+    if (this.state === MatchState.Standings) {
+      const previous = Math.ceil(this.countdownRemaining);
+      this.countdownRemaining -= unscaledDt;
+      if (this.countdownRemaining <= 1e-8) this.startNextRound(true);
+      else if (Math.ceil(this.countdownRemaining) !== previous) {
+        SoundFX.play(SfxType.CountdownTick, 0.7);
+        this.emitStateChanged();
+      }
+      return;
+    }
+    if (this.state === MatchState.MatchOver) {
       const phones = this.connectedPhones;
       if (phones.length && phones.every(s => s.phoneReady)) this.continueFromResults();
       return;
@@ -806,11 +828,7 @@ class MatchManagerImpl {
           : 'FIGHT!';
 
       if (this.countdownRemaining <= 0) {
-        SoundFX.play(SfxType.Ability, 0.65);
-        this.state = MatchState.Playing;
-        this.statusBanner = '';
-        PhoneRoomHost.broadcastHaptic('round_start');
-        this.emitStateChanged();
+        this.beginPlay();
       }
     } else if (this.state === MatchState.RoundOver) {
       this.roundEndTimer -= unscaledDt;
@@ -819,6 +837,10 @@ class MatchManagerImpl {
         this.refreshTimeScale();
         this.state = this.pendingMatchFinished ? MatchState.MatchOver : MatchState.Standings;
         if (this.pendingMatchFinished) this.statusBanner = this.pendingWinnerHeadline;
+        else {
+          this.countdownRemaining = 3;
+          SoundFX.play(SfxType.CountdownTick, 0.7);
+        }
         for (const s of this.slots) s.phoneReady = false;
         this.emitStateChanged();
         return;

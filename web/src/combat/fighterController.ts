@@ -403,7 +403,7 @@ export class FighterController
     return this.teamIndex >= 0 && this.teamIndex === other.teamIndex;
   }
 
-  /** Short coyote-style grace delay after a dash ends before the next dash is allowed (no long cooldown). */
+  /** Cooldown starts when the dash ends. */
   private effectiveDashRecoveryDelay(): number {
     let cd = ConfigManager.current.movement.dashRecoveryDelay;
     if (this.activeBlessing === RelicBlessingType.HasteRune) cd *= 0.5;
@@ -525,10 +525,9 @@ export class FighterController
   private updateTimers(dt: number, unscaledDt: number): void {
     if (this.dashTimer > 0) {
       this.dashTimer -= dt;
-      // Dash just finished: start the short recovery delay before another dash is allowed.
       if (this.dashTimer <= 0) this.dashCooldownTimer = this.effectiveDashRecoveryDelay();
     } else if (this.dashCooldownTimer > 0) {
-      this.dashCooldownTimer -= dt;
+      this.dashCooldownTimer -= unscaledDt;
     }
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.primaryCooldownTimer > 0) this.primaryCooldownTimer -= dt;
@@ -1262,10 +1261,6 @@ export class FighterController
 
     const showOneShotCallout =
       isLethalOneShot && Boolean(attackerFighter && attackerFighter.classDef.isMelee);
-    if (showOneShotCallout) {
-      FloatingTextOverlay.spawn(this.position, '1-SHOT KO!', rgb(1, 0.85, 0.25), 1.15);
-    }
-
     const koDir = hitDir.clone();
     koDir.y = 0;
     if (koDir.lengthSq() > 0.001) koDir.normalize();
@@ -1289,19 +1284,18 @@ export class FighterController
 
     // Play grounded class death grunt layered naturally with class death spectacle & impact punch
     const deathYellText = SoundFX.playClassDeathYell(this.classDef.id, 0.68, 0.04, this.position.x);
-    if (deathYellText) {
-      FloatingTextOverlay.spawn(
-        this.position,
-        deathYellText,
-        this.classDef.accentColor,
-        1.25,
-        { className: 'death-yell', yOffset: showOneShotCallout ? 2.65 : 2.1 }
-      );
-    }
+    const callout = showOneShotCallout ? '1-SHOT KO!' : deathYellText ? `KO!  •  ${deathYellText}` : 'KO!';
+    FloatingTextOverlay.spawn(this.position, callout, rgb(1, 0.85, 0.32), 1.25, {
+      className: 'death-yell', yOffset: 2.6,
+    });
     SoundFX.play(this.getClassDeathSfx(), 0.36, 0.04, this.position.x);
     SoundFX.play(SfxType.Kill, 0.42, 0.04, this.position.x);
-    CameraRig.addShake(0.32, 0.09);
-    this.matchHooks.triggerHitStop(0.5);
+    const impact = this.deathOrigin.clone();
+    impact.y += 0.12;
+    VisualFactory.spawnRingPulse(impact, rgb(1, 0.79, 0.32, 0.95), 0.25, 2.6 * this.fighterScale, 0.34);
+    VisualFactory.spawnBurst(impact, rgb(1, 0.76, 0.24), 18, 6, 0.42, 0.14);
+    CameraRig.addShake(0.52, 0.16);
+    this.matchHooks.triggerHitStop(1.5);
 
     this.matchHooks.onFighterEliminated(this, attackerFighter, sourceLabel);
   }
@@ -1324,20 +1318,20 @@ export class FighterController
   }
 
   private updateDeathSequence(dt: number, unscaledDt: number): void {
-    const DURATION = 0.22;
+    const DURATION = 0.38;
     const step = Math.max(dt, unscaledDt * 0.45);
     this.deathAnimElapsed += step;
     const t = Math.min(1, this.deathAnimElapsed / DURATION);
     const easeOut = 1 - Math.pow(1 - t, 2);
 
     // Keep the knockout close to the hit so nearby combat stays readable.
-    const distance = 0.38 * this.fighterScale * easeOut;
+    const distance = 1.1 * this.fighterScale * easeOut;
     this.root.position.set(
       this.deathOrigin.x + this.deathHitDir.x * distance,
-      this.deathOrigin.y + Math.sin(t * Math.PI) * 0.14 * this.fighterScale,
+      this.deathOrigin.y + Math.sin(t * Math.PI) * 0.95 * this.fighterScale,
       this.deathOrigin.z + this.deathHitDir.z * distance
     );
-    setUnityEuler(this.rig.root, -24 * easeOut, 0, 6 * easeOut);
+    setUnityEuler(this.rig.root, -92 * easeOut, 0, 28 * easeOut);
 
     if (this.deathAnimElapsed >= DURATION) {
       this.deathAnimActive = false;
@@ -1347,7 +1341,7 @@ export class FighterController
         this.classDef,
         new THREE.Vector3(this.root.position.x, this.deathOrigin.y, this.root.position.z),
         this.deathHitDir,
-        this.fighterScale
+        this.fighterScale * 1.3
       );
     }
   }

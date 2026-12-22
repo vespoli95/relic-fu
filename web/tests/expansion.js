@@ -59,7 +59,7 @@ function checkRune(bp) {
   step(seal.hazard ? .51 : .016);
   step(.016);
   check(seal.remaining > 0, bp.name + ' failed to trigger');
-  if (seal.hazard) check(rival.currentHealth === 3 && rival.slowTimer <= 0, bp.name + ' jump');
+  if (seal.hazard) check(rival.currentHealth === rival.maxHealth && rival.slowTimer <= 0, bp.name + ' jump');
   const effects = {
     sun: f.hasAegisWard && f.speedBuffMult > 1,
     tide: f.isAirborne && speed === 1.45,
@@ -93,7 +93,7 @@ function checkAttack(id, special, teams = false) {
   }
   for (let i=0;i<18;i++) projectiles.updateAll(1/60,match.fighters);
   const damage = id === ClassId.Oracle || (special && id === ClassId.Kitsune) ? 1 : 2;
-  check(target.currentHealth === (teams ? 3 : 3-damage), caster.tuning.displayName + ' damage or friendly fire');
+  check(target.currentHealth === target.maxHealth - (teams ? 0 : damage), caster.tuning.displayName + ' damage or friendly fire');
   if (special && !teams && id === ClassId.Oracle) check(target.slowTimer > 0, 'Polar Star slow');
 }
 
@@ -114,6 +114,10 @@ function run() {
   for (const bp of maps) {
     match.startNextRound();
     check(arena.currentArenaThemeIndex === bp.id, bp.name + ' rotation');
+    for (const [x,z] of arena.arenaPolygon) {
+      check(arena.arenaPolygon.some(([a,b]) => a === -x && b === -z), bp.name + ' opposing walls');
+    }
+    check(match.fighters.every(f => f.currentHealth === 5), bp.name + ' starting health');
     check(match.fighters.length === 8, bp.name + ' fighter count');
     for (const f of match.fighters) {
       const p = f.position;
@@ -130,6 +134,31 @@ function run() {
     checkAttack(id,true);
     checkAttack(id,true,true);
   }
+  match.returnToLobby();
+  config.current.match.teamMode = false;
+  match.initializeDefaultSlots();
+  match.assignPhoneToSlot('one');
+  match.assignPhoneToSlot('two');
+  match.startNewMatch();
+  const tick = n => { for (let i = 0; i < n; i++) match.update(1/60); };
+  tick(240);
+  const [first, second] = match.fighters;
+  const dash = { dashPressed: true, moveX: 1, moveZ: 0 };
+  first.handleDashInput(dash);
+  check(first.isDashing, 'Dash start');
+  tick(40);
+  first.handleDashInput(dash);
+  check(!first.isDashing && first.dashCooldownNormalized > 0, 'Dash blocked during cooldown');
+  tick(40);
+  first.handleDashInput(dash);
+  check(first.isDashing, 'Dash recharged');
+  second.receiveLethalHit(first, first.facingDirection, 'test');
+  for (let i = 0; i < 180 && match.state !== 'Standings'; i++) tick(1);
+  check(match.state === 'Standings' && match.countdownRemaining === 3, 'Standings countdown');
+  tick(179);
+  check(match.state === 'Standings', 'No early start');
+  tick(1);
+  check(match.state === 'Playing' && match.roundNumber === 2, 'Automatic round without phone votes');
   match.returnToLobby();
   const saved = { ...config.current.arena };
   for (const [arenaWidth, arenaDepth] of [[14,10], [16,12], [28,18], [52,36]]) {

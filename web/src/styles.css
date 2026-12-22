@@ -256,6 +256,10 @@ body,
   display: inline-block;
 }
 
+.floating-callout.death-yell {
+  margin-top: -32px;
+}
+
 .floating-callout.death-yell .floating-callout-inner {
   font-size: 20px;
   font-weight: 900;
@@ -1732,6 +1736,12 @@ body,
   justify-content: center;
   align-items: center;
   gap: 6px;
+}
+
+.matchover-ready.round-countdown {
+  font-size: clamp(20px, 3vh, 32px);
+  color: #732914;
+  font-variant-numeric: tabular-nums;
 }
 
 .matchover-ready span {
