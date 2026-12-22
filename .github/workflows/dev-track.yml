@@ -1,22 +1,16 @@
-name: Build & Deploy Web (GitHub Pages)
+name: Dev Track — Test, Coverage & Deploy (GitHub Pages)
 
 on:
   push:
     branches:
-      - main
-    paths:
-      - 'web/**'
-      - '.github/workflows/build-web.yml'
+      - dev
   pull_request:
     branches:
-      - main
-    paths:
-      - 'web/**'
-      - '.github/workflows/build-web.yml'
+      - dev
   workflow_dispatch:
 
 concurrency:
-  group: pages
+  group: pages-dev
   cancel-in-progress: false
 
 permissions:
@@ -25,8 +19,8 @@ permissions:
   id-token: write
 
 jobs:
-  build-web:
-    name: Typecheck & Build Browser Bundle
+  test-and-build:
+    name: Typecheck, Unit Tests (≥50% Coverage) & Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -51,33 +45,44 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build production bundle
+      - name: Run unit tests with coverage threshold (50%)
+        run: npm run test:coverage
+
+      - name: Build bundle
         env:
           VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
         run: npm run build
 
-      - name: Upload Web bundle artifact
+      - name: Upload coverage report artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RelicFu-Web
+          name: RelicFu-Web-Coverage
+          path: web/coverage
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload dev web bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelicFu-Web-Dev
           path: web/dist
           if-no-files-found: error
           retention-days: 30
 
       - name: Setup Pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
         uses: actions/configure-pages@v5
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
         uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
 
   deploy-pages:
-    name: Deploy to GitHub Pages
-    needs: build-web
-    if: github.event_name != 'pull_request'
+    name: Deploy Dev Track to GitHub Pages
+    needs: test-and-build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

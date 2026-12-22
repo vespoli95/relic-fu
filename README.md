@@ -132,10 +132,19 @@ Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
 - **`F1` / `Tab`**: Open live Config Sliders drawer.
 - **`QUIT` button** (top-right in standalone Lobby): Exit the game.
 
-### Automated CI/CD Pipelines (Browser & Windows)
-This repository keeps the Browser and Unity Windows pipelines cleanly separated so browser changes do not trigger Unity builds:
-- **Browser CI & GitHub Pages ([`.github/workflows/build-web.yml`](.github/workflows/build-web.yml))**: Triggers on `push` / `pull_request` to `main` touching `web/**` (plus `workflow_dispatch`), runs `npm ci`, `npm run typecheck`, and `npm run build`, uploads the **`RelicFu-Web`** artifact, and automatically deploys `web/dist` to **GitHub Pages** on `push` to `main` / manual runs (enable once under **Settings → Pages → Source: GitHub Actions**).
-- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Triggers only on `push` / `pull_request` to `main` touching Unity files (`Assets/**`, `Packages/**`, `ProjectSettings/**`, `setup-windows.ps1`), `v*` tags, or manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v4`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
+### Unit Tests & Coverage (50% Enforced)
+Run the Vitest unit test suite from `web/`:
+```bash
+npm test
+npm run test:coverage
+```
+`npm run test:coverage` enforces at least **50% coverage** across statements, branches, functions, and lines in `web/src/**/*.ts` (configured in [`web/vitest.config.ts`](web/vitest.config.ts)).
+
+### Automated CI/CD Pipelines (Dev & Prod Tracks + Windows)
+This repository separates the Browser Dev/Prod tracks and Unity Windows pipelines cleanly:
+- **Dev Track — Test, Coverage & GitHub Pages ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Runs `npm ci`, `npm run typecheck`, `npm run test:coverage` (enforcing **≥50% unit test coverage**), and `npm run build`, uploads **`RelicFu-Web-Coverage`** and **`RelicFu-Web-Dev`**, and automatically deploys `web/dist` to **GitHub Pages** on pushes to `dev`.
+- **Prod Track — Verify & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Triggers verification (`npm ci`, `npm run typecheck`, `npm run test:coverage`, `npm run build`, and **`RelicFu-Web-Prod`** artifact upload) on `pull_request` / `push` to `main`. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen prod host).
+- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch` until Unity license secrets are configured. Powered by `game-ci/unity-builder@v4`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
 
 #### One-Time GitHub Secrets Setup (Unity Personal License)
 Add the following repository secrets under **Settings → Secrets and variables → Actions**:
