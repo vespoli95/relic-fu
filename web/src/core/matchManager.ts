@@ -10,7 +10,8 @@ import { HazardZone } from '../combat/hazardZone';
 import { ConfigManager } from '../config/configManager';
 import { ClassId } from '../config/types';
 import { BotInputSource } from '../input/botInputSource';
-import { BrowserInput, HumanInputSource } from '../input/humanInputSource';
+import { Gamepads, PadBinding } from '../input/gamepads';
+import { HumanInputSource } from '../input/humanInputSource';
 import { IInputSource } from '../input/types';
 import { PhoneRoomHost } from '../net/phoneRoomHost';
 import { MAX_PLAYERS, sanitizePlayerName } from '../net/protocol';
@@ -27,7 +28,7 @@ export enum MatchState {
   MatchOver = 'MatchOver',
 }
 
-export type SlotControlType = 'human' | 'bot' | 'phone';
+export type SlotControlType = 'human' | 'bot' | 'phone' | 'gamepad';
 
 export interface PlayerSlotSetup {
   slotIndex: number;
@@ -42,6 +43,7 @@ export interface PlayerSlotSetup {
   outlasted: number;
   matchKills: number;
   matchDeflects: number;
+  pad?: PadBinding;
   phoneClientId?: string;
   phoneConnected?: boolean;
   phoneReady?: boolean;
@@ -209,6 +211,28 @@ class MatchManagerImpl {
     this.emitStateChanged();
   }
 
+  private randomPlayerName(): string {
+    const names = ['Ember', 'Rune', 'Frost', 'Ash', 'Raven', 'Bolt', 'Sage', 'Luna',
+      'Flint', 'Wolf', 'Ivy', 'Nova', 'Onyx', 'Echo', 'Storm', 'Hawk']
+      .filter(name => !this.slots.some(s => s.isJoined && s.name.toLowerCase() === name.toLowerCase()));
+    return names[Math.floor(Math.random() * names.length)];
+  }
+
+  joinGamepad(device: Gamepad): number | null {
+    if (this.state !== MatchState.Lobby || this.slots.some(s => s.pad?.index === device.index)) return null;
+    const slot = this.slots.find(s => !s.isJoined);
+    if (!slot) return null;
+    resetClass(slot);
+    slot.name = this.randomPlayerName();
+    slot.pad = { index: device.index, id: device.id };
+    slot.controlType = 'gamepad';
+    slot.isBot = false;
+    slot.isJoined = true;
+    this.emitStateChanged();
+    Gamepads.rumble(slot.pad, 0.2, 0.4, 100);
+    return slot.slotIndex;
+  }
+
   toggleSlotMode(slotIndex: number): void {
     if (slotIndex < 0 || slotIndex >= this.slots.length) return;
     const slot = this.slots[slotIndex];
@@ -217,6 +241,10 @@ class MatchManagerImpl {
       return;
     }
 
+    if (slot.pad) {
+      this.removeSlot(slotIndex);
+      return;
+    }
     if (slotIndex === 0) {
       // Allow Host (Slot 1) to toggle between Local Keyboard/Mouse and Open (for all-phone TV play!)
       if (slot.isJoined && slot.controlType === 'human') {
@@ -260,6 +288,7 @@ class MatchManagerImpl {
       return;
     }
     resetClass(slot);
+    slot.pad = undefined;
     slot.isJoined = false;
     slot.controlType = 'bot';
     slot.isBot = true;
@@ -286,6 +315,7 @@ class MatchManagerImpl {
   enableAllPhonesMode(): void {
     for (const slot of this.slots) {
       if (slot.controlType === 'phone' && slot.isJoined) continue;
+      slot.pad = undefined;
       resetClass(slot);
       slot.isJoined = false;
       slot.controlType = 'bot';
@@ -335,17 +365,13 @@ class MatchManagerImpl {
     if (!target) return null;
 
     if (this.state === MatchState.Lobby) resetClass(target);
-    const names = ['Ember', 'Rune', 'Frost', 'Ash', 'Raven', 'Bolt', 'Sage', 'Luna',
-      'Flint', 'Wolf', 'Ivy', 'Nova', 'Onyx', 'Echo', 'Storm', 'Hawk']
-      .filter(name => !this.slots.some(s => s.isJoined && s.name.toLowerCase() === name.toLowerCase()));
-    const fallbackName = names[Math.floor(Math.random() * names.length)];
     target.isJoined = true;
     target.controlType = 'phone';
     target.isBot = false;
     target.phoneClientId = clientId;
     target.phoneConnected = true;
     target.phoneReady = false;
-    target.name = preferredName ? sanitizePlayerName(preferredName, fallbackName) : fallbackName;
+    target.name = sanitizePlayerName(preferredName ?? '', this.randomPlayerName());
 
     this.emitStateChanged();
     return target.slotIndex;
@@ -504,7 +530,7 @@ class MatchManagerImpl {
           };
         }
       } else {
-        input = new HumanInputSource(slot.slotIndex);
+        input = new HumanInputSource(slot.slotIndex, slot.pad);
       }
 
       const spawn = ArenaBuilder.getSpawnPoint(spawnCursor);
@@ -592,10 +618,10 @@ class MatchManagerImpl {
     this.killFeedText = `${killerName} felled ${victim.displayName} (${sourceLabel})`;
     this.killFeedTimer = 2.8;
 
-    BrowserInput.pulseRumble(victim.slotIndex, 0.6, 0.8, 0.18);
+    Gamepads.rumble(this.slots[victim.slotIndex]?.pad, 0.6, 0.8, 180);
     PhoneRoomHost.sendHaptic(victim.slotIndex, 'ko');
     if (attacker && !attacker.isBot) {
-      BrowserInput.pulseRumble(attacker.slotIndex, 0.2, 0.5, 0.1);
+      Gamepads.rumble(this.slots[attacker.slotIndex]?.pad, 0.2, 0.5, 100);
       PhoneRoomHost.sendHaptic(attacker.slotIndex, 'kill');
     }
   }

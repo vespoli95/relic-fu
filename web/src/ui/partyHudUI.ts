@@ -10,7 +10,8 @@ import { ConfigManager } from '../config/configManager';
 import { ARENA_COUNT, AttackArchetype, ClassId } from '../config/types';
 import { MatchManager, MatchState } from '../core/matchManager';
 import { toCssRgba } from '../core/visualFactory';
-import { BrowserInput, HumanInputSource } from '../input/humanInputSource';
+import { Gamepads } from '../input/gamepads';
+import { BrowserInput } from '../input/humanInputSource';
 import { PhoneRoomHost } from '../net/phoneRoomHost';
 import { MAX_PLAYERS } from '../net/protocol';
 import { ClassPortraitStudio } from './classPortraitStudio';
@@ -88,15 +89,69 @@ class PartyHudUIImpl {
     this.render();
   }
 
+  private handleGamepads(): boolean {
+    const lobby = MatchManager.state === MatchState.Lobby;
+    const slots = MatchManager.slots;
+    if (lobby) {
+      for (const slot of slots) {
+        if (slot.pad && !Gamepads.find(slot.pad)) MatchManager.removeSlot(slot.slotIndex);
+      }
+    }
+    for (const pad of Gamepads.connected) {
+      const slot = slots.find(s => Gamepads.find(s.pad) === pad);
+      if (!slot) {
+        if (!pad.pressed(0) || ConfigSliderDrawer.isOpen) continue;
+        if (lobby) {
+          const free = slots.find(s => !s.isJoined);
+          if (free) {
+            this.focusedSlotIndex = free.slotIndex;
+            MatchManager.joinGamepad(pad.device);
+          }
+        } else {
+          // A Bluetooth reconnect can give the same device a new browser index.
+          const lost = slots.find(s => s.pad?.id === pad.device.id && !Gamepads.find(s.pad));
+          if (lost?.pad) lost.pad.index = pad.device.index;
+        }
+        continue;
+      }
+      if (ConfigSliderDrawer.isOpen) {
+        if (pad.pressed(9) || pad.pressed(8)) {
+          ConfigSliderDrawer.toggle();
+          return true;
+        }
+      } else if (lobby) {
+        if (pad.pressed(1)) {
+          MatchManager.removeSlot(slot.slotIndex);
+        } else if (pad.classDelta) {
+          this.focusedSlotIndex = slot.slotIndex;
+          MatchManager.cycleSlotClass(slot.slotIndex, pad.classDelta);
+        } else if (pad.pressed(3) && ConfigManager.current.match.teamMode) {
+          MatchManager.toggleSlotTeam(slot.slotIndex);
+        } else if (pad.pressed(9)) {
+          MatchManager.startNewMatch();
+          return true;
+        }
+      } else if (MatchManager.showingResults) {
+        if (pad.pressed(0)) {
+          MatchManager.continueFromResults();
+          return true;
+        }
+      } else if (pad.pressed(9) || pad.pressed(8)) {
+        ConfigSliderDrawer.toggle();
+        return true;
+      }
+    }
+    return false;
+  }
+
   handleShortcuts(): void {
+    if (this.handleGamepads()) return;
     if (BrowserInput.wasKeyPressed('F11')) {
       this.toggleFullscreen();
     }
 
     if (MatchManager.showingResults) {
-      const confirm = BrowserInput.getConnectedGamepads().some(pad =>
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 0));
-      if (confirm || BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
+      if (BrowserInput.wasKeyPressed('Enter') || BrowserInput.wasKeyPressed('Space')) {
         MatchManager.continueFromResults();
       }
       return;
@@ -104,7 +159,7 @@ class PartyHudUIImpl {
 
     const escapeMenu = BrowserInput.wasKeyPressed('Escape') &&
       (ConfigSliderDrawer.isOpen || MatchManager.isMatchInProgress);
-    if (escapeMenu || HumanInputSource.wasMenuTogglePressed()) {
+    if (escapeMenu || BrowserInput.wasKeyPressed('F1') || BrowserInput.wasKeyPressed('Tab')) {
       ConfigSliderDrawer.toggle();
       return;
     }
@@ -180,7 +235,7 @@ class PartyHudUIImpl {
       ref.cardEl.classList.toggle('ko', !f.isAlive);
       const hpTag = f.isAlive ? `${f.currentHealth}/${f.maxHealth}HP` : 'KO';
       const slot = MatchManager.slots[f.slotIndex];
-      setText(ref.nameLabelEl, slot.name);
+      setText(ref.nameLabelEl, slot.pad && !Gamepads.find(slot.pad) ? 'Reconnect gamepad' : slot.name);
       setText(ref.hpTagEl, hpTag);
 
       setText(ref.blessingEl, f.activeBlessing !== RelicBlessingType.None
@@ -230,7 +285,7 @@ class PartyHudUIImpl {
     if (this.actionDockEl) {
       const slot0 = MatchManager.slots[0];
       const p1 =
-        slot0 && slot0.controlType === 'human'
+        slot0 && (slot0.controlType === 'human' || slot0.pad)
           ? MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0)
           : undefined;
       if (!showWorldBars || !p1 || !p1.isAlive) {
@@ -566,7 +621,7 @@ class PartyHudUIImpl {
 
       <div class="codex-skill-card">
         <div class="codex-skill-head">
-          <kbd class="codex-keycap">LMB</kbd>
+          <kbd class="codex-keycap">${focusedSlot.pad ? 'A / ✕' : 'LMB'}</kbd>
           <span class="codex-skill-name">${focusedDef.basicAttackName}</span>
           <span class="codex-skill-badge">${focusedDef.isMelee ? 'PRIMARY MELEE' : 'PRIMARY SHOT'}</span>
         </div>
@@ -575,7 +630,7 @@ class PartyHudUIImpl {
 
       <div class="codex-skill-card signature">
         <div class="codex-skill-head">
-          <kbd class="codex-keycap accent">RMB / E</kbd>
+          <kbd class="codex-keycap accent">${focusedSlot.pad ? 'Y / △' : 'RMB / E'}</kbd>
           <span class="codex-skill-name">${focusedTuning.abilityName}</span>
           <span class="codex-skill-badge signature-badge">${focusedDef.abilityRoleTag}</span>
           <span class="codex-cd-pill">${focusedTuning.abilityCooldown.toFixed(1)}s CD</span>
@@ -620,6 +675,12 @@ class PartyHudUIImpl {
     rosterHeadActions.append(addBotQuickBtn, rosterQrQuickBtn);
     rosterHead.appendChild(rosterHeadActions);
     roster.appendChild(rosterHead);
+
+    const padHint = document.createElement('div');
+    padHint.className = 'pad-join-hint';
+    padHint.innerHTML = `<strong>Bluetooth gamepad</strong><span>Pair in device settings · <b>A / ✕</b> to join</span>`;
+    if (!Gamepads.available) padHint.textContent = 'Gamepads unavailable · Open in a browser over HTTPS';
+    roster.appendChild(padHint);
 
     const rosterList = document.createElement('div');
     rosterList.className = 'roster-list';
@@ -701,6 +762,12 @@ class PartyHudUIImpl {
           PhoneRoomHost.kickSlot(i);
         };
         topMeta.appendChild(kickBtn);
+      } else if (slot.pad) {
+        const badge = document.createElement('span');
+        badge.className = 'roster-pill pad';
+        badge.textContent = `PAD ${slot.pad.index + 1}`;
+        badge.title = slot.pad.id;
+        topMeta.appendChild(badge);
       } else if (i === 0 && slot.controlType === 'human') {
         const hostBtn = document.createElement('button');
         hostBtn.className = 'rf-btn roster-pill-btn host';
@@ -734,7 +801,7 @@ class PartyHudUIImpl {
         topMeta.appendChild(teamBtn);
       }
 
-      if (slot.controlType !== 'phone' && i > 0) {
+      if (slot.controlType !== 'phone' && (i > 0 || slot.pad)) {
         const removeBtn = document.createElement('button');
         removeBtn.className = 'rf-btn roster-pill-btn kick';
         removeBtn.textContent = '×';
@@ -796,14 +863,22 @@ class PartyHudUIImpl {
 
     const controlsStrip = document.createElement('div');
     controlsStrip.className = 'lobby-controls-strip';
-    controlsStrip.innerHTML = `
+    const hasPad = MatchManager.slots.some(s => s.pad);
+    controlsStrip.innerHTML = hasPad ? `
+      <span><kbd>← →</kbd> Class</span>
+      <span><kbd>B / ○</kbd> Leave</span>
+      <span><kbd>Menu</kbd> Start / Pause</span>
+      <span><kbd>A / ✕</kbd> Attack</span>
+      <span><kbd>X / □</kbd> Jump</span>
+      <span><kbd>B / ○</kbd> Dash</span>
+      <span><kbd>Y / △</kbd> Ability</span>
+    ` : `
       <span><kbd>WASD</kbd> Move</span>
       <span><kbd>Mouse</kbd> Aim</span>
       <span><kbd>LMB</kbd> Attack</span>
       <span><kbd>Space</kbd> Jump</span>
       <span><kbd>RMB / E</kbd> Ability</span>
       <span><kbd>Shift</kbd> Dash</span>
-      <span class="controls-gamepad-note">Up to 8 Phones (QR) & Gamepads</span>
     `;
 
     const autoSec = Math.ceil(MatchManager.lobbyAutoStartRemaining);
@@ -827,7 +902,8 @@ class PartyHudUIImpl {
     startBtn.className = 'rf-btn rf-btn-accent lobby-start-btn';
     startBtn.disabled = joinedCount < 2;
     startBtn.textContent =
-      joinedCount < 2 ? "NEED 2 PLAYERS" : autoSec > 0 ? `START NOW (${autoSec}s)` : 'START MATCH  (ENTER)';
+      joinedCount < 2 ? 'NEED 2 PLAYERS' : autoSec > 0 ? `START NOW (${autoSec}s)`
+        : hasPad ? 'START MATCH (MENU)' : 'START MATCH (ENTER)';
     startBtn.onclick = () => MatchManager.startNewMatch();
     footerActions.appendChild(startBtn);
 
@@ -984,9 +1060,7 @@ class PartyHudUIImpl {
             ? cls.tuning.displayName.toUpperCase()
             : 'RECONN...'
         : slot.isJoined
-          ? slot.controlType === 'human'
-            ? 'HOST KB'
-            : 'AI BOT'
+          ? slot.pad ? 'GAMEPAD' : slot.controlType === 'human' ? 'HOST KB' : 'AI BOT'
           : 'OPEN FOR QR';
 
       cell.innerHTML = `
@@ -1231,7 +1305,7 @@ class PartyHudUIImpl {
     btns.className = 'hud-quick-btns';
     const slBtn = document.createElement('button');
     slBtn.className = 'rf-btn';
-    slBtn.textContent = 'Pause [Esc]';
+    slBtn.textContent = MatchManager.slots.some(s => s.pad) ? 'Pause [Menu]' : 'Pause [Esc]';
     slBtn.onclick = () => ConfigSliderDrawer.toggle();
 
     const lobbyBtn = document.createElement('button');
@@ -1261,7 +1335,7 @@ class PartyHudUIImpl {
     // Bottom Player Action Dock (local keyboard/gamepad P1 only)
     const slot0 = MatchManager.slots[0];
     const p1 =
-      slot0 && slot0.controlType === 'human'
+      slot0 && (slot0.controlType === 'human' || slot0.pad)
         ? MatchManager.fighters.find((f) => !f.isBot && f.slotIndex === 0)
         : undefined;
     if (p1) {
@@ -1276,7 +1350,7 @@ class PartyHudUIImpl {
       // Tile 1: Basic Attack
       const t1 = document.createElement('div');
       t1.className = 'dock-tile dock-atk';
-      t1.innerHTML = `<div class="dock-title">[LMB] ${cls.basicAttackName.toUpperCase()}</div>`;
+      t1.innerHTML = `<div class="dock-title">[${slot0.pad ? 'A / ✕' : 'LMB'}] ${cls.basicAttackName.toUpperCase()}</div>`;
       const atkSub = document.createElement('div');
       atkSub.className = 'dock-sub';
       const atkTrack = document.createElement('div');
@@ -1292,7 +1366,7 @@ class PartyHudUIImpl {
       // Tile 2: Jump / Flip
       const tj = document.createElement('div');
       tj.className = 'dock-tile dock-jump';
-      tj.innerHTML = `<div class="dock-title">[SPACE] JUMP</div>`;
+      tj.innerHTML = `<div class="dock-title">[${slot0.pad ? 'X / □' : 'SPACE'}] JUMP</div>`;
       const jumpSub = document.createElement('div');
       jumpSub.className = 'dock-sub';
       const jumpTrack = document.createElement('div');
@@ -1307,7 +1381,7 @@ class PartyHudUIImpl {
       // Tile 3: Dash
       const t2 = document.createElement('div');
       t2.className = 'dock-tile dock-dash';
-      t2.innerHTML = `<div class="dock-title">[SHIFT] DASH</div>`;
+      t2.innerHTML = `<div class="dock-title">[${slot0.pad ? 'B / ○' : 'SHIFT'}] DASH</div>`;
       const dashSub = document.createElement('div');
       dashSub.className = 'dock-sub';
       const dashTrack = document.createElement('div');
@@ -1328,7 +1402,7 @@ class PartyHudUIImpl {
       abilHead.className = 'dock-abil-head';
       const abilTitle = document.createElement('span');
       abilTitle.className = 'dock-abil-title';
-      abilTitle.textContent = `[RMB / E] ${tuning.abilityName.toUpperCase()}`;
+      abilTitle.textContent = `[${slot0.pad ? 'Y / △' : 'RMB / E'}] ${tuning.abilityName.toUpperCase()}`;
 
       const abilTag = document.createElement('span');
       abilTag.className = 'dock-abil-tag';

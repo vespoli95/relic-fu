@@ -1195,9 +1195,28 @@ body,
   margin-right: 4px;
 }
 
-.controls-gamepad-note {
-  color: #bfa67d;
-  font-style: italic;
+.pad-join-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid #8a6230;
+  border-radius: 3px;
+  color: #dcc8a0;
+  background: #36210f;
+  font-size: 14px;
+}
+
+.pad-join-hint strong, .pad-join-hint b {
+  color: #efc870;
+}
+
+.roster-pill.pad {
+  color: #efc870;
+  border: 1px solid #b8832c;
+  background: #36210f;
 }
 
 .lobby-start-btn {
@@ -2692,7 +2711,7 @@ body,
 @media (max-height: 760px), (max-width: 1199px) {
   .hud-status-banner { font-size: 28px; padding-block: 12px; }
   .lobby-shell { gap: 7px; }
-  .lobby-subtitle, .controls-gamepad-note { display: none; }
+  .lobby-subtitle { display: none; }
   .spotlight-codex { gap: 6px; }
   .codex-header { gap: 3px; }
   .codex-header::after { height: 12px; }

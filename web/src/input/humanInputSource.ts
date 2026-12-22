@@ -1,3 +1,4 @@
+import { Gamepads, PadBinding } from './gamepads';
 import * as THREE from 'three';
 import { createEmptyInputFrame, FighterInputFrame, FighterInputView, IInputSource } from './types';
 
@@ -6,7 +7,6 @@ class BrowserInputTrackerImpl {
   private keysPressed = new Set<string>();
   private mouseButtonsDown = new Set<number>();
   private mouseButtonsPressed = new Set<number>();
-  private prevPadButtons = new Map<number, boolean[]>();
   private mouseClientX = 0;
   private mouseClientY = 0;
   private hasMousePos = false;
@@ -78,19 +78,6 @@ class BrowserInputTrackerImpl {
   endFrame(): void {
     this.keysPressed.clear();
     this.mouseButtonsPressed.clear();
-    this.snapshotGamepadButtons();
-  }
-
-  private snapshotGamepadButtons(): void {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (let i = 0; i < pads.length; i++) {
-      const p = pads[i];
-      if (!p) continue;
-      this.prevPadButtons.set(
-        i,
-        p.buttons.map((b) => b.pressed)
-      );
-    }
   }
 
   isKeyDown(code: string): boolean {
@@ -126,146 +113,35 @@ class BrowserInputTrackerImpl {
     target.y = 0;
     return target;
   }
-
-  getConnectedGamepads(): Gamepad[] {
-    if (!navigator.getGamepads) return [];
-    const list = navigator.getGamepads();
-    const result: Gamepad[] = [];
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i];
-      if (p && p.connected) result.push(p);
-    }
-    return result;
-  }
-
-  wasPadButtonPressed(padIndex: number, pad: Gamepad, buttonIdx: number): boolean {
-    const cur = pad.buttons[buttonIdx]?.pressed ?? false;
-    const prev = this.prevPadButtons.get(padIndex)?.[buttonIdx] ?? false;
-    return cur && !prev;
-  }
-
-  wasMenuTogglePressed(): boolean {
-    if (this.wasKeyPressed('F1') || this.wasKeyPressed('Tab')) return true;
-    const pads = this.getConnectedGamepads();
-    for (let i = 0; i < pads.length; i++) {
-      if (
-        this.wasPadButtonPressed(pads[i].index, pads[i], 8) ||
-        this.wasPadButtonPressed(pads[i].index, pads[i], 9)
-      ) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  pulseRumble(slotIndex: number, lowFreq = 0.25, highFreq = 0.5, durationSec = 0.1): void {
-    const pads = this.getConnectedGamepads();
-    if (slotIndex < 0 || slotIndex >= pads.length) return;
-    const pad = pads[slotIndex] as Gamepad & {
-      vibrationActuator?: {
-        playEffect?: (
-          type: string,
-          params: {
-            startDelay?: number;
-            duration: number;
-            weakMagnitude: number;
-            strongMagnitude: number;
-          }
-        ) => Promise<void>;
-      };
-    };
-    if (pad.vibrationActuator?.playEffect) {
-      void pad.vibrationActuator.playEffect('dual-rumble', {
-        startDelay: 0,
-        duration: Math.round(durationSec * 1000),
-        weakMagnitude: Math.max(0, Math.min(1, highFreq)),
-        strongMagnitude: Math.max(0, Math.min(1, lowFreq)),
-      });
-    }
-  }
 }
 
 export const BrowserInput = new BrowserInputTrackerImpl();
 
 export class HumanInputSource implements IInputSource {
   readonly kind = 'human' as const;
-  private readonly playerIndex: number;
   private wasThrowHeld = false;
-  private useMouseAim = true;
-  private lastMouseX = 0;
-  private lastMouseY = 0;
-  private hasLastMouse = false;
 
-  constructor(playerIndex: number) {
-    this.playerIndex = playerIndex;
-  }
-
-  static get connectedGamepadCount(): number {
-    return BrowserInput.getConnectedGamepads().length;
-  }
-
-  static wasMenuTogglePressed(): boolean {
-    return BrowserInput.wasMenuTogglePressed();
-  }
+  constructor(private readonly playerIndex: number, private readonly binding?: PadBinding) {}
 
   pollInput(fighter: FighterInputView): FighterInputFrame {
     const frame = createEmptyInputFrame();
 
-    // 1. Gamepad
-    const pads = BrowserInput.getConnectedGamepads();
-    if (this.playerIndex < pads.length) {
-      const pad = pads[this.playerIndex];
-      const lx = pad.axes[0] ?? 0;
-      const ly = pad.axes[1] ?? 0;
-      let moveX = Math.hypot(lx, ly) >= 0.16 ? lx : 0;
-      let moveZ = Math.hypot(lx, ly) >= 0.16 ? ly : 0;
-
-      if (moveX === 0 && moveZ === 0) {
-        const up = pad.buttons[12]?.pressed ? 1 : 0;
-        const down = pad.buttons[13]?.pressed ? 1 : 0;
-        const left = pad.buttons[14]?.pressed ? 1 : 0;
-        const right = pad.buttons[15]?.pressed ? 1 : 0;
-        moveX = right - left;
-        moveZ = down - up;
+    if (this.binding) {
+      const pad = Gamepads.find(this.binding);
+      if (!pad) {
+        this.wasThrowHeld = false;
+        return frame;
       }
-
-      const rx = pad.axes[2] ?? 0;
-      const ry = pad.axes[3] ?? 0;
-      const rightMag = Math.hypot(rx, ry);
-      if (Math.hypot(moveX, moveZ) > 0.2 || rightMag > 0.2) {
-        this.useMouseAim = false;
-      }
-
-      frame.moveX += moveX;
-      frame.moveZ += moveZ;
-      if (rightMag > 0.2) {
-        frame.aimX = rx;
-        frame.aimZ = ry;
-      }
-
-      const southDown = pad.buttons[0]?.pressed ?? false;
-      const southPressed = BrowserInput.wasPadButtonPressed(pad.index, pad, 0);
-      frame.throwHeld = frame.throwHeld || southDown;
-      frame.recallPressed = frame.recallPressed || southPressed;
-
-      frame.dashPressed =
-        frame.dashPressed ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 1) ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 4) ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 6);
-
-      frame.jumpPressed =
-        frame.jumpPressed || BrowserInput.wasPadButtonPressed(pad.index, pad, 2);
-
-      frame.abilityPressed =
-        frame.abilityPressed ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 3) ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 5) ||
-        BrowserInput.wasPadButtonPressed(pad.index, pad, 7);
-    }
-
-    // 2. Keyboard (P1 = WASD, P2 = Arrow Keys)
-    if (this.playerIndex === 0) {
+      frame.moveX = pad.moveX;
+      frame.moveZ = pad.moveZ;
+      frame.aimX = pad.aimX;
+      frame.aimZ = pad.aimZ;
+      frame.throwHeld = pad.attackHeld;
+      frame.recallPressed = pad.pressed(0);
+      frame.jumpPressed = pad.jump;
+      frame.dashPressed = pad.dash;
+      frame.abilityPressed = pad.ability;
+    } else if (this.playerIndex === 0) {
       let mx = 0;
       let mz = 0;
       if (BrowserInput.isKeyDown('KeyW')) mz -= 1;
@@ -302,7 +178,7 @@ export class HumanInputSource implements IInputSource {
 
       const mp = BrowserInput.getMouseClientPos();
       if (mp.valid) {
-        this.applyMouseAim(frame, fighter, mp.x, mp.y, lmb || rmbDown || mmbDown);
+        this.applyMouseAim(frame, fighter, mp.x, mp.y);
       }
     } else if (this.playerIndex === 1) {
       let mx = 0;
@@ -352,29 +228,8 @@ export class HumanInputSource implements IInputSource {
     frame: FighterInputFrame,
     fighter: FighterInputView,
     clientX: number,
-    clientY: number,
-    mouseButtonActive: boolean
+    clientY: number
   ): void {
-    if (!this.hasLastMouse) {
-      this.lastMouseX = clientX;
-      this.lastMouseY = clientY;
-      this.hasLastMouse = true;
-    } else {
-      const dx = clientX - this.lastMouseX;
-      const dy = clientY - this.lastMouseY;
-      if (dx * dx + dy * dy > 2.25) {
-        this.lastMouseX = clientX;
-        this.lastMouseY = clientY;
-        this.useMouseAim = true;
-      }
-    }
-
-    if (mouseButtonActive) {
-      this.useMouseAim = true;
-    }
-
-    if (!this.useMouseAim) return;
-
     const hit = BrowserInput.raycastGround(clientX, clientY);
     if (!hit) return;
 

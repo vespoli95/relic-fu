@@ -1,3 +1,4 @@
+import { Gamepads, PadFrame } from '../input/gamepads';
 import { ClassId } from '../config/types';
 import { leaderboard, scoringKey } from '../ui/leaderboard';
 import {
@@ -205,6 +206,7 @@ class PhoneControllerApp {
 
   // Keyboard fallback for desktop "Test in Tab"
   private keysDown = new Set<string>();
+  private pad?: PadFrame;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -240,12 +242,7 @@ class PhoneControllerApp {
       onHaptic: (ev) => this.triggerHaptic(ev),
       onPingMs: (ms) => {
         this.pingMs = ms;
-        if (this.matchEls) {
-          this.matchEls.pingTag.textContent = `${ms}ms`;
-        } else {
-          const pingBadge = this.root.querySelector<HTMLElement>('[data-ping-badge]');
-          if (pingBadge) pingBadge.textContent = `${ms}ms`;
-        }
+        this.updateConnectionBadge();
       },
       onRejected: (reason) => {
         this.connState = 'error';
@@ -408,6 +405,7 @@ class PhoneControllerApp {
       if (document.visibilityState === 'visible') {
         void this.requestWakeLock();
       } else {
+        this.pad = undefined;
         this.resetInputs();
         this.flushInputNow();
       }
@@ -466,7 +464,60 @@ class PhoneControllerApp {
     this.moveZ = len > 0.01 ? mz / len : 0;
   }
 
+  private get connectionLabel(): string {
+    const ping = this.pingMs > 0 ? `${this.pingMs}ms` : 'LIVE';
+    return this.pad ? `PAD · ${ping}` : ping;
+  }
+
+  private updateConnectionBadge(): void {
+    const badge = this.matchEls?.pingTag ?? this.root.querySelector('[data-ping-badge]');
+    if (badge) badge.textContent = this.connectionLabel;
+  }
+
+  private pollGamepad(): void {
+    if (document.hidden) return;
+    Gamepads.poll();
+    const previous = this.pad;
+    // A phone owns one slot. Keep its pad even when another one connects.
+    const pad = Gamepads.find(previous?.device) ?? Gamepads.connected.next().value;
+    this.pad = pad;
+    if (Boolean(previous) !== Boolean(pad)) this.updateConnectionBadge();
+    const state = this.sync;
+    if (!state || !this.client.connected || this.view === 'join') return;
+
+    if (this.view === 'lobby' || state.standings) {
+      if (!pad) return;
+      if (pad.pressed(0)) this.client.sendLobbyAction({ action: 'toggle_ready' });
+      else if (this.view === 'lobby') {
+        if (pad.classDelta) this.client.sendLobbyAction({ action: 'cycle_class', delta: pad.classDelta });
+        if (pad.pressed(3) && state.teamMode) this.client.sendLobbyAction({ action: 'toggle_team' });
+        if (pad.pressed(8)) this.client.sendLobbyAction({ action: 'toggle_qr' });
+        if (pad.pressed(9) && state.joinedCount >= 2) this.client.sendLobbyAction({ action: 'request_start' });
+      }
+      return;
+    }
+    if (pad?.pressed(9)) {
+      this.client.sendLobbyAction({ action: state.paused ? 'resume' : 'pause' });
+      return;
+    }
+    if (state.paused) return;
+    if (pad?.pressed(0)) this.pendingAttackPressed = true;
+    if (previous?.attackHeld && !pad?.attackHeld && !this.attackHeld) this.pendingAttackReleased = true;
+    if (pad?.jump) this.pendingJumpPressed = true;
+    if (pad?.dash) this.pendingDashPressed = true;
+    if (pad?.ability) this.pendingAbilityPressed = true;
+    if (this.pendingAttackPressed || this.pendingAttackReleased || this.pendingJumpPressed ||
+        this.pendingDashPressed || this.pendingAbilityPressed || (previous && !pad)) {
+      this.flushInputNow();
+    }
+  }
+
   private startInputSendLoop(): void {
+    const poll = () => {
+      this.pollGamepad();
+      if (Gamepads.available) requestAnimationFrame(poll);
+    };
+    if (Gamepads.available) requestAnimationFrame(poll);
     // 25 Hz steady stream when in active match (plus immediate flushes on button presses)
     window.setInterval(() => {
       if (this.view !== 'match' || !this.client.connected) return;
@@ -477,17 +528,22 @@ class PhoneControllerApp {
   private flushInputNow(): void {
     if (!this.client.connected || this.view !== 'match' || this.sync?.paused || this.sync?.standings) return;
 
-    const outAimX = this.hasRightAim ? this.aimX : this.moveX;
-    const outAimZ = this.hasRightAim ? this.aimZ : this.moveZ;
+    const pad = this.pad;
+    const moving = pad && (pad.moveX || pad.moveZ);
+    const aiming = pad && (pad.aimX || pad.aimZ);
+    const moveX = moving ? pad.moveX : this.moveX;
+    const moveZ = moving ? pad.moveZ : this.moveZ;
+    const outAimX = aiming ? pad.aimX : this.hasRightAim ? this.aimX : moveX;
+    const outAimZ = aiming ? pad.aimZ : this.hasRightAim ? this.aimZ : moveZ;
 
     this.client.sendInput({
-      moveX: round3(this.moveX),
-      moveZ: round3(this.moveZ),
+      moveX: round3(moveX),
+      moveZ: round3(moveZ),
       aimX: round3(outAimX),
       aimZ: round3(outAimZ),
-      attackHeld: this.attackHeld,
+      attackHeld: this.attackHeld || !!pad?.attackHeld,
       attackPressed: this.pendingAttackPressed || undefined,
-      attackReleased: this.pendingAttackReleased || undefined,
+      attackReleased: (this.pendingAttackReleased && !pad?.attackHeld) || undefined,
       jumpPressed: this.pendingJumpPressed || undefined,
       dashPressed: this.pendingDashPressed || undefined,
       abilityPressed: this.pendingAbilityPressed || undefined,
@@ -558,6 +614,7 @@ class PhoneControllerApp {
   }
 
   private triggerHaptic(event: HapticEvent): void {
+    if (event === 'ko' || event === 'kill') Gamepads.rumble(this.pad?.device, 0.4, 0.6, 120);
     const cls = this.getCurrentClass();
     switch (event) {
       case 'dash':
@@ -766,7 +823,7 @@ class PhoneControllerApp {
     const pingChip = document.createElement('span');
     pingChip.className = 'ctrl-chip';
     pingChip.dataset.pingBadge = '1';
-    pingChip.textContent = this.pingMs > 0 ? `${this.pingMs}ms` : 'LIVE';
+    pingChip.textContent = this.connectionLabel;
 
     const fsBtn = document.createElement('button');
     fsBtn.className = 'ctrl-btn ctrl-btn-sm';
@@ -999,7 +1056,7 @@ class PhoneControllerApp {
 
     const pingTag = document.createElement('span');
     pingTag.className = 'ctrl-match-ping';
-    pingTag.textContent = this.pingMs > 0 ? `${this.pingMs}ms` : 'LIVE';
+    pingTag.textContent = this.connectionLabel;
 
     const fsBtn = document.createElement('button');
     fsBtn.className = 'ctrl-mini-btn';

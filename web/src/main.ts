@@ -1,3 +1,4 @@
+import { Gamepads } from './input/gamepads';
 import * as THREE from 'three';
 import { ArenaBuilder } from './arena/arenaBuilder';
 import { AudioEngine } from './audio/audioEngine';
@@ -113,6 +114,7 @@ async function bootstrap(): Promise<void> {
     const unscaledDt = Math.min(0.05, Math.max(0.0001, (now - lastTime) / 1000));
     lastTime = now;
 
+    Gamepads.poll();
     PartyHudUI.handleShortcuts();
     ConfigSliderDrawer.update(unscaledDt);
     MatchManager.update(unscaledDt);

@@ -78,7 +78,11 @@ After each round, the main screen and phones show the standings. Every connected
 ### Browser Controls & Tuning
 - **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `Esc` Pause / Resume | `F1 / Tab` Config Sliders | `F11` Fullscreen
 - **Player 2 (Local Keyboard)**: `Arrow Keys` Move | `R-Shift / Numpad 1` Attack | `Enter / Numpad 0` Class Ability | `R-Ctrl / Numpad 3` Dash
-- **Gamepads**: Connected controllers via the Browser Gamepad API.
+- **Bluetooth and USB gamepads** — Pair a gaming controller in the host device’s Bluetooth settings or plug it in. Open the game over HTTPS or localhost, focus the game tab, and press the bottom face button on each pad to join an empty slot. No phone is required. The browser must expose the controller through the Gamepad API. Button positions below follow the standard browser layout.
+  - **Lobby** — D-pad left/right or bumpers change class. Top face button changes team in team mode. Right face button leaves. Menu / Start starts a match with at least two fighters.
+  - **Match** — Left stick or D-pad moves, right stick aims. Bottom attacks, left jumps, right or left trigger dashes, top or right trigger uses the ability. Menu pauses and resumes. On results, press bottom to continue once all phones are ready.
+  - **Reconnect** — In the lobby, press bottom to join again. During a match, reconnect the same pad and press bottom to reclaim the fighter if its browser index changed.
+  - **Paired to a phone instead** — Join by QR, then use one gamepad for that phone’s slot. Bottom toggles Ready, Select toggles QR, and Menu starts or pauses. Use HTTPS for mobile browsers that disable gamepads on plain HTTP.
 - **Phone Controllers (Up to 8 Players via QR Code)**:
   - Click **`PHONE QR (UP TO 8)`** (or **`+ SCAN QR`**) in the Lobby to open a live room and display a scannable QR code + 4-character Room Code.
   - Up to **8 friends** scan the QR code with their phone camera to turn their phone into a lightweight horizontal landscape controller (`controller.html`, zero Three.js download) with a floating virtual analog stick, drag-to-aim Attack button, live cooldown rings for Ability/Dash/Jump, class selector, Ready button, and haptic feedback.
