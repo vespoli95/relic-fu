@@ -10,10 +10,10 @@ export const CLASS_DEATH_VOICE_CALLOUTS: Record<ClassId, readonly string[]> = {
   [ClassId.Ranger]: ['AGH!', 'WHOA!', 'ACK!'],
   [ClassId.Necromancer]: ['GRAAH...', 'CURSES!', 'HSSSS...'],
   [ClassId.Pyromancer]: ['AAAH!', 'YOWCH!', 'HOT!'],
-  [ClassId.Shadowblade]: ['KHH...!', 'GAH!', 'TCHK!'],
+  [ClassId.Bandit]: ['KHH...!', 'GAH!', 'TCHK!'],
   [ClassId.Warlord]: ['GHRR!', 'OAF!', 'ARGH!'],
-  [ClassId.Oracle]: ['AH!', 'NO!', 'OH!'],
-  [ClassId.Kitsune]: ['YIP!', 'EEP!', 'ACK!'],
+  [ClassId.Witch]: ['AH!', 'NO!', 'OH!'],
+  [ClassId.Priest]: ['OHH!', 'AH!', 'UGH!'],
 };
 
 const SAMPLE_RATE = 44100;
@@ -614,8 +614,8 @@ function buildPyromancerVariants(): ClassDeathVoiceVariant[] {
   ];
 }
 
-function buildShadowbladeVariants(): ClassDeathVoiceVariant[] {
-  const callouts = CLASS_DEATH_VOICE_CALLOUTS[ClassId.Shadowblade];
+function buildBanditVariants(): ClassDeathVoiceVariant[] {
+  const callouts = CLASS_DEATH_VOICE_CALLOUTS[ClassId.Bandit];
   return [
     {
       callout: callouts[0], // "KHH...!"
@@ -674,6 +674,6 @@ export function synthesizeAllClassDeathVoices(): Map<ClassId, ClassDeathVoiceVar
   map.set(ClassId.Ranger, buildRangerVariants());
   map.set(ClassId.Necromancer, buildNecromancerVariants());
   map.set(ClassId.Pyromancer, buildPyromancerVariants());
-  map.set(ClassId.Shadowblade, buildShadowbladeVariants());
+  map.set(ClassId.Bandit, buildBanditVariants());
   return map;
 }

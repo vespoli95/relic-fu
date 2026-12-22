@@ -123,13 +123,13 @@
             "abilityPower": 1.35,
             "startingShieldCharges": 0
         },
-        "shadowblade": {
+        "bandit": {
             "enabled": true,
-            "displayName": "Shadowblade",
-            "title": "Fae Assassin",
-            "weaponName": "Twin Moonsteel Daggers",
-            "abilityName": "Veil of Mist",
-            "abilityDescription": "Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.",
+            "displayName": "Bandit",
+            "title": "Highwayman",
+            "weaponName": "Twin Steel Daggers",
+            "abilityName": "Smoke Bomb",
+            "abilityDescription": "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.",
             "moveSpeedMultiplier": 1.1,
             "attackSpeedMultiplier": 1.18,
             "abilityCooldown": 4.8,
@@ -153,12 +153,12 @@
             "abilityPower": 1.25,
             "startingShieldCharges": 0
         },
-        "oracle": {
+        "witch": {
             "enabled": true,
-            "displayName": "Oracle",
-            "title": "Seer of the Fjord",
-            "weaponName": "Frostglass Scepter",
-            "abilityName": "Polar Star",
+            "displayName": "Witch",
+            "title": "Frostweaver",
+            "weaponName": "Crescent Staff",
+            "abilityName": "Winter Hex",
             "abilityDescription": "Pull nearby rivals together ahead of you for 1 damage and slow them.",
             "moveSpeedMultiplier": 1.0,
             "attackSpeedMultiplier": 1.06,
@@ -168,13 +168,13 @@
             "abilityPower": 1.1,
             "startingShieldCharges": 0
         },
-        "kitsune": {
+        "priest": {
             "enabled": true,
-            "displayName": "Kitsune",
-            "title": "Lantern Spirit",
-            "weaponName": "Twin Silk Fans",
-            "abilityName": "Petal Dance",
-            "abilityDescription": "Throw seven razor petals for 1 damage each and gain a burst of speed.",
+            "displayName": "Priest",
+            "title": "Dawnkeeper",
+            "weaponName": "Sunburst Mace",
+            "abilityName": "Holy Volley",
+            "abilityDescription": "Cast seven bolts of light for 1 damage each and gain a burst of speed.",
             "moveSpeedMultiplier": 1.08,
             "attackSpeedMultiplier": 1.13,
             "abilityCooldown": 4.6,

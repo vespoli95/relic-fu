@@ -22,6 +22,24 @@ function clamp01(v: number): number {
   return clamp(v, 0, 1);
 }
 
+type Classes = GameConfigData['classes'];
+type SavedClasses = Partial<Classes> & Partial<Record<'shadowblade' | 'oracle' | 'kitsune', ClassTuning>>;
+
+function mergeClasses(defaults: Classes, saved?: SavedClasses): Classes {
+  const classes = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof Classes)[]) {
+    classes[key] = { ...defaults[key], ...saved?.[key] };
+  }
+  // Older saves contain full class descriptions. Keep the tuning without restoring old names.
+  for (const [oldKey, key] of [['shadowblade', 'bandit'], ['oracle', 'witch'], ['kitsune', 'priest']] as const) {
+    const old = saved?.[oldKey];
+    if (!old || saved?.[key]) continue;
+    const { displayName, title, weaponName, abilityName, abilityDescription } = defaults[key];
+    classes[key] = { ...defaults[key], ...old, displayName, title, weaponName, abilityName, abilityDescription };
+  }
+  return classes;
+}
+
 class ConfigManagerImpl {
   private _current: GameConfigData = createDefaultConfig();
   private _listeners = new Set<ConfigListener>();
@@ -117,16 +135,7 @@ class ConfigManagerImpl {
       combat: { ...defaults.combat, ...(partial.combat ?? {}) },
       arena: { ...defaults.arena, ...(partial.arena ?? {}) },
       audio: { ...defaults.audio, ...(partial.audio ?? {}) },
-      classes: {
-        templar: { ...defaults.classes.templar, ...(partial.classes?.templar ?? {}) },
-        ranger: { ...defaults.classes.ranger, ...(partial.classes?.ranger ?? {}) },
-        necromancer: { ...defaults.classes.necromancer, ...(partial.classes?.necromancer ?? {}) },
-        pyromancer: { ...defaults.classes.pyromancer, ...(partial.classes?.pyromancer ?? {}) },
-        shadowblade: { ...defaults.classes.shadowblade, ...(partial.classes?.shadowblade ?? {}) },
-        warlord: { ...defaults.classes.warlord, ...(partial.classes?.warlord ?? {}) },
-        oracle: { ...defaults.classes.oracle, ...(partial.classes?.oracle ?? {}) },
-        kitsune: { ...defaults.classes.kitsune, ...(partial.classes?.kitsune ?? {}) },
-      },
+      classes: mergeClasses(defaults.classes, partial.classes),
     };
   }
 
@@ -202,16 +211,7 @@ class ConfigManagerImpl {
     cfg.combat = { ...def.combat, ...(cfg.combat ?? {}) };
     cfg.arena = { ...def.arena, ...(cfg.arena ?? {}) };
     cfg.audio = { ...def.audio, ...(cfg.audio ?? {}) };
-    cfg.classes = {
-      templar: { ...def.classes.templar, ...(cfg.classes?.templar ?? {}) },
-      ranger: { ...def.classes.ranger, ...(cfg.classes?.ranger ?? {}) },
-      necromancer: { ...def.classes.necromancer, ...(cfg.classes?.necromancer ?? {}) },
-      pyromancer: { ...def.classes.pyromancer, ...(cfg.classes?.pyromancer ?? {}) },
-      shadowblade: { ...def.classes.shadowblade, ...(cfg.classes?.shadowblade ?? {}) },
-      warlord: { ...def.classes.warlord, ...(cfg.classes?.warlord ?? {}) },
-      oracle: { ...def.classes.oracle, ...(cfg.classes?.oracle ?? {}) },
-      kitsune: { ...def.classes.kitsune, ...(cfg.classes?.kitsune ?? {}) },
-    };
+    cfg.classes = mergeClasses(def.classes, cfg.classes);
 
     cfg.match.pointsToWin = clamp(Math.round(cfg.match.pointsToWin), 1, 15);
     cfg.match.roundTimeSeconds = clamp(cfg.match.roundTimeSeconds, 15, 180);
@@ -602,10 +602,10 @@ class ConfigManagerImpl {
     this.addClassSliders(list, 'Ranger', (c) => c.classes.ranger);
     this.addClassSliders(list, 'Necromancer', (c) => c.classes.necromancer);
     this.addClassSliders(list, 'Pyromancer', (c) => c.classes.pyromancer);
-    this.addClassSliders(list, 'Shadowblade', (c) => c.classes.shadowblade);
+    this.addClassSliders(list, 'Bandit', (c) => c.classes.bandit);
     this.addClassSliders(list, 'Warlord', (c) => c.classes.warlord);
-    this.addClassSliders(list, 'Oracle', (c) => c.classes.oracle);
-    this.addClassSliders(list, 'Kitsune', (c) => c.classes.kitsune);
+    this.addClassSliders(list, 'Witch', (c) => c.classes.witch);
+    this.addClassSliders(list, 'Priest', (c) => c.classes.priest);
 
     return list;
   }

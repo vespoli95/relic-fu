@@ -3,10 +3,10 @@ export enum ClassId {
   Ranger = 1,
   Necromancer = 2,
   Pyromancer = 3,
-  Shadowblade = 4,
+  Bandit = 4,
   Warlord = 5,
-  Oracle = 6,
-  Kitsune = 7,
+  Witch = 6,
+  Priest = 7,
 }
 
 export enum AttackArchetype {
@@ -124,10 +124,10 @@ export interface ClassesConfig {
   ranger: ClassTuning;
   necromancer: ClassTuning;
   pyromancer: ClassTuning;
-  shadowblade: ClassTuning;
+  bandit: ClassTuning;
   warlord: ClassTuning;
-  oracle: ClassTuning;
-  kitsune: ClassTuning;
+  witch: ClassTuning;
+  priest: ClassTuning;
 }
 
 export interface GameConfigData {
@@ -161,14 +161,14 @@ export function getClassTuning(cfg: GameConfigData, id: ClassId): ClassTuning {
       return cfg.classes.necromancer;
     case ClassId.Pyromancer:
       return cfg.classes.pyromancer;
-    case ClassId.Shadowblade:
-      return cfg.classes.shadowblade;
+    case ClassId.Bandit:
+      return cfg.classes.bandit;
     case ClassId.Warlord:
       return cfg.classes.warlord;
-    case ClassId.Oracle:
-      return cfg.classes.oracle;
-    case ClassId.Kitsune:
-      return cfg.classes.kitsune;
+    case ClassId.Witch:
+      return cfg.classes.witch;
+    case ClassId.Priest:
+      return cfg.classes.priest;
     default:
       return cfg.classes.templar;
   }
@@ -319,12 +319,12 @@ export function createDefaultConfig(): GameConfigData {
         abilityPower: 1.25,
         startingShieldCharges: 0,
       },
-      oracle: {
+      witch: {
         enabled: true,
-        displayName: 'Oracle',
-        title: 'Seer of the Fjord',
-        weaponName: 'Frostglass Scepter',
-        abilityName: 'Polar Star',
+        displayName: 'Witch',
+        title: 'Frostweaver',
+        weaponName: 'Crescent Staff',
+        abilityName: 'Winter Hex',
         abilityDescription: 'Pull nearby rivals together ahead of you for 1 damage and slow them.',
         moveSpeedMultiplier: 1.0,
         attackSpeedMultiplier: 1.06,
@@ -334,13 +334,13 @@ export function createDefaultConfig(): GameConfigData {
         abilityPower: 1.1,
         startingShieldCharges: 0,
       },
-      kitsune: {
+      priest: {
         enabled: true,
-        displayName: 'Kitsune',
-        title: 'Lantern Spirit',
-        weaponName: 'Twin Silk Fans',
-        abilityName: 'Petal Dance',
-        abilityDescription: 'Throw seven razor petals for 1 damage each and gain a burst of speed.',
+        displayName: 'Priest',
+        title: 'Dawnkeeper',
+        weaponName: 'Sunburst Mace',
+        abilityName: 'Holy Volley',
+        abilityDescription: 'Cast seven bolts of light for 1 damage each and gain a burst of speed.',
         moveSpeedMultiplier: 1.08,
         attackSpeedMultiplier: 1.13,
         abilityCooldown: 4.6,
@@ -349,14 +349,14 @@ export function createDefaultConfig(): GameConfigData {
         abilityPower: 1,
         startingShieldCharges: 0,
       },
-      shadowblade: {
+      bandit: {
         enabled: true,
-        displayName: 'Shadowblade',
-        title: 'Fae Assassin',
-        weaponName: 'Twin Moonsteel Daggers',
-        abilityName: 'Veil of Mist',
+        displayName: 'Bandit',
+        title: 'Highwayman',
+        weaponName: 'Twin Steel Daggers',
+        abilityName: 'Smoke Bomb',
         abilityDescription:
-          'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
+          'Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.',
         moveSpeedMultiplier: 1.1,
         attackSpeedMultiplier: 1.18,
         abilityCooldown: 4.8,
@@ -386,10 +386,10 @@ export function createHyperChaosPreset(): GameConfigData {
   cfg.classes.ranger.abilityCooldown = 2.6;
   cfg.classes.necromancer.abilityCooldown = 2.5;
   cfg.classes.pyromancer.abilityCooldown = 3.0;
-  cfg.classes.shadowblade.abilityCooldown = 3.0;
+  cfg.classes.bandit.abilityCooldown = 3.0;
   cfg.classes.warlord.abilityCooldown = 3.3;
-  cfg.classes.oracle.abilityCooldown = 3.0;
-  cfg.classes.kitsune.abilityCooldown = 2.8;
+  cfg.classes.witch.abilityCooldown = 3.0;
+  cfg.classes.priest.abilityCooldown = 2.8;
   return cfg;
 }
 

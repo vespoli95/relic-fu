@@ -92,19 +92,19 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     abilityCooldown: 5.0,
   },
   {
-    id: 4,
-    name: 'Shadowblade',
-    title: 'Fae Assassin',
+    id: ClassId.Bandit,
+    name: 'Bandit',
+    title: 'Highwayman',
     isMelee: true,
     isBow: false,
     accentHex: '#52e6ff',
     primaryHex: '#26386b',
-    weaponName: 'Twin Moonsteel Daggers',
+    weaponName: 'Twin Steel Daggers',
     basicAttackName: 'Twin Dagger Slash',
     basicAttackSummary: 'MELEE: 2 damage, or a one-hit KO from stealth.',
-    abilityName: 'Veil of Mist',
-    abilityRoleTag: 'SMOKE • MEGA LUNGE',
-    abilityDescription: 'Slows nearby foes and grants +48% speed. Strike from stealth for a one-hit KO.',
+    abilityName: 'Smoke Bomb',
+    abilityRoleTag: 'STEALTH • AMBUSH',
+    abilityDescription: 'Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.',
     abilityCooldown: 4.8,
   },
   {
@@ -116,20 +116,20 @@ const DEFAULT_CLASSES: PhoneClassInfo[] = [
     abilityDescription: 'Crack the ground ahead for 2 damage and knock rivals back.', abilityCooldown: 5.5,
   },
   {
-    id: ClassId.Oracle, name: 'Oracle', title: 'Seer of the Fjord',
+    id: ClassId.Witch, name: 'Witch', title: 'Frostweaver',
     isMelee: false, isBow: false, accentHex: '#9bf6ff', primaryHex: '#428cf2',
-    weaponName: 'Frostglass Scepter', basicAttackName: 'Ice Lance',
+    weaponName: 'Crescent Staff', basicAttackName: 'Ice Lance',
     basicAttackSummary: 'Fire a fast, straight shard that pierces crates and deals 1 damage.',
-    abilityName: 'Polar Star', abilityRoleTag: 'PULL • SLOW',
+    abilityName: 'Winter Hex', abilityRoleTag: 'PULL • SLOW',
     abilityDescription: 'Pull nearby rivals together ahead of you for 1 damage and slow them.', abilityCooldown: 5,
   },
   {
-    id: ClassId.Kitsune, name: 'Kitsune', title: 'Lantern Spirit',
-    isMelee: true, isBow: false, accentHex: '#ff75be', primaryHex: '#ce2253',
-    weaponName: 'Twin Silk Fans', basicAttackName: 'Silk Flurry',
-    basicAttackSummary: 'Sweep both fans in a wide, short arc for 2 damage.',
-    abilityName: 'Petal Dance', abilityRoleTag: 'FAN VOLLEY • HASTE',
-    abilityDescription: 'Throw seven razor petals for 1 damage each and gain a burst of speed.', abilityCooldown: 4.6,
+    id: ClassId.Priest, name: 'Priest', title: 'Dawnkeeper',
+    isMelee: true, isBow: false, accentHex: '#ffda64', primaryHex: '#a32439',
+    weaponName: 'Sunburst Mace', basicAttackName: 'Mace Sweep',
+    basicAttackSummary: 'Swing the mace in a wide, short arc for 2 damage.',
+    abilityName: 'Holy Volley', abilityRoleTag: 'HOLY BOLTS • HASTE',
+    abilityDescription: 'Cast seven bolts of light for 1 damage each and gain a burst of speed.', abilityCooldown: 4.6,
   },
 ];
 
@@ -1476,7 +1476,8 @@ class PhoneControllerApp {
         : 'ATTACK';
 
     if (cls.isMelee) {
-      els.atkSub.textContent = cls.id === ClassId.Shadowblade && s.abilityActiveRem > 0 ? '1-SHOT SLASH' : 'SLASH • 2 DMG';
+      els.atkSub.textContent = cls.id === ClassId.Bandit && s.abilityActiveRem > 0 ? '1-SHOT SLASH'
+        : cls.id === ClassId.Priest ? 'SWEEP • 2 DMG' : 'SLASH • 2 DMG';
     }
 
     const abilReadyPct = (1 - s.abilityCd) * 100;

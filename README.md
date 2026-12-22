@@ -42,9 +42,9 @@ Open **Arena** in Match Rules to preview the ten layouts, lock one for the match
 | Brass Meridian | Clock seals halve remaining cooldown and slow shots. |
 | Tempest Crown | Lightning strikes marked positions between two portal pairs. |
 
-The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Shadowblade, Warlord, Oracle and Kitsune. Warlord breaks cover with **Fault Line**, Oracle pulls targets into **Polar Star**, and Kitsune scatters seven projectiles with **Petal Dance**.
+The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Bandit, Warlord, Witch and Priest. Bandit uses **Smoke Bomb** to set up a lethal dagger ambush. Warlord breaks cover with **Fault Line**, Witch pulls targets into **Winter Hex**, and Priest fires seven bolts of light with **Holy Volley** and gains a burst of speed.
 
-With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and the three new fighters' attacks.
+With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and Bandit, Warlord, Witch and Priest attacks.
 
 ### Phone controller playtests
 

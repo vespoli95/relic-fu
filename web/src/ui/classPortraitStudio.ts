@@ -79,7 +79,7 @@ class ClassPortraitStudioImpl {
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.2, 12);
     const tall = def.id === ClassId.Pyromancer || def.id === ClassId.Necromancer ||
-      def.id === ClassId.Oracle || def.id === ClassId.Warlord || def.id === ClassId.Kitsune;
+      def.id === ClassId.Witch || def.id === ClassId.Warlord || def.id === ClassId.Priest;
     camera.position.set(0, 1.55, def.id === ClassId.Warlord ? 5.95 : tall ? 5.42 : 4.55);
     camera.lookAt(def.id === ClassId.Necromancer || def.id === ClassId.Warlord ? 0.18 : 0, tall ? 1.24 : 1.04, 0);
 
@@ -118,7 +118,8 @@ class ClassPortraitStudioImpl {
       const sweep = Math.sin(time * 0.95 + idx * 1.1);
       const yawDeg = stage.id === ClassId.Ranger ? -9 + sweep * 10
         : stage.id === ClassId.Necromancer ? 4 + sweep * 6
-        : stage.id === ClassId.Pyromancer || stage.id === ClassId.Warlord || stage.id === ClassId.Oracle ? 4 + sweep * 10
+        : stage.id === ClassId.Pyromancer || stage.id === ClassId.Warlord ||
+          stage.id === ClassId.Witch || stage.id === ClassId.Priest ? 4 + sweep * 10
         : sweep * 24;
       stage.turntable.rotation.y = (yawDeg * Math.PI) / 180;
       updateCharacterAnimation(stage.rig, {

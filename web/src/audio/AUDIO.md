@@ -8,7 +8,7 @@ These packs were released under [CC0](https://creativecommons.org/publicdomain/z
 
 - [50 RPG sound effects by Kenney](https://opengameart.org/content/50-rpg-sound-effects) supplied blade, cloth, footstep, belt and chopping sounds.
 - [100 CC0 SFX by rubberduck](https://opengameart.org/content/100-cc0-sfx) supplied hits, metal, splashes, wood, gong, explosion and slam sounds.
-- [Male Grunt/Yelling sounds by HaelDB](https://opengameart.org/content/male-gruntyelling-sounds) supplied three voices for the Templar, Pyromancer and Shadowblade.
+- [Male Grunt/Yelling sounds by HaelDB](https://opengameart.org/content/male-gruntyelling-sounds) supplied three voices for the Templar, Pyromancer and Bandit.
 - [Grunts of male death and pain by thebardofblasphemy](https://opengameart.org/content/grunts-male-death-and-pain) supplied additional damage and death reactions.
 - [Female Hurt Grunts & Groans by NocturnalVanguard](https://opengameart.org/content/female-hurt-grunts-groans) supplied the Ranger voice.
 - [Monster Sound Effects Pack by Ogrebane](https://opengameart.org/content/monster-sound-effects-pack) supplied the Necromancer voice.

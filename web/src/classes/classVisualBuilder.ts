@@ -6,7 +6,7 @@ import { ClassDefinition } from './classCatalog';
 import { CharacterGeometry } from './characterGeometry';
 
 export interface RigExtras {
-  foxTails?: THREE.Object3D;
+  frostCrystal?: THREE.Object3D;
   capePivot?: THREE.Object3D;
   plumePivot?: THREE.Object3D;
   shieldPivot?: THREE.Object3D;
@@ -64,6 +64,7 @@ type Build = (g: CharacterGeometry) => void;
 const parts = new Map<string, ReturnType<CharacterGeometry['finish']>>();
 const ink = 0x101327, gold = 0xe2a54c, pale = 0xffe1a1, steel = 0xb5bbc0;
 const leather = 0x784327, bone = 0xffeabb, violet = 0xc56bff, cyan = 0x3cfdff;
+const ivory = 0xfff2cb, scarlet = 0xc62229, garnet = 0x961c34;
 const sides = [-1, 1] as const;
 
 function pivot(parent: THREE.Object3D, name: string, pos: XYZ, rotation: XYZ = [0, 0, 0]) {
@@ -159,10 +160,10 @@ export const ClassVisualBuilder = {
     const necro = id === ClassId.Necromancer;
     const pyro = id === ClassId.Pyromancer;
     const warlord = id === ClassId.Warlord;
-    const oracle = id === ClassId.Oracle;
-    const fox = id === ClassId.Kitsune;
-    const cloth = warlord ? 0xb93a0e : oracle ? 0x2083af : fox ? 0xc51155 : knight ? 0x2c4e86 : ranger ? 0x417441 : necro ? 0x673c82 : pyro ? 0xb12f1b : 0x22449b;
-    const trim = oracle ? 0xb7ffff : necro ? bone : id === ClassId.Shadowblade ? cyan : gold;
+    const witch = id === ClassId.Witch;
+    const priest = id === ClassId.Priest;
+    const cloth = warlord ? 0xb93a0e : witch ? 0x214e79 : priest ? ivory : knight ? 0x2c4e86 : ranger ? 0x417441 : necro ? 0x673c82 : pyro ? 0xb12f1b : 0x203554;
+    const trim = witch ? 0xb7ffff : necro ? bone : gold;
     const bodyPivot = pivot(root, 'BodyPivot', [0, BODY_PIVOT_Y, 0]);
     const headPivot = pivot(bodyPivot, 'HeadPivot', [0, HEAD_PIVOT_Y - BODY_PIVOT_Y, 0]);
     const leftArm = pivot(bodyPivot, 'LeftArmPivot', [-0.48, 0.61, 0.04]);
@@ -191,7 +192,7 @@ export const ClassVisualBuilder = {
       attach(arm, side === 1 ? 'RightSleeve' : 'LeftSleeve', g => {
         const elbow: XYZ = [0, -0.16, 0.08];
         g.line(knight ? steel : cloth, [0, 0.04, -0.05], elbow, 0.133, 0.11, 0.032);
-        g.line(knight ? 0x6584ab : ranger ? leather : 0x383251, elbow, hand, 0.13, 0.112, 0.032);
+        g.line(knight ? 0x6584ab : ranger || id === ClassId.Bandit ? leather : priest ? garnet : 0x383251, elbow, hand, 0.13, 0.112, 0.032);
         if (!ranger) {
           g.line(trim, [hand[0] * 0.72, -0.149, 0.22], [hand[0], -0.14, 0.265], 0.124, 0.116);
         }
@@ -200,7 +201,7 @@ export const ClassVisualBuilder = {
       });
     }
 
-    if (knight || ranger || warlord || oracle) {
+    if (knight || ranger || warlord || witch) {
       const cape = pivot(bodyPivot, 'Cape', [0, 0.73, ranger ? -0.22 : -0.26], [14, 0, 0]);
       attach(cape, 'Mantle', g => {
         g.profile(cloth, [[-0.88, 0.53, 0.09, 0, -0.11], [-0.4, 0.45, 0.08, 0, -0.08], [0, 0.32, 0.11]], 8);
@@ -301,68 +302,78 @@ export const ClassVisualBuilder = {
       extras.phoenixOrb.position.y = 1.32;
       extras.phoenixOrb.scale.setScalar(0.34);
       weaponMuzzle = pivot(staff, 'StaffMuzzle', [0, 1.32, 0.28]);
-    } else if (warlord || oracle) {
+    } else if (witch) {
+      extras.hatPivot = pivot(headPivot, 'MidnightHat', [0, .18, 0]);
+      attach(extras.hatPivot, 'FrostHat', frostHat);
+      setUnityEuler(leftArm, -4, -8, 0);
+      extras.frostCrystal = attach(leftArm, 'FrostCrystal', g => {
+        g.jewel(0x16c4ff, 0, 0, 0, .142, .213, .142, 1.8);
+        for (const s of sides) g.jewel(0xdcffff, 0, 0, s * .114, .055, .161, .04, 2);
+      });
+      extras.frostCrystal.position.set(-.05, .17, .34);
+      setUnityEuler(rightArm, 5, 6, -8);
+      const staff = pivot(rightArm, 'CrescentStaff', [.05, -.14, .32], [4, 0, -5]);
+      attach(staff, 'Moon', g => {
+        g.line(ink, [0, -.73, 0], [0, .83, 0], .052, .062, .022);
+        for (const y of [-.73, -.21, .15, .62]) g.line(gold, [0, y, 0], [0, y + .08, 0], .074);
+        g.panel(gold, [[0, .7], [-.19, .8], [-.28, 1.02], [-.2, 1.22], [-.05, 1.32],
+          [-.13, 1.06], [0, .91], [.15, .95], [.3, 1.13], [.24, .86]], 0, .12, .03);
+        g.jewel(cyan, .06, 1.13, 0, .09, .215, .09, 2.3);
+        g.jewel(0xffffff, .06, 1.13, .03, .161, .044, .046, 2);
+        g.jewel(cyan, 0, .78, .062, .072, .102, .043, 1.8);
+      });
+      weaponMuzzle = pivot(bodyPivot, 'SpellOrigin', [0, .51, .68]);
+    } else if (warlord) {
       setUnityEuler(rightArm, 8, 8, -8);
-      const weapon = pivot(rightArm, warlord ? 'BasaltMaul' : 'FrostglassScepter', [.05,-.14,.32], [8,0,-6]);
+      const weapon = pivot(rightArm, 'BasaltMaul', [.05,-.14,.32], [8,0,-6]);
       attach(weapon, 'Relic', g => {
         g.line(ink,[0,-.65,0],[0,1,0],.064,.061,.025);
         for (const y of [-.64,-.23,.19,.69]) g.line(trim,[0,y,0],[0,y+.09,0],.081);
-        if (warlord) {
-          g.profile(0x352f3c,[[.58,.35,.23],[.69,.49,.29],[1.02,.49,.29],[1.13,.35,.23]],8);
-          for (const s of sides) {
-            g.line(gold,[s*.26,.86,0],[s*.35,.86,0],.345);
-            g.line(steel,[s*.37,.86,0],[s*.52,.86,0],.31,.285,.03);
-          }
-          g.jewel(gold,0,.85,.28,.23,.24,.075);
-          g.jewel(0xff4409,0,.85,.35,.128,.16,.052,2);
-        } else {
-          for (const s of sides) {
-            g.line(gold,[0,.74,0],[s*.23,1.02,0],.079,.046);
-            g.line(trim,[s*.23,1.02,0],[s*.18,1.25,0],.049,.003);
-          }
-          g.jewel(0x119eee,0,1.16,0,.164,.374,.164,1.5);
-          g.jewel(cyan,0,1.17,.098,.092,.223,.077,2.2);
+        g.profile(0x352f3c,[[.58,.35,.23],[.69,.49,.29],[1.02,.49,.29],[1.13,.35,.23]],8);
+        for (const s of sides) {
+          g.line(gold,[s*.26,.86,0],[s*.35,.86,0],.345);
+          g.line(steel,[s*.37,.86,0],[s*.52,.86,0],.31,.285,.03);
         }
+        g.jewel(gold,0,.85,.28,.23,.24,.075);
+        g.jewel(0xff4409,0,.85,.35,.128,.16,.052,2);
       });
       weaponMuzzle = pivot(bodyPivot, 'StrikeOrigin', [0,.51,.68]);
-    } else if (fox) {
-      for (const s of sides) {
-        const arm = s < 0 ? leftArm : rightArm;
-        const fan = pivot(arm,'SilkFan',[s*.05,-.14,.33],[18,0,-s*42]);
-        attach(fan,'Fan',g => {
-          for (let i=-3;i<=3;i++) {
-            const a=i*.276;
-            const x=Math.sin(a), y=Math.cos(a);
-            g.panel(i%2 ? 0xfb4081 : 0xff99ab,[[0,0],[x*.65-y*.093,y*.65+x*.093],
-              [x*.65+y*.093,y*.65-x*.093]],0,.038,.014);
-            g.line(gold,[0,0,.022],[x*.68,y*.68,.022],.018,.012);
-            g.jewel(bone,x*.54,y*.54,.04,.023,.043,.019);
-          }
-          g.jewel(gold,0,0,.035,.085,.085,.051);
-        });
-      }
-      const tails = pivot(bodyPivot,'FoxTails',[0,.16,-.22]);
-      extras.foxTails = tails;
-      attach(tails,'Brushes',g => {
-        for (const s of [-1,0,1]) {
-          const end: XYZ = [s*.61,.41,-.68];
-          g.line(0xe63851,[0,0,0],end,.084,.182,.032);
-          g.line(bone,end,[s*.72,.82,-.89],.181,.004,.02);
+    } else if (priest) {
+      const book = pivot(leftArm, 'PrayerBook', [-.06, -.12, .42], [-9, -12, 8]);
+      attach(book, 'Scripture', g => {
+        for (const z of [-.09, .09]) {
+          g.panel(garnet, [[-.2, -.26], [.2, -.26], [.2, .26], [-.2, .26]], z, .05, .028);
         }
+        g.panel(bone, [[-.18, -.24], [.18, -.24], [.18, .24], [-.18, .24]], 0, .15);
+        g.line(gold, [-.18, -.26, .1], [-.18, .26, .1], .026);
+        cross(g, 0, .035, .123, .11);
       });
-      weaponMuzzle = pivot(bodyPivot,'FanOrigin',[0,.54,.64]);
+      setUnityEuler(rightArm, 8, 6, -12);
+      const mace = pivot(rightArm, 'SunburstMace', [.05, -.14, .32], [5, 0, -4]);
+      attach(mace, 'Sunburst', g => {
+        g.line(garnet, [0, -.28, 0], [0, .73, 0], .058, .072, .022);
+        for (const y of [-.29, .12, .49]) g.line(gold, [0, y, 0], [0, y + .09, 0], .087);
+        g.oval(gold, 0, .79, 0, .23, .23, .2, .03);
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4, x = Math.sin(a), y = Math.cos(a);
+          g.line(gold, [.16*x, .79+.16*y, 0], [.35*x, .79+.35*y, 0], .105, .013, .018);
+        }
+        g.jewel(ivory, 0, .79, .17, .16, .17, .095, 2);
+        g.jewel(0xff9900, 0, .79, .24, .079, .104, .035, 1.7);
+      });
+      weaponMuzzle = pivot(bodyPivot, 'VolleyOrigin', [0, .54, .64]);
     } else {
       for (const s of sides) {
         const tail = pivot(bodyPivot, 'ScarfTail', [s * 0.14, s < 0 ? 0.71 : 0.67, -0.18],
           [s < 0 ? -22 : -28, s < 0 ? -12 : 14, 0]);
-        attach(tail, 'Silk' + s, g => {
+        attach(tail, 'Scarf' + s, g => {
           const end: XYZ = [s * 0.34, 0.06, s < 0 ? -0.92 : -0.76];
-          g.line(s < 0 ? cyan : 0x368cfa, [0, 0, 0], [s * 0.17, 0, -0.46], 0.105, 0.085, 0.024);
-          g.line(s < 0 ? cyan : 0x368cfa, [s * 0.17, 0, -0.46], end, 0.09, 0.001);
+          g.line(s < 0 ? scarlet : garnet, [0, 0, 0], [s * 0.17, 0, -0.46], 0.105, 0.085, 0.024);
+          g.line(s < 0 ? scarlet : garnet, [s * 0.17, 0, -0.46], end, 0.09, 0.001);
         });
         const arm = s < 0 ? leftArm : rightArm;
         setUnityEuler(arm, 26, -16 * s, 0);
-        const dagger = pivot(arm, 'MoonsteelDagger', [0.04 * s, -0.1, 0.36], [68, 12 * s, 0]);
+        const dagger = pivot(arm, 'SteelDagger', [0.04 * s, -0.1, 0.36], [68, 12 * s, 0]);
         attach(dagger, 'Dagger', g => blade(g, true));
         if (s < 0) {
           extras.scarfLPivot = tail;
@@ -426,7 +437,7 @@ function shield(g: CharacterGeometry): void {
 
 function blade(g: CharacterGeometry, short: boolean): void {
   const h = short ? 0.69 : 1.31, w = short ? 0.088 : 0.123;
-  const edge = short ? cyan : pale, guard = short ? 0x45538c : gold;
+  const edge = short ? 0x96dbef : pale, guard = gold;
   g.line(leather, [0, -h * 0.28, 0], [0, 0, 0], 0.052);
   g.jewel(guard, 0, -h * 0.28, 0, 0.083, 0.1, 0.083);
   g.panel(steel, [[-w, 0], [-w, 0.68 * h], [0, h], [w, 0.68 * h], [w, 0]], 0, 0.072, 0.033);
@@ -442,6 +453,25 @@ function fire(g: CharacterGeometry): void {
     g.jewel(pale, 0, -0.072, s * 0.44, 0.296, 0.42, 0.144, 2.4);
     g.jewel(0xff9719, s * 0.343, 0.064, 0, 0.208, 0.512, 0.27, 2);
   }
+}
+
+function cross(g: CharacterGeometry, x: number, y: number, z: number, size: number): void {
+  g.line(gold, [x, y - size * 1.55, z], [x, y + size, z], size * .28);
+  g.line(gold, [x - size, y, z], [x + size, y, z], size * .28);
+}
+
+function frostHat(g: CharacterGeometry): void {
+  // An upturned brim, long crooked crown and a tiny star hanging from the tip.
+  g.profile(ink, [[-.055, .43, .41], [.028, .747, .62], [.07, .74, .6], [.12, .4, .37]], 14);
+  g.profile(0x4adce4, [[.024, .758, .63], [.05, .757, .622]], 14, 0);
+  g.profile(0x22204b, [[.075, .43, .39], [.36, .3, .28], [.61, .213, .19, .085],
+    [.77, .14, .13, .012], [.86, .102, .09, -.16], [.89, .015, .023, -.41]], 10);
+  g.profile(0x1682a1, [[.092, .433, .395], [.221, .385, .352]], 12, 0);
+  g.jewel(gold, 0, .194, .38, .139, .149, .042);
+  g.jewel(cyan, 0, .193, .414, .074, .098, .034, 1.8);
+  g.line(gold, [-.38, .89, 0], [-.38, .72, 0], .013);
+  g.jewel(gold, -.38, .65, 0, .078, .123, .052);
+  g.jewel(pale, -.38, .65, 0, .116, .036, .041);
 }
 
 function hat(g: CharacterGeometry): void {
@@ -460,13 +490,13 @@ function hat(g: CharacterGeometry): void {
 function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number): void {
   const knight = id === ClassId.Templar, ranger = id === ClassId.Ranger;
   const necro = id === ClassId.Necromancer, pyro = id === ClassId.Pyromancer;
-  const shadow = id === ClassId.Shadowblade;
-  const robe = necro || pyro || id === ClassId.Oracle;
+  const bandit = id === ClassId.Bandit, priest = id === ClassId.Priest;
+  const robe = necro || pyro || priest || id === ClassId.Witch;
   g.profile(knight ? steel : ranger ? leather : cloth,
     [[-0.14, 0.38, 0.27], [0.14, 0.315, 0.235], [0.56, knight ? 0.455 : 0.395, 0.295],
       [0.72, 0.37, 0.24], [0.84, 0.22, 0.19]]);
   if (robe) {
-    g.profile(necro ? 0x291742 : pyro ? 0x9e1e22 : 0x1a3967, [[-0.37, 0.53, 0.46], [-0.21, 0.48, 0.42], [0.27, 0.306, 0.24]], 12);
+    g.profile(necro ? 0x291742 : pyro ? 0x9e1e22 : priest ? 0xd6bb88 : 0x1a3967, [[-0.37, 0.53, 0.46], [-0.21, 0.48, 0.42], [0.27, 0.306, 0.24]], 12);
     g.profile(trim, [[-0.35, 0.536, 0.47], [-0.296, 0.517, 0.46]], 12, 0);
     for (let j = 0; j < 8; j++) {
       const a = j * Math.PI / 4;
@@ -483,10 +513,17 @@ function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number)
       const y = 0.33 + i * 0.125;
       for (const s of sides) g.line(bone, [0, y, 0.29], [s * (0.19 + i * 0.034), y + 0.08, 0.204], 0.032, 0.042);
     }
+  } else if (priest) {
+    for (const s of sides) {
+      const x = s * .19;
+      g.line(garnet, [x, .7, .245], [x, .16, .25], .086);
+      g.line(garnet, [x, .16, .25], [x, -.29, .425], .086, .101);
+      g.line(gold, [x, -.28, .43], [x, -.235, .411], .108);
+    }
   } else {
     for (const s of sides) {
       if (ranger && s === -1) continue;
-      g.line(shadow ? ink : leather, [s * 0.28, 0.69, 0.178], [-s * 0.21, 0.14, 0.294], 0.062);
+      g.line(bandit ? 0x4d2920 : leather, [s * 0.28, 0.69, 0.178], [-s * 0.21, 0.14, 0.294], 0.062);
     }
   }
   g.profile(ink, [[0.034, 0.4, 0.327], [0.184, 0.386, 0.31]], 10, 0);
@@ -499,7 +536,7 @@ function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number)
       g.jewel(gold, s * (0.137 + i * 0.06), 0.1, 0.36 - 0.03 * i, 0.019, 0.019, 0.017);
     }
     const x = s * 0.45;
-    const shoulder = knight ? steel : necro ? bone : shadow ? 0x23315c : cloth;
+    const shoulder = knight ? steel : necro ? bone : bandit ? leather : priest ? garnet : cloth;
     const width = knight || id === ClassId.Warlord ? .283 : .217;
     if (id === ClassId.Warlord) {
       g.line(steel,[x,.7,0],[s*.63,.87,0],.21,.13);
@@ -524,7 +561,7 @@ function costume(g: CharacterGeometry, id: ClassId, cloth: number, trim: number)
       g.jewel(s ? pale : 0x83fd66, x, 1.23, -0.34, 0.061, 0.128, 0.043);
     }
   }
-  g.profile(shadow ? 0x1664af : cloth, [[0.638, 0.405, 0.319], [0.74, 0.438, 0.346],
+  g.profile(bandit ? scarlet : priest ? garnet : cloth, [[0.638, 0.405, 0.319], [0.74, 0.438, 0.346],
     [0.85, 0.333, 0.264]], 10, 0.031);
   g.jewel(trim, 0, 0.72, 0.33, 0.094, 0.115, 0.053, 1.4);
 }
@@ -548,41 +585,64 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
     g.oval(0xff9757,0,-.047,.36,.076,.058,.052);
     return;
   }
-  if (id === ClassId.Oracle) {
-    const hair = 0xc5f4ff;
-    g.oval(hair,0,.03,-.089,.407,.411,.359,.035);
-    g.oval(0x743f50,0,-.017,.104,.295,.277,.27);
+  if (id === ClassId.Witch) {
+    const hair = 0xb1c9ef;
+    g.oval(hair, 0, -.09, -.115, .394, .45, .37, .036);
+    g.oval(0x995654, 0, -.03, .102, .292, .267, .275);
     for (const s of sides) {
-      g.oval(hair,s*.292,-.126,.089,.116,.342,.176);
-      g.oval(ink,s*.112,.001,.356,.062,.076,.025);
-      g.jewel(cyan,s*.11,.012,.381,.034,.051,.021,2);
-      g.jewel(gold,s*.221,-.1,.301,.031,.069,.02);
-      g.line(hair,[0,.194,.26],[s*.312,.043,.229],.142,.051);
+      g.profile(hair, [[-.53, .044, .05, s*.431, .17], [-.31, .114, .143, s*.29, .21],
+        [.04, .116, .171, s*.305, .13], [.2, .082, .13, s*.243, .1]], 8);
+      g.oval(ink, s*.107, -.007, .361, .06, .071, .025);
+      g.jewel(cyan, s*.107, .005, .384, .027, .043, .016, 2);
+      g.line(ink, [s*.045, .069, .373], [s*.19, .086, .319], .018, .025);
+      g.jewel(gold, s*.271, -.164, .341, .044, .079, .028);
+      g.line(hair, [0, .168, .257], [s*.32, .053, .214], .1, .052);
     }
-    g.profile(gold,[[.157,.413,.376],[.237,.413,.376]],12,0);
-    for (let i=0;i<9;i++) {
-      const a=i*2*Math.PI/9;
-      g.jewel(i%2 ? cyan : 0x239aff,.34*Math.sin(a),.305,.326*Math.cos(a),
-        .103,i===0 ? .357 : i%2 ? .19 : .266,.119,1.6);
-    }
-    g.jewel(0xffffff,0,.223,.415,.056,.117,.037,2);
+    g.line(garnet, [-.044, -.106, .364], [.052, -.094, .364], .014);
     return;
   }
-  if (id === ClassId.Kitsune) {
-    const fur=0xfff3da, red=0xd51c44;
-    g.oval(0xa81946,0,.047,-.079,.413,.367,.334,.044);
-    g.profile(fur,[[-.25,.093,.111,0,.238],[-.089,.341,.229,0,.16],
-      [.122,.396,.288,0,.109],[.284,.291,.192,0,.09],[.336,.131,.091,0,.063]]);
+  if (id === ClassId.Priest) {
+    const beard = 0xe7dcca;
+    g.oval(0xb96a48, 0, -.016, .017, .334, .306, .34, .033);
+    g.profile(beard, [[-.43, .053, .062, 0, .289], [-.247, .263, .218, 0, .18],
+      [-.102, .328, .203, 0, .119]], 10);
     for (const s of sides) {
-      g.panel(fur,[[s*.113,.205],[s*.402,.56],[s*.358,.054]],.044,.186,.036);
-      g.panel(red,[[s*.21,.246],[s*.369,.466],[s*.32,.165]],.147,.042);
-      g.panel(ink,[[s*.051,.039],[s*.291,.127],[s*.16,-.007],[s*.087,-.011]],.385);
-      g.line(red,[s*.246,-.017,.341],[s*.139,-.116,.37],.03,.012);
-      g.line(red,[s*.068,.116,.39],[s*.19,.18,.32],.016,.032);
-      g.jewel(gold,s*.33,-.118,.191,.05,.126,.05);
+      g.oval(beard, s*.281, -.04, .075, .088, .201, .17);
+      g.oval(ink, s*.114, 0, .342, .043, .055, .024);
+      g.line(beard, [s*.045, .065, .358], [s*.213, .085, .265], .031, .047);
+      g.line(beard, [0, -.094, .364], [s*.209, -.155, .297], .055, .073);
     }
-    g.jewel(ink,0,-.104,.413,.054,.039,.039);
-    g.jewel(red,0,.194,.348,.06,.125,.053);
+    g.oval(0xe8905b, 0, -.057, .36, .069, .055, .059);
+    g.profile(ivory, [[.118, .355, .34], [.504, .372, .29], [.772, .023, .181]], 10);
+    g.profile(gold, [[.107, .372, .352], [.193, .374, .343]], 10, 0);
+    g.panel(garnet, [[-.117, .187], [-.117, .566], [0, .724], [.117, .566], [.117, .187]], .308, .07);
+    cross(g, 0, .483, .353, .105);
+    g.jewel(scarlet, 0, .15, .35, .06, .064, .034);
+    return;
+  }
+  if (id === ClassId.Bandit) {
+    const felt = 0x241f2c;
+    g.oval(0x542820, 0, -.02, -.073, .36, .31, .335, .037);
+    g.oval(0xbb6743, 0, -.02, .091, .31, .266, .29);
+    for (const s of sides) {
+      g.oval(ink, s*.113, .026, .363, .054, .068, .029);
+      g.oval(ivory, s*.111, .044, .391, .016, .023, .008);
+      g.line(felt, [s*.036, .085, .383], [s*.222, .136, .279], .024, .039);
+      g.jewel(0x48201e, s*.283, .013, .154, .07, .19, .091);
+    }
+    g.jewel(gold, -.324, -.113, .185, .048, .085, .046);
+    // The high red kerchief meets the scarf at the neck.
+    g.profile(scarlet, [[-.345, .15, .1, 0, .23], [-.181, .331, .254, 0, .124],
+      [-.049, .345, .31, 0, .093]], 12);
+    g.panel(scarlet, [[-.21, -.056], [0, -.003], [.21, -.056], [0, -.233]], .386, .031);
+    g.profile(felt, [[.127, .457, .438], [.161, .601, .538], [.211, .594, .537],
+      [.24, .354, .349], [.428, .318, .292], [.463, .231, .203]], 12);
+    g.profile(leather, [[.205, .378, .365], [.308, .359, .35]], 12, 0);
+    g.profile(gold, [[.17, .609, .548], [.19, .606, .546]], 12, 0);
+    g.jewel(gold, -.288, .274, .231, .085, .087, .057);
+    g.panel(scarlet, [[-.29, .267], [-.328, .456], [-.45, .588], [-.672, .606],
+      [-.523, .528], [-.593, .518], [-.445, .435]], .169, .066, .021);
+    g.line(gold, [-.28, .265, .222], [-.493, .523, .214], .019, .006);
     return;
   }
   if (id === ClassId.Templar) {
@@ -602,33 +662,18 @@ function face(g: CharacterGeometry, id: ClassId, cloth: number): void {
     return;
   }
 
-  const necro = id === ClassId.Necromancer, shadow = id === ClassId.Shadowblade;
   const pyro = id === ClassId.Pyromancer;
-  if (necro || shadow) {
-    const hood = necro ? 0x331853 : 0x162140;
+  if (id === ClassId.Necromancer) {
+    const hood = 0x331853;
     g.profile(hood, [[-0.202, 0.317, 0.29, 0, -0.03], [0.06, 0.395, 0.38, 0, -0.04],
       [0.259, 0.325, 0.32, 0, -0.057], [0.372, 0.175, 0.228, 0, -0.121],
       [0.406, 0.048, 0.06, 0, -0.266]], 12);
     g.oval(ink, 0, 0.009, 0.21, 0.322, 0.277, 0.17);
     for (const s of sides) {
-      const edge = shadow ? 0x3984d9 : violet;
-      g.line(edge, [s * 0.291, 0.079, 0.296], [0, 0.295, 0.29], 0.027, 0.047);
-      if (necro) {
-        g.line(bone, [s * 0.26, 0.193, 0], [s * 0.412, 0.341, -0.04], 0.101, 0.062, 0.024);
-        g.line(bone, [s * 0.412, 0.33, -0.04], [s * 0.386, 0.525, -0.105], 0.064, 0.003);
-      }
-      if (shadow) g.line(0x2967c2, [s * 0.29, 0.11, 0.13], [0, 0.396, -0.216], 0.036, 0.019);
+      g.line(violet, [s * 0.291, 0.079, 0.296], [0, 0.295, 0.29], 0.027, 0.047);
+      g.line(bone, [s * 0.26, 0.193, 0], [s * 0.412, 0.341, -0.04], 0.101, 0.062, 0.024);
+      g.line(bone, [s * 0.412, 0.33, -0.04], [s * 0.386, 0.525, -0.105], 0.064, 0.003);
     }
-  }
-  if (shadow) {
-    for (const s of sides) {
-      g.panel(cyan, [[s * 0.043, 0.042], [s * 0.228, 0.113], [s * 0.172, 0.018], [s * 0.068, -0.007]], 0.381, 0.023, 0, 2.6);
-      g.line(0x2866ad, [0, -0.054, 0.38], [s * 0.262, -0.111, 0.261], 0.048, 0.085);
-    }
-    g.jewel(cyan, 0, 0.253, 0.314, 0.058, 0.092, 0.043, 2);
-    g.jewel(0x3977da, 0, 0.353, -0.072, 0.11, 0.055, 0.22);
-    g.jewel(cyan, 0, 0.395, -0.088, 0.055, 0.018, 0.129, 1.8);
-  } else if (necro) {
     g.oval(bone, 0, 0.048, 0.314, 0.238, 0.203, 0.137);
     g.panel(bone, [[-0.148, 0], [0.148, 0], [0.126, -0.167], [-0.126, -0.167]], 0.386, 0.047);
     g.jewel(ink, 0, -0.048, 0.431, 0.029, 0.047, 0.022);

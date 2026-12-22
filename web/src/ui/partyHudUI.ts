@@ -296,9 +296,9 @@ class PartyHudUIImpl {
         const priReady = 1 - p1.primaryCooldownNormalized;
 
         if (this.dockAtkSubEl && this.dockAtkBarEl) {
-          let sub = cls.id === ClassId.Oracle ? 'Ice lance (1 dmg)' : 'Homing bolt (1 dmg)';
+          let sub = cls.id === ClassId.Witch ? 'Ice lance (1 dmg)' : 'Homing bolt (1 dmg)';
           if (cls.isMelee) {
-            sub = p1.isShadowStrikeEmpowered ? '1-SHOT FROM STEALTH' : cls.basicAttackName + ' (2 dmg)';
+            sub = p1.isAmbushReady ? '1-SHOT FROM STEALTH' : cls.basicAttackName + ' (2 dmg)';
           } else if (cls.archetype === AttackArchetype.RangedBow) {
             sub =
               p1.chargeNormalized > 0.01
@@ -340,7 +340,7 @@ class PartyHudUIImpl {
           const isReady = abilReady >= 0.99;
 
           const activeBuff =
-            activeRem > 0.05 || (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered);
+            activeRem > 0.05 || (cls.id === ClassId.Bandit && p1.isAmbushReady);
           this.dockAbilTileEl.classList.toggle('ready', isReady);
           this.dockAbilTileEl.classList.toggle('active-buff', activeBuff);
           setText(this.dockAbilStatusEl, activeRem > 0.05
@@ -350,8 +350,8 @@ class PartyHudUIImpl {
                 : `${p1.abilityCooldownSecondsRemaining.toFixed(1)}s`);
 
           let hint = cls.abilityShortHint;
-          if (cls.id === ClassId.Shadowblade && p1.isShadowStrikeEmpowered) {
-            hint = 'MEGA LUNGE READY — your next 1-shot dagger strike leaps 2.5x further!';
+          if (cls.id === ClassId.Bandit && p1.isAmbushReady) {
+            hint = 'AMBUSH READY — your next dagger strike has extra reach and kills in one hit!';
           }
           setText(this.dockAbilHintEl, hint);
 
@@ -578,7 +578,7 @@ class PartyHudUIImpl {
     archPill.className = `spotlight-arch-pill ${focusedDef.isMelee ? 'melee' : 'ranged'}`;
     archPill.textContent = focusedDef.isMelee
       ? 'MELEE • 2 DAMAGE'
-      : 'RANGED • 3 HP TACTICAL';
+      : focusedDef.archetype === AttackArchetype.RangedBow ? 'RANGED • 1–2 DAMAGE' : 'RANGED • 1 DAMAGE';
     portraitPane.appendChild(archPill);
 
     // Codex Pane
