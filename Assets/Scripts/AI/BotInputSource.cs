@@ -145,7 +145,7 @@ namespace RelicFu.AI
             var cCfg = ConfigManager.Current.combat;
             if (self.ClassDef.IsMelee)
             {
-                float strikeRange = cCfg.meleeRange * 1.15f;
+                float strikeRange = self.ClassDef.Id == ClassId.Templar ? cCfg.meleeRange * 1.15f : self.MeleeReach;
                 if (distToTarget <= strikeRange)
                 {
                     if (_attackThinkCooldown <= 0f)
@@ -244,13 +244,26 @@ namespace RelicFu.AI
                         case ClassId.Pyromancer:
                             shouldCast = distToTarget < self.Tuning.abilityRadius * 1.05f;
                             break;
-                        case ClassId.Shadowblade:
-                            shouldCast = distToTarget > 3.5f && distToTarget < 10.5f;
+                        case ClassId.Bandit:
+                            shouldCast = distToTarget > 2.8f && distToTarget < 11.5f;
+                            break;
+                        case ClassId.Priest:
+                            shouldCast = distToTarget < self.Tuning.abilityRadius;
+                            break;
+                        case ClassId.Witch:
+                            shouldCast = distToTarget < 10f;
                             break;
                     }
 
                     if (shouldCast && Random.value < 0.15f + diff * 0.35f)
                     {
+                        if (self.ClassDef.Id == ClassId.Witch || self.ClassDef.Id == ClassId.Priest)
+                        {
+                            if (Classes.ClassAbilityRunner.IsBlocked(self.transform.position, target.transform.position, self.FighterScale))
+                                return frame;
+                            frame.HasCursorWorldPos = self.ClassDef.Id == ClassId.Witch;
+                            frame.CursorWorldPos = target.transform.position;
+                        }
                         frame.AbilityPressed = true;
                     }
                 }

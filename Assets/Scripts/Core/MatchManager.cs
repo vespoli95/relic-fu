@@ -100,8 +100,8 @@ namespace RelicFu.Core
                 ClassId.Templar,
                 ClassId.Pyromancer,
                 ClassId.Necromancer,
-                ClassId.Shadowblade,
-                ClassId.Ranger
+                ClassId.Bandit,
+                ClassId.Witch
             };
 
             for (int i = 0; i < 6; i++)
@@ -152,10 +152,13 @@ namespace RelicFu.Core
         public void CycleSlotClass(int slotIndex, int delta)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
-            int count = ClassCatalog.All.Count;
-            int next = ((int)Slots[slotIndex].SelectedClass + delta + count) % count;
-            Slots[slotIndex].SelectedClass = (ClassId)next;
-            OnStateChanged?.Invoke();
+            var classes = ClassCatalog.All;
+            for (int i = 0; i < classes.Count; i++)
+            {
+                if (classes[i].Id != Slots[slotIndex].SelectedClass) continue;
+                SetSlotClass(slotIndex, ClassCatalog.GetByIndex(i + delta).Id);
+                return;
+            }
         }
 
         public void SetSlotClass(int slotIndex, ClassId classId)

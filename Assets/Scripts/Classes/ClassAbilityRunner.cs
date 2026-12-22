@@ -13,7 +13,9 @@ namespace RelicFu.Classes
     /// - Ranger: Hunter's Volley (wide 3-arrow fan volley)
     /// - Necromancer: Soul Blink (cursor-targeted teleport through pillars/moats + Wraith Decoy)
     /// - Pyromancer: Cinder Nova (blazing 2-dmg AoE eruption + scattered burning ember pools)
-    /// - Shadowblade: Veil of Mist (swirling mist stealth + burst speed + long-range empowered lunge)
+    /// - Bandit: Smoke Bomb (slow, haste and stealth ambush)
+    /// - Witch: Winter Hex (pull and slow)
+    /// - Priest: Holy Volley (seven bolts and haste)
     /// </summary>
     public class ClassAbilityRunner : MonoBehaviour
     {
@@ -47,9 +49,17 @@ namespace RelicFu.Classes
                     SoundFX.Play(SfxType.AbilityPyromancer, 0.90f);
                     ActivateCinderNova(tuning);
                     return true;
-                case ClassId.Shadowblade:
-                    SoundFX.Play(SfxType.AbilityShadowblade, 0.85f);
-                    ActivateVeilOfMist(tuning);
+                case ClassId.Witch:
+                    SoundFX.Play(SfxType.AbilityNecromancer, 0.84f);
+                    ActivateWinterHex(tuning);
+                    return true;
+                case ClassId.Priest:
+                    SoundFX.Play(SfxType.AbilityTemplar, 0.84f);
+                    ActivateHolyVolley(tuning);
+                    return true;
+                case ClassId.Bandit:
+                    SoundFX.Play(SfxType.AbilityBandit, 0.85f);
+                    ActivateSmokeBomb(tuning);
                     return true;
                 default:
                     return false;
@@ -164,12 +174,86 @@ namespace RelicFu.Classes
             }
         }
 
-        private void ActivateVeilOfMist(ClassTuning tuning)
+        // Obstacles use layer 0. Elevated platforms use the arena's separate sweep.
+        public static bool IsBlocked(Vector3 start, Vector3 end, float scale)
+        {
+            Vector3 height = Vector3.up * (.85f * scale);
+            start += height;
+            end += height;
+            return Physics.Linecast(start, end, 1 << 0, QueryTriggerInteraction.Ignore) ||
+                (ArenaBuilder.Instance != null && ArenaBuilder.Instance.SweepElevatedWalls(start, end, 0f, start.y, out _));
+        }
+
+        private void ActivateHolyVolley(ClassTuning tuning)
+        {
+            var origin = _fighter.MuzzleWorldPosition;
+            var color = _fighter.ClassDef.AccentColor;
+            _fighter.GrantHaste(tuning.abilityDuration);
+            FloatingTextOverlay.Spawn(transform.position, tuning.abilityName.ToUpper(), color, .85f);
+            VisualFactory.SpawnRingPulse(transform.position, color, .35f, 2.7f, .32f);
+            for (int i = -3; i <= 3; i++)
+            {
+                var direction = Quaternion.Euler(0, i * 180f / 14f, 0) * _fighter.FacingDirection;
+                CombatProjectile.Spawn(_fighter, ProjectileKind.HolyBolt, origin, direction, 19f, tuning.abilityRadius, 1, tuning.abilityName);
+            }
+        }
+
+        private void ActivateWinterHex(ClassTuning tuning)
+        {
+            Vector3 start = transform.position;
+            Vector3 toCursor = _fighter.CursorTargetWorldPos - start;
+            toCursor.y = 0f;
+            float distance = _fighter.HasCursorTarget ? Mathf.Min(7f, toCursor.magnitude) : 5f;
+            Vector3 center = start;
+            for (int i = 1; i <= 12; i++)
+            {
+                Vector3 next = start + _fighter.FacingDirection * (distance * i / 12f);
+                if (IsBlocked(start, next, _fighter.FighterScale)) break;
+                center = next;
+            }
+            var color = _fighter.ClassDef.AccentColor;
+            FloatingTextOverlay.Spawn(start, tuning.abilityName.ToUpper(), color, .85f);
+            VisualFactory.SpawnRingPulse(center, color, tuning.abilityRadius, .12f, .46f);
+            VisualFactory.SpawnBurst(center, color, 25, 7f, .4f, .21f);
+            AffectNearbyRivals(center, tuning, true);
+        }
+
+        private void ActivateSmokeBomb(ClassTuning tuning)
         {
             _fighter.ActivateStealth(tuning.abilityDuration);
-            FloatingTextOverlay.Spawn(_fighter.transform.position, "VEIL OF MIST! (+LUNGE)", _fighter.ClassDef.AccentColor, 0.9f);
-            VisualFactory.SpawnRingPulse(_fighter.transform.position, new Color(0.35f, 0.88f, 1f, 0.8f), 0.2f, tuning.abilityRadius * 1.6f, 0.34f);
-            VisualFactory.SpawnBurst(_fighter.transform.position + Vector3.up * (0.7f * _fighter.FighterScale), new Color(0.48f, 0.92f, 1f), 14, 5.5f, 0.36f, 0.20f);
+            FloatingTextOverlay.Spawn(transform.position, "SMOKE BOMB! (AMBUSH READY)", _fighter.ClassDef.AccentColor, .9f);
+            VisualFactory.SpawnRingPulse(transform.position, _fighter.ClassDef.AccentColor, .25f, tuning.abilityRadius, .38f);
+            VisualFactory.SpawnBurst(transform.position + Vector3.up * (.7f * _fighter.FighterScale), new Color(.48f, .92f, 1f), 20, 7.2f, .42f, .24f);
+            AffectNearbyRivals(transform.position, tuning, false);
+        }
+
+        private void AffectNearbyRivals(Vector3 center, ClassTuning tuning, bool pull)
+        {
+            var fighters = MatchManager.Instance?.Fighters;
+            if (fighters == null) return;
+            foreach (var other in fighters)
+            {
+                if (other == null || !other.IsAlive || other == _fighter || _fighter.IsProtectedAlly(other)) continue;
+                Vector3 offset = center - other.transform.position;
+                offset.y = 0f;
+                float distance = offset.magnitude;
+                if (distance > tuning.abilityRadius || IsBlocked(center, other.transform.position, _fighter.FighterScale)) continue;
+                if (!pull)
+                {
+                    other.ApplySlow(.65f, 1f);
+                    continue;
+                }
+
+                int health = other.CurrentHealth;
+                Vector3 direction = offset.normalized;
+                other.ReceiveHit(_fighter, direction, 1, tuning.abilityName);
+                if (!other.IsAlive || other.CurrentHealth == health) continue;
+                // Stop at the hex center, accounting for the impulse already applied on hit.
+                float speed = Mathf.Sqrt(2f * FighterController.KnockbackDeceleration * distance) * tuning.abilityPower;
+                float hitSpeed = ConfigManager.Current.movement.knockbackForce * .75f;
+                other.ApplyKnockback(direction * (speed - hitSpeed));
+                other.ApplySlow(.42f, tuning.abilityDuration);
+            }
         }
     }
 }

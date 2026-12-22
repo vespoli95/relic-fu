@@ -191,7 +191,26 @@ namespace RelicFu.Config
             if (cfg.classes.ranger == null) cfg.classes.ranger = GameConfigData.CreateDefault().classes.ranger;
             if (cfg.classes.necromancer == null) cfg.classes.necromancer = GameConfigData.CreateDefault().classes.necromancer;
             if (cfg.classes.pyromancer == null) cfg.classes.pyromancer = GameConfigData.CreateDefault().classes.pyromancer;
-            if (cfg.classes.shadowblade == null) cfg.classes.shadowblade = GameConfigData.CreateDefault().classes.shadowblade;
+            // JsonUtility can leave omitted inline objects empty on older saves.
+            bool Missing(ClassTuning t) => t == null || string.IsNullOrEmpty(t.displayName) || t.displayName == "Hero";
+            if (Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
+                cfg.classes.bandit.displayName == "Shadowblade")
+            {
+                var defaults = GameConfigData.CreateDefault().classes;
+                if (Missing(cfg.classes.bandit)) cfg.classes.bandit = defaults.bandit;
+                if (Missing(cfg.classes.witch)) cfg.classes.witch = defaults.witch;
+                if (Missing(cfg.classes.priest)) cfg.classes.priest = defaults.priest;
+                // Keep the old slot's numeric tuning without its retired class text.
+                var bandit = cfg.classes.bandit;
+                if (bandit.displayName == "Shadowblade")
+                {
+                    bandit.displayName = defaults.bandit.displayName;
+                    bandit.title = defaults.bandit.title;
+                    bandit.weaponName = defaults.bandit.weaponName;
+                    bandit.abilityName = defaults.bandit.abilityName;
+                    bandit.abilityDescription = defaults.bandit.abilityDescription;
+                }
+            }
 
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
@@ -279,7 +298,9 @@ namespace RelicFu.Config
             AddClassSliders(list, "Ranger", c => c.classes.ranger);
             AddClassSliders(list, "Necromancer", c => c.classes.necromancer);
             AddClassSliders(list, "Pyromancer", c => c.classes.pyromancer);
-            AddClassSliders(list, "Shadowblade", c => c.classes.shadowblade);
+            AddClassSliders(list, "Bandit", c => c.classes.bandit);
+            AddClassSliders(list, "Witch", c => c.classes.witch);
+            AddClassSliders(list, "Priest", c => c.classes.priest);
 
             return list;
         }

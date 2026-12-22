@@ -21,9 +21,7 @@ namespace RelicFu.Classes
     }
 
     /// <summary>
-    /// Builds rich, articulated, stylized 3D medieval fantasy character designs for all 5 classes
-    /// (Templar, Ranger, Necromancer, Pyromancer, Shadowblade) — used identically both in-game
-    /// and in the live Lobby 3D Character Portrait Studio.
+    /// Builds articulated characters for the arena and the lobby portrait studio.
     /// </summary>
     public static class ClassVisualBuilder
     {
@@ -37,6 +35,29 @@ namespace RelicFu.Classes
             var root = new GameObject($"Visual_{classDef.Id}");
             root.transform.SetParent(parent, false);
 
+            var rig = new CharacterVisualRig { Root = root };
+            if (includeBaseRing)
+            {
+                var ring = MakeTrackedMat(classDef.AccentColor, .45f, .78f, classDef.AccentColor * .6f, outInstanceMaterials);
+                AddPart(PrimitiveType.Cylinder, root.transform, "BaseRing", new Vector3(0, .035f, 0),
+                    new Vector3(1.26f, .028f, 1.26f), ring, outRenderers);
+            }
+
+            if (classDef.Id == ClassId.Bandit || classDef.Id == ClassId.Witch || classDef.Id == ClassId.Priest)
+                BrowserFighterMesh.Attach(classDef.Id, rig, outRenderers, outInstanceMaterials);
+            else
+                BuildPrimitiveRig(root, rig, classDef, outRenderers, outInstanceMaterials);
+
+            rig.RightArmRestPos = rig.RightArm.localPosition;
+            rig.RightArmRestRot = rig.RightArm.localRotation;
+            rig.LeftArmRestPos = rig.LeftArm.localPosition;
+            rig.LeftArmRestRot = rig.LeftArm.localRotation;
+            return rig;
+        }
+
+        private static void BuildPrimitiveRig(GameObject root, CharacterVisualRig rig, ClassDefinition classDef,
+            List<Renderer> outRenderers, List<Material> outInstanceMaterials)
+        {
             var primaryMat = MakeTrackedMat(classDef.PrimaryColor, 0.18f, 0.42f, null, outInstanceMaterials);
             var secondaryMat = MakeTrackedMat(classDef.SecondaryColor, 0.22f, 0.35f, null, outInstanceMaterials);
             var accentMat = MakeTrackedMat(classDef.AccentColor, 0.45f, 0.78f, classDef.AccentColor * 0.6f, outInstanceMaterials);
@@ -48,16 +69,8 @@ namespace RelicFu.Classes
             var woodMat = MakeTrackedMat(new Color(0.45f, 0.27f, 0.14f), 0.08f, 0.25f, null, outInstanceMaterials);
             var boneMat = MakeTrackedMat(new Color(0.90f, 0.87f, 0.78f), 0.12f, 0.38f, null, outInstanceMaterials);
 
-            var rig = new CharacterVisualRig { Root = root };
-
-            // Ground selection ring (omitted in portrait studio)
-            if (includeBaseRing)
-            {
-                AddPart(PrimitiveType.Cylinder, root.transform, "BaseRing", new Vector3(0f, 0.035f, 0f), new Vector3(1.26f, 0.028f, 1.26f), accentMat, outRenderers);
-            }
-
             // Articulated feet/boots
-            var bootMat = classDef.Id == ClassId.Templar ? brightSteelMat : (classDef.Id == ClassId.Shadowblade || classDef.Id == ClassId.Necromancer ? darkMetalMat : leatherMat);
+            var bootMat = classDef.Id == ClassId.Templar ? brightSteelMat : (classDef.Id == ClassId.Necromancer ? darkMetalMat : leatherMat);
             rig.LeftFoot = AddPart(PrimitiveType.Cube, root.transform, "BootL", new Vector3(-0.21f, 0.16f, 0.04f), new Vector3(0.24f, 0.28f, 0.34f), bootMat, outRenderers).transform;
             rig.RightFoot = AddPart(PrimitiveType.Cube, root.transform, "BootR", new Vector3(0.21f, 0.16f, 0.04f), new Vector3(0.24f, 0.28f, 0.34f), bootMat, outRenderers).transform;
 
@@ -86,9 +99,6 @@ namespace RelicFu.Classes
                 case ClassId.Pyromancer:
                     BuildPyromancer(root.transform, rig, primaryMat, secondaryMat, accentMat, skinMat, goldMat, woodMat, outRenderers);
                     break;
-                default: // Shadowblade
-                    BuildShadowblade(root.transform, rig, primaryMat, secondaryMat, accentMat, darkMetalMat, brightSteelMat, leatherMat, outRenderers);
-                    break;
             }
 
             if (rig.WeaponMuzzle == null)
@@ -98,12 +108,6 @@ namespace RelicFu.Classes
                 muzzle.localPosition = new Vector3(0f, 1.0f, 0.95f);
                 rig.WeaponMuzzle = muzzle;
             }
-
-            rig.RightArmRestPos = rig.RightArm.localPosition;
-            rig.RightArmRestRot = rig.RightArm.localRotation;
-            rig.LeftArmRestPos = rig.LeftArm.localPosition;
-            rig.LeftArmRestRot = rig.LeftArm.localRotation;
-            return rig;
         }
 
         private static void BuildTemplar(
@@ -337,56 +341,6 @@ namespace RelicFu.Classes
             muzzle.SetParent(staff, false);
             muzzle.localPosition = new Vector3(0f, 1.32f, 0.28f);
             rig.WeaponMuzzle = muzzle;
-        }
-
-        private static void BuildShadowblade(
-            Transform root, CharacterVisualRig rig,
-            Material armorMat, Material darkMat, Material accentMat, Material darkMetalMat, Material steelMat, Material leatherMat,
-            List<Renderer> r)
-        {
-            // Sleek dark assassin cuirass + sash + cyan trim
-            AddPart(PrimitiveType.Cube, root, "AssassinTorso", new Vector3(0f, 0.80f, 0f), new Vector3(0.66f, 0.72f, 0.46f), armorMat, r);
-            AddPart(PrimitiveType.Cube, root, "ChestStrapA", new Vector3(0f, 0.86f, 0.24f), new Vector3(0.56f, 0.09f, 0.05f), leatherMat, r);
-            AddPart(PrimitiveType.Cube, root, "Belt", new Vector3(0f, 0.52f, 0f), new Vector3(0.70f, 0.13f, 0.52f), darkMat, r);
-            AddPart(PrimitiveType.Cube, root, "BeltGem", new Vector3(0f, 0.52f, 0.27f), new Vector3(0.14f, 0.11f, 0.05f), accentMat, r);
-            AddPart(PrimitiveType.Cube, root, "HighCollar", new Vector3(0f, 1.22f, -0.02f), new Vector3(0.56f, 0.22f, 0.50f), darkMat, r);
-
-            // Flowing dual-tail cyan-trimmed assassin scarf
-            var scarfL = AddPart(PrimitiveType.Cube, root, "ScarfTailL", new Vector3(-0.14f, 1.04f, -0.46f), new Vector3(0.20f, 0.11f, 0.72f), accentMat, r);
-            scarfL.transform.localRotation = Quaternion.Euler(-22f, -12f, 0f);
-            var scarfR = AddPart(PrimitiveType.Cube, root, "ScarfTailR", new Vector3(0.14f, 0.96f, -0.42f), new Vector3(0.18f, 0.10f, 0.58f), armorMat, r);
-            scarfR.transform.localRotation = Quaternion.Euler(-28f, 14f, 0f);
-
-            // Sleek cowl + face mask + glowing cyan assassin eyes + crescent brow crest
-            AddPart(PrimitiveType.Sphere, root, "Cowl", new Vector3(0f, 1.48f, 0f), new Vector3(0.56f, 0.56f, 0.56f), darkMat, r);
-            AddPart(PrimitiveType.Cube, root, "EyesGlow", new Vector3(0f, 1.50f, 0.26f), new Vector3(0.36f, 0.09f, 0.06f), accentMat, r);
-            AddPart(PrimitiveType.Cube, root, "BrowCrest", new Vector3(0f, 1.66f, 0.22f), new Vector3(0.26f, 0.07f, 0.07f), steelMat, r);
-
-            // Both Arms + Twin Curved Moonsteel Daggers!
-            rig.LeftArm.localRotation = Quaternion.Euler(26f, 16f, 0f);
-            AddPart(PrimitiveType.Cube, rig.LeftArm, "ArmL", new Vector3(0f, -0.14f, 0.16f), new Vector3(0.18f, 0.38f, 0.18f), armorMat, r);
-            BuildDagger(rig.LeftArm, new Vector3(-0.04f, -0.10f, 0.36f), Quaternion.Euler(68f, -12f, 0f), darkMetalMat, steelMat, accentMat, r);
-
-            rig.RightArm.localRotation = Quaternion.Euler(26f, -16f, 0f);
-            AddPart(PrimitiveType.Cube, rig.RightArm, "ArmR", new Vector3(0f, -0.14f, 0.16f), new Vector3(0.18f, 0.38f, 0.18f), armorMat, r);
-            BuildDagger(rig.RightArm, new Vector3(0.04f, -0.10f, 0.36f), Quaternion.Euler(68f, 12f, 0f), darkMetalMat, steelMat, accentMat, r);
-
-            var muzzle = new GameObject("DaggerStrikePoint").transform;
-            muzzle.SetParent(root, false);
-            muzzle.localPosition = new Vector3(0f, 0.95f, 0.85f);
-            rig.WeaponMuzzle = muzzle;
-        }
-
-        private static void BuildDagger(Transform parent, Vector3 pos, Quaternion rot, Material hiltMat, Material bladeMat, Material glowMat, List<Renderer> r)
-        {
-            var dagger = new GameObject("MoonsteelDagger").transform;
-            dagger.SetParent(parent, false);
-            dagger.localPosition = pos;
-            dagger.localRotation = rot;
-            AddPart(PrimitiveType.Cylinder, dagger, "Hilt", new Vector3(0f, -0.12f, 0f), new Vector3(0.065f, 0.14f, 0.065f), hiltMat, r);
-            AddPart(PrimitiveType.Cube, dagger, "Guard", Vector3.zero, new Vector3(0.22f, 0.06f, 0.08f), hiltMat, r);
-            AddPart(PrimitiveType.Cube, dagger, "Blade", new Vector3(0f, 0.34f, 0f), new Vector3(0.11f, 0.62f, 0.045f), bladeMat, r);
-            AddPart(PrimitiveType.Cube, dagger, "EdgeGlow", new Vector3(0f, 0.36f, 0.025f), new Vector3(0.055f, 0.56f, 0.03f), glowMat, r);
         }
 
         private static Material MakeTrackedMat(Color col, float metallic, float smoothness, Color? emission, List<Material> tracker)

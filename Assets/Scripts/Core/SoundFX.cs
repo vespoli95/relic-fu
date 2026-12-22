@@ -22,7 +22,7 @@ namespace RelicFu.Core
         AbilityRanger,
         AbilityNecromancer,
         AbilityPyromancer,
-        AbilityShadowblade,
+        AbilityBandit,
         Kill,
         Portal,
         CrateBreak,
@@ -121,7 +121,7 @@ namespace RelicFu.Core
             _clips[SfxType.AbilityRanger] = SynthRangerVolley("AbilityRanger", 0.32f, 202);
             _clips[SfxType.AbilityNecromancer] = SynthNecroBlink("AbilityNecromancer", 0.34f, 203);
             _clips[SfxType.AbilityPyromancer] = SynthPyroNova("AbilityPyromancer", 0.44f, 204);
-            _clips[SfxType.AbilityShadowblade] = SynthShadowMist("AbilityShadowblade", 0.32f, 205);
+            _clips[SfxType.AbilityBandit] = SynthShadowMist("AbilityBandit", 0.32f, 205);
 
             _clips[SfxType.Kill] = SynthKillImpact("Kill", 0.36f, 106);
             _clips[SfxType.Portal] = SynthPortalWarp("Portal", 0.28f);

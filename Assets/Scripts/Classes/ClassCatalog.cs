@@ -8,7 +8,7 @@ namespace RelicFu.Classes
     {
         public ClassId Id;
         public AttackArchetype Archetype;
-        public bool IsMelee => Archetype == AttackArchetype.MeleeOneShot;
+        public bool IsMelee => Archetype == AttackArchetype.Melee;
         public Color PrimaryColor;
         public Color SecondaryColor;
         public Color AccentColor;
@@ -28,7 +28,7 @@ namespace RelicFu.Classes
             new ClassDefinition
             {
                 Id = ClassId.Templar,
-                Archetype = AttackArchetype.MeleeOneShot,
+                Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(0.84f, 0.87f, 0.92f),
                 SecondaryColor = new Color(0.18f, 0.30f, 0.56f),
                 AccentColor = new Color(1.0f, 0.80f, 0.24f),
@@ -79,16 +79,42 @@ namespace RelicFu.Classes
             },
             new ClassDefinition
             {
-                Id = ClassId.Shadowblade,
-                Archetype = AttackArchetype.MeleeOneShot,
-                PrimaryColor = new Color(0.15f, 0.22f, 0.42f),
-                SecondaryColor = new Color(0.09f, 0.11f, 0.18f),
-                AccentColor = new Color(0.32f, 0.90f, 1.0f),
-                LoreBlurb = "Whisper of the Moonlit Court. Lunges from the mist for instant twin-dagger kills.",
+                Id = ClassId.Bandit,
+                Archetype = AttackArchetype.Melee,
+                PrimaryColor = new Color(.2f, .34f, .64f),
+                SecondaryColor = new Color(.12f, .16f, .26f),
+                AccentColor = new Color(.3f, .96f, 1f),
+                LoreBlurb = "A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.",
                 BasicAttackName = "Twin Dagger Slash",
-                BasicAttackSummary = "1-SHOT MELEE: Fast lunging X-slash that executes rivals instantly.",
-                AbilityRoleTag = "STEALTH • LUNGE",
-                AbilityShortHint = "Cloaks you in mist + burst speed; next dagger strike lunges twice as far!"
+                BasicAttackSummary = "Twin daggers deal 2 damage. Attack from stealth for a one-hit KO.",
+                AbilityRoleTag = "STEALTH • AMBUSH",
+                AbilityShortHint = "Vanish and slow nearby foes. Strike from stealth for a one-hit KO."
+            },
+            new ClassDefinition
+            {
+                Id = ClassId.Witch,
+                Archetype = AttackArchetype.RangedIce,
+                PrimaryColor = new Color(.26f, .8f, .98f),
+                SecondaryColor = new Color(.08f, .29f, .48f),
+                AccentColor = new Color(.62f, .96f, 1f),
+                LoreBlurb = "A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.",
+                BasicAttackName = "Ice Lance",
+                BasicAttackSummary = "Fire a fast, straight shard that pierces crates and deals 1 damage.",
+                AbilityRoleTag = "PULL • SLOW",
+                AbilityShortHint = "Pull foes together for 1 damage and slow them."
+            },
+            new ClassDefinition
+            {
+                Id = ClassId.Priest,
+                Archetype = AttackArchetype.Melee,
+                PrimaryColor = new Color(.74f, .13f, .22f),
+                SecondaryColor = new Color(1f, .94f, .78f),
+                AccentColor = new Color(1f, .85f, .39f),
+                LoreBlurb = "Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.",
+                BasicAttackName = "Mace Sweep",
+                BasicAttackSummary = "Swing the mace in a wide, short arc for 2 damage.",
+                AbilityRoleTag = "HOLY BOLTS • HASTE",
+                AbilityShortHint = "Cast 7 bolts for 1 damage each and gain speed."
             }
         };
 

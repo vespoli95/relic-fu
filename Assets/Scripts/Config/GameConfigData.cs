@@ -9,15 +9,19 @@ namespace RelicFu.Config
         Ranger = 1,
         Necromancer = 2,
         Pyromancer = 3,
-        Shadowblade = 4
+        Bandit = 4,
+        // ID 5 is reserved for the browser Warlord.
+        Witch = 6,
+        Priest = 7
     }
 
     public enum AttackArchetype
     {
-        MeleeOneShot = 0,
+        Melee = 0,
         RangedBow = 1,
         RangedFireball = 2,
-        RangedSoulBolt = 3
+        RangedSoulBolt = 3,
+        RangedIce = 4
     }
 
     public enum ArenaPresetMode
@@ -48,7 +52,9 @@ namespace RelicFu.Config
                 case ClassId.Ranger: return classes.ranger;
                 case ClassId.Necromancer: return classes.necromancer;
                 case ClassId.Pyromancer: return classes.pyromancer;
-                case ClassId.Shadowblade: return classes.shadowblade;
+                case ClassId.Bandit: return classes.bandit;
+                case ClassId.Witch: return classes.witch;
+                case ClassId.Priest: return classes.priest;
                 default: return classes.templar;
             }
         }
@@ -125,20 +131,54 @@ namespace RelicFu.Config
                 startingShieldCharges = 0
             };
 
-            cfg.classes.shadowblade = new ClassTuning
+            cfg.classes.bandit = new ClassTuning
             {
                 enabled = true,
-                displayName = "Shadowblade",
-                title = "Fae Assassin",
-                weaponName = "Twin Moonsteel Daggers",
-                abilityName = "Veil of Mist",
-                abilityDescription = "Cloaks you in swirling mist with burst speed; your next 1-shot dagger strike lunges far.",
-                moveSpeedMultiplier = 1.10f,
+                displayName = "Bandit",
+                title = "Highwayman",
+                weaponName = "Twin Steel Daggers",
+                abilityName = "Smoke Bomb",
+                abilityDescription = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.",
+                moveSpeedMultiplier = 1.1f,
                 attackSpeedMultiplier = 1.18f,
-                abilityCooldown = 5.0f,
-                abilityDuration = 2.4f,
-                abilityRadius = 2.0f,
-                abilityPower = 1.65f,
+                abilityCooldown = 4.8f,
+                abilityDuration = 3.0f,
+                abilityRadius = 2.8f,
+                abilityPower = 1,
+                startingShieldCharges = 0
+            };
+
+            cfg.classes.witch = new ClassTuning
+            {
+                enabled = true,
+                displayName = "Witch",
+                title = "Frostweaver",
+                weaponName = "Crescent Staff",
+                abilityName = "Winter Hex",
+                abilityDescription = "Pull nearby rivals together ahead of you for 1 damage and slow them.",
+                moveSpeedMultiplier = 1.0f,
+                attackSpeedMultiplier = 1.06f,
+                abilityCooldown = 5,
+                abilityDuration = 1.55f,
+                abilityRadius = 4,
+                abilityPower = 1.1f,
+                startingShieldCharges = 0
+            };
+
+            cfg.classes.priest = new ClassTuning
+            {
+                enabled = true,
+                displayName = "Priest",
+                title = "Dawnkeeper",
+                weaponName = "Sunburst Mace",
+                abilityName = "Holy Volley",
+                abilityDescription = "Cast seven bolts of light for 1 damage each and gain a burst of speed.",
+                moveSpeedMultiplier = 1.08f,
+                attackSpeedMultiplier = 1.13f,
+                abilityCooldown = 4.6f,
+                abilityDuration = 1.65f,
+                abilityRadius = 8,
+                abilityPower = 1,
                 startingShieldCharges = 0
             };
 
@@ -163,7 +203,9 @@ namespace RelicFu.Config
             cfg.classes.ranger.abilityCooldown = 2.6f;
             cfg.classes.necromancer.abilityCooldown = 2.5f;
             cfg.classes.pyromancer.abilityCooldown = 3.0f;
-            cfg.classes.shadowblade.abilityCooldown = 3.0f;
+            cfg.classes.bandit.abilityCooldown = 3.0f;
+            cfg.classes.witch.abilityCooldown = 3.0f;
+            cfg.classes.priest.abilityCooldown = 2.8f;
             return cfg;
         }
 
@@ -219,7 +261,7 @@ namespace RelicFu.Config
         public int fighterMaxHealth = 3;
         public float hitInvulnDuration = 0.42f;
 
-        // Melee 1-shot strike tuning (Templar Greatsword / Shadowblade Daggers)
+        // Melee strike tuning
         public float meleeRange = 2.55f;
         public float meleeCooldown = 0.52f;
         public float meleeArcDegrees = 135.0f;
@@ -272,7 +314,10 @@ namespace RelicFu.Config
         public ClassTuning ranger = new ClassTuning();
         public ClassTuning necromancer = new ClassTuning();
         public ClassTuning pyromancer = new ClassTuning();
-        public ClassTuning shadowblade = new ClassTuning();
+        [UnityEngine.Serialization.FormerlySerializedAs("shadowblade")]
+        public ClassTuning bandit;
+        public ClassTuning witch;
+        public ClassTuning priest;
     }
 
     [Serializable]

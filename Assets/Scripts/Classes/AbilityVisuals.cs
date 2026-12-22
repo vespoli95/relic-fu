@@ -62,7 +62,7 @@ namespace RelicFu.Classes
         }
 
         /// <summary>
-        /// Shadowblade's Veil of Mist: swirling translucent cyan-indigo mist wisps + misty ground halo.
+        /// Bandit's Smoke Bomb: swirling translucent cyan-indigo mist wisps + misty ground halo.
         /// </summary>
         public static GameObject CreateShadowMistRig(Transform parent)
         {

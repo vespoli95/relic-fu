@@ -12,11 +12,13 @@ namespace RelicFu.Combat
         Arrow,
         ChargedArrow,
         Fireball,
-        SoulBolt
+        SoulBolt,
+        Ice,
+        HolyBolt
     }
 
     /// <summary>
-    /// Class-specific ranged projectiles (Ranger Arrows, Pyromancer Fireballs, Necromancer Soul Bolts).
+    /// Class-specific ranged projectiles and spell volleys.
     /// Supports Runic Portal warping, crate shattering, Aegis/Parry deflection, and shrine blessings.
     /// </summary>
     public class CombatProjectile : MonoBehaviour
@@ -131,6 +133,12 @@ namespace RelicFu.Combat
                     _hitRadius = 0.72f;
                     _splashRadius = combatCfg.fireballSplashRadius * (_isGiant ? 1.35f : 1.0f);
                     break;
+                case ProjectileKind.Ice:
+                case ProjectileKind.HolyBolt:
+                    _accentColor = kind == ProjectileKind.Ice ? new Color(.35f, .92f, 1f) : new Color(1f, .72f, .15f);
+                    _hitRadius = .59f;
+                    _pierceCrates = kind == ProjectileKind.Ice;
+                    break;
                 case ProjectileKind.SoulBolt:
                     _accentColor = new Color(0.70f, 0.36f, 1.0f);
                     _hitRadius = 0.68f;
@@ -181,6 +189,32 @@ namespace RelicFu.Combat
                     break;
                 }
 
+                case ProjectileKind.Ice:
+                case ProjectileKind.HolyBolt:
+                {
+                    bool ice = Kind == ProjectileKind.Ice;
+                    var mat = VisualFactory.CreateLitMaterial(_accentColor, .28f, .7f, _accentColor);
+                    if (ice)
+                    {
+                        var shard = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ice Lance",
+                            Vector3.zero, new Vector3(.28f, .28f, 1.35f), mat);
+                        shard.transform.localRotation = Quaternion.Euler(0, 0, 45);
+                    }
+                    else
+                    {
+                        var core = VisualFactory.CreateLitMaterial(Color.white, .2f, .8f, _accentColor * 1.6f);
+                        VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Holy Bolt",
+                            Vector3.zero, new Vector3(.39f, .39f, .73f), core);
+                        for (int sign = -1; sign <= 1; sign += 2)
+                        {
+                            var ray = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ray",
+                                Vector3.zero, new Vector3(.11f, .83f, .12f), mat);
+                            ray.transform.localRotation = Quaternion.Euler(0, 0, sign * 45);
+                        }
+                    }
+                    AddTrail(ice ? .27f : .19f, .15f, _accentColor, scale);
+                    break;
+                }
                 case ProjectileKind.SoulBolt:
                 {
                     var coreMat = VisualFactory.CreateLitMaterial(new Color(0.90f, 0.76f, 1.0f), 0.2f, 0.9f, new Color(0.74f, 0.38f, 1.0f) * 1.8f);

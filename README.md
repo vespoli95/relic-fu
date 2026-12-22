@@ -1,10 +1,10 @@
 # Relic Fu
 
-A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as the preserved **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as a **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
 ## Running the Browser Version (Recommended for Quick Testing)
 
-The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API) and leaves the Unity Desktop / Switch project untouched.
+The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API).
 
 ### Prerequisites
 - **Node.js 20+** and **npm**
@@ -159,15 +159,21 @@ Add the following repository secrets under **Settings → Secrets and variables 
 2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
 3. Double-click **`RelicFu.exe`** to play.
 
-## Mystical Medieval Classes
+## Unity fighters
 
-| Class | Relic Weapon | Signature Ability | Playstyle |
-| :--- | :--- | :--- | :--- |
-| **Templar** *(Oathbound Paladin)* | Sunforged Chakram | **Aegis Ward** | Summons a golden ward that blocks 1 lethal hit and reflects incoming boomerangs back at rivals. |
-| **Druid** *(Thornweaver)* | Briar Sickle | **Bramble Snare** | Sprouts a mystical thorn ring (at your flying sickle or around you) that slows enemies trapped inside. |
-| **Necromancer** *(Gravelord)* | Bone Scythe | **Soul Blink** | Leaves a spectral decoy and teleports through pillars — or blinks straight to your flying scythe! |
-| **Pyromancer** *(Ember Witch)* | Phoenix Glaive | **Cinder Nova** | Ignites your glaive (leaving lethal ember trails) and detonates a fire nova around it remotely. |
-| **Shadowblade** *(Fae Assassin)* | Moonsteel Crescent | **Veil of Mist** | Vanishes into fae mist with burst speed; your next throw breaks stealth at bonus velocity. |
+Unity supports seven classes in a six-player match. The original Unity fighters retain their existing combat rules.
+
+| Class | Weapon | Signature ability | Playstyle |
+| --- | --- | --- | --- |
+| Templar | Radiant Greatsword | Aegis Ward | Cleave in one hit, block a hit and reflect projectiles. |
+| Ranger | Recurve Longbow | Hunter's Volley | Charge an arrow for more damage or loose three at once. |
+| Necromancer | Bone Reaper Scythe | Soul Blink | Fire homing soul bolts and teleport away behind a decoy. |
+| Pyromancer | Phoenix Flame Staff | Cinder Nova | Hurl fireballs and scatter burning pools. |
+| Bandit | Twin Steel Daggers | Smoke Bomb | Vanish, slow nearby rivals and gain 48% speed. A 2-damage slash becomes lethal during stealth. |
+| Witch | Crescent Staff | Winter Hex | Pierce crates with Ice Lance. Pull rivals together for 1 damage and slow them. |
+| Priest | Sunburst Mace | Holy Volley | Sweep a wide arc for 2 damage or fire seven bolts for 1 damage each and gain haste. |
+
+Bandit, Witch and Priest use meshes exported from the browser models. Unity loads the committed files in `Assets/Resources/Fighters/`. To refresh them after a model change, run `node scripts/exportUnityFighters.mjs` from `web/` with the project dependencies and Playwright Chromium installed. The exporter keeps the body, arms and boots separate for Unity animation.
 
 ## 4 Mystical Medieval Arenas + Interactive Hazards
 

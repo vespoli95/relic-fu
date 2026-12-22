@@ -94,8 +94,10 @@ namespace RelicFu.UI
                 // Dedicated portrait camera (disabled so we only render manually while in Lobby!)
                 var camObj = new GameObject($"PortraitCam_{def.Id}");
                 camObj.transform.SetParent(stageObj.transform, false);
-                camObj.transform.localPosition = new Vector3(0f, 1.48f, 4.15f);
-                camObj.transform.LookAt(stageOrigin + new Vector3(0f, 1.02f, 0f));
+                bool tall = def.Id == ClassId.Witch || def.Id == ClassId.Priest;
+                float distance = tall ? 5.42f : def.Id == ClassId.Bandit ? 4.65f : 4.15f;
+                camObj.transform.localPosition = new Vector3(0f, 1.48f, distance);
+                camObj.transform.LookAt(stageOrigin + new Vector3(0f, tall ? 1.24f : 1.02f, 0f));
 
                 var cam = camObj.AddComponent<Camera>();
                 cam.enabled = false;
@@ -141,7 +143,8 @@ namespace RelicFu.UI
                 if (stage.Turntable != null)
                 {
                     // Gentle heroic 3/4 sway so both weapon, armor, and cape/quiver show off cleanly
-                    float yaw = Mathf.Sin(time * 0.95f + idx * 1.1f) * 34f;
+                    bool tall = stage.Id == ClassId.Witch || stage.Id == ClassId.Priest;
+                    float yaw = Mathf.Sin(time * 0.95f + idx * 1.1f) * (tall ? 10f : 34f);
                     stage.Turntable.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 }
                 if (stage.Camera != null)

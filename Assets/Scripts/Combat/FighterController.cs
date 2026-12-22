@@ -11,8 +11,8 @@ namespace RelicFu.Combat
 {
     /// <summary>
     /// Controls a player or AI bot fighter with class-specific basic attacks (no boomerangs!):
-    /// - Melee classes (Templar, Shadowblade): 1-shot lethal strikes with forward lunge & projectile deflect.
-    /// - Ranged classes (Ranger Bow, Pyromancer Fireball, Necromancer Homing Soul Bolt): unique basic attacks against 3-HP fighters.
+    /// - Templar cleaves, Bandit ambushes from stealth, and Priest sweeps with a mace.
+    /// - Ranged fighters use arrows, fireballs, homing bolts and ice lances.
     /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and Relic Shrines.
     /// </summary>
     public class FighterController : MonoBehaviour
@@ -37,7 +37,7 @@ namespace RelicFu.Combat
         public bool IsAirborne => _isAirborne;
         public bool IsInvulnerable => _invulnTimer > 0f;
         public bool IsStealthed => _stealthTimer > 0f;
-        public bool IsShadowStrikeEmpowered => _shadowStrikeEmpowered;
+        public bool IsAmbushReady => ClassDef.Id == ClassId.Bandit && IsStealthed;
         public bool HasAegisWard => _aegisTimer > 0f || _shieldCharges > 0;
         public bool HasCursorTarget { get; private set; }
         public Vector3 CursorTargetWorldPos { get; private set; }
@@ -52,6 +52,7 @@ namespace RelicFu.Combat
             {
                 if (_aegisTimer > 0f) return _aegisTimer;
                 if (_stealthTimer > 0f) return _stealthTimer;
+                if (_hasteTimer > 0f) return _hasteTimer;
                 return 0f;
             }
         }
@@ -101,7 +102,10 @@ namespace RelicFu.Combat
         private float _aegisTimer;
         private int _shieldCharges;
         private float _stealthTimer;
-        private bool _shadowStrikeEmpowered;
+        private float _hasteTimer;
+        private float _castTimer;
+        private const float CastDuration = 0.4f;
+        public const float KnockbackDeceleration = 28f;
         private float _slowTimer;
         private float _slowFactor = 1f;
         private float _snarePopupCooldown;
@@ -298,6 +302,8 @@ namespace RelicFu.Combat
             if (_primaryCooldownTimer > 0f) _primaryCooldownTimer -= dt;
             if (_abilityCooldownTimer > 0f) _abilityCooldownTimer -= dt;
             if (_aegisTimer > 0f) _aegisTimer -= dt;
+            if (_hasteTimer > 0f) _hasteTimer -= dt;
+            if (_castTimer > 0f) _castTimer -= dt;
             if (_attackAnimTimer > 0f) _attackAnimTimer -= dt;
             if (_snarePopupCooldown > 0f) _snarePopupCooldown -= dt;
             if (_coyoteTimer > 0f) _coyoteTimer -= dt;
@@ -369,6 +375,7 @@ namespace RelicFu.Combat
             if (_abilityRunner.TryActivate())
             {
                 _abilityCooldownTimer = Tuning.abilityCooldown;
+                _castTimer = CastDuration;
             }
         }
 
@@ -378,10 +385,10 @@ namespace RelicFu.Combat
 
             switch (ClassDef.Archetype)
             {
-                case AttackArchetype.MeleeOneShot:
+                case AttackArchetype.Melee:
                     if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
                     {
-                        ExecuteMeleeOneShotStrike(cCfg);
+                        ExecuteMeleeStrike(cCfg);
                     }
                     break;
 
@@ -396,6 +403,16 @@ namespace RelicFu.Combat
                     }
                     break;
 
+                case AttackArchetype.RangedIce:
+                    if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
+                    {
+                        FireRangedVolley(ProjectileKind.Ice, cCfg.arrowMinSpeed * 1.22f, cCfg.arrowRange, 1, ClassDef.BasicAttackName);
+                        SoundFX.Play(SfxType.SoulBoltCast, 0.72f);
+                        _lastPrimaryCooldownMax = _primaryCooldownTimer = EffectiveAttackCooldown(cCfg.soulBoltCooldown);
+                        _attackAnimDuration = _attackAnimTimer = 0.27f;
+                    }
+                    break;
+
                 case AttackArchetype.RangedSoulBolt:
                     if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
                     {
@@ -405,27 +422,41 @@ namespace RelicFu.Combat
             }
         }
 
-        private void ExecuteMeleeOneShotStrike(CombatConfig cCfg)
+        public float MeleeReach
+        {
+            get
+            {
+                float reach = ConfigManager.Current.combat.meleeRange;
+                if (ClassDef.Id == ClassId.Priest) reach *= .82f;
+                if (ClassDef.Id == ClassId.Bandit) reach *= .88f;
+                if (IsAmbushReady) reach *= 1.3f;
+                if (ActiveBlessing == RelicBlessingType.GiantRelic) reach *= 1.38f;
+                return reach;
+            }
+        }
+
+        private void ExecuteMeleeStrike(CombatConfig cCfg)
         {
             bool isTemplar = ClassDef.Id == ClassId.Templar;
-            bool empoweredLunge = _shadowStrikeEmpowered;
-            _shadowStrikeEmpowered = false;
+            bool isPriest = ClassDef.Id == ClassId.Priest;
+            float reach = MeleeReach;
+            bool empoweredLunge = IsAmbushReady;
             BreakStealth();
 
-            float cd = EffectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28f : 0.85f));
+            float cd = EffectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28f : 1.14f));
             _lastPrimaryCooldownMax = cd;
             _primaryCooldownTimer = cd;
-            _attackAnimDuration = isTemplar ? 0.28f : 0.20f;
+            _attackAnimDuration = isTemplar ? 0.28f : 0.22f;
             _attackAnimTimer = _attackAnimDuration;
 
             // Snappy forward lunge so melee fighters can close that final gap cleanly!
-            float lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78f : 1.15f);
+            float lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78f : 1f);
             if (empoweredLunge) lungeDist *= Tuning.abilityPower;
             _knockbackVel += _facing * (lungeDist * 7.2f);
 
-            float reach = cCfg.meleeRange * (isTemplar ? 1.00f : 0.96f);
-            if (ActiveBlessing == RelicBlessingType.GiantRelic) reach *= 1.38f;
-            float halfArc = (isTemplar ? cCfg.meleeArcDegrees * 0.95f : cCfg.meleeArcDegrees * 0.92f) * 0.5f;
+            float halfArc = cCfg.meleeArcDegrees * (isTemplar ? 0.95f : isPriest ? 1.18f : 0.78f) * 0.5f;
+            bool split = ActiveBlessing == RelicBlessingType.SplitRelic;
+            if (split && !isTemplar) halfArc += 10f;
 
             SoundFX.Play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92f);
 
@@ -434,15 +465,14 @@ namespace RelicFu.Combat
             VisualFactory.SpawnBurst(slashCenter + Vector3.up * (0.85f * FighterScale), slashCol, isTemplar ? 12 : 10, 7.5f, 0.24f, 0.16f);
             VisualFactory.SpawnRingPulse(new Vector3(transform.position.x + _facing.x * (0.75f * FighterScale), _groundY, transform.position.z + _facing.z * (0.75f * FighterScale)), new Color(slashCol.r, slashCol.g, slashCol.b, 0.78f), 0.35f, reach * 0.95f, 0.22f);
 
-            // Split Relic shrine blessing sends a bonus energy slash wave forward on melee!
-            if (ActiveBlessing == RelicBlessingType.SplitRelic)
+            if (empoweredLunge) FloatingTextOverlay.Spawn(transform.position, "AMBUSH!", slashCol);
+            if (split && isTemplar)
             {
                 CombatProjectile.Spawn(this, ProjectileKind.Arrow, MuzzleWorldPosition, _facing, 20f, 8f, 1, "Relic Wave");
             }
 
             SmashCratesInSphere(slashCenter + Vector3.up * (0.75f * FighterScale), reach * 0.65f);
 
-            // 1-SHOT KILL against enemies inside melee arc!
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return;
 
@@ -458,10 +488,9 @@ namespace RelicFu.Combat
                 if (dist <= reach)
                 {
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
-                    if (angle <= halfArc || dist < 1.15f)
-                    {
-                        other.ReceiveHit(this, _facing, other.MaxHealth, attackLabel, isLethalOneShot: true);
-                    }
+                    if (angle > halfArc && !(isTemplar && dist < 1.15f)) continue;
+                    if (!isTemplar && ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
+                    other.ReceiveHit(this, _facing, 2, attackLabel, isLethalOneShot: isTemplar || empoweredLunge);
                 }
             }
         }
@@ -580,13 +609,14 @@ namespace RelicFu.Combat
                 if (ActiveBlessing == RelicBlessingType.HasteRune) speed *= 1.3f;
                 if (IsSwimming) speed *= 0.5f;
                 if (_isDrawingBow) speed *= 0.65f;
-                if (IsStealthed) speed *= 1.32f;
+                if (IsStealthed) speed *= 1.48f;
+                if (_hasteTimer > 0f) speed *= 1f + 0.33f * Tuning.abilityPower;
 
                 Vector3 targetVel = inputDir * speed;
                 _velocity = Vector3.MoveTowards(_velocity, targetVel, moveCfg.acceleration * dt);
             }
 
-            _knockbackVel = Vector3.MoveTowards(_knockbackVel, Vector3.zero, 28f * dt);
+            _knockbackVel = Vector3.MoveTowards(_knockbackVel, Vector3.zero, KnockbackDeceleration * dt);
 
             Vector3 motion = (_velocity + _knockbackVel) * dt;
             motion.y = 0f;
@@ -721,11 +751,11 @@ namespace RelicFu.Combat
                 if (_attackAnimTimer > 0f)
                 {
                     float swing = Mathf.Sin((_attackAnimTimer / Mathf.Max(0.05f, _attackAnimDuration)) * Mathf.PI);
-                    if (ClassDef.Id == ClassId.Templar)
+                    if (ClassDef.Id == ClassId.Templar || ClassDef.Id == ClassId.Priest)
                     {
                         _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(25f * swing, -105f * swing, 0f);
                     }
-                    else if (ClassDef.Id == ClassId.Shadowblade)
+                    else if (ClassDef.Id == ClassId.Bandit)
                     {
                         _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(35f * swing, -70f * swing, 0f);
                         _rig.LeftArm.localRotation = _rig.LeftArmRestRot * Quaternion.Euler(35f * swing, 70f * swing, 0f);
@@ -734,6 +764,16 @@ namespace RelicFu.Combat
                     {
                         _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(38f * swing, 0f, 0f);
                     }
+                }
+                else if (_castTimer > 0f && (ClassDef.Id == ClassId.Priest || ClassDef.Id == ClassId.Witch || ClassDef.Id == ClassId.Bandit))
+                {
+                    float cast = Mathf.Sin(Mathf.PI * _castTimer / CastDuration);
+                    bool ambush = ClassDef.Id == ClassId.Bandit;
+                    var right = ambush ? new Vector3(-45, -60, 0) : ClassDef.Id == ClassId.Priest
+                        ? new Vector3(54, -30, 0) : new Vector3(-20, 0, -56);
+                    var left = ambush ? new Vector3(-45, 60, 0) : new Vector3(-60, 0, 0);
+                    _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(right * cast);
+                    _rig.LeftArm.localRotation = _rig.LeftArmRestRot * Quaternion.Euler(left * cast);
                 }
                 else if (_isDrawingBow && ClassDef.Id == ClassId.Ranger)
                 {
@@ -791,7 +831,7 @@ namespace RelicFu.Combat
             if (_shadowMistVisual != null) _shadowMistVisual.SetActive(IsStealthed);
             if (_empoweredAura != null)
             {
-                _empoweredAura.SetActive(_shadowStrikeEmpowered);
+                _empoweredAura.SetActive(IsAmbushReady);
                 _empoweredAura.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.09f, 0f);
             }
         }
@@ -913,6 +953,7 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
+                if (mat.HasProperty("_Flash")) mat.SetFloat("_Flash", 1f);
                 Color flash = Color.white;
                 mat.color = flash;
                 if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", flash);
@@ -925,6 +966,7 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
+                if (mat.HasProperty("_Flash")) mat.SetFloat("_Flash", 0f);
                 Color c = _originalColors[i];
                 if (IsStealthed) c.a = 0.28f;
                 mat.color = c;
@@ -940,10 +982,11 @@ namespace RelicFu.Combat
 
         public void GrantAegisWard(float duration) => _aegisTimer = Mathf.Max(_aegisTimer, duration);
 
+        public void GrantHaste(float duration) => _hasteTimer = Mathf.Max(_hasteTimer, duration);
+
         public void ActivateStealth(float duration)
         {
             _stealthTimer = duration;
-            _shadowStrikeEmpowered = true;
             SetStealthVisual(true);
         }
 

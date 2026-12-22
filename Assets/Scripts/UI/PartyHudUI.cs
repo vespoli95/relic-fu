@@ -357,15 +357,16 @@ namespace RelicFu.UI
             DrawRect(spotRect, new Color(0.08f, 0.10f, 0.16f, 0.94f));
             DrawRect(new Rect(spotRect.x, spotRect.y, spotRect.width, 4f), focusedDef.AccentColor);
 
-            // Top 5 Champion Crest Picker Bar
+            // Keep all seven class names readable at the reference resolution.
             var allClasses = ClassCatalog.All;
             float crestGap = 8f;
-            float crestW = (spotRect.width - 28f - crestGap * (allClasses.Count - 1)) / allClasses.Count;
+            const int columns = 4;
+            float crestW = (spotRect.width - 28f - crestGap * (columns - 1)) / columns;
             for (int c = 0; c < allClasses.Count; c++)
             {
                 var def = allClasses[c];
                 bool isSel = def.Id == focusedDef.Id;
-                Rect cRect = new Rect(spotRect.x + 14 + c * (crestW + crestGap), spotRect.y + 12, crestW, 38);
+                Rect cRect = new Rect(spotRect.x + 14 + (c % columns) * (crestW + crestGap), spotRect.y + 8 + (c / columns) * 26, crestW, 24);
                 Color prevBg = GUI.backgroundColor;
                 if (isSel) GUI.backgroundColor = Color.Lerp(Color.white, def.AccentColor, 0.55f);
                 if (GUI.Button(cRect, $"{def.Tuning.displayName.ToUpper()} ({(def.IsMelee ? "M" : "R")})", _buttonStyle))
@@ -389,7 +390,9 @@ namespace RelicFu.UI
 
             Color archCol = focusedDef.IsMelee ? new Color(0.84f, 0.22f, 0.20f, 0.92f) : new Color(0.16f, 0.56f, 0.34f, 0.92f);
             DrawRect(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), archCol);
-            GUI.Label(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), focusedDef.IsMelee ? "MELEE • 1-SHOT KO STRIKES" : "RANGED • 3-HP TACTICAL", _smallStyle);
+            GUI.Label(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), focusedDef.Id == ClassId.Templar
+                ? "MELEE • 1-SHOT KO STRIKES" : focusedDef.IsMelee ? "MELEE • 2 DAMAGE"
+                : focusedDef.Id == ClassId.Ranger ? "RANGED • 1–2 DAMAGE" : "RANGED • 1 DAMAGE", _smallStyle);
 
             // Codex Details Right Side
             float cx = bigPort.xMax + 18f;
@@ -659,7 +662,9 @@ namespace RelicFu.UI
             float priReady = 1f - p1.PrimaryCooldownNormalized;
             string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
             string atkSub;
-            if (cls.IsMelee) atkSub = "1-SHOT MELEE KO!";
+            if (cls.Id == ClassId.Templar || p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
+            else if (cls.IsMelee) atkSub = "Melee (2 dmg)";
+            else if (cls.Archetype == AttackArchetype.RangedIce) atkSub = "Piercing ice (1 dmg)";
             else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? $"Drawing {(int)(p1.ChargeNormalized * 100)}% (2 dmg!)" : "Hold to draw bow";
             else if (cls.Archetype == AttackArchetype.RangedFireball) atkSub = "Explosive splash (1 dmg)";
             else atkSub = "Homing bolt (1 dmg)";
@@ -706,8 +711,8 @@ namespace RelicFu.UI
             GUI.Label(new Rect(t3.xMax - 84, t3.y + 4, 78, 20), statusTxt, _smallStyle);
 
             string hint = cls.AbilityShortHint;
-            if (cls.Id == ClassId.Shadowblade && p1.IsShadowStrikeEmpowered)
-                hint = "EMPOWERED LUNGE READY — your next 1-shot dagger strike leaps twice as far!";
+            if (cls.Id == ClassId.Bandit && p1.IsAmbushReady)
+                hint = "AMBUSH READY — strike from stealth for a one-hit KO!";
 
             GUI.Label(new Rect(t3.x + 12, t3.y + 26, t3.width - 20, 24), hint, _bodyStyle);
 
