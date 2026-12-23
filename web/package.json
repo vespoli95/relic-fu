@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "export:unity": "node scripts/exportUnityFighters.mjs && node scripts/exportUnityArenas.mjs && node scripts/exportUnityMedia.mjs && node scripts/exportUnityController.mjs",
     "test:balance": "node tests/balance.mjs",
     "test:phone": "node tests/phone.mjs"
   },

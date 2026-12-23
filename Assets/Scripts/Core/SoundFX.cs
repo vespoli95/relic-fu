@@ -59,6 +59,59 @@ namespace RelicFu.Core
                 _voices.Add(src);
             }
             GenerateAllClips();
+            LoadCombatBank();
+        }
+
+        [System.Serializable]
+        private class Cues { public Cue[] cues = null; }
+        [System.Serializable]
+        private class Cue { public string name = ""; public int ms = 0, length = 0; }
+        private readonly Dictionary<string, List<AudioClip>> _samples = new();
+        private float _nextVoice;
+
+        // Slice the original mono bank once. Pitch changes and overlapping
+        // Play calls then stay inside their respective clips.
+        private void LoadCombatBank()
+        {
+            var bank = Resources.Load<AudioClip>("Media/combat");
+            var table = JsonUtility.FromJson<Cues>(Resources.Load<TextAsset>("Media/Clips").text);
+            foreach (var cue in table.cues)
+            {
+                int start = Mathf.RoundToInt(cue.ms * .001f * bank.frequency);
+                int frames = Mathf.Min(bank.samples - start, Mathf.RoundToInt(cue.length * .001f * bank.frequency));
+                if (frames <= 0) continue;
+                var samples = new float[frames * bank.channels];
+                if (!bank.GetData(samples, start)) break;
+                var clip = AudioClip.Create(cue.name, frames, bank.channels, bank.frequency, false);
+                clip.SetData(samples, 0);
+                if (!_samples.TryGetValue(cue.name, out var clips)) _samples.Add(cue.name, clips = new List<AudioClip>());
+                clips.Add(clip);
+            }
+        }
+
+        private AudioClip Pick(string key) => key != null && _samples.TryGetValue(key, out var clips)
+            ? clips[Random.Range(0, clips.Count)] : null;
+
+        public static void Voice(ClassId id, string action, float x)
+        {
+            if (Instance == null || (Time.unscaledTime < Instance._nextVoice && action != "Death" && action != "Victory")) return;
+            string bank = id switch
+            {
+                ClassId.Ranger => "ranger",
+                ClassId.Necromancer => "necro",
+                ClassId.Witch or ClassId.Pyromancer => "pyro",
+                ClassId.Bandit => "shadow",
+                _ => "templar"
+            };
+            var clip = Instance.Pick(bank + action);
+            if (clip == null) return;
+            var source = Instance.AcquireVoice();
+            source.pitch = id == ClassId.Warlord ? .84f : id == ClassId.Priest ? 1.12f : 1f;
+            source.panStereo = Mathf.Clamp(1.5f * x / ConfigManager.Current.arena.arenaWidth, -.8f, .8f);
+            source.volume = ConfigManager.Current.audio.masterVolume * .74f;
+            source.clip = clip;
+            source.Play();
+            Instance._nextVoice = Time.unscaledTime + Mathf.Min(.95f, clip.length + .1f);
         }
 
         public static void Play(SfxType type, float volumeScale = 1f, float pitchJitter = 0.05f)
@@ -73,9 +126,25 @@ namespace RelicFu.Core
                 return;
             Instance._lastPlayedTime[type] = now;
 
-            if (Instance._clips.TryGetValue(type, out var clip) && clip != null)
+            var clip = Instance.Pick(type switch
+            {
+                SfxType.HeavySlash or SfxType.QuickSlash => "blade",
+                SfxType.Clash => "steel",
+                SfxType.HitDamage => "hit",
+                SfxType.Dash => "cloth",
+                SfxType.BowRelease => "bow",
+                SfxType.CrateBreak => "wood",
+                SfxType.AbilityTemplar => "ward",
+                SfxType.FireballExplode => "blast",
+                SfxType.FireballCast => "fire",
+                SfxType.Portal => "warp",
+                _ => null
+            });
+            if (clip == null) Instance._clips.TryGetValue(type, out clip);
+            if (clip != null)
             {
                 AudioSource voice = Instance.AcquireVoice();
+                voice.panStereo = 0f;
                 voice.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
                 voice.volume = Mathf.Clamp01(master * volumeScale);
                 voice.clip = clip;

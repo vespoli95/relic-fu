@@ -19,7 +19,7 @@ namespace RelicFu.Core
         private static void EnsureBootstrapped()
         {
             if (_bootstrapped) return;
-            var existing = FindObjectOfType<GameBootstrap>();
+            var existing = FindAnyObjectByType<GameBootstrap>();
             if (existing == null)
             {
                 var go = new GameObject("RelicFu_Bootstrap");
@@ -38,13 +38,13 @@ namespace RelicFu.Core
 
             ConfigManager.Load();
 
-            if (FindObjectOfType<SwitchPlatformConfig>() == null)
+            if (FindAnyObjectByType<SwitchPlatformConfig>() == null)
                 gameObject.AddComponent<SwitchPlatformConfig>();
 
-            if (FindObjectOfType<SoundFX>() == null)
+            if (FindAnyObjectByType<SoundFX>() == null)
                 gameObject.AddComponent<SoundFX>();
 
-            if (FindObjectOfType<MusicPlayer>() == null)
+            if (FindAnyObjectByType<MusicPlayer>() == null)
                 gameObject.AddComponent<MusicPlayer>();
 
             SetupLighting();
@@ -60,7 +60,7 @@ namespace RelicFu.Core
             if (mainCam.GetComponent<CameraRig>() == null)
                 mainCam.gameObject.AddComponent<CameraRig>();
 
-            var arena = FindObjectOfType<ArenaBuilder>();
+            var arena = FindAnyObjectByType<ArenaBuilder>();
             if (arena == null)
             {
                 var arenaObj = new GameObject("ArenaBuilder");
@@ -68,9 +68,12 @@ namespace RelicFu.Core
             }
             arena.BuildArena(1);
 
-            if (FindObjectOfType<MatchManager>() == null)
+            if (FindAnyObjectByType<MatchManager>() == null)
                 gameObject.AddComponent<MatchManager>();
 
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (GetComponent<Net.PhoneRoom>() == null) gameObject.AddComponent<Net.PhoneRoom>();
+#endif
             if (GetComponent<ClassPortraitStudio>() == null)
                 gameObject.AddComponent<ClassPortraitStudio>();
 
@@ -94,7 +97,7 @@ namespace RelicFu.Core
             RenderSettings.ambientLight = new Color(0.28f, 0.30f, 0.38f);
 
             Light existingDir = null;
-            var lights = FindObjectsOfType<Light>();
+            var lights = FindObjectsByType<Light>();
             for (int i = 0; i < lights.Length; i++)
             {
                 if (lights[i].type == LightType.Directional)

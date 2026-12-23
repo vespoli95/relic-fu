@@ -34,9 +34,9 @@ namespace RelicFu.Classes
                 AccentColor = new Color(1.0f, 0.80f, 0.24f),
                 LoreBlurb = "Sworn guardian of the Sun Citadel. Cleaves rivals in one mighty greatsword strike.",
                 BasicAttackName = "Radiant Cleave",
-                BasicAttackSummary = "1-SHOT MELEE: Wide golden greatsword slash that cleaves rivals in 1 hit.",
+                BasicAttackSummary = "Cleave rivals for 2 damage with a wide greatsword swing.",
                 AbilityRoleTag = "SHIELD • REFLECT",
-                AbilityShortHint = "4 orbiting golden shields block 1 hit & reflect incoming projectiles."
+                AbilityShortHint = "Deal 1 damage, reflect projectiles and gain a ward and haste."
             },
             new ClassDefinition
             {
@@ -48,8 +48,8 @@ namespace RelicFu.Classes
                 LoreBlurb = "Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.",
                 BasicAttackName = "Longbow Arrow",
                 BasicAttackSummary = "RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).",
-                AbilityRoleTag = "3-ARROW VOLLEY",
-                AbilityShortHint = "Fires a wide fan of 3 fast emerald arrows (1 dmg each)."
+                AbilityRoleTag = "5-ARROW VOLLEY",
+                AbilityShortHint = "Fire 5 piercing arrows and hop back. Center arrow deals 2 damage."
             },
             new ClassDefinition
             {
@@ -61,8 +61,8 @@ namespace RelicFu.Classes
                 LoreBlurb = "Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.",
                 BasicAttackName = "Soul Bolt",
                 BasicAttackSummary = "RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).",
-                AbilityRoleTag = "TELEPORT • DECOY",
-                AbilityShortHint = "Teleports toward cursor through walls/moats & leaves a wraith decoy."
+                AbilityRoleTag = "TELEPORT • BOMB",
+                AbilityShortHint = "Blink through walls, drop a Wraith Bomb and slow foes on arrival."
             },
             new ClassDefinition
             {
@@ -89,6 +89,19 @@ namespace RelicFu.Classes
                 BasicAttackSummary = "Twin daggers deal 2 damage. Attack from stealth for a one-hit KO.",
                 AbilityRoleTag = "STEALTH • AMBUSH",
                 AbilityShortHint = "Vanish and slow nearby foes. Strike from stealth for a one-hit KO."
+            },
+            new ClassDefinition
+            {
+                Id = ClassId.Warlord,
+                Archetype = AttackArchetype.Melee,
+                PrimaryColor = new Color(.9f, .34f, .08f),
+                SecondaryColor = new Color(.26f, .14f, .12f),
+                AccentColor = new Color(1f, .48f, .09f),
+                LoreBlurb = "The last smith of Cinder Forge. Each hammer blow rings like a siege bell.",
+                BasicAttackName = "Maul Sweep",
+                BasicAttackSummary = "A slow, long-reaching hammer swing deals 2 damage.",
+                AbilityRoleTag = "LINE BREAK • PUSH",
+                AbilityShortHint = "Crack the ground ahead for 2 damage and knock rivals back."
             },
             new ClassDefinition
             {

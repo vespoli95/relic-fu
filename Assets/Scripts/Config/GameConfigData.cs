@@ -10,7 +10,7 @@ namespace RelicFu.Config
         Necromancer = 2,
         Pyromancer = 3,
         Bandit = 4,
-        // ID 5 is reserved for the browser Warlord.
+        Warlord = 5,
         Witch = 6,
         Priest = 7
     }
@@ -30,13 +30,19 @@ namespace RelicFu.Config
         SunstoneCourtyard = 1,
         SunkenMoatKeep = 2,
         ArcanePortalSanctum = 3,
-        BrambleRuin = 4
+        BrambleRuin = 4,
+        CinderForge = 5,
+        FrostglassFjord = 6,
+        JackalVault = 7,
+        LanternGrove = 8,
+        BrassMeridian = 9,
+        TempestCrown = 10
     }
 
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 4;
+        public int configVersion = 6;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -53,6 +59,7 @@ namespace RelicFu.Config
                 case ClassId.Necromancer: return classes.necromancer;
                 case ClassId.Pyromancer: return classes.pyromancer;
                 case ClassId.Bandit: return classes.bandit;
+                case ClassId.Warlord: return classes.warlord;
                 case ClassId.Witch: return classes.witch;
                 case ClassId.Priest: return classes.priest;
                 default: return classes.templar;
@@ -69,14 +76,14 @@ namespace RelicFu.Config
                 displayName = "Templar",
                 title = "Oathbound Paladin",
                 weaponName = "Radiant Greatsword",
-                abilityName = "Aegis Ward",
-                abilityDescription = "Summons 4 orbiting golden shields that block 1 hit and reflect enemy projectiles.",
-                moveSpeedMultiplier = 0.90f,
+                abilityName = "Aegis Slam",
+                abilityDescription = "4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.",
+                moveSpeedMultiplier = 0.9f,
                 attackSpeedMultiplier = 0.88f,
-                abilityCooldown = 6.5f,
-                abilityDuration = 1.9f,
-                abilityRadius = 2.1f,
-                abilityPower = 1.20f,
+                abilityCooldown = 5.5f,
+                abilityDuration = 3.2f,
+                abilityRadius = 4.0f,
+                abilityPower = 1.4f,
                 startingShieldCharges = 0
             };
 
@@ -87,12 +94,12 @@ namespace RelicFu.Config
                 title = "Sylvan Marksman",
                 weaponName = "Recurve Longbow",
                 abilityName = "Hunter's Volley",
-                abilityDescription = "Looses a wide fan of 3 emerald arrows simultaneously to zone and punish rivals.",
+                abilityDescription = "Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.",
                 moveSpeedMultiplier = 1.03f,
                 attackSpeedMultiplier = 1.05f,
                 abilityCooldown = 4.2f,
                 abilityDuration = 1.0f,
-                abilityRadius = 16.0f,
+                abilityRadius = 18.0f,
                 abilityPower = 1.0f,
                 startingShieldCharges = 0
             };
@@ -104,12 +111,12 @@ namespace RelicFu.Config
                 title = "Gravelord",
                 weaponName = "Bone Reaper Scythe",
                 abilityName = "Soul Blink",
-                abilityDescription = "Teleports toward your cursor through pillars and moats, leaving a spectral decoy behind.",
+                abilityDescription = "Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.",
                 moveSpeedMultiplier = 0.98f,
                 attackSpeedMultiplier = 1.0f,
-                abilityCooldown = 4.0f,
-                abilityDuration = 2.0f,
-                abilityRadius = 6.2f,
+                abilityCooldown = 4.5f,
+                abilityDuration = 2.2f,
+                abilityRadius = 7.5f,
                 abilityPower = 1.0f,
                 startingShieldCharges = 0
             };
@@ -121,13 +128,13 @@ namespace RelicFu.Config
                 title = "Ember Witch",
                 weaponName = "Phoenix Flame Staff",
                 abilityName = "Cinder Nova",
-                abilityDescription = "Erupts a blazing ring of fire around you (2 dmg) and scatters burning ember pools.",
+                abilityDescription = "4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.",
                 moveSpeedMultiplier = 0.99f,
                 attackSpeedMultiplier = 0.96f,
-                abilityCooldown = 4.8f,
-                abilityDuration = 2.8f,
-                abilityRadius = 3.6f,
-                abilityPower = 1.25f,
+                abilityCooldown = 5.0f,
+                abilityDuration = 3.6f,
+                abilityRadius = 4.8f,
+                abilityPower = 1.35f,
                 startingShieldCharges = 0
             };
 
@@ -145,6 +152,23 @@ namespace RelicFu.Config
                 abilityDuration = 3.0f,
                 abilityRadius = 2.8f,
                 abilityPower = 1,
+                startingShieldCharges = 0
+            };
+
+            cfg.classes.warlord = new ClassTuning
+            {
+                enabled = true,
+                displayName = "Warlord",
+                title = "Breaker of the Forge",
+                weaponName = "Basalt Maul",
+                abilityName = "Fault Line",
+                abilityDescription = "Crack the ground ahead for 2 damage and knock rivals back.",
+                moveSpeedMultiplier = 0.91f,
+                attackSpeedMultiplier = 0.85f,
+                abilityCooldown = 5.5f,
+                abilityDuration = 1.3f,
+                abilityRadius = 7,
+                abilityPower = 1.25f,
                 startingShieldCharges = 0
             };
 
@@ -195,7 +219,7 @@ namespace RelicFu.Config
             cfg.match.shrineSpawnInterval = 6.5f;
             cfg.movement.baseMoveSpeed = 8.8f;
             cfg.movement.dashSpeed = 22f;
-            cfg.movement.dashCooldown = 0.6f;
+            cfg.movement.dashRecoveryDelay = 0.6f;
             cfg.combat.arrowMaxSpeed = 30f;
             cfg.combat.fireballSpeed = 18f;
             cfg.combat.soulBoltSpeed = 16f;
@@ -205,6 +229,7 @@ namespace RelicFu.Config
             cfg.classes.pyromancer.abilityCooldown = 3.0f;
             cfg.classes.bandit.abilityCooldown = 3.0f;
             cfg.classes.witch.abilityCooldown = 3.0f;
+            cfg.classes.warlord.abilityCooldown = 3.5f;
             cfg.classes.priest.abilityCooldown = 2.8f;
             return cfg;
         }
@@ -216,7 +241,7 @@ namespace RelicFu.Config
             cfg.match.gamePaceScale = 0.68f;
             cfg.match.enableRelicShrines = false;
             cfg.movement.baseMoveSpeed = 6.2f;
-            cfg.movement.dashCooldown = 1.35f;
+            cfg.movement.dashRecoveryDelay = 1.35f;
             return cfg;
         }
     }
@@ -226,20 +251,19 @@ namespace RelicFu.Config
     {
         public int pointsToWin = 5;
         public float roundTimeSeconds = 75f;
-        public float suddenDeathShrinkSpeed = 1.0f;
-        public float roundStartCountdown = 2.0f;
+        public float suddenDeathShrinkSpeed = 1f;
+        public float roundStartCountdown = 2f;
         public float roundEndDelay = 2.2f;
         public float hitStopDuration = 0.065f;
         public float screenShakeIntensity = 0.45f;
-        public int botCount = 3;
-        public float botDifficulty = 0.25f;
+        public int botCount = 0;
+        public float botDifficulty = 0.55f;
         public bool teamMode = false;
         public bool friendlyFire = false;
         public bool enableRelicShrines = true;
-        public float shrineSpawnInterval = 11.0f;
+        public float shrineSpawnInterval = 11f;
         public float finalKillSlowMoScale = 0.25f;
         public float finalKillSlowMoDuration = 0.55f;
-        public bool devUnkillablePlayer = true;
         public float gamePaceScale = 0.72f;
     }
 
@@ -247,64 +271,65 @@ namespace RelicFu.Config
     public class MovementConfig
     {
         public float baseMoveSpeed = 6.8f;
-        public float acceleration = 44.0f;
+        public float acceleration = 44f;
         public float dashSpeed = 17.5f;
         public float dashDuration = 0.18f;
-        public float dashCooldown = 1.1f;
-        public float dashInvulnDuration = 0.20f;
-        public float knockbackForce = 10.0f;
+        [UnityEngine.Serialization.FormerlySerializedAs("dashCooldown")]
+        public float dashRecoveryDelay = 1f;
+        public float dashInvulnDuration = 0.2f;
+        public float knockbackForce = 10f;
     }
 
     [Serializable]
     public class CombatConfig
     {
-        public int fighterMaxHealth = 3;
+        public int fighterMaxHealth = 5;
         public float hitInvulnDuration = 0.42f;
 
         // Melee strike tuning
         public float meleeRange = 2.55f;
         public float meleeCooldown = 0.52f;
-        public float meleeArcDegrees = 135.0f;
+        public float meleeArcDegrees = 135f;
         public float meleeLungeDistance = 1.45f;
 
         // Ranger Longbow Arrow tuning
-        public float arrowMinSpeed = 16.0f;
-        public float arrowMaxSpeed = 26.0f;
+        public float arrowMinSpeed = 16f;
+        public float arrowMaxSpeed = 26f;
         public float arrowMaxChargeTime = 0.65f;
         public float arrowCooldown = 0.45f;
-        public float arrowRange = 22.0f;
+        public float arrowRange = 22f;
 
         // Pyromancer Fireball tuning
         public float fireballSpeed = 13.5f;
-        public float fireballCooldown = 0.68f;
-        public float fireballSplashRadius = 2.0f;
-        public float fireballRange = 19.0f;
+        public float fireballCooldown = 0.58f;
+        public float fireballSplashRadius = 2f;
+        public float fireballRange = 19f;
 
         // Necromancer Soul Bolt tuning
-        public float soulBoltSpeed = 12.0f;
-        public float soulBoltCooldown = 0.56f;
+        public float soulBoltSpeed = 12f;
+        public float soulBoltCooldown = 0.5f;
         public float soulBoltTurnRate = 2.6f;
-        public float soulBoltRange = 20.0f;
+        public float soulBoltRange = 20f;
     }
 
     [Serializable]
     public class ArenaConfig
     {
-        public int arenaPreset = 0; // 0=Rotate, 1=Courtyard, 2=Moat Keep, 3=Portal Sanctum, 4=Bramble Ruin
-        public float arenaWidth = 34.0f;
-        public float arenaDepth = 22.0f;
+        public int arenaPreset = 0;
+        public float arenaWidth = 41f;
+        public float arenaDepth = 26f;
         public int pillarCount = 8;
         public int destructibleCrateCount = 8;
-        public float fighterScale = 0.72f;
-        public float cameraTiltDegrees = 58.0f;
-        public float cameraZoomPadding = 7.0f;
+        public float fighterScale = 0.86f;
+        public float cameraTiltDegrees = 58f;
+        public float cameraZoomPadding = 6f;
     }
 
     [Serializable]
     public class AudioConfig
     {
         public float masterVolume = 0.65f;
-        public float musicVolume = 0.45f;
+        public float musicVolume = 0.3f;
     }
 
     [Serializable]
@@ -316,6 +341,7 @@ namespace RelicFu.Config
         public ClassTuning pyromancer = new ClassTuning();
         [UnityEngine.Serialization.FormerlySerializedAs("shadowblade")]
         public ClassTuning bandit;
+        public ClassTuning warlord;
         public ClassTuning witch;
         public ClassTuning priest;
     }

@@ -4,6 +4,7 @@ using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Input;
+using RelicFu.Net;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -13,7 +14,7 @@ namespace RelicFu.UI
 {
     /// <summary>
     /// Resolution-independent (720p Switch handheld & 1080p docked/desktop) UI for:
-    /// - 6-Slot Couch Party Class Selection Lobby with FFA/Teams, Arena Picker & Shrine Toggle
+    /// - 8-Slot Couch Party Class Selection Lobby with FFA/Teams, Arena Picker & Shrine Toggle
     /// - Live Round HUD (score pips, active Relic Blessing badge, ability & dash bars, kill feed)
     /// - Match Victory overlay with Party Awards & instant rematch
     /// </summary>
@@ -32,15 +33,23 @@ namespace RelicFu.UI
         private GUIStyle _centerBannerStyle;
         private GUIStyle _buttonStyle;
         private GUIStyle _accentButtonStyle;
-        private GUIStyle _codexNameStyle;
         private GUIStyle _codexBodyStyle;
         private GUIStyle _codexSubStyle;
         private bool _stylesReady;
         private int _focusedSlotIndex;
+        private readonly Texture2D[] _cards = new Texture2D[8];
+        private Texture2D _citadel;
+        private bool _model, _pickingArena;
+        private Texture2D[] _previews;
+        private static readonly Color Ink = new(.088f, .059f, .061f, .96f);
+        private static readonly Color Gold = new(.93f, .73f, .35f);
 
         private void Awake()
         {
             _sliderDrawer = GetComponent<ConfigSliderDrawer>();
+            _citadel = Resources.Load<Texture2D>("Media/citadel");
+            foreach (var c in ClassCatalog.All)
+                _cards[(int)c.Id] = Resources.Load<Texture2D>("Media/" + c.Id.ToString().ToLowerInvariant());
         }
 
         private void Update()
@@ -53,24 +62,63 @@ namespace RelicFu.UI
 #endif
             if (MatchManager.Instance == null) return;
 
+            if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
+            if (_pickingArena)
+            {
+                if (WasEscapePressed()) _pickingArena = false;
+                return;
+            }
+            if (MatchManager.Instance.State == MatchState.Lobby && PhoneRoom.Instance != null && PhoneRoom.Instance.Visible)
+            {
+                if (WasEscapePressed()) PhoneRoom.Instance.Visible = false;
+                return;
+            }
             if (HumanInputSource.WasMenuTogglePressed())
             {
                 if (_sliderDrawer != null) _sliderDrawer.Toggle();
             }
 
-            if (_sliderDrawer != null && _sliderDrawer.IsOpen) return;
+            if (_sliderDrawer != null && _sliderDrawer.IsOpen)
+            {
+                if (WasEscapePressed()) _sliderDrawer.SetOpen(false);
+                return;
+            }
 
-            if (MatchManager.Instance.State == MatchState.Lobby)
+            var mm = MatchManager.Instance;
+#if ENABLE_INPUT_SYSTEM
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                var pad = Gamepad.all[i];
+                if (mm.State != MatchState.Lobby)
+                {
+                    if (pad.startButton.wasPressedThisFrame) mm.Pause(!mm.IsPaused);
+                    continue;
+                }
+                var slot = mm.Slots.Find(s => s.Pad == i);
+                if (slot == null)
+                {
+                    if (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame) mm.JoinPad(i);
+                    continue;
+                }
+                if (pad.dpad.left.wasPressedThisFrame) mm.CycleSlotClass(slot.SlotIndex, -1);
+                if (pad.dpad.right.wasPressedThisFrame) mm.CycleSlotClass(slot.SlotIndex, 1);
+                if (pad.buttonWest.wasPressedThisFrame) mm.ToggleSlotTeam(slot.SlotIndex);
+                if (pad.buttonEast.wasPressedThisFrame) mm.Remove(slot);
+                if (pad.startButton.wasPressedThisFrame) mm.StartFromLobby();
+            }
+#endif
+            if (mm.State == MatchState.Lobby)
             {
                 HandleLobbyShortcuts();
             }
             else if (MatchManager.Instance.State == MatchState.MatchOver)
             {
-                if (WasConfirmPressed()) MatchManager.Instance.StartNewMatch();
+                if (WasEscapePressed()) mm.ReturnToLobby();
+                else if (WasConfirmPressed()) mm.StartNewMatch();
             }
             else
             {
-                if (WasEscapePressed()) MatchManager.Instance.ReturnToLobby();
+                if (WasEscapePressed()) mm.Pause(!mm.IsPaused);
             }
         }
 
@@ -80,15 +128,14 @@ namespace RelicFu.UI
             int targetSlot = (_focusedSlotIndex >= 0 && _focusedSlotIndex < slots.Count && slots[_focusedSlotIndex].IsJoined) ? _focusedSlotIndex : 0;
             if (WasLeftPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, -1);
             if (WasRightPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, 1);
-            if (WasConfirmPressed()) MatchManager.Instance.StartNewMatch();
+            if (WasConfirmPressed()) MatchManager.Instance.StartFromLobby();
         }
 
         private bool WasLeftPressed()
         {
 #if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame);
-            bool pad = Gamepad.all.Count > 0 && Gamepad.all[0].dpad.left.wasPressedThisFrame;
-            return kb || pad;
+            return kb;
 #else
             return UnityEngine.Input.GetKeyDown(KeyCode.A) || UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow);
 #endif
@@ -98,8 +145,7 @@ namespace RelicFu.UI
         {
 #if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame);
-            bool pad = Gamepad.all.Count > 0 && Gamepad.all[0].dpad.right.wasPressedThisFrame;
-            return kb || pad;
+            return kb;
 #else
             return UnityEngine.Input.GetKeyDown(KeyCode.D) || UnityEngine.Input.GetKeyDown(KeyCode.RightArrow);
 #endif
@@ -109,7 +155,7 @@ namespace RelicFu.UI
         {
 #if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame);
-            bool pad = Gamepad.all.Count > 0 && Gamepad.all[0].buttonSouth.wasPressedThisFrame;
+            bool pad = MatchManager.Instance.State == MatchState.MatchOver && Gamepad.all.Count > 0 && Gamepad.all[0].buttonSouth.wasPressedThisFrame;
             return kb || pad;
 #else
             return UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Space);
@@ -229,15 +275,6 @@ namespace RelicFu.UI
             };
             _accentButtonStyle.normal.textColor = new Color(1f, 0.95f, 0.72f);
 
-            _codexNameStyle = new GUIStyle(GUI.skin.label)
-            {
-                font = font,
-                fontSize = 28,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft
-            };
-            _codexNameStyle.normal.textColor = new Color(1f, 0.96f, 0.86f);
-
             _codexSubStyle = new GUIStyle(GUI.skin.label)
             {
                 font = font,
@@ -259,7 +296,7 @@ namespace RelicFu.UI
 
         private void OnGUI()
         {
-            if (MatchManager.Instance == null) return;
+            if (MatchManager.Instance == null || (_sliderDrawer != null && _sliderDrawer.IsOpen)) return;
             EnsureStyles();
 
             Matrix4x4 prevMatrix = GUI.matrix;
@@ -270,8 +307,8 @@ namespace RelicFu.UI
                 case MatchState.Lobby:
                     DrawLobby();
                     break;
+                case MatchState.Standings:
                 case MatchState.MatchOver:
-                    DrawInMatchHud();
                     DrawMatchOverOverlay();
                     break;
                 default:
@@ -279,6 +316,7 @@ namespace RelicFu.UI
                     break;
             }
 
+            if (MatchManager.Instance.IsPaused) DrawPause();
             GUI.matrix = prevMatrix;
         }
 
@@ -292,224 +330,198 @@ namespace RelicFu.UI
 
         private void DrawLobby()
         {
+            var mm = MatchManager.Instance;
             var cfg = ConfigManager.Current;
-            var slots = MatchManager.Instance.Slots;
-            if (_focusedSlotIndex < 0 || _focusedSlotIndex >= slots.Count || !slots[_focusedSlotIndex].IsJoined)
-                _focusedSlotIndex = 0;
+            var room = PhoneRoom.Instance;
+            GUI.DrawTexture(new Rect(0, 0, RefWidth, RefHeight), _citadel, ScaleMode.ScaleAndCrop);
+            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(.06f,.035f,.028f,.65f));
+            if (_pickingArena)
+            {
+                DrawArenaPicker();
+                return;
+            }
+            if (room != null && room.Visible)
+            {
+                DrawRoom(room);
+                return;
+            }
 
-            var focusedSlot = slots[_focusedSlotIndex];
-            var focusedDef = ClassCatalog.Get(focusedSlot.SelectedClass);
-            var focusedTuning = focusedDef.Tuning;
-
-            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(0.05f, 0.06f, 0.10f, 0.86f));
-
-            // 1. Single-Row Top Bar (y: 12..56)
-            DrawRect(new Rect(18, 12, RefWidth - 36, 46), new Color(0.09f, 0.11f, 0.17f, 0.94f));
-            GUI.Label(new Rect(30, 13, 210, 44), "RELIC FU", _titleStyle);
-
-            string modeTxt = cfg.match.teamMode ? "MODE: TEAMS (SUN/MOON)" : "MODE: FREE-FOR-ALL";
-            if (GUI.Button(new Rect(248, 19, 184, 32), modeTxt, _buttonStyle))
+            var slots = mm.Slots;
+            var focus = slots[_focusedSlotIndex];
+            if (!focus.IsJoined)
+            {
+                focus = slots.Find(s => s.IsJoined) ?? slots[0];
+                _focusedSlotIndex = focus.SlotIndex;
+            }
+            var hero = ClassCatalog.Get(focus.SelectedClass);
+            var tuning = hero.Tuning;
+            GUI.Label(new Rect(14, 6, 208, 60), "RELIC FU", _titleStyle);
+            if (GUI.Button(new Rect(240, 19, 138, 36), cfg.match.teamMode ? "Sun vs Moon" : "Free for all", _buttonStyle))
             {
                 cfg.match.teamMode = !cfg.match.teamMode;
                 ConfigManager.NotifyLiveEdit();
             }
-
-            string arenaTxt = cfg.arena.arenaPreset == 0
-                ? "ARENA: ROTATE ALL 4"
-                : $"ARENA: {ArenaBuilder.GetThemeName(cfg.arena.arenaPreset).ToUpper()}";
-            if (GUI.Button(new Rect(440, 19, 240, 32), arenaTxt, _buttonStyle))
+            if (GUI.Button(new Rect(388, 19, 215, 36), cfg.arena.arenaPreset == 0 ? "Rotate all arenas" :
+                ArenaBuilder.GetThemeName(cfg.arena.arenaPreset), _buttonStyle))
             {
-                cfg.arena.arenaPreset = (cfg.arena.arenaPreset + 1) % 5;
-                ConfigManager.NotifyLiveEdit();
-                ArenaBuilder.Instance?.BuildArena(1);
+                _pickingArena = true;
             }
-
-            string shrineTxt = cfg.match.enableRelicShrines ? "SHRINES: ON" : "SHRINES: OFF";
-            if (GUI.Button(new Rect(688, 19, 122, 32), shrineTxt, _buttonStyle))
+            if (GUI.Button(new Rect(613, 19, 107, 36), cfg.match.enableRelicShrines ? "Shrines on" : "Shrines off", _buttonStyle))
             {
                 cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
                 ConfigManager.NotifyLiveEdit();
             }
-
-            string ptsTxt = $"WIN SCORE: {cfg.match.pointsToWin}";
-            if (GUI.Button(new Rect(818, 19, 126, 32), ptsTxt, _buttonStyle))
+            if (GUI.Button(new Rect(730, 19, 130, 36), $"First to {cfg.match.pointsToWin} wins", _buttonStyle))
             {
-                cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 3 : cfg.match.pointsToWin + 1;
+                cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 1 : cfg.match.pointsToWin + 1;
                 ConfigManager.NotifyLiveEdit();
             }
-
+            if (GUI.Button(new Rect(870, 19, 105, 36), "Tuning  F1", _buttonStyle)) _sliderDrawer?.Toggle();
 #if UNITY_STANDALONE
-            string fsLabel = Screen.fullScreen ? "WINDOWED" : "FULLSCREEN";
-            if (GUI.Button(new Rect(960, 19, 132, 32), fsLabel, _buttonStyle))
-            {
-                ToggleFullscreen();
-            }
-#if !UNITY_EDITOR
-            if (GUI.Button(new Rect(1100, 19, 140, 32), "QUIT", _buttonStyle))
-            {
-                Application.Quit();
-            }
+            if (GUI.Button(new Rect(985, 19, 150, 36), Screen.fullScreen ? "Windowed" : "Fullscreen", _buttonStyle)) ToggleFullscreen();
+            if (GUI.Button(new Rect(1145, 19, 110, 36), "Quit", _buttonStyle)) Application.Quit();
 #endif
-#endif
-
-            // 2. Left Champion Spotlight & Codex Panel (x: 20, y: 68, w: 790, h: 556)
-            Rect spotRect = new Rect(20, 68, 790, 556);
-            DrawRect(spotRect, new Color(0.08f, 0.10f, 0.16f, 0.94f));
-            DrawRect(new Rect(spotRect.x, spotRect.y, spotRect.width, 4f), focusedDef.AccentColor);
-
-            // Keep all seven class names readable at the reference resolution.
-            var allClasses = ClassCatalog.All;
-            float crestGap = 8f;
-            const int columns = 4;
-            float crestW = (spotRect.width - 28f - crestGap * (columns - 1)) / columns;
-            for (int c = 0; c < allClasses.Count; c++)
+            DrawRect(new Rect(24, 72, 1232, 2), Gold);
+            DrawRect(new Rect(24, 88, 765, 522), Ink);
+            GUI.Label(new Rect(48, 96, 714, 32), focus.IsJoined ? $"Choose a fighter for {focus.Name}" : "Choose your fighter", _headerStyle);
+            for (int i = 0; i < ClassCatalog.All.Count; i++)
             {
-                var def = allClasses[c];
-                bool isSel = def.Id == focusedDef.Id;
-                Rect cRect = new Rect(spotRect.x + 14 + (c % columns) * (crestW + crestGap), spotRect.y + 8 + (c / columns) * 26, crestW, 24);
-                Color prevBg = GUI.backgroundColor;
-                if (isSel) GUI.backgroundColor = Color.Lerp(Color.white, def.AccentColor, 0.55f);
-                if (GUI.Button(cRect, $"{def.Tuning.displayName.ToUpper()} ({(def.IsMelee ? "M" : "R")})", _buttonStyle))
+                var def = ClassCatalog.GetByIndex(i);
+                var card = new Rect(41 + (i % 4) * 112, 143 + (i / 4) * 187, 103, 176);
+                bool selected = def == hero;
+                DrawRect(new Rect(card.x - 2, card.y - 2, 107, 180), selected ? Gold : new Color(.34f,.25f,.16f));
+                GUI.DrawTexture(card, _cards[(int)def.Id], ScaleMode.ScaleAndCrop);
+                DrawRect(new Rect(card.x, card.yMax - 27, 103, 27), Ink);
+                GUI.Label(new Rect(card.x, card.yMax - 26, 103, 26), def.Tuning.displayName.ToUpper(), _smallStyle);
+                if (GUI.Button(card, "", GUIStyle.none))
                 {
-                    MatchManager.Instance.SetSlotClass(_focusedSlotIndex, def.Id);
+                    if (!focus.IsJoined) mm.ToggleSlotMode(focus.SlotIndex);
+                    mm.SetSlotClass(focus.SlotIndex, def.Id);
                 }
-                GUI.backgroundColor = prevBg;
             }
+            var portrait = new Rect(502, 141, 268, 367);
+            if (ClassPortraitStudio.Instance != null) ClassPortraitStudio.Instance.Preview = _model ? hero.Id : (ClassId?)null;
+            Texture model = ClassPortraitStudio.Instance?.GetPortrait(hero.Id);
+            GUI.DrawTexture(portrait, _model && model != null ? model : _cards[(int)hero.Id], _model ? ScaleMode.ScaleToFit : ScaleMode.ScaleAndCrop);
+            if (GUI.Button(new Rect(702, 148, 61, 27), _model ? "Art" : "3D", _buttonStyle)) _model = !_model;
+            DrawRect(new Rect(502, 448, 268, 60), Ink);
+            GUI.Label(new Rect(507, 450, 258, 30), tuning.displayName, _headerStyle);
+            GUI.Label(new Rect(507, 478, 258, 22), tuning.title + "  •  " + tuning.weaponName, _smallStyle);
+            DrawRect(new Rect(42, 521, 730, 1), hero.AccentColor);
+            GUI.Label(new Rect(44, 528, 323, 23), hero.BasicAttackName, _codexSubStyle);
+            GUI.Label(new Rect(44, 554, 320, 52), hero.BasicAttackSummary, _codexBodyStyle);
+            GUI.Label(new Rect(380, 528, 390, 23), $"{tuning.abilityName}   •   {tuning.abilityCooldown:0.#}s", _codexSubStyle);
+            GUI.Label(new Rect(380, 554, 392, 52), tuning.abilityDescription, _codexBodyStyle);
 
-            // Large 3D Portrait Stage
-            Rect bigPort = new Rect(spotRect.x + 16, spotRect.y + 62, 286, 476);
-            DrawRect(new Rect(bigPort.x - 2, bigPort.y - 2, bigPort.width + 4, bigPort.height + 4), focusedDef.AccentColor);
-            DrawRect(bigPort, new Color(0.06f, 0.08f, 0.13f, 1f));
-            Texture bigTex = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(focusedSlot.SelectedClass) : null;
-            if (bigTex != null)
-            {
-                GUI.DrawTexture(new Rect(bigPort.x + 6, bigPort.y + 44, bigPort.width - 12, bigPort.height - 96), bigTex, ScaleMode.ScaleAndCrop);
-            }
-            DrawRect(new Rect(bigPort.x + 8, bigPort.y + 8, bigPort.width - 16, 28), new Color(0.05f, 0.06f, 0.10f, 0.85f));
-            GUI.Label(new Rect(bigPort.x + 8, bigPort.y + 8, bigPort.width - 16, 28), $"EDITING: {focusedSlot.Name.ToUpper()}", _smallStyle);
-
-            Color archCol = focusedDef.IsMelee ? new Color(0.84f, 0.22f, 0.20f, 0.92f) : new Color(0.16f, 0.56f, 0.34f, 0.92f);
-            DrawRect(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), archCol);
-            GUI.Label(new Rect(bigPort.x + 8, bigPort.yMax - 36, bigPort.width - 16, 28), focusedDef.Id == ClassId.Templar
-                ? "MELEE • 1-SHOT KO STRIKES" : focusedDef.IsMelee ? "MELEE • 2 DAMAGE"
-                : focusedDef.Id == ClassId.Ranger ? "RANGED • 1–2 DAMAGE" : "RANGED • 1 DAMAGE", _smallStyle);
-
-            // Codex Details Right Side
-            float cx = bigPort.xMax + 18f;
-            float cw = spotRect.xMax - cx - 16f;
-            float cy = spotRect.y + 62f;
-
-            GUI.Label(new Rect(cx, cy, cw, 34), focusedTuning.displayName.ToUpper(), _codexNameStyle);
-            Color prevCol = GUI.color;
-            GUI.color = focusedDef.AccentColor;
-            GUI.Label(new Rect(cx, cy + 34, cw, 22), focusedTuning.title.ToUpper(), _codexSubStyle);
-            GUI.color = prevCol;
-            GUI.Label(new Rect(cx, cy + 58, cw, 48), focusedDef.LoreBlurb, _codexBodyStyle);
-
-            // Weapon & Stats Box
-            DrawRect(new Rect(cx, cy + 110, cw, 54), new Color(0.06f, 0.08f, 0.13f, 0.92f));
-            GUI.Label(new Rect(cx + 12, cy + 114, cw - 24, 22), $"WEAPON: {focusedTuning.weaponName}", _codexSubStyle);
-            GUI.Label(new Rect(cx + 12, cy + 137, cw - 24, 22), $"Move: {focusedTuning.moveSpeedMultiplier:0.00}x   •   Tempo: {focusedTuning.attackSpeedMultiplier:0.00}x   •   Cooldown: {focusedTuning.abilityCooldown:0.0}s", _smallStyle);
-
-            // Primary Attack Box
-            DrawRect(new Rect(cx, cy + 174, cw, 134), new Color(0.07f, 0.09f, 0.14f, 0.94f));
-            GUI.Label(new Rect(cx + 14, cy + 182, cw - 28, 24), $"[LMB]  {focusedDef.BasicAttackName.ToUpper()}", _codexSubStyle);
-            GUI.Label(new Rect(cx + 14, cy + 212, cw - 28, 86), focusedDef.BasicAttackSummary, _codexBodyStyle);
-
-            // Signature Ability Box
-            DrawRect(new Rect(cx, cy + 318, cw, 158), new Color(focusedDef.AccentColor.r * 0.14f, focusedDef.AccentColor.g * 0.14f, focusedDef.AccentColor.b * 0.14f, 0.94f));
-            DrawRect(new Rect(cx, cy + 318, cw, 4f), focusedDef.AccentColor);
-            GUI.Label(new Rect(cx + 14, cy + 328, cw - 28, 24), $"[RMB / E]  {focusedTuning.abilityName.ToUpper()}  •  {focusedDef.AbilityRoleTag}", _codexSubStyle);
-            GUI.Label(new Rect(cx + 14, cy + 358, cw - 28, 108), focusedTuning.abilityDescription, _codexBodyStyle);
-
-            // 3. Right Party Roster Panel (x: 826, y: 68, w: 434, h: 556)
-            Rect rosterRect = new Rect(826, 68, 434, 556);
-            DrawRect(rosterRect, new Color(0.08f, 0.10f, 0.16f, 0.94f));
-            int joinedCount = 0;
-            for (int i = 0; i < slots.Count; i++) if (slots[i].IsJoined) joinedCount++;
-            GUI.Label(new Rect(rosterRect.x + 14, rosterRect.y + 8, rosterRect.width - 28, 26), $"PARTY ROSTER  ({joinedCount} / 6 FIGHTERS)", _headerStyle);
-
-            float rowY = rosterRect.y + 40f;
-            float rowH = 80f;
-            float rowGap = 6f;
+            DrawRect(new Rect(805, 88, 451, 522), Ink);
+            int joined = slots.FindAll(s => s.IsJoined).Count;
+            GUI.Label(new Rect(818, 96, 425, 32), $"Party   •   {joined} / {slots.Count}", _headerStyle);
             for (int i = 0; i < slots.Count; i++)
             {
-                var slot = slots[i];
-                var cls = ClassCatalog.Get(slot.SelectedClass);
-                Rect r = new Rect(rosterRect.x + 12, rowY + i * (rowH + rowGap), rosterRect.width - 24, rowH);
-
-                if (!slot.IsJoined)
+                var s = slots[i];
+                float y = 139 + i * 58;
+                if (!s.IsJoined)
                 {
-                    if (GUI.Button(r, $"+ ADD FIGHTER (SLOT {i + 1})", _buttonStyle))
+                    if (GUI.Button(new Rect(820, y, 420, 49), i == 0 ? "+   Join with keyboard and mouse" : $"+   Add bot   •   Slot {i + 1}", _buttonStyle))
                     {
-                        MatchManager.Instance.ToggleSlotMode(i);
+                        mm.ToggleSlotMode(i);
                         _focusedSlotIndex = i;
                     }
                     continue;
                 }
-
-                bool isFocus = i == _focusedSlotIndex;
-                DrawRect(r, isFocus ? new Color(0.14f, 0.18f, 0.28f, 0.98f) : new Color(0.11f, 0.13f, 0.20f, 0.94f));
-                DrawRect(new Rect(r.x, r.y, 5f, r.height), cls.AccentColor);
-
-                // Thumbnail portrait (click to focus)
-                Rect thumbR = new Rect(r.x + 12, r.y + 10, 60, 60);
-                Texture tTex = ClassPortraitStudio.Instance != null ? ClassPortraitStudio.Instance.GetPortrait(slot.SelectedClass) : null;
-                if (tTex != null) GUI.DrawTexture(thumbR, tTex, ScaleMode.ScaleAndCrop);
-                if (GUI.Button(new Rect(r.x + 8, r.y + 6, 150, 32), $"{slot.Name}{(i == 0 ? " (HOST)" : "")}", _buttonStyle))
-                {
-                    _focusedSlotIndex = i;
-                }
-
-                if (i > 0)
-                {
-                    if (GUI.Button(new Rect(r.x + 164, r.y + 8, 76, 26), slot.IsBot ? "AI BOT" : "HUMAN", _buttonStyle))
-                    {
-                        MatchManager.Instance.ToggleSlotMode(i);
-                    }
-                }
-
-                if (cfg.match.teamMode)
-                {
-                    Color prevTeamBg = GUI.backgroundColor;
-                    GUI.backgroundColor = slot.TeamIndex == 0 ? new Color(1f, 0.8f, 0.25f) : new Color(0.3f, 0.75f, 1f);
-                    if (GUI.Button(new Rect(r.x + 246, r.y + 8, 70, 26), slot.TeamIndex == 0 ? "SUN" : "MOON", _buttonStyle))
-                    {
-                        MatchManager.Instance.ToggleSlotTeam(i);
-                    }
-                    GUI.backgroundColor = prevTeamBg;
-                }
-
-                if (GUI.Button(new Rect(r.x + 80, r.y + 42, 34, 28), "<", _buttonStyle))
-                {
-                    _focusedSlotIndex = i;
-                    MatchManager.Instance.CycleSlotClass(i, -1);
-                }
-                GUI.Label(new Rect(r.x + 118, r.y + 42, 160, 28), cls.Tuning.displayName.ToUpper(), _headerStyle);
-                if (GUI.Button(new Rect(r.x + 282, r.y + 42, 34, 28), ">", _buttonStyle))
-                {
-                    _focusedSlotIndex = i;
-                    MatchManager.Instance.CycleSlotClass(i, 1);
-                }
+                var def = ClassCatalog.Get(s.SelectedClass);
+                DrawRect(new Rect(820, y, 420, 49), s == focus ? new Color(.34f,.21f,.115f) : new Color(.17f,.12f,.11f));
+                DrawRect(new Rect(820, y, 4, 49), def.AccentColor);
+                GUI.DrawTexture(new Rect(829, y + 3, 37, 43), _cards[(int)def.Id], ScaleMode.ScaleAndCrop);
+                string tag = s.Phone == null ? "" : !s.Phone.Connected ? " • Away" : s.Phone.Ready ? " • Ready" : " • Phone";
+                GUI.Label(new Rect(870, y + 1, 153, 23), s.Name + tag, _smallStyle);
+                GUI.Label(new Rect(870, y + 22, 153, 23), def.Tuning.displayName, _subtitleStyle);
+                if (GUI.Button(new Rect(825, y, 198, 49), "", GUIStyle.none)) _focusedSlotIndex = i;
+                if (GUI.Button(new Rect(1028, y + 9, 32, 31), "<", _buttonStyle)) mm.CycleSlotClass(i, -1);
+                if (GUI.Button(new Rect(1063, y + 9, 32, 31), ">", _buttonStyle)) mm.CycleSlotClass(i, 1);
+                if (cfg.match.teamMode && GUI.Button(new Rect(1100, y + 9, 56, 31), s.TeamIndex == 0 ? "Sun" : "Moon", _buttonStyle)) mm.ToggleSlotTeam(i);
+                if (GUI.Button(new Rect(1162, y + 9, 73, 31), s.IsBot && i == 1 ? "Keys 2" : "Remove", _buttonStyle)) mm.ToggleSlotMode(i);
             }
-
-            // 4. Bottom Action Bar (y: 636..704)
-            DrawRect(new Rect(20, 636, RefWidth - 40, 68), new Color(0.09f, 0.11f, 0.17f, 0.94f));
-            GUI.Label(new Rect(36, 644, 710, 52), "WASD Move  •  Mouse Aim  •  LMB Attack  •  Space Jump/Flip  •  RMB/E Ability  •  Shift Dash  •  A/D Switch Champ", _smallStyle);
-
-            if (GUI.Button(new Rect(760, 646, 210, 48), "CONFIG SLIDERS (F1)", _buttonStyle))
+            DrawRect(new Rect(24, 625, 1232, 2), Gold);
+            GUI.Label(new Rect(26, 642, 585, 25), "WASD move    •    Mouse aim    •    Left click attack    •    Right click ability    •    Space jump    •    Shift dash", _smallStyle);
+            GUI.Label(new Rect(26, 670, 585, 23), "Press A on a gamepad to join   •   D-pad to choose   •   Start to fight   •   Esc to pause", _smallStyle);
+            if (room != null && GUI.Button(new Rect(623, 643, 288, 53), room.Room == null ? "Join by phone" : $"Phone room   {room.Room}", _accentButtonStyle)) room.Open();
+            string label = mm.AutoStart > 0 ? $"Starting in {Mathf.CeilToInt(mm.AutoStart)}" : joined < 2 ? "Quick match  ·  Enter" :
+                mm.CanStart() ? "Start match  ·  Enter" : "Check teams or phones";
+            if (GUI.Button(new Rect(926, 643, 330, 53), label, _accentButtonStyle))
             {
-                _sliderDrawer?.Toggle();
+                mm.StartFromLobby();
             }
-            if (GUI.Button(new Rect(986, 644, 256, 52), "START BRAWL (ENTER)", _accentButtonStyle))
+        }
+
+        private void DrawArenaPicker()
+        {
+            if (_previews == null)
             {
-                MatchManager.Instance.StartNewMatch();
+                _previews = new Texture2D[ArenaThemeBlueprints.Count];
+                for (int i = 0; i < _previews.Length; i++) _previews[i] = Resources.Load<Texture2D>("Media/" + (i + 1));
             }
+            GUI.Label(new Rect(34, 19, 580, 56), "Choose an arena", _titleStyle);
+            if (GUI.Button(new Rect(800, 26, 260, 44), "Rotate all arenas", _accentButtonStyle)) SelectArena(0);
+            if (GUI.Button(new Rect(1075, 26, 168, 44), "Back", _buttonStyle)) _pickingArena = false;
+            for (int i = 0; i < _previews.Length; i++)
+            {
+                var bp = ArenaThemeBlueprints.Get(i + 1);
+                var rect = new Rect(36 + i % 5 * 244, 96 + i / 5 * 294, 231, 274);
+                bool selected = bp.Id == ConfigManager.Current.arena.arenaPreset;
+                DrawRect(rect, selected ? Gold : Ink);
+                DrawRect(new Rect(rect.x + 3, rect.y + 3, 225, 268), Ink);
+                GUI.DrawTexture(new Rect(rect.x + 5, rect.y + 5, 221, 124), _previews[i]);
+                DrawRect(new Rect(rect.x + 5, rect.y + 129, 221, 3), bp.RuneColor);
+                GUI.Label(new Rect(rect.x + 5, rect.y + 144, 221, 26), bp.Name, _headerStyle);
+                GUI.Label(new Rect(rect.x + 5, rect.y + 172, 221, 22), bp.Subtitle, _smallStyle);
+                GUI.Label(new Rect(rect.x + 16, rect.y + 206, 199, 60), bp.Hint, _bodyStyle);
+                if (GUI.Button(rect, "", GUIStyle.none)) SelectArena(bp.Id);
+            }
+        }
+
+        private void SelectArena(int preset)
+        {
+            ConfigManager.Current.arena.arenaPreset = preset;
+            ConfigManager.NotifyLiveEdit();
+            ArenaBuilder.Instance.BuildArena(1);
+            _pickingArena = false;
+        }
+
+        private void DrawRoom(PhoneRoom room)
+        {
+            DrawRect(new Rect(303, 62, 674, 590), Ink);
+            GUI.Label(new Rect(320, 72, 640, 56), $"Phone room   {room.Room}", _titleStyle);
+            if (room.Error == null)
+            {
+                if (GUI.Button(new Rect(329, 182, 146, 68), "Phones only", _buttonStyle))
+                    foreach (var slot in MatchManager.Instance.Slots)
+                        if (slot.IsJoined && slot.Phone == null) MatchManager.Instance.Remove(slot);
+                GUI.Label(new Rect(330, 263, 145, 100), "Free all keyboard, gamepad and bot slots for phones.", _bodyStyle);
+                GUI.DrawTexture(new Rect(492, 142, 296, 296), room.Code);
+                GUI.Label(new Rect(310, 449, 660, 28), "Scan on the same Wi-Fi, or open this address on your phone.", _subtitleStyle);
+                GUI.Label(new Rect(310, 481, 660, 28), room.Url, _headerStyle);
+                if (GUI.Button(new Rect(332, 530, 186, 38), "Switch network", _buttonStyle)) room.NextAddress();
+                if (GUI.Button(new Rect(527, 530, 226, 38), "Open WebRTC bridge", _buttonStyle)) room.Online();
+                if (GUI.Button(new Rect(762, 530, 180, 38), "Close room", _buttonStyle)) room.CloseRoom();
+            }
+            else GUI.Label(new Rect(340, 260, 600, 100), room.Error, _headerStyle);
+            if (GUI.Button(new Rect(470, 583, 340, 48), "Back to party", _accentButtonStyle)) room.Visible = false;
+        }
+
+        private void DrawPause()
+        {
+            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(.03f,.02f,.01f,.74f));
+            GUI.Label(new Rect(350, 225, 580, 60), "Paused", _titleStyle);
+            GUI.Label(new Rect(250, 292, 780, 44), ArenaBuilder.Instance.RuneHint, _subtitleStyle);
+            if (GUI.Button(new Rect(460, 357, 360, 50), "Resume", _accentButtonStyle)) MatchManager.Instance.Pause(false);
+            if (GUI.Button(new Rect(460, 423, 360, 50), "Return to party", _buttonStyle)) MatchManager.Instance.ReturnToLobby();
         }
 
         private void DrawInMatchHud()
         {
             var mm = MatchManager.Instance;
+            GUI.enabled = !mm.IsPaused;
             int targetScore = ConfigManager.Current.match.pointsToWin;
 
             int count = mm.Fighters.Count;
@@ -532,8 +544,7 @@ namespace RelicFu.UI
                 DrawRect(new Rect(r.x, r.y, 6f, r.height), stripe);
 
                 string hpTag = f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO";
-                string devTag = (!f.IsBot && ConfigManager.Current.match.devUnkillablePlayer) ? " [GOD]" : "";
-                GUI.Label(new Rect(r.x + 10, r.y + 3, r.width - 14, 20), $"{slot.Name} ({f.ClassDef.Tuning.displayName}) {hpTag}{devTag}", _smallStyle);
+                GUI.Label(new Rect(r.x + 10, r.y + 3, r.width - 14, 20), $"{slot.Name}  {hpTag}", _smallStyle);
 
                 // Score pips
                 float pipSize = Mathf.Min(11f, (r.width - 28f) / Mathf.Max(1, targetScore) - 3f);
@@ -572,9 +583,9 @@ namespace RelicFu.UI
             {
                 _sliderDrawer?.Toggle();
             }
-            if (GUI.Button(new Rect(RefWidth - 108, 62, 90, 28), "Lobby", _buttonStyle))
+            if (GUI.Button(new Rect(RefWidth - 108, 62, 90, 28), "Pause", _buttonStyle))
             {
-                mm.ReturnToLobby();
+                mm.Pause(true);
             }
 
             if (!string.IsNullOrEmpty(mm.StatusBanner))
@@ -590,7 +601,10 @@ namespace RelicFu.UI
             }
 
             DrawWorldHealthBars(mm);
+            if (mm.State == MatchState.Countdown)
+                GUI.Label(new Rect(200, 170, 880, 30), ArenaBuilder.Instance.RuneHint, _subtitleStyle);
             DrawPlayerActionDock(mm);
+            GUI.enabled = true;
         }
 
         private void DrawWorldHealthBars(MatchManager mm)
@@ -623,7 +637,7 @@ namespace RelicFu.UI
                 {
                     bool filled = h < f.CurrentHealth;
                     Color segCol = filled
-                        ? ((!f.IsBot && ConfigManager.Current.match.devUnkillablePlayer) ? new Color(0.32f, 0.94f, 1f) : new Color(0.32f, 0.92f, 0.42f))
+                        ? new Color(0.32f, 0.92f, 0.42f)
                         : new Color(0.24f, 0.14f, 0.16f, 0.85f);
                     DrawRect(new Rect(startX + h * (segW + segGap), barY, segW, 6f), segCol);
                 }
@@ -662,7 +676,7 @@ namespace RelicFu.UI
             float priReady = 1f - p1.PrimaryCooldownNormalized;
             string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
             string atkSub;
-            if (cls.Id == ClassId.Templar || p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
+            if (p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
             else if (cls.IsMelee) atkSub = "Melee (2 dmg)";
             else if (cls.Archetype == AttackArchetype.RangedIce) atkSub = "Piercing ice (1 dmg)";
             else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? $"Drawing {(int)(p1.ChargeNormalized * 100)}% (2 dmg!)" : "Hold to draw bow";
@@ -724,38 +738,39 @@ namespace RelicFu.UI
         private void DrawMatchOverOverlay()
         {
             var mm = MatchManager.Instance;
-            DrawRect(new Rect(RefWidth * 0.5f - 320, RefHeight * 0.5f - 175, 640, 360), new Color(0.07f, 0.08f, 0.13f, 0.95f));
-            DrawRect(new Rect(RefWidth * 0.5f - 320, RefHeight * 0.5f - 175, 640, 8), new Color(1f, 0.84f, 0.25f));
-
-            GUI.Label(new Rect(RefWidth * 0.5f - 300, RefHeight * 0.5f - 158, 600, 42), mm.StatusBanner, _headerStyle);
-
-            var slots = mm.Slots;
-            float y = RefHeight * 0.5f - 108;
-            for (int i = 0; i < slots.Count; i++)
+            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(.04f,.03f,.02f,.72f));
+            DrawRect(new Rect(188, 67, 904, 594), Ink);
+            DrawRect(new Rect(188, 67, 904, 4), Gold);
+            GUI.Label(new Rect(200, 83, 880, 44), mm.StatusBanner, _headerStyle);
+            string[] headings = { "Rank", "Fighter", "Class", "Wins", "KOs", "Outlasted", "Round", "Points" };
+            int[] widths = { 62, 185, 145, 75, 75, 104, 96, 94 };
+            void Row(float y, string[] cells, GUIStyle style)
             {
-                if (!slots[i].IsJoined) continue;
-                var cls = ClassCatalog.Get(slots[i].SelectedClass).Tuning.displayName;
-                string teamTag = ConfigManager.Current.match.teamMode ? (slots[i].TeamIndex == 0 ? "[SUN] " : "[MOON] ") : "";
-                GUI.Label(new Rect(RefWidth * 0.5f - 270, y, 540, 24),
-                    $"{teamTag}{slots[i].Name} ({cls})  —  {slots[i].Score} pts  |  {slots[i].MatchKills} KOs  |  {slots[i].MatchDeflects} Deflects",
-                    _subtitleStyle);
-                y += 26f;
+                int x = 222;
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    GUI.Label(new Rect(x, y, widths[i], 34), cells[i], style);
+                    x += widths[i];
+                }
             }
-
-            string awards = mm.BuildAwardsSummary();
-            if (!string.IsNullOrEmpty(awards))
+            Row(138, headings, _smallStyle);
+            float top = 176;
+            foreach (var s in mm.Standings)
             {
-                DrawRect(new Rect(RefWidth * 0.5f - 290, RefHeight * 0.5f + 64, 580, 32), new Color(0.16f, 0.14f, 0.08f, 0.9f));
-                GUI.Label(new Rect(RefWidth * 0.5f - 290, RefHeight * 0.5f + 68, 580, 24), awards, _smallStyle);
+                if (s.WonRound) DrawRect(new Rect(210, top, 860, 35), new Color(.36f,.22f,.09f));
+                string team = ConfigManager.Current.match.teamMode ? (s.TeamIndex == 0 ? "Sun   " : "Moon   ") : "";
+                Row(top, new[] { "#" + s.Rank, team + s.Name, s.SelectedClass.ToString(), s.Score.ToString(),
+                    s.MatchKills.ToString(), s.Outlasted.ToString(), "+" + s.Gained, s.Points.ToString() }, _subtitleStyle);
+                top += 40;
             }
-
-            if (GUI.Button(new Rect(RefWidth * 0.5f - 220, RefHeight * 0.5f + 114, 200, 48), "REMATCH", _accentButtonStyle))
+            GUI.Label(new Rect(210, 506, 860, 28), "100 points per win   •   10 per KO   •   1 per rival outlasted", _subtitleStyle);
+            GUI.Label(new Rect(210, 541, 860, 28), mm.BuildAwardsSummary(), _smallStyle);
+            if (mm.State == MatchState.Standings)
+                GUI.Label(new Rect(210, 581, 860, 48), $"Next round in {Mathf.CeilToInt(mm.CountdownRemaining)}", _headerStyle);
+            else
             {
-                mm.StartNewMatch();
-            }
-            if (GUI.Button(new Rect(RefWidth * 0.5f + 20, RefHeight * 0.5f + 114, 200, 48), "CHANGE CLASSES", _buttonStyle))
-            {
-                mm.ReturnToLobby();
+                if (GUI.Button(new Rect(420, 582, 200, 48), "Rematch", _accentButtonStyle)) mm.StartNewMatch();
+                if (GUI.Button(new Rect(660, 582, 200, 48), "Return to party", _buttonStyle)) mm.ReturnToLobby();
             }
         }
     }

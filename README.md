@@ -1,6 +1,6 @@
 # Relic Fu
 
-A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as a **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as a **Unity desktop** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
 ## Running the Browser Version (Recommended for Quick Testing)
 
@@ -73,7 +73,7 @@ GitHub Pages has no local relay. If the host answers but WebRTC cannot connect, 
 
 Each round win earns 100 points, each enemy knockout earns 10, and each opponent you outlast earns 1. Simultaneous knockouts share survival placement. In team games everyone on the winning team gets the win bonus. The leaderboard ranks players by total points, while the first player or team to reach the lobby’s round-win target takes the crown.
 
-After each round, the main screen and phones show the standings. Every connected phone must tap Ready for the next round or a rematch. With no phones connected, press Enter, Space, or the bottom gamepad face button, or use the on-screen button.
+After each round, the main screen and phones show the standings and count down to the next round. At the end of a match, connected phones can tap Ready to start a rematch.
 
 ### Browser Controls & Tuning
 - **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `Esc` Pause / Resume | `F1 / Tab` Config Sliders | `F11` Fullscreen
@@ -97,10 +97,10 @@ See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROL
 
 ---
 
-## Running Locally on Windows (Unity Desktop / Switch)
+## Running Unity on Windows
 
 ### Prerequisites
-- **Unity Hub** + **Unity `2022.3 LTS`** (`2022.3.40f1` recommended, or Unity `6000.0 LTS`) with the **Windows Build Support** module installed.
+- **Unity Hub** + **Unity `6000.7.0f1`** as pinned in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) with the **Windows Build Support** module installed.
 - If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-fu`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
 
 ### Option 1: One-Click Build & Play (`RelicFu.exe`)
@@ -118,19 +118,19 @@ Useful flags for `setup-windows.ps1`:
 
 ### Option 2: Play in the Unity Editor
 Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
-1. Open **Unity Hub** → **Add project from disk** → select the `relic-fu` folder (Unity `2022.3 LTS` or Unity `6000.0 LTS`).
+1. Open **Unity Hub** → **Add project from disk** → select the `relic-fu` folder.
 2. Open `Assets/Scenes/Arena.unity` (or even a blank scene — `GameBootstrap` auto-initializes on Play).
 3. Press **Play**.
-4. Pick classes for up to **6 fighters** (Human or AI Bot), toggle **Free-For-All / 2v2 Teams**, pick an **Arena** (or Rotate All 4), and hit **START BRAWL**.
+4. Press **Enter** for a quick match or [set up a party](#playing-in-unity) for up to eight players.
 
 ### Option 3: Build `.exe` from Inside Unity Editor
 - **`Tools → RelicFu → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
 - **`Tools → RelicFu → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
 
 ### Windows Shortcuts
-- **`F11`** (or **`Alt+Enter`** / lobby top-right button): Toggle Fullscreen / Windowed (`1280×720`).
-- **`F1` / `Tab`**: Open live Config Sliders drawer.
-- **`QUIT` button** (top-right in standalone Lobby): Exit the game.
+- Use **F11** or the lobby button to switch between fullscreen and a 1280×720 window.
+- Use **F1** or **Tab** to open the live settings.
+- Select **Quit** in the standalone lobby to exit.
 
 ### Unit Tests & Coverage (50% Enforced)
 Run the Vitest unit test suite from `web/`:
@@ -159,58 +159,64 @@ Add the following repository secrets under **Settings → Secrets and variables 
 2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
 3. Double-click **`RelicFu.exe`** to play.
 
-## Unity fighters
+## Playing in Unity
 
-Unity supports seven classes in a six-player match. The original Unity fighters retain their existing combat rules.
+All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Join with keyboard and mouse** in slot one, add bots, connect controllers or open a phone room. To share a keyboard, add a bot to slot two and select **Keys 2**. Select a player row and choose a fighter card to change class.
 
-| Class | Weapon | Signature ability | Playstyle |
+Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fighter on each side. Choose a single map or **Rotate all arenas** to cycle through the ten [arena rules](#browser-arenas-and-fighters). You can also toggle relic shrines and set the number of round wins needed to win the match. The leaderboard counts 100 points per win, 10 per enemy knockout and 1 per opponent outlasted.
+
+### Fighters
+
+| Fighter | Attack | Ability |
+| --- | --- | --- |
+| Templar | Radiant Cleave swings a greatsword in a wide arc. | Aegis Slam damages nearby foes, reflects projectiles and grants a ward and haste. |
+| Ranger | Hold and release Longbow Arrow for a stronger shot. | Hunter's Volley fires five piercing arrows and hops back. |
+| Necromancer | Soul Bolt homes in on a rival. | Soul Blink teleports through walls, leaves a bomb and slows foes on arrival. |
+| Pyromancer | Fireball explodes on impact. | Cinder Nova burns nearby fighters and leaves pools of fire. |
+| Bandit | Twin Dagger Slash can knock out a rival in one hit from stealth. | Smoke Bomb hides the Bandit, increases speed and slows rivals. |
+| Warlord | Maul Sweep has a long reach and a slow swing. | Fault Line breaks crates and knocks enemies back. |
+| Witch | Ice Lance pierces crates. | Winter Hex pulls enemies together and slows them. |
+| Priest | Mace Sweep covers a wide, short arc. | Holy Volley fires seven bolts of light and grants haste. |
+
+### Unity controls
+
+Press the bottom face button on a gamepad to join. D-pad left and right change class, the left face button switches teams and the right face button leaves. Press Start to begin.
+
+| Action | Gamepad | Keyboard 1 | Keyboard 2 |
 | --- | --- | --- | --- |
-| Templar | Radiant Greatsword | Aegis Ward | Cleave in one hit, block a hit and reflect projectiles. |
-| Ranger | Recurve Longbow | Hunter's Volley | Charge an arrow for more damage or loose three at once. |
-| Necromancer | Bone Reaper Scythe | Soul Blink | Fire homing soul bolts and teleport away behind a decoy. |
-| Pyromancer | Phoenix Flame Staff | Cinder Nova | Hurl fireballs and scatter burning pools. |
-| Bandit | Twin Steel Daggers | Smoke Bomb | Vanish, slow nearby rivals and gain 48% speed. A 2-damage slash becomes lethal during stealth. |
-| Witch | Crescent Staff | Winter Hex | Pierce crates with Ice Lance. Pull rivals together for 1 damage and slow them. |
-| Priest | Sunburst Mace | Holy Volley | Sweep a wide arc for 2 damage or fire seven bolts for 1 damage each and gain haste. |
+| Move | Left stick or D-pad | WASD | Arrows |
+| Aim | Right stick | Mouse | Movement direction |
+| Attack | Bottom face button | Left click or J | Right Shift or Numpad 1 |
+| Jump | Left face button | Space | Period or Numpad 2 |
+| Dash | Right face button or left trigger | Left Shift or L | Right Ctrl or Numpad 3 |
+| Class ability | Top face button or right trigger | Right click or E | Enter or Numpad 0 |
+| Pause or resume | Start | Esc | Esc |
 
-Bandit, Witch and Priest use meshes exported from the browser models. Unity loads the committed files in `Assets/Resources/Fighters/`. To refresh them after a model change, run `node scripts/exportUnityFighters.mjs` from `web/` with the project dependencies and Playwright Chromium installed. The exporter keeps the body, arms and boots separate for Unity animation.
+Open the pause menu to return to the party. Between rounds the standings count down automatically. On the final leaderboard, select **Rematch** or **Return to party**.
 
-## 4 Mystical Medieval Arenas + Interactive Hazards
+### Phone controllers in Unity
 
-- **Sunstone Courtyard**: Classic symmetrical stone pillars, rune circle, and destructible wooden crates.
-- **Sunken Moat Keep**: Swim through the moat at half speed, dash across it, or stick to the narrow stone paths.
-- **Arcane Portal Sanctum**: Paired Cyan & Violet Runic Portals that warp **both fighters and airborne boomerangs** for trick shots!
-- **Bramble Ruin**: Dense overgrown columns and extra destructible cover.
-- **Mid-Round Relic Shrines** *(toggleable in Lobby & `game_config.json`)*: Temporary round-only arena blessings (**Split Relic**, **Phantom Blade**, **Giant Relic**, **Haste Rune**) with zero persistent leveling.
+1. Connect the desktop and phones to the same trusted Wi-Fi. Choose **Join by phone**. This starts an unencrypted HTTP and WebSocket server on TCP port 8787. The desktop serves the bundled controller directly, so local play works offline.
+2. Scan the QR code or enter the displayed URL. If the desktop has multiple network adapters, use **Switch network** to show the address on your Wi-Fi network. Allow inbound connections on the private network if prompted.
+3. Use **Phones only** to free all local keyboard, bot and gamepad seats. **Back to party** hides the QR code and keeps the room open. **Close room** disconnects phones and stops the server.
+4. Choose classes and tap **Ready**. When every phone is ready and the teams are valid, a three-second countdown starts. A bot covers a disconnected phone during play. Reopen the controller in the same browser to reclaim the seat.
 
-## Editable Config File, Sliders & Quick Presets
+For remote phones, **Open WebRTC bridge** opens a tab in the host's browser and connects to the PeerJS signaling service. Keep the tab open. Remote players enter the four-character code in the [web controller](web/controller.html) hosted over HTTPS. Internet connectivity and a network that permits WebRTC are required for this option.
 
-All match rules, movement, boomerang physics, arena layout, audio volume, and per-class tuning live in:
-- **`Assets/StreamingAssets/game_config.json`**
+### Tuning and port checks
 
-Tune sliders in **3 ways**:
-1. **Text Editor (Live Hot-Reload)**: Edit `Assets/StreamingAssets/game_config.json` in VS Code / Notepad — the game checks for edits every `0.75s` and hot-reloads immediately.
-2. **In-Game Slider Drawer (`F1` / `Tab` / Switch `+`)**: Drag sliders live, switch between **Balanced**, **Hyper Chaos**, and **Tactical Duel** presets, rebuild the arena, and click **SAVE TO game_config.json**.
-3. **Unity Editor Window**: **`Tools → RelicFu → Config Sliders Editor`** to drag sliders in Edit Mode and save straight to `game_config.json`.
+Use **F1** or **Tab** for live sliders and presets, or **Tools → RelicFu → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
 
-> On console / standalone builds, saved slider edits write to `Application.persistentDataPath/game_config.json` (which cleanly overrides the bundled `StreamingAssets/game_config.json`).
+- Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio, shaders and scoring.
+- Enter Play Mode with an empty lobby, choose **Tools → RelicFu → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
+- The Unity resources are checked in. After changing the [art](web/src/art/README.md), models, arena layouts, [sound bank](web/src/audio/AUDIO.md) or phone controller, regenerate the affected resources and run the consistency tests.
 
-## Controls (Single Sideways Joy-Con Ready)
+```bash
+cd web
+npm ci
+npx playwright install chromium
+npm run export:unity
+npm run test:coverage
+```
 
-Only **1 Stick + 4 Action Buttons** are needed:
-
-| Action | Switch / Gamepad | Keyboard P1 | Keyboard P2 |
-| :--- | :--- | :--- | :--- |
-| Move & Aim | Left Stick / D-Pad | `W A S D` | `Arrow Keys` |
-| Charge Throw / Recall | South (`B` / `A`) | `Space` / `J` / `LMB` | `Right Shift` / `Numpad 1` |
-| Melee Slash & Deflect | West (`Y` / `X`) | `K` / `F` / `RMB` | `Numpad 2` / `.` |
-| Dash (i-frames & jump moats) | East or `ZL` / `SL` | `Left Shift` / `L` | `Right Ctrl` / `Numpad 3` |
-| Class Ability | North or `ZR` / `SR` | `E` / `Q` / `U` | `Enter` / `Numpad 0` |
-| Config Sliders Menu | `+` / `-` (Start/Select) | `F1` / `Tab` | `F1` / `Tab` |
-
-## Nintendo Switch Readiness Notes
-
-- **60 FPS Frame Pacing**: `SwitchPlatformConfig.cs` locks `vSyncCount = 1`, `targetFrameRate = 60`, `fixedDeltaTime = 1/60`.
-- **720p Handheld & 1080p Docked Scaling**: HUD & Slider UI scale from a 1280×720 reference matrix.
-- **Zero External Asset Dependencies**: Procedural stylized medieval models, pipeline-safe materials (URP + Built-in RP), procedural VFX bursts, and runtime-synthesized `AudioClip` SFX (`SoundFX.cs`).
-- **Dual Input Backend**: Works out-of-the-box with both Unity's New Input System (`ENABLE_INPUT_SYSTEM`) and Legacy Input Manager.
+The phone host targets the Unity Editor and standalone desktop builds. Console-specific frame pacing remains in `SwitchPlatformConfig.cs`. Switch builds and hardware controls need separate verification.

@@ -92,6 +92,16 @@ namespace RelicFu.Core
             return mat;
         }
 
+        public static Material Elemental(Color tint, bool portal = false, int phase = 0)
+        {
+            string key = $"element_{tint}_{portal}_{phase}";
+            if (_matCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var mat = new Material(Resources.Load<Shader>("Elemental")) { color = tint };
+            mat.SetFloat("_Portal", portal ? 1 : 0);
+            mat.SetFloat("_Seed", phase);
+            return _matCache[key] = mat;
+        }
+
         public static Material CreateTransparentMaterial(Color color)
         {
             Shader shader = GetUnlitShader() ?? GetPrimitiveFallbackShader();
@@ -123,7 +133,7 @@ namespace RelicFu.Core
             if (!keepCollider)
             {
                 var col = go.GetComponent<Collider>();
-                if (col != null) Object.Destroy(col);
+                if (col != null) { col.enabled = false; Object.Destroy(col); }
             }
 
             return go;

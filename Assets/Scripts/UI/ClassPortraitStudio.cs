@@ -94,8 +94,8 @@ namespace RelicFu.UI
                 // Dedicated portrait camera (disabled so we only render manually while in Lobby!)
                 var camObj = new GameObject($"PortraitCam_{def.Id}");
                 camObj.transform.SetParent(stageObj.transform, false);
-                bool tall = def.Id == ClassId.Witch || def.Id == ClassId.Priest;
-                float distance = tall ? 5.42f : def.Id == ClassId.Bandit ? 4.65f : 4.15f;
+                bool tall = def.Id == ClassId.Pyromancer || def.Id == ClassId.Witch || def.Id == ClassId.Priest;
+                float distance = tall ? 5.42f : def.Id == ClassId.Warlord ? 5.5f : 4.85f;
                 camObj.transform.localPosition = new Vector3(0f, 1.48f, distance);
                 camObj.transform.LookAt(stageOrigin + new Vector3(0f, tall ? 1.24f : 1.02f, 0f));
 
@@ -117,12 +117,14 @@ namespace RelicFu.UI
                 _stages[def.Id] = stage;
             }
 
-            RenderAll(0f);
+
         }
+
+        public ClassId? Preview { get; set; }
 
         private void Update()
         {
-            if (MatchManager.Instance == null || MatchManager.Instance.State != MatchState.Lobby)
+            if (!Preview.HasValue || MatchManager.Instance == null || MatchManager.Instance.State != MatchState.Lobby)
                 return;
 
             // Smooth ~30 FPS turntable update while browsing the Lobby
@@ -140,6 +142,7 @@ namespace RelicFu.UI
             foreach (var kv in _stages)
             {
                 var stage = kv.Value;
+                if (stage.Id != Preview) continue;
                 if (stage.Turntable != null)
                 {
                     // Gentle heroic 3/4 sway so both weapon, armor, and cape/quiver show off cleanly

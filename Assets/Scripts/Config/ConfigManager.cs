@@ -193,11 +193,12 @@ namespace RelicFu.Config
             if (cfg.classes.pyromancer == null) cfg.classes.pyromancer = GameConfigData.CreateDefault().classes.pyromancer;
             // JsonUtility can leave omitted inline objects empty on older saves.
             bool Missing(ClassTuning t) => t == null || string.IsNullOrEmpty(t.displayName) || t.displayName == "Hero";
-            if (Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
+            if (Missing(cfg.classes.warlord) || Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
                 cfg.classes.bandit.displayName == "Shadowblade")
             {
                 var defaults = GameConfigData.CreateDefault().classes;
                 if (Missing(cfg.classes.bandit)) cfg.classes.bandit = defaults.bandit;
+                if (Missing(cfg.classes.warlord)) cfg.classes.warlord = defaults.warlord;
                 if (Missing(cfg.classes.witch)) cfg.classes.witch = defaults.witch;
                 if (Missing(cfg.classes.priest)) cfg.classes.priest = defaults.priest;
                 // Keep the old slot's numeric tuning without its retired class text.
@@ -212,9 +213,22 @@ namespace RelicFu.Config
                 }
             }
 
+            if (cfg.configVersion < 6)
+            {
+                var defaults = GameConfigData.CreateDefault();
+                foreach (var id in new[] { ClassId.Templar, ClassId.Ranger, ClassId.Pyromancer, ClassId.Necromancer })
+                {
+                    var old = cfg.GetClassTuning(id);
+                    var current = defaults.GetClassTuning(id);
+                    old.abilityName = current.abilityName;
+                    old.abilityDescription = current.abilityDescription;
+                }
+                cfg.configVersion = defaults.configVersion;
+            }
+
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
-            cfg.match.botCount = Mathf.Clamp(cfg.match.botCount, 0, 5);
+            cfg.match.botCount = Mathf.Clamp(cfg.match.botCount, 0, 7);
             cfg.match.botDifficulty = Mathf.Clamp01(cfg.match.botDifficulty);
             cfg.match.shrineSpawnInterval = Mathf.Clamp(cfg.match.shrineSpawnInterval, 3f, 30f);
             cfg.match.finalKillSlowMoScale = Mathf.Clamp(cfg.match.finalKillSlowMoScale, 0.1f, 1f);
@@ -223,7 +237,7 @@ namespace RelicFu.Config
 
             cfg.movement.baseMoveSpeed = Mathf.Clamp(cfg.movement.baseMoveSpeed, 2f, 20f);
             cfg.movement.dashSpeed = Mathf.Clamp(cfg.movement.dashSpeed, 6f, 40f);
-            cfg.movement.dashCooldown = Mathf.Clamp(cfg.movement.dashCooldown, 0.2f, 5f);
+            cfg.movement.dashRecoveryDelay = Mathf.Clamp(cfg.movement.dashRecoveryDelay, 0f, 3f);
 
             cfg.combat.fighterMaxHealth = Mathf.Clamp(cfg.combat.fighterMaxHealth, 1, 6);
             cfg.combat.meleeRange = Mathf.Clamp(cfg.combat.meleeRange, 1.5f, 4.5f);
@@ -233,7 +247,7 @@ namespace RelicFu.Config
             cfg.combat.fireballSpeed = Mathf.Clamp(cfg.combat.fireballSpeed, 6f, 32f);
             cfg.combat.soulBoltSpeed = Mathf.Clamp(cfg.combat.soulBoltSpeed, 6f, 30f);
 
-            cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, 4);
+            cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, 10);
             cfg.arena.arenaWidth = Mathf.Clamp(cfg.arena.arenaWidth, 14f, 52f);
             cfg.arena.arenaDepth = Mathf.Clamp(cfg.arena.arenaDepth, 10f, 36f);
             cfg.arena.pillarCount = Mathf.Clamp(cfg.arena.pillarCount, 0, 14);
@@ -251,13 +265,12 @@ namespace RelicFu.Config
             var list = new List<SliderDescriptor>
             {
                 // Match
-                new SliderDescriptor { Category = "Match", Label = "Dev Unkillable Player", Min = 0, Max = 1, WholeNumbers = true, IsToggle = true, Getter = c => c.match.devUnkillablePlayer ? 1f : 0f, Setter = (c, v) => c.match.devUnkillablePlayer = v > 0.5f },
                 new SliderDescriptor { Category = "Match", Label = "Game Pace Scale", Min = 0.4f, Max = 1.3f, Getter = c => c.match.gamePaceScale, Setter = (c, v) => c.match.gamePaceScale = v },
                 new SliderDescriptor { Category = "Match", Label = "Points To Win", Min = 1, Max = 10, WholeNumbers = true, Getter = c => c.match.pointsToWin, Setter = (c, v) => c.match.pointsToWin = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Match", Label = "Round Time (s)", Min = 20, Max = 120, WholeNumbers = true, Getter = c => c.match.roundTimeSeconds, Setter = (c, v) => c.match.roundTimeSeconds = v },
-                new SliderDescriptor { Category = "Match", Label = "Bot Count", Min = 0, Max = 5, WholeNumbers = true, Getter = c => c.match.botCount, Setter = (c, v) => c.match.botCount = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Match", Label = "Bots on startup", Min = 0, Max = 7, WholeNumbers = true, Getter = c => c.match.botCount, Setter = (c, v) => c.match.botCount = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Match", Label = "Bot Difficulty", Min = 0.1f, Max = 1.0f, Getter = c => c.match.botDifficulty, Setter = (c, v) => c.match.botDifficulty = v },
-                new SliderDescriptor { Category = "Match", Label = "2v2 Team Mode", Min = 0, Max = 1, WholeNumbers = true, IsToggle = true, Getter = c => c.match.teamMode ? 1f : 0f, Setter = (c, v) => c.match.teamMode = v > 0.5f },
+                new SliderDescriptor { Category = "Match", Label = "Team Mode", Min = 0, Max = 1, WholeNumbers = true, IsToggle = true, Getter = c => c.match.teamMode ? 1f : 0f, Setter = (c, v) => c.match.teamMode = v > 0.5f },
                 new SliderDescriptor { Category = "Match", Label = "Friendly Fire (Teams)", Min = 0, Max = 1, WholeNumbers = true, IsToggle = true, Getter = c => c.match.friendlyFire ? 1f : 0f, Setter = (c, v) => c.match.friendlyFire = v > 0.5f },
                 new SliderDescriptor { Category = "Match", Label = "Relic Shrines Enabled", Min = 0, Max = 1, WholeNumbers = true, IsToggle = true, Getter = c => c.match.enableRelicShrines ? 1f : 0f, Setter = (c, v) => c.match.enableRelicShrines = v > 0.5f },
                 new SliderDescriptor { Category = "Match", Label = "Shrine Spawn Interval (s)", Min = 4f, Max = 25f, Getter = c => c.match.shrineSpawnInterval, Setter = (c, v) => c.match.shrineSpawnInterval = v },
@@ -271,10 +284,10 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Movement", Label = "Base Move Speed", Min = 4f, Max = 14f, Getter = c => c.movement.baseMoveSpeed, Setter = (c, v) => c.movement.baseMoveSpeed = v },
                 new SliderDescriptor { Category = "Movement", Label = "Dash Speed", Min = 10f, Max = 32f, Getter = c => c.movement.dashSpeed, Setter = (c, v) => c.movement.dashSpeed = v },
                 new SliderDescriptor { Category = "Movement", Label = "Dash Duration (s)", Min = 0.08f, Max = 0.35f, Getter = c => c.movement.dashDuration, Setter = (c, v) => c.movement.dashDuration = v },
-                new SliderDescriptor { Category = "Movement", Label = "Dash Cooldown (s)", Min = 0.3f, Max = 2.5f, Getter = c => c.movement.dashCooldown, Setter = (c, v) => c.movement.dashCooldown = v },
+                new SliderDescriptor { Category = "Movement", Label = "Dash Recovery (s)", Min = 0f, Max = 3f, Getter = c => c.movement.dashRecoveryDelay, Setter = (c, v) => c.movement.dashRecoveryDelay = v },
 
                 // Combat
-                new SliderDescriptor { Category = "Combat", Label = "Fighter Max HP (Melee=1-Shot)", Min = 1, Max = 5, WholeNumbers = true, Getter = c => c.combat.fighterMaxHealth, Setter = (c, v) => c.combat.fighterMaxHealth = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Combat", Label = "Fighter Max HP", Min = 1, Max = 6, WholeNumbers = true, Getter = c => c.combat.fighterMaxHealth, Setter = (c, v) => c.combat.fighterMaxHealth = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Combat", Label = "Melee Reach", Min = 1.6f, Max = 4.0f, Getter = c => c.combat.meleeRange, Setter = (c, v) => c.combat.meleeRange = v },
                 new SliderDescriptor { Category = "Combat", Label = "Melee Cooldown (s)", Min = 0.25f, Max = 1.2f, Getter = c => c.combat.meleeCooldown, Setter = (c, v) => c.combat.meleeCooldown = v },
                 new SliderDescriptor { Category = "Combat", Label = "Arrow Max Speed", Min = 14f, Max = 40f, Getter = c => c.combat.arrowMaxSpeed, Setter = (c, v) => c.combat.arrowMaxSpeed = v },
@@ -284,7 +297,7 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Combat", Label = "Soul Bolt Curve/Homing", Min = 0f, Max = 6f, Getter = c => c.combat.soulBoltTurnRate, Setter = (c, v) => c.combat.soulBoltTurnRate = v },
 
                 // Arena
-                new SliderDescriptor { Category = "Arena", Label = "Arena Map (0=Rot,1-4)", Min = 0, Max = 4, WholeNumbers = true, Getter = c => c.arena.arenaPreset, Setter = (c, v) => c.arena.arenaPreset = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Arena", Label = "Arena Map (0=Rot,1-10)", Min = 0, Max = 10, WholeNumbers = true, Getter = c => c.arena.arenaPreset, Setter = (c, v) => c.arena.arenaPreset = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Width", Min = 16f, Max = 48f, WholeNumbers = true, Getter = c => c.arena.arenaWidth, Setter = (c, v) => c.arena.arenaWidth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Depth", Min = 12f, Max = 32f, WholeNumbers = true, Getter = c => c.arena.arenaDepth, Setter = (c, v) => c.arena.arenaDepth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Fighter Scale", Min = 0.5f, Max = 1.25f, Getter = c => c.arena.fighterScale, Setter = (c, v) => c.arena.fighterScale = v },
@@ -299,6 +312,7 @@ namespace RelicFu.Config
             AddClassSliders(list, "Necromancer", c => c.classes.necromancer);
             AddClassSliders(list, "Pyromancer", c => c.classes.pyromancer);
             AddClassSliders(list, "Bandit", c => c.classes.bandit);
+            AddClassSliders(list, "Warlord", c => c.classes.warlord);
             AddClassSliders(list, "Witch", c => c.classes.witch);
             AddClassSliders(list, "Priest", c => c.classes.priest);
 
@@ -312,7 +326,7 @@ namespace RelicFu.Config
             list.Add(new SliderDescriptor { Category = cat, Label = "Attack Speed Mult", Min = 0.7f, Max = 1.5f, Getter = c => pick(c).attackSpeedMultiplier, Setter = (c, v) => pick(c).attackSpeedMultiplier = v });
             list.Add(new SliderDescriptor { Category = cat, Label = "Ability Cooldown (s)", Min = 1.5f, Max = 12f, Getter = c => pick(c).abilityCooldown, Setter = (c, v) => pick(c).abilityCooldown = v });
             list.Add(new SliderDescriptor { Category = cat, Label = "Ability Duration (s)", Min = 0.5f, Max = 6f, Getter = c => pick(c).abilityDuration, Setter = (c, v) => pick(c).abilityDuration = v });
-            list.Add(new SliderDescriptor { Category = cat, Label = "Ability Radius / Range", Min = 1.0f, Max = 8.0f, Getter = c => pick(c).abilityRadius, Setter = (c, v) => pick(c).abilityRadius = v });
+            list.Add(new SliderDescriptor { Category = cat, Label = "Ability Radius / Range", Min = 1.0f, Max = 24.0f, Getter = c => pick(c).abilityRadius, Setter = (c, v) => pick(c).abilityRadius = v });
             list.Add(new SliderDescriptor { Category = cat, Label = "Ability Power", Min = 0.2f, Max = 2.5f, Getter = c => pick(c).abilityPower, Setter = (c, v) => pick(c).abilityPower = v });
             list.Add(new SliderDescriptor { Category = cat, Label = "Starting Ward Charges", Min = 0, Max = 2, WholeNumbers = true, Getter = c => pick(c).startingShieldCharges, Setter = (c, v) => pick(c).startingShieldCharges = Mathf.RoundToInt(v) });
         }

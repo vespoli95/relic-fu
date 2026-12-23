@@ -28,27 +28,22 @@ namespace RelicFu.Input
     }
 
     /// <summary>
-    /// Nintendo Switch Joy-Con (single sideways or paired), Pro Controller, generic Gamepad,
-    /// and 2-player Keyboard input driver. Supports both Unity Input System and Legacy Input Manager.
-    ///
-    /// Sideways Joy-Con / 4-button Party Layout:
-    /// - Stick: Move & Aim
-    /// - South Button (B / A): Hold to Charge Throw, Release to Throw, Tap while away to Recall
-    /// - West / East Button (Y / X): Melee Slash & Deflect
-    /// - North Button / Shoulder L (ZL/SL): Dash (i-frames)
-    /// - East / Shoulder R (ZR/SR): Class Signature Ability
+    /// Poll one assigned gamepad or one of the two keyboard layouts.
+    /// South attacks, west jumps, east dashes and north uses the class ability.
+    /// Gamepad assignment requires the Unity Input System.
     /// </summary>
     public class HumanInputSource : IInputSource
     {
-        private readonly int _playerIndex;
+        private readonly int _playerIndex, _pad;
         private bool _wasThrowHeld;
         private bool _useMouseAim = true;
         private Vector2 _lastMouseScreenPos;
         private bool _hasLastMousePos;
 
-        public HumanInputSource(int playerIndex)
+        public HumanInputSource(int playerIndex, int pad = -1)
         {
             _playerIndex = playerIndex;
+            _pad = pad;
         }
 
         public static int ConnectedGamepadCount
@@ -74,11 +69,6 @@ namespace RelicFu.Input
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && (Keyboard.current.f1Key.wasPressedThisFrame || Keyboard.current.tabKey.wasPressedThisFrame))
                 return true;
-            for (int i = 0; i < Gamepad.all.Count; i++)
-            {
-                if (Gamepad.all[i].selectButton.wasPressedThisFrame || Gamepad.all[i].startButton.wasPressedThisFrame)
-                    return true;
-            }
             return false;
 #else
             return UnityEngine.Input.GetKeyDown(KeyCode.F1) || UnityEngine.Input.GetKeyDown(KeyCode.Tab);
@@ -148,9 +138,9 @@ namespace RelicFu.Input
         private void PollNewInputSystem(ref FighterInputFrame frame, FighterController fighter)
         {
             // 1. Gamepad (Switch Joy-Con, Pro Controller, Xbox, DualSense)
-            if (_playerIndex < Gamepad.all.Count)
+            if (_pad >= 0 && _pad < Gamepad.all.Count)
             {
-                var pad = Gamepad.all[_playerIndex];
+                var pad = Gamepad.all[_pad];
                 if (pad != null)
                 {
                     Vector2 stick = pad.leftStick.ReadValue();

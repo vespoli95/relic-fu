@@ -67,11 +67,12 @@ namespace RelicFu.Combat
             float speed,
             float maxRange,
             int damage,
-            string sourceLabel)
+            string sourceLabel, bool pierceCrates = false)
         {
             var go = new GameObject($"Proj_{kind}_P{(owner != null ? owner.SlotIndex + 1 : 0)}");
             var proj = go.AddComponent<CombatProjectile>();
             proj.Initialize(owner, kind, origin, direction, speed, maxRange, damage, sourceLabel);
+            if (pierceCrates) proj._pierceCrates = true;
             return proj;
         }
 
@@ -179,11 +180,14 @@ namespace RelicFu.Combat
                 case ProjectileKind.Fireball:
                 {
                     var coreMat = VisualFactory.CreateLitMaterial(new Color(1.0f, 0.92f, 0.42f), 0.1f, 0.9f, new Color(1.0f, 0.72f, 0.15f) * 1.9f);
-                    var shellMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.35f, 0.06f, 0.72f));
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "FireCore", Vector3.zero, Vector3.one * 0.64f, coreMat);
-                    _spinPart = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FlameShell", Vector3.zero, Vector3.one * 0.72f, shellMat).transform;
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "OuterGlow", Vector3.zero, Vector3.one * 0.92f, shellMat);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "FireCore", Vector3.zero, Vector3.one * .62f, coreMat);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var flame = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Fire",
+                            new Vector3((i - 1) * .18f, 0, -.18f), new Vector3(.61f, i == 1 ? 1.55f : 1f, .76f),
+                            VisualFactory.Elemental(new Color(1f, .46f, .025f, .9f), false, i * 2));
+                        flame.transform.localRotation = Quaternion.Euler(-82, 0, 0);
+                    }
 
                     AddTrail(0.46f, 0.24f, new Color(1.0f, 0.42f, 0.08f, 0.72f), scale);
                     break;
@@ -442,6 +446,8 @@ namespace RelicFu.Combat
                 if (target == LethalAttacker) continue;
                 if (LethalAttacker != null && LethalAttacker.IsProtectedAlly(target)) continue;
 
+                float height = transform.position.y - target.transform.position.y;
+                if (height < -.35f || height > 2.4f) continue;
                 Vector3 diff = target.transform.position - transform.position;
                 diff.y = 0f;
                 if (diff.magnitude <= radius)
@@ -503,7 +509,7 @@ namespace RelicFu.Combat
 
                 Vector3 diff = f.transform.position - center;
                 diff.y = 0f;
-                if (f == directTarget || diff.magnitude <= r)
+                if (f == directTarget || (diff.magnitude <= r && !Classes.ClassAbilityRunner.IsBlocked(center, f.transform.position, f.FighterScale)))
                 {
                     Vector3 pushDir = diff.sqrMagnitude > 0.01f ? diff.normalized : _velocity.normalized;
                     f.ReceiveHit(LethalAttacker, pushDir, _damage, _sourceLabel);

@@ -88,7 +88,7 @@ namespace RelicFu.Combat
             {
                 float a = i * 2.094f + Random.Range(0f, 0.5f);
                 Vector3 fp = new Vector3(Mathf.Cos(a) * radius * 0.35f, 0.26f, Mathf.Sin(a) * radius * 0.35f);
-                var flame = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, $"EmberFlame_{i}", fp, new Vector3(0.24f, 0.52f, 0.24f), coreMat);
+                var flame = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, go.transform, $"EmberFlame_{i}", fp, new Vector3(.45f, .76f, .45f), VisualFactory.Elemental(new Color(1f, .45f, .02f), false, i * 2));
                 flame.transform.localRotation = Quaternion.Euler(0f, a * Mathf.Rad2Deg, 0f);
                 zone._animatedParts.Add(flame.transform);
             }
@@ -124,7 +124,9 @@ namespace RelicFu.Combat
 
             var zone = go.AddComponent<HazardZone>();
             zone._animRoot = spirit;
-            zone.Init(HazardType.WraithDecoy, owner, 1.1f, duration, 1f);
+            zone.Init(HazardType.WraithDecoy, owner, 2.8f, duration, 2f);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "Danger", Vector3.up * .055f,
+                new Vector3(5.6f, .02f, 5.6f), VisualFactory.CreateTransparentMaterial(new Color(.64f, .3f, 1f, .24f)));
             return zone;
         }
 
@@ -140,20 +142,23 @@ namespace RelicFu.Combat
 
         private void Update()
         {
+            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
             _elapsed += Time.deltaTime;
-            if (_elapsed >= _duration)
+            if (_type == HazardType.WraithDecoy)
             {
+                float fuse = _elapsed / Mathf.Max(.01f, _duration);
+                _animRoot.localPosition = Vector3.up * (Mathf.Sin(_elapsed * (6 + fuse * 14)) * .16f);
+                _animRoot.Rotate(0f, (45 + fuse * 220) * Time.deltaTime, 0f);
+                if (fuse < 1 && (_elapsed < .3f || !EnemyNearby())) return;
+                VisualFactory.SpawnRingPulse(transform.position, new Color(.76f, .38f, 1), .3f, _radius, .34f);
+                VisualFactory.SpawnBurst(transform.position, Color.magenta, 18, 8, .36f, .24f);
+                Classes.ClassAbilityRunner.Blast(_owner, transform.position, _radius, 2, "Wraith Bomb", 5);
                 Destroy(gameObject);
                 return;
             }
-
-            if (_type == HazardType.WraithDecoy)
+            if (_elapsed >= _duration)
             {
-                if (_animRoot != null)
-                {
-                    _animRoot.localPosition = Vector3.up * (Mathf.Sin(_elapsed * 6f) * 0.16f);
-                    _animRoot.Rotate(0f, 35f * Time.deltaTime, 0f, Space.Self);
-                }
+                Destroy(gameObject);
                 return;
             }
 
@@ -172,7 +177,7 @@ namespace RelicFu.Combat
                 {
                     if (_animatedParts[i] == null) continue;
                     float flicker = 0.7f + 0.45f * Mathf.Abs(Mathf.Sin(_elapsed * (11f + i * 3.5f) + i));
-                    _animatedParts[i].localScale = new Vector3(0.24f * fade, 0.55f * flicker * fade, 0.24f * fade);
+                    _animatedParts[i].localScale = new Vector3(.55f * fade, .88f * flicker * fade, .55f * fade);
                     _animatedParts[i].Rotate(0f, 140f * Time.deltaTime, 0f, Space.Self);
                 }
             }
@@ -200,6 +205,17 @@ namespace RelicFu.Combat
                     }
                 }
             }
+        }
+
+        private bool EnemyNearby()
+        {
+            foreach (var fighter in MatchManager.Instance.Fighters)
+            {
+                if (!fighter.IsAlive || fighter == _owner || _owner.IsProtectedAlly(fighter)) continue;
+                var delta = fighter.transform.position - transform.position;
+                if (delta.x * delta.x + delta.z * delta.z <= 2.15f * 2.15f) return true;
+            }
+            return false;
         }
 
         private void OnDestroy()

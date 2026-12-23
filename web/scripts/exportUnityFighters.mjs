@@ -1,5 +1,5 @@
 // Run from web/ with node scripts/exportUnityFighters.mjs after changing the models.
-// Bake static details into the five parts moved by Unity's FighterController.
+// Bake static details into the articulated parts moved by Unity's FighterController.
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -15,7 +15,7 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'game_config.json');
-  for (const name of ['Bandit', 'Witch', 'Priest']) {
+  for (const name of ['Templar', 'Ranger', 'Necromancer', 'Pyromancer', 'Bandit', 'Warlord', 'Witch', 'Priest']) {
     const data = await page.evaluate(async name => {
       const { Group, Vector3, Color } = await import('/node_modules/three/build/three.module.js');
       const { ClassVisualBuilder } = await import('/src/classes/classVisualBuilder.ts');
@@ -24,6 +24,7 @@ try {
       const rig = ClassVisualBuilder.buildCharacterMesh(new Group(), ClassCatalog.get(ClassId[name]), false);
       rig.root.updateMatrixWorld(true);
       const joints = [rig.root, rig.leftFoot, rig.rightFoot, rig.leftArm, rig.rightArm];
+      if (rig.nockedArrow) joints.push(rig.nockedArrow);
       const parts = joints.map(joint => ({
         position: joint.getWorldPosition(new Vector3()).toArray(),
         triangles: [],
@@ -48,7 +49,7 @@ try {
       return { muzzle: rig.weaponMuzzle.getWorldPosition(point).toArray(), parts };
     }, name);
 
-    // Little-endian muzzle, then five pivots and triangle lists. Coordinates
+    // Little-endian muzzle, then five pivots and triangle lists plus Ranger’s arrow. Coordinates
     // are signed tenths of a millimetre. Each triangle has one sRGB colour.
     const count = data.parts.reduce((n, p) => n + p.triangles.length, 0);
     const bytes = Buffer.alloc(6 + data.parts.length * 8 + count * 21);

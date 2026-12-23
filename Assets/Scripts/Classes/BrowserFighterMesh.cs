@@ -10,7 +10,7 @@ namespace RelicFu.Classes
     internal sealed class BrowserFighterMesh
     {
         private static readonly Dictionary<ClassId, BrowserFighterMesh> Models = new();
-        private static readonly string[] Parts = { "Body", "BootL", "BootR", "LeftArmPivot", "RightArmPivot" };
+        private static readonly string[] Parts = { "Body", "BootL", "BootR", "LeftArmPivot", "RightArmPivot", "NockedArrow" };
         private readonly Mesh[] meshes = new Mesh[Parts.Length];
         private readonly Vector3[] pivots = new Vector3[Parts.Length];
         private readonly Vector3 muzzle;
@@ -25,7 +25,8 @@ namespace RelicFu.Classes
             var asset = Resources.Load<TextAsset>("Fighters/" + id);
             using var reader = new BinaryReader(new MemoryStream(asset.bytes));
             muzzle = ReadPoint(reader);
-            for (int i = 0; i < Parts.Length; i++)
+            int partCount = id == ClassId.Ranger ? 6 : 5;
+            for (int i = 0; i < partCount; i++)
             {
                 pivots[i] = ReadPoint(reader);
                 int count = reader.ReadUInt16() * 3;
@@ -73,6 +74,13 @@ namespace RelicFu.Classes
             rig.RightFoot = Part(2);
             rig.LeftArm = Part(3);
             rig.RightArm = Part(4);
+            if (id == ClassId.Ranger)
+            {
+                var arrow = Part(5);
+                arrow.SetParent(rig.LeftArm, true);
+                rig.NockedArrow = arrow.gameObject;
+                rig.ArrowRestPos = arrow.localPosition;
+            }
             if (id == ClassId.Bandit)
             {
                 // Angle both blades down as in the web fighter's crouched idle pose.

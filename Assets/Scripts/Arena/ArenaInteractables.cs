@@ -26,7 +26,6 @@ namespace RelicFu.Arena
 
         private readonly Dictionary<Object, float> _cooldowns = new Dictionary<Object, float>();
         private Transform _spinRing;
-        private Transform _innerGlyph;
         private Transform _floatingOrb;
 
         public static void CreatePair(Transform parent, Vector3 posA, Vector3 posB, Color color, string pairName)
@@ -46,11 +45,20 @@ namespace RelicFu.Arena
             var rimMat = VisualFactory.CreateLitMaterial(color, 0.4f, 0.8f, color * 1.4f);
             var stoneMat = VisualFactory.CreateLitMaterial(new Color(0.24f, 0.20f, 0.36f), 0.2f, 0.45f);
             var goldMat = VisualFactory.CreateLitMaterial(new Color(0.95f, 0.78f, 0.28f), 0.65f, 0.78f);
-            var coreMat = VisualFactory.CreateTransparentMaterial(new Color(color.r, color.g, color.b, 0.45f));
-
-            var ring = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "PortalRim", Vector3.zero, new Vector3(2.15f, 0.08f, 2.15f), rimMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "PortalCore", new Vector3(0f, 0.03f, 0f), new Vector3(1.65f, 0.09f, 1.65f), coreMat);
-            var innerGlyph = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "PortalInnerGlyph", new Vector3(0f, 0.045f, 0f), new Vector3(1.05f, 0.03f, 1.05f), rimMat);
+            var ring = new GameObject("PortalRim").transform;
+            ring.SetParent(go.transform, false);
+            ring.localPosition = Vector3.up * 1.03f;
+            ring.localRotation = Quaternion.Euler(68, 0, 0);
+            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, ring, "Vortex", Vector3.zero,
+                new Vector3(2.02f, .035f, 2.02f), VisualFactory.Elemental(color, true));
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI / 8;
+                var stone = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "Rune",
+                    new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * 1.07f,
+                    new Vector3(.38f, .22f, .18f), i % 4 == 0 ? goldMat : rimMat);
+                stone.transform.localRotation = Quaternion.Euler(0, angle * Mathf.Rad2Deg, 0);
+            }
 
             float[] sides = { -1f, 1f };
             for (int i = 0; i < sides.Length; i++)
@@ -65,17 +73,15 @@ namespace RelicFu.Arena
 
             var portal = go.AddComponent<RunicPortal>();
             portal.PortalColor = color;
-            portal._spinRing = ring.transform;
-            portal._innerGlyph = innerGlyph.transform;
+            portal._spinRing = ring;
             portal._floatingOrb = orb.transform;
             return portal;
         }
 
         private void Update()
         {
-            if (_spinRing != null) _spinRing.Rotate(0f, 120f * Time.deltaTime, 0f);
-            if (_innerGlyph != null) _innerGlyph.Rotate(0f, -95f * Time.deltaTime, 0f);
-            if (_floatingOrb != null) _floatingOrb.localPosition = new Vector3(0f, 0.66f + Mathf.Sin(Time.time * 3.8f + transform.position.x) * 0.12f, 0f);
+            if (_spinRing != null) _spinRing.Rotate(0f, 38f * Time.deltaTime, 0f);
+            if (_floatingOrb != null) _floatingOrb.localPosition = new Vector3(0f, 2.18f + Mathf.Sin(Time.time * 3.8f + transform.position.x) * 0.12f, 0f);
             if (LinkedPortal == null || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
 
             float now = Time.time;
@@ -129,6 +135,7 @@ namespace RelicFu.Arena
         }
     }
 
+    [System.Serializable]
     public struct MoatStyle
     {
         public Color WaterColor;
@@ -228,6 +235,7 @@ namespace RelicFu.Arena
         }
     }
 
+    [System.Serializable]
     public struct CrateStyle
     {
         public Color WoodColor;
@@ -299,6 +307,9 @@ namespace RelicFu.Arena
 
         public void Shatter()
         {
+            // Area attacks can sample the same collider several times in one frame.
+            if (!gameObject.activeSelf) return;
+            gameObject.SetActive(false);
             Vector3 burstCenter = transform.position + Vector3.up * 0.65f;
             VisualFactory.SpawnBurst(burstCenter, _burstColor, 16, 8.5f, 0.38f, 0.22f);
             VisualFactory.SpawnBurst(burstCenter, _bandColor, 5, 6.5f, 0.30f, 0.14f);
@@ -307,6 +318,7 @@ namespace RelicFu.Arena
         }
     }
 
+    [System.Serializable]
     public struct FountainStyle
     {
         public Color RimColor;

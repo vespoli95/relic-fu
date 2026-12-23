@@ -5,11 +5,6 @@ using UnityEngine;
 
 namespace RelicFu.Arena
 {
-    /// <summary>
-    /// Repeatable blueprint-driven mystical medieval arena builder across 4 distinct worlds:
-    /// 1. Sunstone Courtyard  2. Sunken Moat Keep  3. Arcane Portal Sanctum  4. Bramble Ruin
-    /// All dimensions, pillar counts, and crate counts come directly from game_config.json.
-    /// </summary>
     public class ArenaBuilder : MonoBehaviour
     {
         public static ArenaBuilder Instance { get; private set; }
@@ -18,6 +13,11 @@ namespace RelicFu.Arena
         public int CurrentArenaThemeIndex { get; private set; } = 1;
 
         private GameObject _arenaRoot;
+        private Mesh _floor;
+        private Material _tile;
+        private Vector3[] _boundary;
+        internal AI.ArenaRoutes Routes { get; private set; }
+        public string RuneHint => ArenaThemeBlueprints.Get(CurrentArenaThemeIndex).Hint;
         private Transform _suddenDeathRing;
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
 
@@ -28,19 +28,6 @@ namespace RelicFu.Arena
             foreach (var moat in _moats)
                 if (moat.Contains(position)) return true;
             return false;
-        }
-
-        private struct BannerSwayItem
-        {
-            public Transform Pivot;
-            public float Phase;
-        }
-
-        private struct BrazierFlameItem
-        {
-            public Transform Mesh;
-            public float BaseY;
-            public float Phase;
         }
 
         private struct SunMoteItem
@@ -63,7 +50,6 @@ namespace RelicFu.Arena
 
         private struct ThemeMaterials
         {
-            public Material Grout;
             public Material TileA;
             public Material TileB;
             public Material Wall;
@@ -98,8 +84,6 @@ namespace RelicFu.Arena
             public RampAxis RampAxis;
         }
 
-        private readonly List<BannerSwayItem> _wavingBanners = new List<BannerSwayItem>();
-        private readonly List<BrazierFlameItem> _brazierFlames = new List<BrazierFlameItem>();
         private readonly List<SunMoteItem> _driftingMotes = new List<SunMoteItem>();
         private readonly List<BobbingDecorItem> _bobbingDecor = new List<BobbingDecorItem>();
         private readonly List<ElevatedPlatform> _elevatedPlatforms = new List<ElevatedPlatform>();
@@ -115,26 +99,6 @@ namespace RelicFu.Arena
         {
             float t = Time.time;
             float dt = Time.deltaTime;
-            for (int i = 0; i < _wavingBanners.Count; i++)
-            {
-                var b = _wavingBanners[i];
-                if (b.Pivot == null) continue;
-                float rx = (0.08f + Mathf.Sin(t * 3.1f + b.Phase) * 0.12f) * Mathf.Rad2Deg;
-                float rz = Mathf.Cos(t * 2.3f + b.Phase) * 0.06f * Mathf.Rad2Deg;
-                b.Pivot.localRotation = Quaternion.Euler(rx, 0f, rz);
-            }
-
-            for (int i = 0; i < _brazierFlames.Count; i++)
-            {
-                var f = _brazierFlames[i];
-                if (f.Mesh == null) continue;
-                float flicker = 1f + Mathf.Sin(t * 11f + f.Phase) * 0.12f;
-                f.Mesh.localScale = new Vector3(0.72f * flicker, 0.85f * (2f - flicker * 0.85f), 0.72f * flicker);
-                Vector3 p = f.Mesh.localPosition;
-                p.y = f.BaseY + Mathf.Sin(t * 8f + f.Phase) * 0.05f;
-                f.Mesh.localPosition = p;
-            }
-
             for (int i = 0; i < _driftingMotes.Count; i++)
             {
                 var m = _driftingMotes[i];
@@ -165,14 +129,18 @@ namespace RelicFu.Arena
 
         public void BuildArena(int roundNumber = 1)
         {
-            if (_arenaRoot != null) Destroy(_arenaRoot);
+            if (_arenaRoot != null)
+            {
+                _arenaRoot.SetActive(false);
+                Destroy(_arenaRoot);
+                Destroy(_floor);
+                Destroy(_tile);
+            }
             RelicShrine.ClearAll();
 
             _arenaRoot = new GameObject("MysticalArena");
             _arenaRoot.transform.SetParent(transform, false);
             _spawnPoints.Clear();
-            _wavingBanners.Clear();
-            _brazierFlames.Clear();
             _driftingMotes.Clear();
             _bobbingDecor.Clear();
             _elevatedPlatforms.Clear();
@@ -183,8 +151,8 @@ namespace RelicFu.Arena
             float d = cfg.arenaDepth;
 
             int theme = cfg.arenaPreset == 0
-                ? ((Mathf.Max(1, roundNumber) - 1) % 4) + 1
-                : Mathf.Clamp(cfg.arenaPreset, 1, 4);
+                ? ((Mathf.Max(1, roundNumber) - 1) % ArenaThemeBlueprints.Count) + 1
+                : Mathf.Clamp(cfg.arenaPreset, 1, ArenaThemeBlueprints.Count);
 
             var bp = ArenaThemeBlueprints.Get(theme);
             CurrentArenaThemeIndex = bp.Id;
@@ -194,10 +162,16 @@ namespace RelicFu.Arena
             var mats = CreateThemeMaterials(bp);
 
             BuildSurroundings(bp, mats, w, d);
-            BuildFloorAndMosaic(bp, mats, w, d);
+            BuildFloorAndMosaic(bp, w, d);
             BuildPerimeterAndLandmarks(bp, mats, w, d);
             BuildThemedPillars(bp, mats, w, d, cfg.pillarCount);
             BuildElevatedStructures(bp, mats, w, d);
+            // Bake before adding breakable props. Bots can strike crates to open their path.
+            Physics.SyncTransforms();
+            float clearance = .52f * cfg.fighterScale + .12f;
+            Routes = new AI.ArenaRoutes(w, d, point => Inside(point, clearance) &&
+                SampleGroundElevation(point.x, point.z, 10f) < .15f &&
+                !Physics.CheckSphere(point + Vector3.up * .6f, clearance, 1 << 0, QueryTriggerInteraction.Ignore));
             BuildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
             BuildAmbientMotes(bp, w, d);
 
@@ -208,14 +182,17 @@ namespace RelicFu.Arena
             _suddenDeathRing = sdRing.transform;
             _suddenDeathRing.gameObject.SetActive(false);
 
-            float sx = w * 0.36f;
-            float sz = d * 0.33f;
-            _spawnPoints.Add(new Vector3(-sx, 0f, -sz));
-            _spawnPoints.Add(new Vector3(sx, 0f, sz));
-            _spawnPoints.Add(new Vector3(-sx, 0f, sz));
-            _spawnPoints.Add(new Vector3(sx, 0f, -sz));
-            _spawnPoints.Add(new Vector3(0f, 0f, -sz * 0.95f));
-            _spawnPoints.Add(new Vector3(0f, 0f, sz * 0.95f));
+            Physics.SyncTransforms();
+            foreach (var spawn in bp.SpawnLayout)
+                _spawnPoints.Add(SafePoint(new Vector3(spawn.x * w, 0, spawn.y * d), .65f, true));
+
+            float radius = (bp.Hazard ? 1.85f : 1.1f) * Mathf.Min(1f, w / 36f, d / 22f);
+            for (int i = 0; i < bp.Pads.Length; i++)
+            {
+                var p = bp.Pads[i];
+                var pos = SafePoint(new Vector3(p.x * w, 0, p.y * d), radius, true);
+                ArenaRune.Create(_arenaRoot.transform, pos, bp, radius, i);
+            }
         }
 
         private static ThemeMaterials CreateThemeMaterials(ArenaThemeBlueprint bp)
@@ -223,9 +200,8 @@ namespace RelicFu.Arena
             var p = bp.Palette;
             return new ThemeMaterials
             {
-                Grout = VisualFactory.CreateLitMaterial(p.Grout, 0.06f, 0.22f),
                 TileA = VisualFactory.CreateLitMaterial(p.TileA, 0.08f, 0.34f),
-                TileB = VisualFactory.CreateLitMaterial(p.TileB, 0.08f, 0.30f),
+                TileB = VisualFactory.CreateLitMaterial(p.TileA * .85f, 0.08f, 0.30f),
                 Wall = VisualFactory.CreateLitMaterial(p.Wall, 0.12f, 0.32f),
                 Terrace = VisualFactory.CreateLitMaterial(p.Terrace, 0.10f, 0.28f),
                 Trim = VisualFactory.CreateLitMaterial(p.Trim, 0.65f, 0.78f),
@@ -243,7 +219,7 @@ namespace RelicFu.Arena
         {
             Camera cam = Camera.main;
             Light dirLight = null;
-            var lights = FindObjectsOfType<Light>();
+            var lights = FindObjectsByType<Light>();
             for (int i = 0; i < lights.Length; i++)
             {
                 if (lights[i].type == LightType.Directional)
@@ -503,212 +479,65 @@ namespace RelicFu.Arena
             }
         }
 
-        private void BuildFloorAndMosaic(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d)
+        private void BuildFloorAndMosaic(ArenaThemeBlueprint bp, float w, float d)
         {
-            var floor = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cube, _arenaRoot.transform, "CourtyardFloor",
-                new Vector3(0f, -0.5f, 0f), new Vector3(w + 1f, 1f, d + 1f), mats.Grout, keepCollider: true);
+            var floor = new GameObject("CourtyardFloor");
+            floor.transform.SetParent(_arenaRoot.transform, false);
+            var uv = new Vector2[bp.Polygon.Length];
+            _boundary = new Vector3[uv.Length];
+            for (int i = 0; i < uv.Length; i++)
+            {
+                Vector2 p = bp.Polygon[i];
+                _boundary[i] = new Vector3(p.x * w, 0, p.y * d);
+                uv[i] = new Vector2(.5f + p.x * bp.UvScale.x, .5f - p.y * bp.UvScale.y);
+            }
+            _floor = new Mesh { name = bp.Name, vertices = _boundary, uv = uv, triangles = bp.Triangles };
+            _floor.RecalculateNormals();
+            floor.AddComponent<MeshFilter>().sharedMesh = _floor;
+            _tile = new Material(VisualFactory.CreateLitMaterial(Color.white, .04f, .1f));
+            _tile.mainTexture = Resources.Load<Texture2D>("Arenas/" + bp.Id);
+            floor.AddComponent<MeshRenderer>().sharedMaterial = _tile;
             floor.layer = 1;
-
-            int tilesX = Mathf.Max(4, Mathf.RoundToInt(w / 2.2f));
-            int tilesZ = Mathf.Max(4, Mathf.RoundToInt(d / 2.2f));
-            float tileW = w / tilesX;
-            float tileZ = d / tilesZ;
-
-            for (int ix = 0; ix < tilesX; ix++)
-            {
-                for (int iz = 0; iz < tilesZ; iz++)
-                {
-                    float px = -w * 0.5f + (ix + 0.5f) * tileW;
-                    float pz = -d * 0.5f + (iz + 0.5f) * tileZ;
-                    var mat = (ix + iz) % 2 == 0 ? mats.TileA : mats.TileB;
-                    float tw = tileW * 0.94f;
-                    float tz = tileZ * 0.94f;
-                    if (bp.FloorStyle == FloorStyle.SlateCobbleHarbor)
-                    {
-                        mat = (ix + iz * 2) % 3 == 0 ? mats.TileA : mats.TileB;
-                        tw = tileW * 0.92f;
-                        tz = tileZ * 0.91f;
-                    }
-                    else if (bp.FloorStyle == FloorStyle.MossyRuinCircle)
-                    {
-                        mat = (ix * 3 + iz * 5) % 4 == 0 ? mats.Terrace : ((ix + iz) % 2 == 0 ? mats.TileA : mats.TileB);
-                    }
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "StoneTile", new Vector3(px, 0.005f, pz), new Vector3(tw, 0.02f, tz), mat);
-                }
-            }
-
-            float insetX = w * 0.5f - 1.15f;
-            float insetZ = d * 0.5f - 1.15f;
-            const float strip = 0.28f;
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_0", new Vector3(0f, 0.017f, insetZ), new Vector3(w - 2.0f, 0.015f, strip), mats.AccentPrimary);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_1", new Vector3(0f, 0.017f, -insetZ), new Vector3(w - 2.0f, 0.015f, strip), mats.AccentPrimary);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_2", new Vector3(insetX, 0.017f, 0f), new Vector3(strip, 0.015f, d - 2.0f), mats.AccentPrimary);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_3", new Vector3(-insetX, 0.017f, 0f), new Vector3(strip, 0.015f, d - 2.0f), mats.AccentPrimary);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_4", new Vector3(0f, 0.019f, insetZ - 0.34f), new Vector3(w - 2.6f, 0.015f, 0.14f), mats.Trim);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_5", new Vector3(0f, 0.019f, -insetZ + 0.34f), new Vector3(w - 2.6f, 0.015f, 0.14f), mats.Trim);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_6", new Vector3(insetX - 0.34f, 0.019f, 0f), new Vector3(0.14f, 0.015f, d - 2.6f), mats.Trim);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "MosaicRunner_7", new Vector3(-insetX + 0.34f, 0.019f, 0f), new Vector3(0.14f, 0.015f, d - 2.6f), mats.Trim);
-
-            if (bp.FloorStyle == FloorStyle.CheckerSunburst)
-            {
-                for (int r = 0; r < 8; r++)
-                {
-                    float angleDeg = r * 45f;
-                    float rad = angleDeg * Mathf.Deg2Rad;
-                    const float rayDist = 3.05f;
-                    var ray = VisualFactory.CreatePrimitiveVisual(
-                        PrimitiveType.Cube, _arenaRoot.transform, $"SunRay_{r}",
-                        new Vector3(Mathf.Sin(rad) * rayDist, 0.016f, Mathf.Cos(rad) * rayDist),
-                        new Vector3(r % 2 == 0 ? 0.34f : 0.22f, 0.015f, r % 2 == 0 ? 2.1f : 1.5f),
-                        r % 2 == 0 ? mats.Trim : mats.AccentSecondary);
-                    ray.transform.localRotation = Quaternion.Euler(0f, angleDeg, 0f);
-                }
-            }
-            else if (bp.FloorStyle == FloorStyle.SlateCobbleHarbor)
-            {
-                for (int r = 0; r < 4; r++)
-                {
-                    float angleDeg = r * 45f;
-                    var spoke = VisualFactory.CreatePrimitiveVisual(
-                        PrimitiveType.Cube, _arenaRoot.transform, $"CompassSpoke_{r}",
-                        new Vector3(0f, 0.016f, 0f),
-                        new Vector3(r % 2 == 0 ? 5.6f : 4.2f, 0.015f, 0.3f),
-                        r % 2 == 0 ? mats.Trim : mats.AccentPrimary);
-                    spoke.transform.localRotation = Quaternion.Euler(0f, angleDeg, 0f);
-                }
-            }
-            else if (bp.FloorStyle == FloorStyle.IndigoAstrolabe)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, _arenaRoot.transform, "AstrolabeOuterRing", new Vector3(0f, 0.015f, 0f), new Vector3(7.4f, 0.016f, 7.4f), mats.AccentPrimary);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, _arenaRoot.transform, "AstrolabeInnerDisk", new Vector3(0f, 0.018f, 0f), new Vector3(6.8f, 0.016f, 6.8f), mats.TileA);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "LeyAxisX", new Vector3(0f, 0.019f, 0f), new Vector3(w * 0.68f, 0.014f, 0.22f), mats.AccentPrimary);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "LeyAxisZ", new Vector3(0f, 0.019f, 0f), new Vector3(0.22f, 0.014f, d * 0.44f), mats.AccentSecondary);
-            }
-            else
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, _arenaRoot.transform, "DruidRingOuter", new Vector3(0f, 0.015f, 0f), new Vector3(6.4f, 0.016f, 6.4f), mats.AccentPrimary);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, _arenaRoot.transform, "DruidRingInner", new Vector3(0f, 0.018f, 0f), new Vector3(5.6f, 0.016f, 5.6f), mats.TileB);
-            }
+            floor.AddComponent<MeshCollider>().sharedMesh = _floor;
         }
 
         private void BuildPerimeterAndLandmarks(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d)
         {
-            float wallH = bp.WallStyle == WallStyle.CrumbledRuin ? 1.5f : 1.9f;
-            const float wallThick = 1.15f;
-
-            CreateWall("Wall_North", new Vector3(0f, wallH * 0.5f, d * 0.5f + wallThick * 0.5f), new Vector3(w + wallThick * 2f, wallH, wallThick), mats.Wall);
-            CreateWall("Wall_South", new Vector3(0f, wallH * 0.5f, -d * 0.5f - wallThick * 0.5f), new Vector3(w + wallThick * 2f, wallH, wallThick), mats.Wall);
-            CreateWall("Wall_East", new Vector3(w * 0.5f + wallThick * 0.5f, wallH * 0.5f, 0f), new Vector3(wallThick, wallH, d), mats.Wall);
-            CreateWall("Wall_West", new Vector3(-w * 0.5f - wallThick * 0.5f, wallH * 0.5f, 0f), new Vector3(wallThick, wallH, d), mats.Wall);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "WallCornice_0", new Vector3(0f, wallH + 0.08f, d * 0.5f + wallThick * 0.5f), new Vector3(w + wallThick * 2f + 0.2f, 0.18f, wallThick + 0.22f), mats.Cornice);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "WallCornice_1", new Vector3(0f, wallH + 0.08f, -d * 0.5f - wallThick * 0.5f), new Vector3(w + wallThick * 2f + 0.2f, 0.18f, wallThick + 0.22f), mats.Cornice);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "WallCornice_2", new Vector3(w * 0.5f + wallThick * 0.5f, wallH + 0.08f, 0f), new Vector3(wallThick + 0.22f, 0.18f, d + 0.2f), mats.Cornice);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, "WallCornice_3", new Vector3(-w * 0.5f - wallThick * 0.5f, wallH + 0.08f, 0f), new Vector3(wallThick + 0.22f, 0.18f, d + 0.2f), mats.Cornice);
-
-            const float spacing = 2.6f;
-            int countX = Mathf.FloorToInt((w - 2f) / spacing);
-            int countZ = Mathf.FloorToInt((d - 2f) / spacing);
-
-            for (int i = 0; i <= countX; i++)
+            for (int i = 0; i < _boundary.Length; i++)
             {
-                float mx = -w * 0.5f + 1.4f + i * ((w - 2.8f) / Mathf.Max(1, countX));
-                var crestMat = bp.WallStyle == WallStyle.AstralColonnade
-                    ? (i % 2 == 0 ? mats.AccentPrimary : mats.Trim)
-                    : (bp.WallStyle == WallStyle.CrumbledRuin && i % 3 == 1 ? mats.AccentPrimary : mats.Wall);
-                float crestH = bp.WallStyle == WallStyle.CrumbledRuin ? 0.35f + (i % 3) * 0.38f : (bp.WallStyle == WallStyle.AstralColonnade ? 0.85f : 0.54f);
-                float crestW = bp.WallStyle == WallStyle.AstralColonnade ? 0.52f : 1.05f;
-
-                if (Mathf.Abs(mx) > 2.6f)
+                Vector3 a = _boundary[i], b = _boundary[(i + 1) % _boundary.Length];
+                Vector3 outward = Vector3.Cross(Vector3.up, (b - a).normalized);
+                float length = (a - b).magnitude;
+                float height = outward.z < -.3f ? .72f : bp.WallStyle == WallStyle.CrumbledRuin ? 1.3f : 1.65f;
+                var wall = new GameObject("Wall_" + i).transform;
+                wall.SetParent(_arenaRoot.transform, false);
+                wall.position = (a + b) * .5f + outward * .52f;
+                wall.rotation = Quaternion.LookRotation(-outward);
+                // Keep the boundary solid through jumps, even behind the low front parapet.
+                var collider = wall.gameObject.AddComponent<BoxCollider>();
+                collider.size = new Vector3(length, 8, 1.04f);
+                var block = PrimitiveType.Cube;
+                VisualFactory.CreatePrimitiveVisual(block, wall, "Stone", Vector3.up * (height - 1.6f) * .5f,
+                    new Vector3(length + .02f, height + 1.6f, 1.04f), mats.Wall);
+                VisualFactory.CreatePrimitiveVisual(block, wall, "Cornice", Vector3.up * height,
+                    new Vector3(length, .16f, 1.18f), mats.Cornice);
+                int count = Mathf.Max(1, Mathf.RoundToInt(length / 2.2f));
+                for (int j = 0; j < count; j++)
                 {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"CrestN_{i}", new Vector3(mx, wallH + crestH * 0.5f + 0.14f, d * 0.5f + wallThick * 0.5f), new Vector3(crestW, crestH, 0.72f), crestMat);
+                    float x = ((j + .5f) / count - .5f) * length;
+                    VisualFactory.CreatePrimitiveVisual(block, wall, "Crest", new Vector3(x, height + .26f, 0),
+                        new Vector3(.95f, .45f, .9f), j % 3 == 0 ? mats.Trim : mats.Wall);
                 }
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"CrestS_{i}", new Vector3(mx, wallH + crestH * 0.5f + 0.14f, -d * 0.5f - wallThick * 0.5f), new Vector3(crestW, crestH, 0.72f), crestMat);
+                var turret = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, wall, "Corner",
+                    new Vector3(-length * .5f, height * .4f, 0), new Vector3(1.42f, height * .75f, 1.42f), mats.Terrace);
+                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, turret.transform, "Cap", Vector3.up,
+                    new Vector3(1.1f, .12f, 1.1f), mats.Trim);
+                var light = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, wall, "Beacon",
+                    new Vector3(-length * .5f, height * 1.15f + .38f, 0), Vector3.one * .48f, mats.FlameCore);
+                _bobbingDecor.Add(new BobbingDecorItem { Obj = light.transform, BaseY = light.transform.localPosition.y,
+                    Amp = .1f, Speed = 3f, Phase = i });
             }
-
-            for (int i = 0; i <= countZ; i++)
-            {
-                float mz = -d * 0.5f + 1.4f + i * ((d - 2.8f) / Mathf.Max(1, countZ));
-                var crestMat = bp.WallStyle == WallStyle.AstralColonnade ? (i % 2 == 0 ? mats.AccentSecondary : mats.Trim) : mats.Wall;
-                float crestH = bp.WallStyle == WallStyle.CrumbledRuin ? 0.35f + (i % 2) * 0.42f : 0.54f;
-                float crestD = bp.WallStyle == WallStyle.AstralColonnade ? 0.52f : 1.05f;
-
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"CrestE_{i}", new Vector3(w * 0.5f + wallThick * 0.5f, wallH + crestH * 0.5f + 0.14f, mz), new Vector3(0.72f, crestH, crestD), crestMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"CrestW_{i}", new Vector3(-w * 0.5f - wallThick * 0.5f, wallH + crestH * 0.5f + 0.14f, mz), new Vector3(0.72f, crestH, crestD), crestMat);
-            }
-
-            BuildCornerLandmarksAndBraziers(bp, mats, w, d);
             BuildNorthLandmark(bp, mats, d);
-            BuildWallBannersOrVines(bp, mats, w, d);
-        }
-
-        private void BuildCornerLandmarksAndBraziers(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d)
-        {
-            (float tx, float tz, bool alt)[] towerOffsets =
-            {
-                (-w * 0.5f - 0.85f, -d * 0.5f - 0.85f, true),
-                (w * 0.5f + 0.85f, -d * 0.5f - 0.85f, false),
-                (-w * 0.5f - 0.85f, d * 0.5f + 0.85f, false),
-                (w * 0.5f + 0.85f, d * 0.5f + 0.85f, true)
-            };
-
-            for (int i = 0; i < towerOffsets.Length; i++)
-            {
-                var tSpec = towerOffsets[i];
-                var tower = new GameObject($"CornerTower_{i}");
-                tower.transform.SetParent(_arenaRoot.transform, false);
-                tower.transform.position = new Vector3(tSpec.tx, 0f, tSpec.tz);
-
-                if (bp.WallStyle == WallStyle.FortressBastion)
-                {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, tower.transform, "BastionBody", new Vector3(0f, 2.3f, 0f), new Vector3(2.9f, 4.6f, 2.9f), mats.Wall);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, tower.transform, "BastionCopperBand", new Vector3(0f, 4.45f, 0f), new Vector3(3.15f, 0.25f, 3.15f), mats.Trim);
-                    CreateConePrimitive(tower.transform, "BastionRoof", new Vector3(0f, 5.75f, 0f), new Vector3(3.4f, 2.1f, 3.4f), tSpec.alt ? mats.AccentPrimary : mats.AccentSecondary);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, tower.transform, "LighthouseBeacon", new Vector3(0f, 6.95f, 0f), Vector3.one * 0.62f, mats.FlameCore);
-                }
-                else if (bp.WallStyle == WallStyle.AstralColonnade)
-                {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, tower.transform, "SpireBase", new Vector3(0f, 2.2f, 0f), new Vector3(2.4f, 2.2f, 2.4f), mats.Wall);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, tower.transform, "SpireCollar", new Vector3(0f, 4.35f, 0f), new Vector3(2.75f, 0.22f, 2.75f), mats.Trim);
-                    var orb = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, tower.transform, "AstralOrb", new Vector3(0f, 5.65f, 0f), Vector3.one * 1.25f, tSpec.alt ? mats.AccentPrimary : mats.AccentSecondary);
-                    var ring = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, tower.transform, "ArmillaryRing", new Vector3(0f, 5.65f, 0f), new Vector3(2.3f, 0.14f, 2.3f), mats.Trim);
-                    ring.transform.localRotation = Quaternion.Euler(28f, 45f * i, 20f);
-                    _bobbingDecor.Add(new BobbingDecorItem { Obj = orb.transform, BaseY = 5.65f, Amp = 0.22f, Speed = 2.0f, Phase = i * 1.1f, SpinY = 0.9f });
-                }
-                else if (bp.WallStyle == WallStyle.CrumbledRuin)
-                {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, tower.transform, "RuinTurret", new Vector3(0f, 1.9f, 0f), new Vector3(2.6f, 1.9f, 2.6f), mats.Wall);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, tower.transform, "MossCap", new Vector3(0f, 3.85f, 0f), new Vector3(3.1f, 1.45f, 3.1f), tSpec.alt ? mats.AccentPrimary : mats.AccentSecondary);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, tower.transform, "LanternSpore", new Vector3(0f, 4.75f, 0f), Vector3.one * 0.55f, mats.FlameCore);
-                }
-                else
-                {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, tower.transform, "TowerBody", new Vector3(0f, 2.2f, 0f), new Vector3(2.7f, 2.2f, 2.7f), mats.Wall);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, tower.transform, "TowerCollar", new Vector3(0f, 4.35f, 0f), new Vector3(2.95f, 0.22f, 2.95f), mats.Trim);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, tower.transform, "ArrowSlit", new Vector3(0f, 2.8f, 0f), new Vector3(0.35f, 0.9f, 2.78f), mats.Slit);
-                    CreateConePrimitive(tower.transform, "PavilionRoof", new Vector3(0f, 5.85f, 0f), new Vector3(3.35f, 2.7f, 3.35f), tSpec.alt ? mats.AccentSecondary : mats.AccentPrimary);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, tower.transform, "RoofFinial", new Vector3(0f, 7.35f, 0f), Vector3.one * 0.42f, mats.Trim);
-                }
-            }
-
-            Vector2[] brazierSpots =
-            {
-                new Vector2(-w * 0.5f + 0.2f, -d * 0.5f + 0.2f),
-                new Vector2(w * 0.5f - 0.2f, -d * 0.5f + 0.2f),
-                new Vector2(-w * 0.5f + 0.2f, d * 0.5f - 0.2f),
-                new Vector2(w * 0.5f - 0.2f, d * 0.5f - 0.2f)
-            };
-            for (int i = 0; i < brazierSpots.Length; i++)
-            {
-                var p = brazierSpots[i];
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, _arenaRoot.transform, $"BrazierBase_{i}", new Vector3(p.x, 1.3f, p.y), new Vector3(1.1f, 1.3f, 1.1f), mats.Trim);
-                var flame = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _arenaRoot.transform, $"BrazierFlame_{i}", new Vector3(p.x, 2.75f, p.y), new Vector3(0.72f, 0.85f, 0.72f), mats.FlameOuter);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, flame.transform, "FlameInnerCore", new Vector3(0f, 0.1f, 0f), new Vector3(0.58f, 0.70f, 0.58f), mats.FlameCore);
-                _brazierFlames.Add(new BrazierFlameItem { Mesh = flame.transform, BaseY = 2.75f, Phase = i * 1.4f });
-            }
         }
 
         private void BuildNorthLandmark(ArenaThemeBlueprint bp, ThemeMaterials mats, float d)
@@ -739,70 +568,23 @@ namespace RelicFu.Arena
             }
         }
 
-        private void BuildWallBannersOrVines(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d)
-        {
-            Material[] bannerMats = { mats.AccentSecondary, mats.AccentPrimary, mats.AccentTertiary, mats.Trim };
-            (float bx, float bz, float yaw, int matIdx)[] bannerSpecs =
-            {
-                (-w * 0.25f, d * 0.5f - 0.06f, 0f, 0),
-                (w * 0.25f, d * 0.5f - 0.06f, 0f, 1),
-                (-w * 0.25f, -d * 0.5f + 0.06f, 180f, 2),
-                (w * 0.25f, -d * 0.5f + 0.06f, 180f, 3),
-                (-w * 0.5f + 0.06f, -d * 0.22f, 90f, 0),
-                (-w * 0.5f + 0.06f, d * 0.22f, 90f, 1),
-                (w * 0.5f - 0.06f, -d * 0.22f, -90f, 2),
-                (w * 0.5f - 0.06f, d * 0.22f, -90f, 3)
-            };
-
-            for (int i = 0; i < bannerSpecs.Length; i++)
-            {
-                var spec = bannerSpecs[i];
-                var holder = new GameObject($"WallDraping_{i}");
-                holder.transform.SetParent(_arenaRoot.transform, false);
-                holder.transform.position = new Vector3(spec.bx, bp.WallStyle == WallStyle.CrumbledRuin ? 1.48f : 1.68f, spec.bz);
-                holder.transform.localRotation = Quaternion.Euler(0f, spec.yaw, 0f);
-
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, holder.transform, "BannerBar", Vector3.zero, new Vector3(0.95f, 0.08f, 0.08f), bp.BannerStyle == BannerStyle.HangingVines ? mats.Cornice : mats.Trim);
-
-                var pivot = new GameObject("BannerPivot");
-                pivot.transform.SetParent(holder.transform, false);
-                pivot.transform.localPosition = new Vector3(0f, 0f, 0.06f);
-
-                if (bp.BannerStyle == BannerStyle.HangingVines)
-                {
-                    float[] vOffsets = { -0.24f, 0f, 0.24f };
-                    for (int v = 0; v < vOffsets.Length; v++)
-                    {
-                        float vx = vOffsets[v];
-                        VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pivot.transform, $"VineStrand_{v}", new Vector3(vx, -0.52f, 0f), new Vector3(0.16f, 0.96f - Mathf.Abs(vx) * 0.6f, 0.08f), mats.AccentPrimary);
-                    }
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, pivot.transform, "VineBlossom", new Vector3(0f, -0.78f, 0.04f), Vector3.one * 0.22f, mats.AccentSecondary);
-                }
-                else
-                {
-                    float clothW = bp.BannerStyle == BannerStyle.NauticalPennant ? 0.56f : 0.72f;
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pivot.transform, "BannerCloth", new Vector3(0f, -0.58f, 0f), new Vector3(clothW, 1.08f, 0.04f), bannerMats[spec.matIdx]);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pivot.transform, "BannerStripe", new Vector3(0f, -0.58f, 0.015f), new Vector3(0.18f, 0.88f, 0.03f), mats.Trim);
-                }
-
-                _wavingBanners.Add(new BannerSwayItem { Pivot = pivot.transform, Phase = i * 0.85f });
-            }
-        }
-
         private void BuildThemedPillars(ArenaThemeBlueprint bp, ThemeMaterials mats, float w, float d, int baseCount)
         {
-            int desired = Mathf.Clamp(baseCount + bp.PillarDelta, 0, bp.PillarLayout.Length);
+            int desired = Mathf.Clamp(baseCount + bp.PillarDelta, 0, Mathf.Min(bp.PillarLayout.Length, Mathf.FloorToInt(w * d / 90f)));
             if (desired <= 0) return;
 
             for (int i = 0; i < desired; i++)
             {
                 float px = bp.PillarLayout[i].x * w;
                 float pz = bp.PillarLayout[i].y * d;
+                float scale = bp.PillarScale[i];
 
                 if (bp.PillarStyle == PillarStyle.SeaBastionPier)
                 {
                     var pillar = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"RunePillar_{i}", new Vector3(px, 1.05f, pz), new Vector3(1.65f, 2.1f, 1.65f), mats.Wall, keepCollider: true);
                     pillar.layer = 0;
+                    pillar.transform.localScale *= scale;
+                    pillar.transform.localPosition = new Vector3(px, pillar.transform.localScale.y * .5f, pz);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "PierCap", new Vector3(0f, 0.52f, 0f), new Vector3(1.14f, 0.14f, 1.14f), mats.Trim);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, pillar.transform, "ShipLantern", new Vector3(0f, 0.78f, 0f), Vector3.one * 0.34f, mats.FlameCore);
                 }
@@ -810,6 +592,8 @@ namespace RelicFu.Arena
                 {
                     var pillar = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"RunePillar_{i}", new Vector3(px, 1.20f, pz), new Vector3(1.45f, 2.4f, 1.45f), mats.Wall, keepCollider: true);
                     pillar.layer = 0;
+                    pillar.transform.localScale *= scale;
+                    pillar.transform.localPosition = new Vector3(px, pillar.transform.localScale.y * .5f, pz);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "ObeliskGoldBand", new Vector3(0f, 0.34f, 0f), new Vector3(1.12f, 0.12f, 1.12f), mats.Trim);
                     var crown = CreateConePrimitive(pillar.transform, "ObeliskCrystalCrown", new Vector3(0f, 0.85f, 0f), new Vector3(0.72f, 0.65f, 0.72f), i % 2 == 0 ? mats.AccentPrimary : mats.AccentSecondary);
                     _bobbingDecor.Add(new BobbingDecorItem { Obj = crown.transform, BaseY = 0.85f, Amp = 0.08f, Speed = 2.4f, Phase = i * 0.7f, SpinY = 0.8f });
@@ -818,6 +602,8 @@ namespace RelicFu.Arena
                 {
                     var pillar = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"RunePillar_{i}", new Vector3(px, 1.18f, pz), new Vector3(1.55f, 2.36f, 1.55f), mats.Wall, keepCollider: true);
                     pillar.layer = 0;
+                    pillar.transform.localScale *= scale;
+                    pillar.transform.localPosition = new Vector3(px, pillar.transform.localScale.y * .5f, pz);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "MossCap", new Vector3(0f, 0.50f, 0f), new Vector3(1.14f, 0.16f, 1.14f), mats.AccentPrimary);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, pillar.transform, "PerchedShroom", new Vector3(0.42f, 0.58f, -0.32f), new Vector3(0.34f, 0.20f, 0.34f), mats.AccentSecondary);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "DruidRuneBand", new Vector3(0f, 0.10f, 0f), new Vector3(1.06f, 0.12f, 1.06f), mats.FlameCore);
@@ -826,6 +612,8 @@ namespace RelicFu.Arena
                 {
                     var pillar = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, $"RunePillar_{i}", new Vector3(px, 1.15f, pz), new Vector3(1.55f, 2.3f, 1.55f), mats.Wall, keepCollider: true);
                     pillar.layer = 0;
+                    pillar.transform.localScale *= scale;
+                    pillar.transform.localPosition = new Vector3(px, pillar.transform.localScale.y * .5f, pz);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "PillarPlinth", new Vector3(0f, -0.45f, 0f), new Vector3(1.14f, 0.12f, 1.14f), mats.Trim);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "PillarCap", new Vector3(0f, 0.50f, 0f), new Vector3(1.14f, 0.13f, 1.14f), mats.Trim);
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, pillar.transform, "PillarCobaltBand", new Vector3(0f, 0.20f, 0f), new Vector3(1.06f, 0.14f, 1.06f), mats.AccentPrimary);
@@ -1018,7 +806,7 @@ namespace RelicFu.Arena
         {
             if (bp.HasCenterWell)
             {
-                SunstoneFountain.Create(_arenaRoot.transform, Vector3.zero, bp.CenterWellStyle);
+                SunstoneFountain.Create(_arenaRoot.transform, Vector3.zero, string.IsNullOrEmpty(bp.CenterWellStyle.CalloutText) ? FountainStyle.Default : bp.CenterWellStyle);
             }
 
             _moats.Clear();
@@ -1027,7 +815,8 @@ namespace RelicFu.Arena
                 for (int i = 0; i < bp.Moats.Length; i++)
                 {
                     var m = bp.Moats[i];
-                    _moats.Add(MoatWaterHazard.Create(_arenaRoot.transform, new Vector3(m.Nx * w, 0f, m.Nz * d), m.Width, m.DepthFrac * d, m.Name, m.Style));
+                    if (m.Style.FoamColor.a == 0) m.Style.FoamColor = MoatStyle.Default.FoamColor;
+                    _moats.Add(MoatWaterHazard.Create(_arenaRoot.transform, new Vector3(m.Nx * w, 0f, m.Nz * d), m.Width * Mathf.Min(1f, w / 36f), m.DepthFrac * d, m.Name, m.Style));
                 }
             }
 
@@ -1040,30 +829,12 @@ namespace RelicFu.Arena
                 }
             }
 
-            if (bp.LaunchPads != null)
-            {
-                for (int i = 0; i < bp.LaunchPads.Length; i++)
-                {
-                    var lp = bp.LaunchPads[i];
-                    SunstoneLaunchPad.Create(_arenaRoot.transform, new Vector3(lp.Nx * w, 0f, lp.Nz * d), $"LaunchPad_{i}", lp.Style);
-                }
-            }
-
-            if (bp.Geysers != null)
-            {
-                for (int i = 0; i < bp.Geysers.Length; i++)
-                {
-                    var gv = bp.Geysers[i];
-                    GeyserVent.Create(_arenaRoot.transform, new Vector3(gv.Nx * w, 0f, gv.Nz * d), $"GeyserVent_{i}", gv.Style);
-                }
-            }
-
             if (bp.Barrels != null)
             {
                 for (int i = 0; i < bp.Barrels.Length; i++)
                 {
                     var b = bp.Barrels[i];
-                    AlchemistBarrel.Create(_arenaRoot.transform, new Vector3(b.Nx * w, 0f, b.Nz * d), $"AlchemistBarrel_{i}", b.Style);
+                    AlchemistBarrel.Create(_arenaRoot.transform, new Vector3(b.Nx * w, 0f, b.Nz * d), $"AlchemistBarrel_{i}", BarrelStyle.Default);
                 }
             }
 
@@ -1072,11 +843,11 @@ namespace RelicFu.Arena
                 for (int i = 0; i < bp.Foliage.Length; i++)
                 {
                     var f = bp.Foliage[i];
-                    InteractiveFoliage.Create(_arenaRoot.transform, new Vector3(f.Nx * w, 0f, f.Nz * d), f.PetalColor, $"ArenaFoliage_{i}", f.Style);
+                    InteractiveFoliage.Create(_arenaRoot.transform, new Vector3(f.Nx * w, 0f, f.Nz * d), f.PetalColor, $"ArenaFoliage_{i}", FoliageStyle.Default);
                 }
             }
 
-            int toPlace = Mathf.Clamp(crateCount, 0, bp.CrateLayout.Length);
+            int toPlace = Mathf.Clamp(crateCount, 0, Mathf.Min(bp.CrateLayout.Length, Mathf.FloorToInt(w * d / 90f)));
             for (int i = 0; i < toPlace; i++)
             {
                 Vector3 pos = new Vector3(bp.CrateLayout[i].x * w, 0f, bp.CrateLayout[i].y * d);
@@ -1111,12 +882,6 @@ namespace RelicFu.Arena
                     Speed = 0.75f + (i % 4) * 0.22f
                 });
             }
-        }
-
-        private void CreateWall(string name, Vector3 pos, Vector3 scale, Material mat)
-        {
-            var wall = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _arenaRoot.transform, name, pos, scale, mat, keepCollider: true);
-            wall.layer = 0;
         }
 
         private static GameObject CreateConePrimitive(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat)
@@ -1336,7 +1101,7 @@ namespace RelicFu.Arena
                     Random.Range(-cfg.arenaWidth * 0.28f, cfg.arenaWidth * 0.28f),
                     0f,
                     Random.Range(-cfg.arenaDepth * 0.26f, cfg.arenaDepth * 0.26f));
-                if (Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
+                if (Inside(candidate, 1f) && !IsInMoat(candidate) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
                 {
                     candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
                     return candidate;
@@ -1355,27 +1120,41 @@ namespace RelicFu.Arena
             }
         }
 
-        public static Vector3 ClampToSafeArenaPoint(Vector3 pos)
+        // Odd/even crossing works for the notches in the forge and viaduct.
+        private bool Inside(Vector3 p, float margin)
         {
-            var cfg = ConfigManager.Current.arena;
-            float halfW = cfg.arenaWidth * 0.5f - 1.1f;
-            float halfD = cfg.arenaDepth * 0.5f - 1.1f;
-            pos.x = Mathf.Clamp(pos.x, -halfW, halfW);
-            pos.z = Mathf.Clamp(pos.z, -halfD, halfD);
-            pos.y = 0f;
-
-            Collider[] overlaps = Physics.OverlapSphere(pos + Vector3.up * 0.8f, 0.65f, 1 << 0);
-            if (overlaps != null && overlaps.Length > 0)
+            bool inside = false;
+            for (int i = 0; i < _boundary.Length; i++)
             {
-                Vector3 pushDir = pos - overlaps[0].transform.position;
-                pushDir.y = 0f;
-                if (pushDir.sqrMagnitude < 0.01f) pushDir = Vector3.forward;
-                pos = overlaps[0].transform.position + pushDir.normalized * 1.65f;
-                pos.x = Mathf.Clamp(pos.x, -halfW, halfW);
-                pos.z = Mathf.Clamp(pos.z, -halfD, halfD);
+                var a = _boundary[i];
+                var b = _boundary[(i + 1) % _boundary.Length];
+                var edge = b - a;
+                var closest = a + edge * Mathf.Clamp01(Vector3.Dot(p - a, edge) / edge.sqrMagnitude);
+                if ((p - closest).sqrMagnitude < margin * margin) return false;
+                if ((a.z > p.z) != (b.z > p.z) && p.x < a.x + edge.x * (p.z - a.z) / edge.z)
+                    inside = !inside;
             }
-            pos.y = Instance != null ? Instance.SampleGroundElevation(pos.x, pos.z, 10f) : 0f;
-            return pos;
+            return inside;
         }
+
+        private Vector3 SafePoint(Vector3 pos, float radius, bool groundOnly)
+        {
+            pos.y = 0;
+            // Search outwards from the authored location when custom settings move cover.
+            for (int i = 0; i < 1200; i++)
+            {
+                float angle = i * 2.399963f;
+                var candidate = pos + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * (.38f * Mathf.Sqrt(i));
+                if (!Inside(candidate, radius)) continue;
+                candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
+                if (groundOnly && (candidate.y > .1f || IsInMoat(candidate))) continue;
+                if (!Physics.CheckSphere(candidate + Vector3.up * .65f, radius, 1 << 0, QueryTriggerInteraction.Ignore))
+                    return candidate;
+            }
+            return _spawnPoints.Count > 0 ? _spawnPoints[0] : Vector3.zero;
+        }
+
+        public static Vector3 ClampToSafeArenaPoint(Vector3 pos) =>
+            Instance == null ? pos : Instance.SafePoint(pos, .65f, false);
     }
 }

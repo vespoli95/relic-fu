@@ -7,16 +7,6 @@ using UnityEngine;
 
 namespace RelicFu.Classes
 {
-    /// <summary>
-    /// Executes each class's distinct signature ability:
-    /// - Templar: Aegis Ward (4 orbiting golden shields blocking 1 hit & reflecting projectiles)
-    /// - Ranger: Hunter's Volley (wide 3-arrow fan volley)
-    /// - Necromancer: Soul Blink (cursor-targeted teleport through pillars/moats + Wraith Decoy)
-    /// - Pyromancer: Cinder Nova (blazing 2-dmg AoE eruption + scattered burning ember pools)
-    /// - Bandit: Smoke Bomb (slow, haste and stealth ambush)
-    /// - Witch: Winter Hex (pull and slow)
-    /// - Priest: Holy Volley (seven bolts and haste)
-    /// </summary>
     public class ClassAbilityRunner : MonoBehaviour
     {
         private FighterController _fighter;
@@ -35,7 +25,7 @@ namespace RelicFu.Classes
             {
                 case ClassId.Templar:
                     SoundFX.Play(SfxType.AbilityTemplar, 0.85f);
-                    ActivateAegisWard(tuning);
+                    ActivateAegisSlam(tuning);
                     return true;
                 case ClassId.Ranger:
                     SoundFX.Play(SfxType.AbilityRanger, 0.90f);
@@ -48,6 +38,10 @@ namespace RelicFu.Classes
                 case ClassId.Pyromancer:
                     SoundFX.Play(SfxType.AbilityPyromancer, 0.90f);
                     ActivateCinderNova(tuning);
+                    return true;
+                case ClassId.Warlord:
+                    SoundFX.Play(SfxType.HeavySlash, .9f);
+                    ActivateFaultLine(tuning);
                     return true;
                 case ClassId.Witch:
                     SoundFX.Play(SfxType.AbilityNecromancer, 0.84f);
@@ -66,10 +60,66 @@ namespace RelicFu.Classes
             }
         }
 
-        private void ActivateAegisWard(ClassTuning tuning)
+        private void ActivateFaultLine(ClassTuning tuning)
+        {
+            var start = transform.position;
+            var forward = _fighter.FacingDirection;
+            var color = _fighter.ClassDef.AccentColor;
+            FloatingTextOverlay.Spawn(start, "FAULT LINE!", color);
+            CameraRig.Instance?.AddShake(.66f, .18f);
+            float reach = 0f;
+            for (int i = 1; i <= 8; i++)
+            {
+                float distance = tuning.abilityRadius * i / 8f;
+                Vector3 point = start + forward * distance;
+                if (IsBlocked(start, point, _fighter.FighterScale)) break;
+                reach = distance;
+                _fighter.SmashCratesInSphere(point, 1.18f);
+                VisualFactory.SpawnBurst(point, color, 5, 4 + i * .44f, .18f + i * .026f, .29f);
+                if (i % 2 == 0) VisualFactory.SpawnRingPulse(point, color, .1f, 1.25f, .26f);
+            }
+            foreach (var rival in RivalsInSight(_fighter, start))
+            {
+                Vector3 offset = rival.transform.position - start;
+                float along = Vector3.Dot(offset, forward);
+                if (along < 0 || along > reach || Mathf.Abs(offset.x * forward.z - offset.z * forward.x) > 1.3f) continue;
+                int health = rival.CurrentHealth;
+                rival.ReceiveHit(_fighter, forward, 2, tuning.abilityName);
+                if (!rival.IsAlive || rival.CurrentHealth == health) continue;
+                rival.ApplyKnockback(forward * (10 * tuning.abilityPower));
+                rival.ApplySlow(.68f, tuning.abilityDuration);
+            }
+        }
+
+        private static System.Collections.Generic.IEnumerable<FighterController> RivalsInSight(FighterController owner, Vector3 center)
+        {
+            foreach (var rival in MatchManager.Instance.Fighters)
+            {
+                if (rival == null || rival == owner || !rival.IsAlive || rival.IsInvulnerable || owner.IsProtectedAlly(rival)) continue;
+                if (!IsBlocked(center, rival.transform.position, owner.FighterScale)) yield return rival;
+            }
+        }
+
+        public static void Blast(FighterController owner, Vector3 center, float radius, int damage, string label, float impulse, bool slow = false)
+        {
+            if (!slow) owner.SmashCratesInSphere(center, radius);
+            foreach (var rival in RivalsInSight(owner, center))
+            {
+                Vector3 delta = rival.transform.position - center;
+                delta.y = 0;
+                if (delta.magnitude > radius) continue;
+                rival.ApplyKnockback(delta.normalized * impulse);
+                if (slow) rival.ApplySlow(.55f, 1.8f);
+                rival.ReceiveHit(owner, delta.normalized, damage, label);
+            }
+        }
+
+        private void ActivateAegisSlam(ClassTuning tuning)
         {
             _fighter.GrantAegisWard(tuning.abilityDuration);
-            FloatingTextOverlay.Spawn(_fighter.transform.position, "AEGIS WARD!", _fighter.ClassDef.AccentColor, 0.85f);
+            _fighter.GrantHaste(tuning.abilityDuration, 1.12f);
+            Blast(_fighter, transform.position, tuning.abilityRadius, 1, tuning.abilityName, 6.5f);
+            FloatingTextOverlay.Spawn(_fighter.transform.position, "AEGIS SLAM!", _fighter.ClassDef.AccentColor, 0.85f);
             VisualFactory.SpawnRingPulse(_fighter.transform.position, new Color(1f, 0.85f, 0.25f, 0.85f), 0.4f, tuning.abilityRadius, 0.35f);
             VisualFactory.SpawnBurst(_fighter.transform.position + Vector3.up * (0.9f * _fighter.FighterScale), new Color(1f, 0.85f, 0.25f), 10, 6f, 0.28f, 0.16f);
 
@@ -93,17 +143,20 @@ namespace RelicFu.Classes
         {
             _fighter.BreakStealth();
             var cCfg = ConfigManager.Current.combat;
-            float speed = Mathf.Lerp(cCfg.arrowMinSpeed, cCfg.arrowMaxSpeed, 0.72f);
-            float range = Mathf.Max(tuning.abilityRadius, cCfg.arrowRange * 0.9f);
+            float speed = cCfg.arrowMaxSpeed * .96f;
+            float range = Mathf.Max(tuning.abilityRadius, cCfg.arrowRange);
             Vector3 origin = _fighter.MuzzleWorldPosition;
             Vector3 fwd = _fighter.FacingDirection;
 
-            float[] spreadAngles = { -15f, 0f, 15f };
+            float[] spreadAngles = { -24f, -12f, 0f, 12f, 24f };
             for (int i = 0; i < spreadAngles.Length; i++)
             {
                 Vector3 dir = Quaternion.Euler(0f, spreadAngles[i], 0f) * fwd;
-                CombatProjectile.Spawn(_fighter, ProjectileKind.Arrow, origin, dir, speed, range, 1, "Hunter's Volley");
+                bool center = i == 2;
+                CombatProjectile.Spawn(_fighter, center ? ProjectileKind.ChargedArrow : ProjectileKind.Arrow,
+                    origin, dir, center ? speed * 1.08f : speed, range, center ? 2 : 1, tuning.abilityName, true);
             }
+            _fighter.ApplyKnockback(fwd * -9.5f);
 
             FloatingTextOverlay.Spawn(_fighter.transform.position, "HUNTER'S VOLLEY!", _fighter.ClassDef.AccentColor, 0.85f);
             VisualFactory.SpawnBurst(origin, _fighter.ClassDef.AccentColor, 10, 6.5f, 0.24f, 0.14f);
@@ -132,6 +185,7 @@ namespace RelicFu.Classes
 
             target = ArenaBuilder.ClampToSafeArenaPoint(target);
             _fighter.TeleportTo(target);
+            Blast(_fighter, target, 2.8f, 1, tuning.abilityName, 0f, true);
 
             AbilityVisuals.SpawnSoulBlinkTether(origin, target, _fighter.FighterScale);
             FloatingTextOverlay.Spawn(target, "SOUL BLINK!", _fighter.ClassDef.AccentColor, 0.85f);
@@ -149,29 +203,15 @@ namespace RelicFu.Classes
             VisualFactory.SpawnBurst(center + Vector3.up * 0.7f, new Color(1f, 0.55f, 0.12f), 16, 9f, 0.36f, 0.20f);
             CameraRig.Instance?.AddShake(0.65f, 0.14f);
 
-            // Scatter 5 burning ember pools around the nova ring
-            for (int i = 0; i < 5; i++)
+            _fighter.GrantHaste(1.2f, 1.2f);
+            for (int i = 0; i < 6; i++)
             {
-                float a = (i / 5f) * Mathf.PI * 2f;
+                float a = (i / 6f) * Mathf.PI * 2f;
                 Vector3 emberPos = ArenaBuilder.ClampToSafeArenaPoint(center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (tuning.abilityRadius * 0.72f));
-                HazardZone.SpawnFireEmber(emberPos, _fighter, 1.15f, tuning.abilityDuration);
+                HazardZone.SpawnFireEmber(emberPos, _fighter, 1.45f, tuning.abilityDuration);
             }
 
-            var fighters = MatchManager.Instance?.Fighters;
-            if (fighters != null)
-            {
-                for (int i = 0; i < fighters.Count; i++)
-                {
-                    var other = fighters[i];
-                    if (other == null || other == _fighter || !other.IsAlive || _fighter.IsProtectedAlly(other)) continue;
-                    Vector3 diff = other.transform.position - center;
-                    diff.y = 0f;
-                    if (diff.magnitude <= tuning.abilityRadius)
-                    {
-                        other.ReceiveHit(_fighter, diff.normalized, 2, "Cinder Nova");
-                    }
-                }
-            }
+            Blast(_fighter, center, tuning.abilityRadius, 2, tuning.abilityName, 5.5f);
         }
 
         // Obstacles use layer 0. Elevated platforms use the arena's separate sweep.
@@ -180,15 +220,20 @@ namespace RelicFu.Classes
             Vector3 height = Vector3.up * (.85f * scale);
             start += height;
             end += height;
-            return Physics.Linecast(start, end, 1 << 0, QueryTriggerInteraction.Ignore) ||
-                (ArenaBuilder.Instance != null && ArenaBuilder.Instance.SweepElevatedWalls(start, end, 0f, start.y, out _));
+            Vector3 ray = end - start;
+            foreach (var hit in Physics.RaycastAll(start, ray.normalized, ray.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.GetComponent<DestructibleCrate>() || hit.collider.GetComponent<AlchemistBarrel>()) continue;
+                return true;
+            }
+            return ArenaBuilder.Instance != null && ArenaBuilder.Instance.SweepElevatedWalls(start, end, 0f, start.y, out _);
         }
 
         private void ActivateHolyVolley(ClassTuning tuning)
         {
             var origin = _fighter.MuzzleWorldPosition;
             var color = _fighter.ClassDef.AccentColor;
-            _fighter.GrantHaste(tuning.abilityDuration);
+            _fighter.GrantHaste(tuning.abilityDuration, 1 + .33f * tuning.abilityPower);
             FloatingTextOverlay.Spawn(transform.position, tuning.abilityName.ToUpper(), color, .85f);
             VisualFactory.SpawnRingPulse(transform.position, color, .35f, 2.7f, .32f);
             for (int i = -3; i <= 3; i++)

@@ -112,7 +112,9 @@ namespace RelicFu.UI
             Rect scrollViewRect = new Rect(panel.x + 20, panel.y + 84, panel.width - 40, 480);
             var filtered = GetFilteredSliders();
             float rowH = 34f;
-            float contentH = filtered.Count * rowH + 140f;
+            float contentH = filtered.Count * rowH + 8f;
+            for (int i = 0; i < filtered.Count; i++)
+                if (i == 0 || filtered[i].Category != filtered[i - 1].Category) contentH += 28f;
 
             _scrollPos = GUI.BeginScrollView(scrollViewRect, _scrollPos, new Rect(0, 0, scrollViewRect.width - 22, contentH));
 

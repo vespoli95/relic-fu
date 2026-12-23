@@ -12,7 +12,9 @@ namespace RelicFu.AI
     /// </summary>
     public class BotInputSource : IInputSource
     {
-        private float _decisionTimer;
+        private float _decisionTimer, _routeTimer;
+        private bool _detour;
+        private Vector3 _waypoint;
         private float _attackThinkCooldown = 0.6f;
         private float _dodgeThinkCooldown = 0.4f;
         private float _abilityThinkCooldown = 2.4f;
@@ -124,6 +126,25 @@ namespace RelicFu.AI
                 }
             }
 
+            // Route around the cutouts in the arenas and jump onto high ground.
+            _routeTimer -= dt;
+            if (_routeTimer <= 0 && Arena.ArenaBuilder.Instance != null)
+            {
+                _routeTimer = .18f + Random.value * .08f;
+                Vector3 start = self.transform.position;
+                _detour = Classes.ClassAbilityRunner.IsBlocked(start, target.transform.position, self.FighterScale) ||
+                    Physics.SphereCast(start + Vector3.up * .55f, self.FighterScale * .47f, dirToTarget,
+                        out _, Mathf.Min(distToTarget, 1.6f), 1 << 0, QueryTriggerInteraction.Ignore);
+                if (_detour) _waypoint = Arena.ArenaBuilder.Instance.Routes.Next(start, target.transform.position);
+            }
+            if (_detour)
+            {
+                var turn = _waypoint - self.transform.position;
+                turn.y = 0;
+                if (turn.sqrMagnitude > .08f) move = turn.normalized;
+                if (target.transform.position.y > .8f && distToTarget < 4.5f) frame.JumpPressed = true;
+            }
+
             // Stay inside sudden death ring
             float maxR = MatchManager.Instance.CurrentSuddenDeathRadius - 1.8f;
             if (self.transform.position.magnitude > maxR)
@@ -145,7 +166,7 @@ namespace RelicFu.AI
             var cCfg = ConfigManager.Current.combat;
             if (self.ClassDef.IsMelee)
             {
-                float strikeRange = self.ClassDef.Id == ClassId.Templar ? cCfg.meleeRange * 1.15f : self.MeleeReach;
+                float strikeRange = self.MeleeReach;
                 if (distToTarget <= strikeRange)
                 {
                     if (_attackThinkCooldown <= 0f)
@@ -247,6 +268,7 @@ namespace RelicFu.AI
                         case ClassId.Bandit:
                             shouldCast = distToTarget > 2.8f && distToTarget < 11.5f;
                             break;
+                        case ClassId.Warlord:
                         case ClassId.Priest:
                             shouldCast = distToTarget < self.Tuning.abilityRadius;
                             break;
@@ -257,7 +279,7 @@ namespace RelicFu.AI
 
                     if (shouldCast && Random.value < 0.15f + diff * 0.35f)
                     {
-                        if (self.ClassDef.Id == ClassId.Witch || self.ClassDef.Id == ClassId.Priest)
+                        if (self.ClassDef.Id == ClassId.Warlord || self.ClassDef.Id == ClassId.Witch || self.ClassDef.Id == ClassId.Priest)
                         {
                             if (Classes.ClassAbilityRunner.IsBlocked(self.transform.position, target.transform.position, self.FighterScale))
                                 return frame;

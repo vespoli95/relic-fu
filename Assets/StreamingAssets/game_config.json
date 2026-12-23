@@ -1,5 +1,5 @@
 {
-    "configVersion": 4,
+    "configVersion": 6,
     "match": {
         "pointsToWin": 5,
         "roundTimeSeconds": 75.0,
@@ -8,15 +8,14 @@
         "roundEndDelay": 2.200000047683716,
         "hitStopDuration": 0.06499999761581421,
         "screenShakeIntensity": 0.44999998807907107,
-        "botCount": 3,
-        "botDifficulty": 0.25,
+        "botCount": 0,
+        "botDifficulty": 0.55,
         "teamMode": false,
         "friendlyFire": false,
         "enableRelicShrines": true,
         "shrineSpawnInterval": 11.0,
         "finalKillSlowMoScale": 0.25,
         "finalKillSlowMoDuration": 0.550000011920929,
-        "devUnkillablePlayer": true,
         "gamePaceScale": 0.72
     },
     "movement": {
@@ -24,12 +23,12 @@
         "acceleration": 44.0,
         "dashSpeed": 17.5,
         "dashDuration": 0.18,
-        "dashCooldown": 1.1,
+        "dashRecoveryDelay": 1,
         "dashInvulnDuration": 0.2,
         "knockbackForce": 10.0
     },
     "combat": {
-        "fighterMaxHealth": 3,
+        "fighterMaxHealth": 5,
         "hitInvulnDuration": 0.42,
         "meleeRange": 2.55,
         "meleeCooldown": 0.52,
@@ -41,27 +40,27 @@
         "arrowCooldown": 0.45,
         "arrowRange": 22.0,
         "fireballSpeed": 13.5,
-        "fireballCooldown": 0.68,
+        "fireballCooldown": 0.58,
         "fireballSplashRadius": 2.0,
         "fireballRange": 19.0,
         "soulBoltSpeed": 12.0,
-        "soulBoltCooldown": 0.56,
+        "soulBoltCooldown": 0.5,
         "soulBoltTurnRate": 2.6,
         "soulBoltRange": 20.0
     },
     "arena": {
         "arenaPreset": 0,
-        "arenaWidth": 34.0,
-        "arenaDepth": 22.0,
+        "arenaWidth": 41.0,
+        "arenaDepth": 26.0,
         "pillarCount": 8,
         "destructibleCrateCount": 8,
-        "fighterScale": 0.72,
+        "fighterScale": 0.86,
         "cameraTiltDegrees": 58.0,
-        "cameraZoomPadding": 7.0
+        "cameraZoomPadding": 6.0
     },
     "audio": {
         "masterVolume": 0.6499999761581421,
-        "musicVolume": 0.45
+        "musicVolume": 0.3
     },
     "classes": {
         "templar": {
@@ -69,14 +68,14 @@
             "displayName": "Templar",
             "title": "Oathbound Paladin",
             "weaponName": "Radiant Greatsword",
-            "abilityName": "Aegis Ward",
-            "abilityDescription": "Summons 4 orbiting golden shields that block 1 hit and reflect enemy projectiles.",
+            "abilityName": "Aegis Slam",
+            "abilityDescription": "4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.",
             "moveSpeedMultiplier": 0.9,
             "attackSpeedMultiplier": 0.88,
-            "abilityCooldown": 6.5,
-            "abilityDuration": 1.9,
-            "abilityRadius": 2.1,
-            "abilityPower": 1.2,
+            "abilityCooldown": 5.5,
+            "abilityDuration": 3.2,
+            "abilityRadius": 4.0,
+            "abilityPower": 1.4,
             "startingShieldCharges": 0
         },
         "ranger": {
@@ -85,12 +84,12 @@
             "title": "Sylvan Marksman",
             "weaponName": "Recurve Longbow",
             "abilityName": "Hunter's Volley",
-            "abilityDescription": "Looses a wide fan of 3 emerald arrows simultaneously to zone and punish rivals.",
+            "abilityDescription": "Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.",
             "moveSpeedMultiplier": 1.03,
             "attackSpeedMultiplier": 1.05,
             "abilityCooldown": 4.2,
             "abilityDuration": 1.0,
-            "abilityRadius": 16.0,
+            "abilityRadius": 18.0,
             "abilityPower": 1.0,
             "startingShieldCharges": 0
         },
@@ -100,12 +99,12 @@
             "title": "Gravelord",
             "weaponName": "Bone Reaper Scythe",
             "abilityName": "Soul Blink",
-            "abilityDescription": "Teleports toward your cursor through pillars and moats, leaving a spectral decoy behind.",
+            "abilityDescription": "Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.",
             "moveSpeedMultiplier": 0.98,
             "attackSpeedMultiplier": 1.0,
-            "abilityCooldown": 4.0,
-            "abilityDuration": 2.0,
-            "abilityRadius": 6.2,
+            "abilityCooldown": 4.5,
+            "abilityDuration": 2.2,
+            "abilityRadius": 7.5,
             "abilityPower": 1.0,
             "startingShieldCharges": 0
         },
@@ -115,13 +114,13 @@
             "title": "Ember Witch",
             "weaponName": "Phoenix Flame Staff",
             "abilityName": "Cinder Nova",
-            "abilityDescription": "Erupts a blazing ring of fire around you (2 dmg) and scatters burning ember pools.",
+            "abilityDescription": "4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.",
             "moveSpeedMultiplier": 0.99,
             "attackSpeedMultiplier": 0.96,
-            "abilityCooldown": 4.8,
-            "abilityDuration": 2.8,
-            "abilityRadius": 3.6,
-            "abilityPower": 1.25,
+            "abilityCooldown": 5.0,
+            "abilityDuration": 3.6,
+            "abilityRadius": 4.8,
+            "abilityPower": 1.35,
             "startingShieldCharges": 0
         },
         "bandit": {
@@ -137,6 +136,21 @@
             "abilityDuration": 3.0,
             "abilityRadius": 2.8,
             "abilityPower": 1,
+            "startingShieldCharges": 0
+        },
+        "warlord": {
+            "enabled": true,
+            "displayName": "Warlord",
+            "title": "Breaker of the Forge",
+            "weaponName": "Basalt Maul",
+            "abilityName": "Fault Line",
+            "abilityDescription": "Crack the ground ahead for 2 damage and knock rivals back.",
+            "moveSpeedMultiplier": 0.91,
+            "attackSpeedMultiplier": 0.85,
+            "abilityCooldown": 5.5,
+            "abilityDuration": 1.3,
+            "abilityRadius": 7,
+            "abilityPower": 1.25,
             "startingShieldCharges": 0
         },
         "witch": {
