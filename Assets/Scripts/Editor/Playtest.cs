@@ -324,7 +324,9 @@ namespace RelicFu.EditorTools
             for (float end = Time.realtimeSinceStartup + seconds; !done();)
             {
                 if (Time.realtimeSinceStartup > end) Check(false, reason == null ? failure : $"{failure}: {reason()}");
+                // Queued messages only leave on an update.
                 foreach (var guest in Guests) guest.Update();
+                _host?.Update();
                 yield return null;
             }
         }
