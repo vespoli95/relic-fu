@@ -25,63 +25,17 @@ namespace RelicFu.Arena
         public Color PortalColor { get; private set; }
 
         private readonly Dictionary<Object, float> _cooldowns = new Dictionary<Object, float>();
-        private Transform _spinRing;
-        private Transform _floatingOrb;
-
-        public static void CreatePair(Transform parent, Vector3 posA, Vector3 posB, Color color, string pairName)
+        public static void BindPair(Transform a, Transform b, Color color)
         {
-            var pA = CreateSingle(parent, posA, color, $"{pairName}_A");
-            var pB = CreateSingle(parent, posB, color, $"{pairName}_B");
-            pA.LinkedPortal = pB;
-            pB.LinkedPortal = pA;
-        }
-
-        private static RunicPortal CreateSingle(Transform parent, Vector3 pos, Color color, string name)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 0.08f, pos.z);
-
-            var rimMat = VisualFactory.CreateLitMaterial(color, 0.4f, 0.8f, color * 1.4f);
-            var stoneMat = VisualFactory.CreateLitMaterial(new Color(0.24f, 0.20f, 0.36f), 0.2f, 0.45f);
-            var goldMat = VisualFactory.CreateLitMaterial(new Color(0.95f, 0.78f, 0.28f), 0.65f, 0.78f);
-            var ring = new GameObject("PortalRim").transform;
-            ring.SetParent(go.transform, false);
-            ring.localPosition = Vector3.up * 1.03f;
-            ring.localRotation = Quaternion.Euler(68, 0, 0);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, ring, "Vortex", Vector3.zero,
-                new Vector3(2.02f, .035f, 2.02f), VisualFactory.Elemental(color, true));
-            for (int i = 0; i < 16; i++)
-            {
-                float angle = i * Mathf.PI / 8;
-                var stone = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "Rune",
-                    new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * 1.07f,
-                    new Vector3(.38f, .22f, .18f), i % 4 == 0 ? goldMat : rimMat);
-                stone.transform.localRotation = Quaternion.Euler(0, angle * Mathf.Rad2Deg, 0);
-            }
-
-            float[] sides = { -1f, 1f };
-            for (int i = 0; i < sides.Length; i++)
-            {
-                float s = sides[i];
-                string tag = s > 0 ? "R" : "L";
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, $"ArchPylon_{tag}", new Vector3(s * 1.08f, 0.36f, 0f), new Vector3(0.24f, 0.72f, 0.24f), stoneMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, $"ArchCap_{tag}", new Vector3(s * 1.08f, 0.76f, 0f), new Vector3(0.30f, 0.10f, 0.30f), goldMat);
-            }
-
-            var orb = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, go.transform, "PortalBeaconOrb", new Vector3(0f, 0.68f, 0f), Vector3.one * 0.24f, rimMat);
-
-            var portal = go.AddComponent<RunicPortal>();
-            portal.PortalColor = color;
-            portal._spinRing = ring;
-            portal._floatingOrb = orb.transform;
-            return portal;
+            var p = a.gameObject.AddComponent<RunicPortal>();
+            var q = b.gameObject.AddComponent<RunicPortal>();
+            p.LinkedPortal = q;
+            q.LinkedPortal = p;
+            p.PortalColor = q.PortalColor = color;
         }
 
         private void Update()
         {
-            if (_spinRing != null) _spinRing.Rotate(0f, 38f * Time.deltaTime, 0f);
-            if (_floatingOrb != null) _floatingOrb.localPosition = new Vector3(0f, 2.18f + Mathf.Sin(Time.time * 3.8f + transform.position.x) * 0.12f, 0f);
             if (LinkedPortal == null || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
 
             float now = Time.time;
@@ -155,77 +109,43 @@ namespace RelicFu.Arena
     public class MoatWaterHazard : MonoBehaviour
     {
         private Vector2 _halfExtents;
-        private Transform _waterMesh;
         private Material _waterMat;
-        private Color _baseEmissive;
-        private readonly List<Transform> _foamStrips = new List<Transform>();
+        private readonly Vector4[] _ripples = new Vector4[16];
+        private int _count;
+        private readonly Dictionary<FighterController, Vector4> _lastStroke = new();
 
-        public static MoatWaterHazard Create(Transform parent, Vector3 center, float width, float depth, string name, MoatStyle? style = null)
+        public static MoatWaterHazard Bind(Transform root, float width, float depth)
         {
-            var s = style ?? MoatStyle.Default;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(center.x, 0.02f, center.z);
-
-            var waterMat = new Material(VisualFactory.CreateLitMaterial(s.WaterColor, 0.22f, 0.90f, s.WaterEmissive));
-            var rimMat = VisualFactory.CreateLitMaterial(s.RimColor, 0.14f, 0.35f);
-            var brassMat = VisualFactory.CreateLitMaterial(new Color(0.76f, 0.54f, 0.24f), 0.60f, 0.70f);
-            var foamMat = VisualFactory.CreateLitMaterial(s.FoamColor, 0.05f, 0.70f, new Color(0.28f, 0.52f, 0.65f));
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "MoatOuterCoping", new Vector3(0f, 0.005f, 0f), new Vector3(width + 0.55f, 0.04f, depth + 0.55f), rimMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "MoatRim", new Vector3(0f, 0.015f, 0f), new Vector3(width + 0.32f, 0.055f, depth + 0.32f), rimMat);
-            var waterMesh = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "MoatWater", new Vector3(0f, 0.032f, 0f), new Vector3(width, 0.06f, depth), waterMat);
-
-            Vector2[] bollards =
-            {
-                new Vector2(-width * 0.5f - 0.12f, -depth * 0.5f - 0.12f),
-                new Vector2(width * 0.5f + 0.12f, -depth * 0.5f - 0.12f),
-                new Vector2(-width * 0.5f - 0.12f, depth * 0.5f + 0.12f),
-                new Vector2(width * 0.5f + 0.12f, depth * 0.5f + 0.12f)
-            };
-            for (int i = 0; i < bollards.Length; i++)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, $"MoatBollard_{i}", new Vector3(bollards[i].x, 0.16f, bollards[i].y), new Vector3(0.24f, 0.16f, 0.24f), brassMat);
-            }
-
-            var moat = go.AddComponent<MoatWaterHazard>();
-            moat._halfExtents = new Vector2(width * 0.5f - 0.25f, depth * 0.5f - 0.25f);
-            moat._waterMesh = waterMesh.transform;
-            moat._waterMat = waterMat;
-            moat._baseEmissive = s.WaterEmissive;
-
-            for (int i = 0; i < 3; i++)
-            {
-                float fz = ((i - 1) / 3f) * (depth * 0.7f);
-                var strip = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, $"MoatFoam_{i}", new Vector3(0f, 0.065f, fz), new Vector3(width * 0.62f, 0.015f, 0.16f), foamMat);
-                moat._foamStrips.Add(strip.transform);
-            }
-
-            return moat;
+            var m = root.gameObject.AddComponent<MoatWaterHazard>();
+            m._halfExtents = new Vector2(width*.5f-.25f, depth*.5f-.25f);
+            m._waterMat = root.Find("MoatWater").GetComponent<Renderer>().sharedMaterial;
+            m._waterMat.SetFloat("phase", root.position.x);
+            return m;
         }
 
         private void Update()
         {
-            float t = Time.time;
-            if (_waterMesh != null)
+            var match = MatchManager.Instance;
+            if (match == null || !match.IsGameplayActive) return;
+            int first = 0;
+            while (first < _count && Time.time - _ripples[first].z >= .78f) first++;
+            if (first > 0) System.Array.Copy(_ripples, first, _ripples, 0, _count -= first);
+            foreach (var fighter in match.Fighters)
             {
-                Vector3 p = _waterMesh.localPosition;
-                p.y = 0.032f + Mathf.Sin(t * 2.6f + transform.position.x) * 0.006f;
-                _waterMesh.localPosition = p;
+                if (!fighter.IsAlive || fighter.IsStealthed || !fighter.IsSwimming || !Contains(fighter.transform.position))
+                {
+                    _lastStroke.Remove(fighter);
+                    continue;
+                }
+                var pos = fighter.transform.position - transform.position;
+                var stroke = new Vector4(pos.x, -pos.z, Time.time, 0);
+                if (_lastStroke.TryGetValue(fighter, out var prev) &&
+                    (Time.time-prev.z < .16f || ((Vector2)stroke-(Vector2)prev).sqrMagnitude < .36f*.36f)) continue;
+                if (_count == _ripples.Length) System.Array.Copy(_ripples, 1, _ripples, 0, --_count);
+                _ripples[_count++] = _lastStroke[fighter] = stroke;
             }
-            if (_waterMat != null && _waterMat.HasProperty("_EmissionColor"))
-            {
-                float pulse = 0.85f + 0.25f * Mathf.Sin(t * 3.1f + transform.position.z);
-                _waterMat.SetColor("_EmissionColor", _baseEmissive * pulse);
-            }
-            for (int i = 0; i < _foamStrips.Count; i++)
-            {
-                var st = _foamStrips[i];
-                if (st == null) continue;
-                Vector3 p = st.localPosition;
-                p.x = Mathf.Sin(t * 1.6f + i * 1.9f + transform.position.x) * (_halfExtents.x * 0.24f);
-                st.localPosition = p;
-            }
+            if (_count > 0) _waterMat.SetVectorArray("ripples", _ripples);
+            _waterMat.SetInt("count", _count);
         }
 
         public bool Contains(Vector3 position)
@@ -258,51 +178,14 @@ namespace RelicFu.Arena
         private Color _burstColor = new Color(0.62f, 0.38f, 0.18f);
         private Color _bandColor = new Color(0.22f, 0.24f, 0.28f);
 
-        public static DestructibleCrate Create(Transform parent, Vector3 pos, string name, CrateStyle? style = null)
+        public static void Bind(Transform t, CrateStyle style)
         {
-            var s = style ?? CrateStyle.Default;
-            Color woodDark = s.WoodColor * 0.55f;
-            woodDark.a = 1f;
-            Color woodLight = new Color(Mathf.Min(1f, s.WoodColor.r * 1.28f), Mathf.Min(1f, s.WoodColor.g * 1.28f), Mathf.Min(1f, s.WoodColor.b * 1.28f));
-
-            var woodMat = VisualFactory.CreateLitMaterial(s.WoodColor, 0.04f, 0.26f);
-            var woodDarkMat = VisualFactory.CreateLitMaterial(woodDark, 0.04f, 0.20f);
-            var woodLightMat = VisualFactory.CreateLitMaterial(woodLight, 0.04f, 0.30f);
-            var bandMat = VisualFactory.CreateLitMaterial(s.BandColor, 0.75f, 0.55f);
-
-            var root = new GameObject(name);
-            root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(pos.x, 0f, pos.z);
-            float yaw = ((pos.x * 37f + pos.z * 53f) % 70f) - 35f;
-            root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            root.layer = 0;
-
-            var col = root.AddComponent<BoxCollider>();
-            col.center = new Vector3(0f, 0.62f, 0f);
-            col.size = new Vector3(1.15f, 1.25f, 1.15f);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelCore", new Vector3(0f, 0.60f, 0f), new Vector3(0.98f, 0.60f, 0.98f), woodMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelBelly", new Vector3(0f, 0.60f, 0f), new Vector3(1.12f, 0.34f, 1.12f), woodMat);
-
-            for (int i = 0; i < 4; i++)
-            {
-                var groove = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, $"StaveGroove_{i}", new Vector3(0f, 0.60f, 0f), new Vector3(1.06f, 1.14f, 0.05f), woodDarkMat);
-                groove.transform.localRotation = Quaternion.Euler(0f, i * 45f, 0f);
-            }
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "IronHoopTop", new Vector3(0f, 0.96f, 0f), new Vector3(1.10f, 0.065f, 1.10f), bandMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "IronHoopBot", new Vector3(0f, 0.26f, 0f), new Vector3(1.10f, 0.065f, 1.10f), bandMat);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelTopRim", new Vector3(0f, 1.21f, 0f), new Vector3(1.00f, 0.04f, 1.00f), woodDarkMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "BarrelLid", new Vector3(0f, 1.225f, 0f), new Vector3(0.84f, 0.03f, 0.84f), woodLightMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, "LidSeamA", new Vector3(0f, 1.255f, -0.18f), new Vector3(0.80f, 0.025f, 0.05f), woodDarkMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform, "LidSeamB", new Vector3(0f, 1.255f, 0.18f), new Vector3(0.80f, 0.025f, 0.05f), woodDarkMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "CorkBung", new Vector3(0.22f, 1.26f, 0f), new Vector3(0.14f, 0.04f, 0.14f), woodDarkMat);
-
-            var dc = root.AddComponent<DestructibleCrate>();
-            dc._burstColor = s.BurstColor;
-            dc._bandColor = s.BandColor;
-            return dc;
+            var col = t.gameObject.AddComponent<BoxCollider>();
+            col.center = Vector3.up * .62f;
+            col.size = Vector3.one * 1.25f;
+            var crate = t.gameObject.AddComponent<DestructibleCrate>();
+            crate._burstColor = style.BurstColor;
+            crate._bandColor = style.BandColor;
         }
 
         public void Shatter()
@@ -363,43 +246,15 @@ namespace RelicFu.Arena
         private float _charge;
         private float _cooldown;
 
-        public static SunstoneFountain Create(Transform parent, Vector3 center, FountainStyle? style = null)
+        public static void Bind(Transform t, FountainStyle style)
         {
-            var s = style ?? FountainStyle.Default;
-            var go = new GameObject("SunstoneFountain");
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(center.x, 0f, center.z);
-
-            var goldMat = VisualFactory.CreateLitMaterial(s.RimColor, 0.65f, 0.78f);
-            var stoneMat = VisualFactory.CreateLitMaterial(s.StoneColor, 0.12f, 0.40f);
-            var waterMat = VisualFactory.CreateLitMaterial(s.WaterColor, 0.15f, 0.92f, s.WaterEmissive);
-            var crystalMat = new Material(VisualFactory.CreateLitMaterial(s.CrystalColor, 0.35f, 0.90f, s.CrystalEmissive));
-            var chargeMat = VisualFactory.CreateTransparentMaterial(s.ChargeColor);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "FountainOuterRim", new Vector3(0f, 0.02f, 0f), new Vector3(4.4f, 0.03f, 4.4f), goldMat);
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "FountainInnerStone", new Vector3(0f, 0.026f, 0f), new Vector3(4.0f, 0.03f, 4.0f), stoneMat);
-            var waterRing = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "FountainWater", new Vector3(0f, 0.034f, 0f), new Vector3(3.6f, 0.03f, 3.6f), waterMat);
-
-            Vector2[] spouts = { new Vector2(-1.75f, 0f), new Vector2(1.75f, 0f), new Vector2(0f, -1.75f), new Vector2(0f, 1.75f) };
-            for (int i = 0; i < spouts.Length; i++)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, $"Spout_{i}", new Vector3(spouts[i].x, 0.065f, spouts[i].y), new Vector3(0.42f, 0.08f, 0.42f), goldMat);
-            }
-
-            var crystal = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "SolarCrystal", new Vector3(0f, 0.52f, 0f), new Vector3(0.42f, 0.42f, 0.42f), crystalMat);
-            crystal.transform.localRotation = Quaternion.Euler(35f, 45f, 35f);
-
-            var chargeRing = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "SolarChargeRing", new Vector3(0f, 0.052f, 0f), new Vector3(0.4f, 0.025f, 0.4f), chargeMat);
-            chargeRing.SetActive(false);
-
-            var f = go.AddComponent<SunstoneFountain>();
-            f._crystal = crystal.transform;
-            f._crystalMat = crystalMat;
-            f._chargeRing = chargeRing.transform;
-            f._chargeMat = chargeMat;
-            f._waterRing = waterRing.transform;
-            f._style = s;
-            return f;
+            var f = t.gameObject.AddComponent<SunstoneFountain>();
+            f._crystal = t.Find("Crystal");
+            f._waterRing = t.Find("Water");
+            f._chargeRing = t.Find("Charge");
+            f._chargeMat = f._chargeRing.GetComponent<Renderer>().sharedMaterial;
+            f._crystalMat = f._crystal.GetComponent<Renderer>().sharedMaterial;
+            f._style = style;
         }
 
         private void Update()
@@ -565,6 +420,11 @@ namespace RelicFu.Arena
         private float _bounceAnim;
         private readonly Dictionary<Object, float> _projCooldowns = new Dictionary<Object, float>();
 
+        private void OnDestroy()
+        {
+            Destroy(_runeMat);
+        }
+
         public static SunstoneLaunchPad Create(Transform parent, Vector3 pos, string name, LaunchPadStyle? style = null)
         {
             var s = style ?? LaunchPadStyle.Default;
@@ -699,6 +559,7 @@ namespace RelicFu.Arena
         SporePod = 1
     }
 
+    [System.Serializable]
     public struct BarrelStyle
     {
         public Color BodyColor;
@@ -746,57 +607,22 @@ namespace RelicFu.Arena
         private Vector3 _slideVel;
         private FighterController _instigator;
 
-        public static AlchemistBarrel Create(Transform parent, Vector3 pos, string name, BarrelStyle? style = null)
+        public static void Bind(Transform t, BarrelStyle style)
         {
-            var s = style ?? BarrelStyle.Default;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 0f, pos.z);
-            go.layer = 0;
-
-            var col = go.AddComponent<BoxCollider>();
-            col.center = new Vector3(0f, 0.68f, 0f);
+            var col = t.gameObject.AddComponent<BoxCollider>();
+            col.center = Vector3.up * .68f;
             col.size = new Vector3(1.25f, 1.35f, 1.25f);
-
-            var bodyMat = new Material(VisualFactory.CreateLitMaterial(s.BodyColor, 0.12f, 0.35f));
-            var hoopMat = VisualFactory.CreateLitMaterial(s.HoopColor, 0.72f, 0.68f);
-            var sealMat = VisualFactory.CreateLitMaterial(s.SparkColor, 0.2f, 0.8f, s.SparkColor * 1.35f);
-            var warningMat = VisualFactory.CreateTransparentMaterial(s.WarningColor);
-
-            GameObject body;
-            GameObject spark;
-            Vector3 baseScale;
-            if (s.ShapeStyle == BarrelShapeStyle.SporePod)
-            {
-                baseScale = new Vector3(1.18f, 1.18f, 1.18f);
-                body = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, go.transform, "SporePodBody", new Vector3(0f, 0.62f, 0f), baseScale, bodyMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, body.transform, "PodVineCollar", new Vector3(0f, -0.35f, 0f), new Vector3(1.04f, 0.12f, 1.04f), hoopMat);
-                spark = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, body.transform, "FuseSpark", new Vector3(0f, 0.55f, 0f), Vector3.one * 0.28f, sealMat);
-            }
-            else
-            {
-                baseScale = new Vector3(1.08f, 0.68f, 1.08f);
-                body = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "BarrelBody", new Vector3(0f, 0.68f, 0f), baseScale, bodyMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, body.transform, "BrassHoopTop", new Vector3(0f, 0.55f, 0f), new Vector3(1.06f, 0.12f, 1.06f), hoopMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, body.transform, "BrassHoopBot", new Vector3(0f, -0.55f, 0f), new Vector3(1.06f, 0.12f, 1.06f), hoopMat);
-                spark = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, body.transform, "FuseSpark", new Vector3(0f, 1.15f, 0f), Vector3.one * 0.26f, sealMat);
-            }
-
-            var warn = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "ExplosionWarning", new Vector3(0f, 0.04f, 0f), new Vector3(6.8f, 0.02f, 6.8f), warningMat);
-            warn.SetActive(false);
-
-            var barrel = go.AddComponent<AlchemistBarrel>();
-            barrel._homePos = new Vector3(pos.x, 0f, pos.z);
+            var barrel = t.gameObject.AddComponent<AlchemistBarrel>();
+            barrel._homePos = t.position;
             barrel._collider = col;
-            barrel._bodyMesh = body.transform;
-            barrel._bodyMat = bodyMat;
-            barrel._fuseSpark = spark.transform;
-            barrel._warningRing = warn;
-            barrel._warningMat = warningMat;
-            barrel._baseScale = baseScale;
-            barrel._sourceLabel = s.SourceLabel;
-            barrel._renderers.AddRange(go.GetComponentsInChildren<Renderer>(true));
-            return barrel;
+            barrel._bodyMesh = t.Find("Body");
+            barrel._bodyMat = barrel._bodyMesh.GetComponent<Renderer>().sharedMaterial;
+            barrel._fuseSpark = t.Find("Body/Spark");
+            barrel._warningRing = t.Find("Warning").gameObject;
+            barrel._warningMat = barrel._warningRing.GetComponent<Renderer>().sharedMaterial;
+            barrel._baseScale = barrel._bodyMesh.localScale;
+            barrel._sourceLabel = style.SourceLabel;
+            barrel._renderers.AddRange(t.GetComponentsInChildren<Renderer>(true));
         }
 
         private void OnEnable()
@@ -1040,6 +866,7 @@ namespace RelicFu.Arena
         AutumnBramble = 3
     }
 
+    [System.Serializable]
     public struct FoliageStyle
     {
         public Color LeafDarkColor;
@@ -1068,79 +895,11 @@ namespace RelicFu.Arena
         private float _velZ;
         private float _burstCooldown;
 
-        public static InteractiveFoliage Create(Transform parent, Vector3 pos, Color petalColor, string name, FoliageStyle? style = null)
+        public static void Bind(Transform t, Color petalColor)
         {
-            var s = style ?? FoliageStyle.Default;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 0f, pos.z);
-
-            var swayObj = new GameObject("SwayGroup");
-            swayObj.transform.SetParent(go.transform, false);
-
-            var leafDark = VisualFactory.CreateLitMaterial(s.LeafDarkColor, 0.05f, 0.30f);
-            var leafBright = VisualFactory.CreateLitMaterial(s.LeafBrightColor, 0.05f, 0.35f);
-            Color? bloomEm = s.ShapeStyle == FoliageShapeStyle.CrystalFern ? petalColor * 0.9f : (Color?)null;
-            var blossomMat = VisualFactory.CreateLitMaterial(petalColor, 0.15f, 0.55f, bloomEm);
-
-            if (s.ShapeStyle == FoliageShapeStyle.SeaReeds)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, swayObj.transform, "ReedMound", new Vector3(0f, 0.16f, 0f), new Vector3(1.05f, 0.32f, 1.05f), leafDark);
-                Vector4[] stalks =
-                {
-                    new Vector4(-0.22f, 0.52f, 0.12f, 0.10f),
-                    new Vector4(0.18f, 0.60f, -0.14f, -0.08f),
-                    new Vector4(-0.04f, 0.56f, -0.20f, 0.06f),
-                    new Vector4(0.12f, 0.48f, 0.22f, -0.10f)
-                };
-                for (int i = 0; i < stalks.Length; i++)
-                {
-                    var st = stalks[i];
-                    var stalk = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, swayObj.transform, $"ReedStalk_{i}", new Vector3(st.x, st.y * 0.55f, st.z), new Vector3(0.10f, st.y, 0.10f), leafBright);
-                    stalk.transform.localRotation = Quaternion.Euler(st.w * 60f, i * 40f, st.w * 40f);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Capsule, swayObj.transform, $"Cattail_{i}", new Vector3(st.x, st.y + 0.06f, st.z), new Vector3(0.14f, 0.14f, 0.14f), blossomMat);
-                }
-            }
-            else if (s.ShapeStyle == FoliageShapeStyle.CrystalFern)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, swayObj.transform, "CrystalBase", new Vector3(0f, 0.12f, 0f), new Vector3(0.95f, 0.12f, 0.95f), leafDark);
-                Vector4[] shards =
-                {
-                    new Vector4(0f, 0.46f, 0f, 0f),
-                    new Vector4(-0.26f, 0.36f, 0.16f, 20f),
-                    new Vector4(0.24f, 0.38f, -0.18f, -18f),
-                    new Vector4(0.12f, 0.34f, 0.24f, 24f)
-                };
-                for (int i = 0; i < shards.Length; i++)
-                {
-                    var sh = shards[i];
-                    var shard = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, swayObj.transform, $"CrystalFrond_{i}", new Vector3(sh.x, sh.y, sh.z), new Vector3(0.24f, 0.36f, 0.24f), i == 0 ? blossomMat : leafBright);
-                    shard.transform.localRotation = Quaternion.Euler(sh.w, i * 45f, sh.w * 0.7f);
-                }
-            }
-            else
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, swayObj.transform, "BushBase", new Vector3(0f, 0.28f, 0f), new Vector3(1.15f, 0.56f, 1.15f), leafDark);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, swayObj.transform, "BushCrown", new Vector3(0.14f, 0.38f, -0.1f), new Vector3(0.78f, 0.46f, 0.78f), leafBright);
-
-                Vector3[] flowers =
-                {
-                    new Vector3(-0.26f, 0.52f, 0.16f),
-                    new Vector3(0.24f, 0.56f, -0.18f),
-                    new Vector3(0.04f, 0.58f, 0.26f),
-                    new Vector3(-0.12f, 0.50f, -0.24f)
-                };
-                Vector3 fScale = s.ShapeStyle == FoliageShapeStyle.AutumnBramble ? new Vector3(0.26f, 0.20f, 0.26f) : new Vector3(0.22f, 0.18f, 0.22f);
-                for (int i = 0; i < flowers.Length; i++)
-                {
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, swayObj.transform, $"Flower_{i}", flowers[i], fScale, blossomMat);
-                }
-            }
-
-            var foliage = go.AddComponent<InteractiveFoliage>();
-            foliage._swayGroup = swayObj.transform;
-            foliage._petalColor = petalColor;
-            return foliage;
+            var f = t.gameObject.AddComponent<InteractiveFoliage>();
+            f._swayGroup = t.Find("Sway");
+            f._petalColor = petalColor;
         }
 
         private void Update()
@@ -1372,6 +1131,13 @@ namespace RelicFu.Arena
         private int _state; // 0 = idle, 1 = warning, 2 = erupting
         private float _timer;
         private float _plumeTimer;
+
+        private void OnDestroy()
+        {
+            Destroy(_waterMat);
+            Destroy(_warningMat);
+            Destroy(_plumeMat);
+        }
 
         public static GeyserVent Create(Transform parent, Vector3 pos, string name, GeyserStyle? style = null)
         {

@@ -31,12 +31,12 @@ namespace RelicFu.Classes
                 Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(0.84f, 0.87f, 0.92f),
                 SecondaryColor = new Color(0.18f, 0.30f, 0.56f),
-                AccentColor = new Color(1.0f, 0.80f, 0.24f),
-                LoreBlurb = "Sworn guardian of the Sun Citadel. Cleaves rivals in one mighty greatsword strike.",
+                AccentColor = new Color(1.0f, 0.84f, 0.24f),
+                LoreBlurb = "Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.",
                 BasicAttackName = "Radiant Cleave",
-                BasicAttackSummary = "Cleave rivals for 2 damage with a wide greatsword swing.",
-                AbilityRoleTag = "SHIELD • REFLECT",
-                AbilityShortHint = "Deal 1 damage, reflect projectiles and gain a ward and haste."
+                BasicAttackSummary = "MELEE: A wide greatsword swing deals 2 damage to each foe in front.",
+                AbilityRoleTag = "SHOCKWAVE • SHIELD",
+                AbilityShortHint = "4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste."
             },
             new ClassDefinition
             {
@@ -44,12 +44,12 @@ namespace RelicFu.Classes
                 Archetype = AttackArchetype.RangedBow,
                 PrimaryColor = new Color(0.20f, 0.52f, 0.28f),
                 SecondaryColor = new Color(0.42f, 0.28f, 0.16f),
-                AccentColor = new Color(0.54f, 0.96f, 0.42f),
+                AccentColor = new Color(0.56f, 1.0f, 0.44f),
                 LoreBlurb = "Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.",
                 BasicAttackName = "Longbow Arrow",
                 BasicAttackSummary = "RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).",
-                AbilityRoleTag = "5-ARROW VOLLEY",
-                AbilityShortHint = "Fire 5 piercing arrows and hop back. Center arrow deals 2 damage."
+                AbilityRoleTag = "5-ARROW BARRAGE",
+                AbilityShortHint = "Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety."
             },
             new ClassDefinition
             {
@@ -57,12 +57,12 @@ namespace RelicFu.Classes
                 Archetype = AttackArchetype.RangedSoulBolt,
                 PrimaryColor = new Color(0.26f, 0.16f, 0.38f),
                 SecondaryColor = new Color(0.14f, 0.12f, 0.18f),
-                AccentColor = new Color(0.68f, 0.38f, 1.0f),
+                AccentColor = new Color(0.76f, 0.44f, 1.0f),
                 LoreBlurb = "Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.",
                 BasicAttackName = "Soul Bolt",
                 BasicAttackSummary = "RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).",
-                AbilityRoleTag = "TELEPORT • BOMB",
-                AbilityShortHint = "Blink through walls, drop a Wraith Bomb and slow foes on arrival."
+                AbilityRoleTag = "BLINK • WRAITH BOMB",
+                AbilityShortHint = "Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival."
             },
             new ClassDefinition
             {
@@ -70,12 +70,12 @@ namespace RelicFu.Classes
                 Archetype = AttackArchetype.RangedFireball,
                 PrimaryColor = new Color(0.76f, 0.18f, 0.14f),
                 SecondaryColor = new Color(0.22f, 0.13f, 0.14f),
-                AccentColor = new Color(1.0f, 0.50f, 0.12f),
+                AccentColor = new Color(1.0f, 0.56f, 0.14f),
                 LoreBlurb = "Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.",
                 BasicAttackName = "Fireball",
                 BasicAttackSummary = "RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).",
-                AbilityRoleTag = "FIRE BLAST • BURN",
-                AbilityShortHint = "Erupts a massive fire ring around you (2 dmg) + burning ember pools."
+                AbilityRoleTag = "MEGA BLAST • FIRE",
+                AbilityShortHint = "4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools."
             },
             new ClassDefinition
             {
@@ -86,9 +86,9 @@ namespace RelicFu.Classes
                 AccentColor = new Color(.3f, .96f, 1f),
                 LoreBlurb = "A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.",
                 BasicAttackName = "Twin Dagger Slash",
-                BasicAttackSummary = "Twin daggers deal 2 damage. Attack from stealth for a one-hit KO.",
+                BasicAttackSummary = "MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.",
                 AbilityRoleTag = "STEALTH • AMBUSH",
-                AbilityShortHint = "Vanish and slow nearby foes. Strike from stealth for a one-hit KO."
+                AbilityShortHint = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO."
             },
             new ClassDefinition
             {
@@ -114,7 +114,7 @@ namespace RelicFu.Classes
                 BasicAttackName = "Ice Lance",
                 BasicAttackSummary = "Fire a fast, straight shard that pierces crates and deals 1 damage.",
                 AbilityRoleTag = "PULL • SLOW",
-                AbilityShortHint = "Pull foes together for 1 damage and slow them."
+                AbilityShortHint = "Pull nearby rivals together ahead of you for 1 damage and slow them."
             },
             new ClassDefinition
             {
@@ -127,7 +127,7 @@ namespace RelicFu.Classes
                 BasicAttackName = "Mace Sweep",
                 BasicAttackSummary = "Swing the mace in a wide, short arc for 2 damage.",
                 AbilityRoleTag = "HOLY BOLTS • HASTE",
-                AbilityShortHint = "Cast 7 bolts for 1 damage each and gain speed."
+                AbilityShortHint = "Cast seven bolts of light for 1 damage each and gain a burst of speed."
             }
         };
 

@@ -24,16 +24,56 @@ namespace RelicFu.Arena
             rune._arena = bp;
             rune._radius = radius;
             rune._remaining = bp.Hazard ? 3 + index * 1.15f : 0;
-            rune._paint = new Material(VisualFactory.CreateLitMaterial(bp.RuneColor, .1f, .6f, bp.RuneColor * .23f));
-            rune._disc = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform,
-                "Outer ring", Vector3.zero, new Vector3(2 * radius, .015f, 2 * radius), rune._paint).transform;
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, rune._disc,
-                "Inner ring", Vector3.up, new Vector3(.87f, 1, .87f), VisualFactory.CreateLitMaterial(new Color(.14f,.12f,.2f)));
-            rune._gem = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, root.transform,
-                "Crystal", Vector3.up, Vector3.one * .46f, rune._paint).transform;
+            rune._paint = CombatShapes.Ink(bp.RuneColor.linear);
+            rune._disc = CombatShapes.Ring(root.transform, "Seal", 0, .88f, 1, rune._paint, 40);
+            rune._crystalPaint = CombatShapes.Ink(bp.RuneColor.linear);
+            rune._gem = CombatShapes.Diamond(root.transform, rune._crystalPaint);
+            rune._gem.localScale = new Vector3(.36f,.55f,.36f);
         }
 
-        private void OnDestroy() => Destroy(_paint);
+        private Material _crystalPaint;
+        private Transform[] _shards;
+        private void OnDestroy()
+        {
+            Destroy(_paint);
+            Destroy(_crystalPaint);
+        }
+
+        private System.Collections.IEnumerator Erupt()
+        {
+            bool bolt = _arena.Rune == "storm", dust = _arena.Rune == "sand";
+            if (_shards == null)
+            {
+                _shards = new Transform[bolt ? 6 : 12];
+                for (int i=0; i<_shards.Length; i++) _shards[i] = CombatShapes.Diamond(transform, _crystalPaint);
+            }
+            foreach (var shard in _shards) shard.gameObject.SetActive(true);
+            float width = Mathf.Min(.26f,_radius*.2f);
+            for (float t=0; t<1; t+=Time.deltaTime*(bolt ? 3.6f : 2.3f))
+            {
+                float h = Mathf.Sin(Mathf.PI*t);
+                for (int i=0; i<_shards.Length; i++)
+                {
+                    var shard = _shards[i];
+                    bool odd = i%2 != 0;
+                    if (bolt)
+                    {
+                        shard.localPosition = new Vector3(.25f,i*1.28f+.64f,0);
+                        shard.localRotation = Quaternion.Euler(0,0,(odd ? 1 : -1)*.39f*Mathf.Rad2Deg);
+                        shard.localScale = new Vector3(.23f*h,.97f,.24f*h);
+                    }
+                    else
+                    {
+                        float a = i*Mathf.PI/6 + (dust ? t*4 : .04f);
+                        float r = _radius*(dust ? .93f*(1-t) : odd ? .79f : .44f);
+                        shard.localPosition = new Vector3(Mathf.Cos(a)*r,dust ? t*1.4f : .18f,-Mathf.Sin(a)*r);
+                        shard.localScale = new Vector3(width,h*(dust ? .64f : _arena.Rune=="lava" ? 2.9f : 1.43f),width);
+                    }
+                }
+                yield return null;
+            }
+            foreach (var shard in _shards) shard.gameObject.SetActive(false);
+        }
 
         private bool InRange(Vector3 p)
         {
@@ -48,13 +88,13 @@ namespace RelicFu.Arena
             if (active) _remaining = Mathf.Max(0, _remaining - Time.deltaTime);
             bool warn = _arena.Hazard && _remaining < 1.35f;
             _gem.gameObject.SetActive(!_arena.Hazard && _remaining <= 0);
-            _gem.localPosition = Vector3.up * (.69f + Mathf.Sin(Time.time * 3 + transform.position.x) * .15f);
-            _gem.localRotation = Quaternion.Euler(45, Time.time * 140, 45);
+            _gem.localPosition = Vector3.up * (.628f + Mathf.Sin(Time.time * 3 + transform.position.x) * .15f);
+            _gem.localRotation = Quaternion.Euler(0, -Time.time * 2.4f * Mathf.Rad2Deg, 0);
             Color color = _arena.RuneColor;
-            _paint.color = warn ? (Mathf.Sin(Time.time * 13) > 0 ? Color.red : Color.white)
-                : _remaining > 0 ? color * .15f : color;
-            float span = 2 * _radius * (warn ? 1 - .65f * _remaining / 1.35f : 1);
-            _disc.localScale = new Vector3(span, .015f, span);
+            _paint.color = warn ? ((Color)(Mathf.Sin(Time.time * 13) > 0 ? new Color32(255,56,34,255) : new Color32(255,246,206,255))).linear
+                : _remaining > 0 ? ((Color)new Color32(37,32,56,255)).linear : color.linear;
+            float span = _radius * (warn ? 1 - .65f * _remaining / 1.35f : 1);
+            _disc.localScale = Vector3.one * span;
             if (!active) return;
 
             string kind = _arena.Rune;
@@ -71,8 +111,7 @@ namespace RelicFu.Arena
             if (_arena.Hazard)
             {
                 _remaining = kind == "storm" ? 5.75f : 5;
-                VisualFactory.SpawnRingPulse(transform.position, color, .15f, _radius, .33f);
-                VisualFactory.SpawnBurst(transform.position, color, 14, 7, .4f, .24f);
+                StartCoroutine(Erupt());
                 SoundFX.Play(SfxType.Clash, .35f);
             }
             foreach (var fighter in match.Fighters)

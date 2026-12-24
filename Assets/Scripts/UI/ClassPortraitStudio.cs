@@ -7,8 +7,8 @@ using UnityEngine;
 namespace RelicFu.UI
 {
     /// <summary>
-    /// Renders live 3D rotating showcase portraits of the exact in-game character designs
-    /// (from ClassVisualBuilder) into RenderTextures displayed directly on the Lobby cards.
+    /// Renders the animated match rigs into transparent textures for the lobby.
+    /// Cameras, poses and lights match web/src/ui/classPortraitStudio.ts.
     /// Zero overhead during matches — only renders while in Lobby!
     /// </summary>
     public class ClassPortraitStudio : MonoBehaviour
@@ -18,20 +18,29 @@ namespace RelicFu.UI
         private class PortraitStage
         {
             public ClassId Id;
+            public CharacterVisualRig Rig;
             public Transform Turntable;
             public Camera Camera;
-            public RenderTexture Texture;
+            public RenderTexture Texture, Thumbnail;
             public readonly List<Material> OwnedMaterials = new List<Material>();
         }
 
         private readonly Dictionary<ClassId, PortraitStage> _stages = new Dictionary<ClassId, PortraitStage>();
-        private GameObject _studioRoot;
+        private Texture2D _shadow;
+        private Material _shadowPaint;
+        private Mesh _shadowMesh;
         private float _renderAccum;
+
+        public ClassId? Preview { get; set; }
 
         private void Awake()
         {
             Instance = this;
-            BuildAllStages();
+            BuildShadow();
+            var root = new GameObject("ClassPortraitStudio_Offscreen").transform;
+            root.SetParent(transform, false);
+            for (int i = 0; i < ClassCatalog.All.Count; i++)
+                BuildStage(root, ClassCatalog.All[i], i);
         }
 
         public Texture GetPortrait(ClassId id)
@@ -39,142 +48,148 @@ namespace RelicFu.UI
             return _stages.TryGetValue(id, out var stage) ? stage.Texture : null;
         }
 
-        private void BuildAllStages()
+        public Texture GetThumbnail(ClassId id)
         {
-            _studioRoot = new GameObject("ClassPortraitStudio_Offscreen");
-            _studioRoot.transform.SetParent(transform, false);
-
-            var all = ClassCatalog.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                var def = all[i];
-                var stage = new PortraitStage { Id = def.Id };
-
-                // Place each mini showcase stage far away from the main arena (at x = 1200+)
-                Vector3 stageOrigin = new Vector3(1200f + i * 24f, -60f, 0f);
-                var stageObj = new GameObject($"PortraitStage_{def.Id}");
-                stageObj.transform.SetParent(_studioRoot.transform, false);
-                stageObj.transform.position = stageOrigin;
-
-                // Subtle stone pedestal
-                var pedMat = VisualFactory.CreateLitMaterial(new Color(0.22f, 0.24f, 0.30f), 0.2f, 0.35f);
-                var rimMat = VisualFactory.CreateLitMaterial(def.AccentColor, 0.4f, 0.8f, def.AccentColor * 0.9f);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, stageObj.transform, "Pedestal", new Vector3(0f, -0.10f, 0f), new Vector3(1.55f, 0.10f, 1.55f), pedMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, stageObj.transform, "PedestalRim", new Vector3(0f, -0.02f, 0f), new Vector3(1.64f, 0.03f, 1.64f), rimMat);
-
-                // Turntable holding the EXACT same 3D character design used in-game!
-                var turntable = new GameObject("Turntable").transform;
-                turntable.SetParent(stageObj.transform, false);
-                turntable.localPosition = Vector3.zero;
-
-                var dummyRenderers = new List<Renderer>();
-                ClassVisualBuilder.BuildCharacterMesh(turntable, def, dummyRenderers, stage.OwnedMaterials, includeBaseRing: false);
-                stage.Turntable = turntable;
-
-                // Dedicated warm studio point light for crisp shading & readability
-                var keyLightObj = new GameObject("KeyLight");
-                keyLightObj.transform.SetParent(stageObj.transform, false);
-                keyLightObj.transform.localPosition = new Vector3(-1.8f, 2.8f, 2.6f);
-                var keyLight = keyLightObj.AddComponent<Light>();
-                keyLight.type = LightType.Point;
-                keyLight.range = 10f;
-                keyLight.intensity = 2.6f;
-                keyLight.color = new Color(1.0f, 0.96f, 0.90f);
-
-                // Class-colored rim light behind character
-                var rimLightObj = new GameObject("RimLight");
-                rimLightObj.transform.SetParent(stageObj.transform, false);
-                rimLightObj.transform.localPosition = new Vector3(1.6f, 2.2f, -2.0f);
-                var rimLight = rimLightObj.AddComponent<Light>();
-                rimLight.type = LightType.Point;
-                rimLight.range = 9f;
-                rimLight.intensity = 2.2f;
-                rimLight.color = def.AccentColor;
-
-                // Dedicated portrait camera (disabled so we only render manually while in Lobby!)
-                var camObj = new GameObject($"PortraitCam_{def.Id}");
-                camObj.transform.SetParent(stageObj.transform, false);
-                bool tall = def.Id == ClassId.Pyromancer || def.Id == ClassId.Witch || def.Id == ClassId.Priest;
-                float distance = tall ? 5.42f : def.Id == ClassId.Warlord ? 5.5f : 4.85f;
-                camObj.transform.localPosition = new Vector3(0f, 1.48f, distance);
-                camObj.transform.LookAt(stageOrigin + new Vector3(0f, tall ? 1.24f : 1.02f, 0f));
-
-                var cam = camObj.AddComponent<Camera>();
-                cam.enabled = false;
-                cam.fieldOfView = 32f;
-                cam.nearClipPlane = 0.2f;
-                cam.farClipPlane = 12f;
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.13f, 1f), def.PrimaryColor, 0.22f);
-
-                var rt = new RenderTexture(256, 256, 16, RenderTextureFormat.ARGB32);
-                rt.antiAliasing = 2;
-                rt.Create();
-                cam.targetTexture = rt;
-
-                stage.Camera = cam;
-                stage.Texture = rt;
-                _stages[def.Id] = stage;
-            }
-
-
+            return _stages.TryGetValue(id, out var stage) ? stage.Thumbnail : null;
         }
 
-        public ClassId? Preview { get; set; }
+        private void BuildShadow()
+        {
+            const int size = 64;
+            _shadow = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float distance = new Vector2(x + .5f - size / 2, y + .5f - size / 2).magnitude;
+                _shadow.SetPixel(x, y, new Color(.098f, .051f, .027f, .98f * (1f - Mathf.InverseLerp(2f, 32f, distance))));
+            }
+            _shadow.Apply(false, true);
+            _shadowPaint = VisualFactory.CreateTransparentMaterial(Color.white);
+            _shadowPaint.mainTexture = _shadow;
+            _shadowMesh = new Mesh
+            {
+                vertices = new[] { new Vector3(-.975f, 0, -.59f), new Vector3(-.975f, 0, .59f), new Vector3(.975f, 0, .59f), new Vector3(.975f, 0, -.59f) },
+                uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
+                colors = new[] { Color.white, Color.white, Color.white, Color.white },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 }
+            };
+        }
+
+        private void BuildStage(Transform root, ClassDefinition def, int index)
+        {
+            var stage = new PortraitStage { Id = def.Id };
+            // Keep the stages far away from the arena and from each other.
+            var origin = new GameObject($"PortraitStage_{def.Id}").transform;
+            origin.SetParent(root, false);
+            origin.position = new Vector3(1200f + index * 24f, -60f, 0f);
+
+            var contact = new GameObject("Contact shadow");
+            contact.transform.SetParent(origin, false);
+            contact.AddComponent<MeshFilter>().sharedMesh = _shadowMesh;
+            contact.AddComponent<MeshRenderer>().sharedMaterial = _shadowPaint;
+
+            stage.Turntable = new GameObject("Turntable").transform;
+            stage.Turntable.SetParent(origin, false);
+            var renderers = new List<Renderer>();
+            stage.Rig = ClassVisualBuilder.BuildCharacterMesh(stage.Turntable, def, renderers, stage.OwnedMaterials, includeBaseRing: false);
+            var shader = Resources.Load<Shader>("Fighters/Portrait");
+            foreach (var paint in stage.OwnedMaterials)
+            {
+                int queue = paint.renderQueue;
+                paint.shader = shader;
+                paint.renderQueue = queue;
+            }
+
+            bool wide = def.Id == ClassId.Necromancer || def.Id == ClassId.Warlord;
+            bool tall = wide || def.Id == ClassId.Pyromancer || def.Id == ClassId.Witch || def.Id == ClassId.Priest;
+            var cam = new GameObject($"PortraitCam_{def.Id}").AddComponent<Camera>();
+            cam.transform.SetParent(origin, false);
+            cam.transform.localPosition = new Vector3(0f, 1.55f, def.Id == ClassId.Warlord ? 5.95f : tall ? 5.42f : 4.55f);
+            // Unity and Three have opposite handedness, so sideways offsets change sign.
+            cam.transform.LookAt(origin.position + new Vector3(wide ? -.18f : 0f, tall ? 1.24f : 1.04f, 0f));
+            cam.enabled = false; // Render on demand while the lobby is open.
+            cam.fieldOfView = 32f;
+            cam.nearClipPlane = 0.2f;
+            cam.farClipPlane = 12f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.clear;
+            cam.allowHDR = false;
+
+            stage.Texture = new RenderTexture(512, 512, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            stage.Texture.Create();
+            stage.Thumbnail = new RenderTexture(64, 64, 0, RenderTextureFormat.ARGB32);
+            stage.Thumbnail.Create();
+            cam.targetTexture = stage.Texture;
+            stage.Camera = cam;
+            _stages[def.Id] = stage;
+        }
+
+        private void Start()
+        {
+            // Cache every fighter once. Only the focused one needs ongoing renders.
+            foreach (var stage in _stages.Values)
+            {
+                Render(stage, 0f, 0f);
+                Shrink(stage);
+            }
+        }
+
+        // Halve the portrait in steps so the party rows get a smooth thumbnail.
+        private static void Shrink(PortraitStage stage)
+        {
+            var half = RenderTexture.GetTemporary(256, 256, 0, RenderTextureFormat.ARGB32);
+            var quarter = RenderTexture.GetTemporary(128, 128, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(stage.Texture, half);
+            Graphics.Blit(half, quarter);
+            Graphics.Blit(quarter, stage.Thumbnail);
+            RenderTexture.ReleaseTemporary(half);
+            RenderTexture.ReleaseTemporary(quarter);
+        }
 
         private void Update()
         {
             if (!Preview.HasValue || MatchManager.Instance == null || MatchManager.Instance.State != MatchState.Lobby)
                 return;
-
-            // Smooth ~30 FPS turntable update while browsing the Lobby
             _renderAccum += Time.unscaledDeltaTime;
-            if (_renderAccum >= 0.033f)
-            {
-                _renderAccum = 0f;
-                RenderAll(Time.unscaledTime);
-            }
+            if (_renderAccum < 0.033f) return;
+            Render(_stages[Preview.Value], Time.unscaledTime, _renderAccum);
+            _renderAccum = 0f;
         }
 
-        private void RenderAll(float time)
+        private static void Render(PortraitStage stage, float time, float dt)
         {
-            int idx = 0;
-            foreach (var kv in _stages)
+            // Keep tall weapons on the outside of the portrait as the model turns.
+            float sweep = Mathf.Sin(time * .95f);
+            float yaw = stage.Id switch
             {
-                var stage = kv.Value;
-                if (stage.Id != Preview) continue;
-                if (stage.Turntable != null)
-                {
-                    // Gentle heroic 3/4 sway so both weapon, armor, and cape/quiver show off cleanly
-                    bool tall = stage.Id == ClassId.Witch || stage.Id == ClassId.Priest;
-                    float yaw = Mathf.Sin(time * 0.95f + idx * 1.1f) * (tall ? 10f : 34f);
-                    stage.Turntable.localRotation = Quaternion.Euler(0f, yaw, 0f);
-                }
-                if (stage.Camera != null)
-                {
-                    stage.Camera.Render();
-                }
-                idx++;
-            }
+                ClassId.Ranger => -9f + sweep * 10f,
+                ClassId.Necromancer => 4f + sweep * 6f,
+                ClassId.Pyromancer or ClassId.Warlord or ClassId.Witch or ClassId.Priest => 4f + sweep * 10f,
+                _ => sweep * 24f
+            };
+            stage.Turntable.localRotation = Quaternion.Euler(0f, -yaw, 0f);
+            stage.Rig.Motion.Pose("Idle", Mathf.Repeat(time * .25f, 1f), dt);
+            stage.Camera.Render();
         }
 
         private void OnDestroy()
         {
-            foreach (var kv in _stages)
+            foreach (var stage in _stages.Values)
             {
-                var s = kv.Value;
-                if (s.Camera != null) s.Camera.targetTexture = null;
-                if (s.Texture != null)
+                if (stage.Camera != null) stage.Camera.targetTexture = null;
+                foreach (var texture in new[] { stage.Texture, stage.Thumbnail })
                 {
-                    s.Texture.Release();
-                    Destroy(s.Texture);
+                    if (texture == null) continue;
+                    texture.Release();
+                    Destroy(texture);
                 }
-                for (int i = 0; i < s.OwnedMaterials.Count; i++)
-                {
-                    if (s.OwnedMaterials[i] != null) Destroy(s.OwnedMaterials[i]);
-                }
+                foreach (var paint in stage.OwnedMaterials)
+                    if (paint != null) Destroy(paint);
             }
             _stages.Clear();
+            Destroy(_shadow);
+            Destroy(_shadowPaint);
+            Destroy(_shadowMesh);
         }
     }
 }

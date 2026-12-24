@@ -1,0 +1,363 @@
+using System.Collections.Generic;
+using RelicFu.Arena;
+using RelicFu.Combat;
+using RelicFu.Config;
+using RelicFu.Core;
+using UnityEngine;
+
+namespace RelicFu.UI
+{
+    public partial class PartyHudUI
+    {
+        private static readonly Color Cream = new Color32(247,228,191,255);
+        private static readonly Color Muted = new Color32(218,191,150,255);
+        private static readonly Color Rubric = new Color32(91,20,12,255);
+        private static readonly Color Dark = new Color32(39,22,11,255);
+        private static readonly Color Brass = new Color32(141,99,50,255);
+        private static readonly Color Track = new Color32(21,11,7,230);
+        private readonly Dictionary<string,Texture2D> _frames = new();
+        private readonly Rect[] _healthLabels = new Rect[8];
+        private int _labelCount;
+
+        internal void ReserveHealthLabels(List<Rect> occupied)
+        {
+            float sx = Screen.width / RefWidth, sy = Screen.height / RefHeight;
+            for (int i=0;i<_labelCount;i++)
+            {
+                var r = _healthLabels[i];
+                occupied.Add(new Rect(r.x*sx,r.y*sy,r.width*sx,r.height*sy));
+            }
+        }
+        private Font _alegreya, _medium, _italic, _grenze;
+        private GUIStyle _hudText;
+        private Texture2D _shade;
+        private int _framesSeen, _fps, _lastFrame;
+        private float _sampleStart;
+
+        internal Font Italic => _italic;
+        internal Font Grenze => _grenze;
+
+        internal void PrepareHud()
+        {
+            if (_hudText != null) return;
+            _sampleStart = Time.realtimeSinceStartup;
+            _alegreya = Resources.Load<Font>("Scenery/Alegreya");
+            _medium = Resources.Load<Font>("Scenery/AlegreyaMedium");
+            _italic = Resources.Load<Font>("Scenery/AlegreyaItalic");
+            _grenze = Resources.Load<Font>("Scenery/Grenze");
+            _whiteTex = new Texture2D(1,1);
+            _whiteTex.SetPixel(0,0,Color.white);
+            _whiteTex.Apply();
+            _hudText = new GUIStyle {clipping = TextClipping.Clip, richText = false};
+            // Match the radial gradient on .inmatch-hud::before.
+            const int n = 128;
+            _shade = new Texture2D(n,n,TextureFormat.RGBA32,false) {wrapMode=TextureWrapMode.Clamp};
+            for (int y=0;y<n;y++)
+            for (int x=0;x<n;x++)
+            {
+                var p = new Vector2(x+.5f,y+.5f)/n - Vector2.one*.5f;
+                float t = Mathf.InverseLerp(.53f,1,p.magnitude*Mathf.Sqrt(2));
+                _shade.SetPixel(x,y,new Color(.102f,.043f,.02f,t*.35f));
+            }
+            _shade.Apply(false,true);
+        }
+
+        private void OnDestroy()
+        {
+            if (_shade != null) Destroy(_shade);
+            if (_whiteTex != null) Destroy(_whiteTex);
+        }
+
+        private Texture2D Art(string path)
+        {
+            if (!_frames.TryGetValue(path,out var texture))
+                _frames[path] = texture = Resources.Load<Texture2D>("Scenery/"+path);
+            return texture;
+        }
+
+        // CSS frames include a 16px transparent margin for their original shadows.
+        private void Frame(string name, Rect r)
+        {
+            var texture = Art(name.Contains("/") ? name : "Hud/"+name);
+            float dx = 16*r.width/(texture.width*.5f-32);
+            float dy = 16*r.height/(texture.height*.5f-32);
+            GUI.DrawTexture(new Rect(r.x-dx,r.y-dy,r.width+dx*2,r.height+dy*2),texture);
+        }
+
+        internal void Text(Rect r, string value, int size, Color color, TextAnchor align=TextAnchor.MiddleCenter,
+            Font font=null, bool wrap=false)
+        {
+            var s = _hudText;
+            s.font = font != null ? font : _alegreya;
+            s.alignment = align;
+            s.wordWrap = wrap;
+            s.fontSize = size;
+            s.normal.textColor = color;
+            var content = new GUIContent(value);
+            while (s.fontSize > 9 && (wrap ? s.CalcHeight(content,r.width)>r.height : s.CalcSize(content).x>r.width))
+                s.fontSize--;
+            GUI.Label(r,content,s);
+        }
+
+        private bool ActionButton(Rect r, string title, bool accent=false)
+        {
+            Frame(accent ? "Accent" : "Button",r);
+            if (GUI.enabled && r.Contains(Event.current.mousePosition)) DrawRect(r,new Color(1,.8f,.45f,.17f));
+            Text(r,title,r.height>30 ? 17 : 13,Cream);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+
+        private void Meter(Rect r, float value, Color color)
+        {
+            DrawRect(r,Track);
+            r.width *= Mathf.Clamp01(value);
+            if (r.width>0) DrawRect(r,color);
+        }
+
+        private void DrawPause()
+        {
+            DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.71f));
+            Frame("Scroll",new Rect(370,212,540,92));
+            Text(new Rect(390,220,500,42),"Paused",36,Rubric,font:_grenze);
+            Text(new Rect(392,259,496,28),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+            if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
+            if (ActionButton(new Rect(536,384,208,44),"Tuning [F1]")) _sliderDrawer?.Toggle();
+            if (ActionButton(new Rect(536,437,208,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
+        }
+
+        private void DrawInMatchHud()
+        {
+            PrepareHud();
+            GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_shade);
+            var mm = MatchManager.Instance;
+            int count = mm.Fighters.Count;
+            bool compact = count>6;
+            float gap = compact ? 7 : 10;
+            float width = Mathf.Min(185,(1012-gap*(count-1))/Mathf.Max(1,count));
+            for (int i=0;i<count;i++)
+            {
+                var f = mm.Fighters[i];
+                if (f==null) continue;
+                var r = new Rect(16+i*(width+gap),12,width,compact ? 72 : 68);
+                DrawCard(r,f,mm.Slots[f.SlotIndex],compact);
+            }
+
+            Frame("Clock",new Rect(1042,12,222,48));
+            if (mm.IsSuddenDeath) DrawRect(new Rect(1043,13,220,46),new Color(.5f,.08f,.02f,.62f));
+            string timer = mm.IsSuddenDeath ? "SUDDEN DEATH!" : $"R{mm.RoundNumber} • {Mathf.CeilToInt(mm.RoundTimerRemaining)}s";
+            Text(new Rect(1042,16,222,21),timer,16,Cream);
+            Text(new Rect(1042,36,222,19),ArenaBuilder.Instance.CurrentArenaName,12,Muted,font:_italic);
+            GUI.enabled = !mm.IsPaused;
+            if (ActionButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
+            bool leave = ActionButton(new Rect(1156,66,108,28),"Lobby");
+            GUI.enabled = true;
+            if (leave) { mm.ReturnToLobby(); return; }
+
+            DrawWorldHealthBars(mm);
+            DrawPlayerActionDock(mm);
+            if (!string.IsNullOrEmpty(mm.StatusBanner))
+            {
+                bool intro = mm.State==MatchState.Countdown;
+                float w = intro ? 540 : 690;
+                float y = compact ? 92 : 86;
+                Frame("Scroll",new Rect(640-w/2,y,w,intro ? 78 : 64));
+                Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),mm.StatusBanner,28,Rubric,font:_grenze);
+                if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+            }
+            if (!string.IsNullOrEmpty(mm.KillFeedText))
+            {
+                var r = new Rect(390,579,500,26);
+                DrawRect(r,Track);
+                Text(r,mm.KillFeedText,15,Cream);
+            }
+            if (_lastFrame!=Time.frameCount)
+            {
+                _lastFrame = Time.frameCount;
+                _framesSeen++;
+                float now = Time.realtimeSinceStartup;
+                if (now-_sampleStart >= .5f)
+                {
+                    _fps = Mathf.RoundToInt(_framesSeen/(now-_sampleStart));
+                    _framesSeen = 0;
+                    _sampleStart = now;
+                }
+            }
+            if (_fps <= 0) return;
+            var fps = new Rect(10,691,58,21);
+            DrawRect(fps,Track);
+            Text(fps,$"{_fps}  FPS",11,_fps<30 ? new Color(1,.45f,.36f) : Cream);
+        }
+
+        private void DrawCard(Rect r, FighterController f, PlayerSlotSetup slot, bool compact)
+        {
+            var cls = f.ClassDef;
+            Frame(cls.Id+(compact ? "Small" : ""),r);
+            if (!f.IsAlive) DrawRect(r,new Color(.18f,.035f,.02f,.8f));
+            Color stripe = f.TeamIndex==0 ? Gold : f.TeamIndex==1 ? new Color(.3f,.74f,1) : cls.AccentColor;
+            DrawRect(new Rect(r.x,r.y,6,r.height),stripe);
+            float x = r.x+13, w=r.width-21;
+            string name = compact ? slot.Name : $"{slot.Name} ({cls.Tuning.displayName})";
+            Text(new Rect(x,compact ? 13 : 17,w-33,18),name,compact ? 13 : 14,Cream,TextAnchor.MiddleLeft);
+            if (compact) Text(new Rect(x,26,w,17),cls.Tuning.displayName,12,Muted,TextAnchor.MiddleLeft);
+            Text(new Rect(r.xMax-42,compact ? 16 : 18,35,17),f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO",
+                11,f.IsAlive ? new Color(.52f,.94f,.61f) : Gold,TextAnchor.MiddleRight);
+            int goal = ConfigManager.Current.match.pointsToWin;
+            float step = Mathf.Min(13,w/goal);
+            for (int j=0;j<goal;j++)
+            {
+                Vector2 pivot = new Vector2(x+step*(j+.5f),compact ? 51 : 46);
+                float s = step*.55f;
+                var prev = GUI.matrix;
+                // Unity takes this pivot in screen pixels, after the resolution scale.
+                GUIUtility.RotateAroundPivot(45,prev.MultiplyPoint(pivot));
+                DrawRect(new Rect(pivot.x-s/2,pivot.y-s/2,s,s),Brass);
+                DrawRect(new Rect(pivot.x-s/2+1,pivot.y-s/2+1,s-2,s-2),j<slot.Score ? Gold : new Color(.25f,.18f,.12f));
+                GUI.matrix = prev;
+            }
+            float bottom = r.yMax;
+            Meter(new Rect(x,bottom-22,w,7),1-f.AbilityCooldownNormalized,cls.AccentColor);
+            Meter(new Rect(x,bottom-11,w,4),1-f.DashCooldownNormalized,Cream);
+            if (f.ActiveBlessing!=RelicBlessingType.None)
+            {
+                var tag = new Rect(r.x+5,bottom,r.width-6,16);
+                DrawRect(tag,Track);
+                Text(tag,RelicShrine.GetBlessingDisplayName(f.ActiveBlessing),11,Gold);
+            }
+        }
+
+        private void DrawWorldHealthBars(MatchManager mm)
+        {
+            var cam = Camera.main;
+            if (cam==null || (mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown)) return;
+            int used = 0;
+            _labelCount = 0;
+            foreach (var f in mm.Fighters)
+            {
+                if (f==null || !f.IsAlive || (f.IsStealthed && f.IsBot)) continue;
+                var p = cam.WorldToViewportPoint(f.transform.position+Vector3.up*2.25f*f.FighterScale);
+                if (p.z<=0) continue;
+                var r = new Rect(Mathf.Clamp(p.x*RefWidth-50,2,1178), Mathf.Clamp((1-p.y)*RefHeight-38,99,581),100,29);
+                float y = r.y;
+                for (int j=0;j<used;j++)
+                {
+                    if (!r.Overlaps(_healthLabels[j])) continue;
+                    r.y = _healthLabels[j].y-31;
+                    j = -1;
+                }
+                if (r.y<98)
+                {
+                    r.y = y;
+                    for (int j=0;j<used;j++)
+                    {
+                        if (!r.Overlaps(_healthLabels[j])) continue;
+                        r.y = _healthLabels[j].yMax+2;
+                        j = -1;
+                    }
+                }
+                _healthLabels[used++] = r;
+                _labelCount = used;
+                DrawRect(r,f.IsBot ? Brass : f.ClassDef.AccentColor);
+                DrawRect(new Rect(r.x+1,r.y+1,98,27),new Color(.09f,.047f,.025f,.96f));
+                Text(new Rect(r.x,r.y,100,18),f.IsBot ? "BOT" : "P"+(f.SlotIndex+1),14,f.ClassDef.AccentColor);
+                float step = 90f/Mathf.Max(1,f.MaxHealth);
+                for (int h=0;h<f.MaxHealth;h++)
+                    DrawRect(new Rect(r.x+6+h*step,r.y+19,step-3,5),h<f.CurrentHealth ? new Color(.25f,.93f,.4f) : new Color(.3f,.14f,.1f));
+            }
+        }
+
+        private void DrawPlayerActionDock(MatchManager mm)
+        {
+            if (mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown) return;
+            var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==0);
+            if (p1==null || !p1.IsAlive) return;
+            var cls = p1.ClassDef;
+            string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for a one-hit KO!" : cls.AbilityShortHint;
+            _hudText.font = _alegreya;
+            _hudText.fontSize = 12;
+            _hudText.wordWrap = false;
+            float height = _hudText.CalcSize(new GUIContent(hint)).x>388 ? 95 : 79;
+            float top = 708-height;
+            Frame("Dock",new Rect(210,top,860,height));
+            DrawRect(new Rect(211,top,858,3),cls.AccentColor);
+
+            void Tile(float x,float w,string title,string sub,float ratio,Color color)
+            {
+                DrawRect(new Rect(x,top+11,w,height-20),new Color(.4f,.27f,.14f,.83f));
+                DrawRect(new Rect(x+1,top+12,w-2,height-22),new Color(.18f,.11f,.065f,.94f));
+                Text(new Rect(x+5,top+15,w-10,19),title,11,Cream);
+                Text(new Rect(x+5,top+32,w-10,height-52),sub,11,Muted);
+                Meter(new Rect(x+11,686,w-22,6),ratio,color);
+            }
+
+            float priReady = 1f - p1.PrimaryCooldownNormalized;
+            string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
+            string atkSub;
+            if (p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
+            else if (cls.IsMelee) atkSub = cls.BasicAttackName+" (2 dmg)";
+            else if (cls.Archetype == AttackArchetype.RangedIce) atkSub = "Piercing ice (1 dmg)";
+            else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? $"Drawing {(int)(p1.ChargeNormalized * 100)}% (2 dmg!)" : "Hold to draw bow";
+            else if (cls.Archetype == AttackArchetype.RangedFireball) atkSub = "Explosive splash (1 dmg)";
+            else atkSub = "Homing bolt (1 dmg)";
+
+            bool drawing = cls.Archetype==AttackArchetype.RangedBow && p1.ChargeNormalized>.01f;
+            Tile(221,170,atkTitle,atkSub,drawing ? p1.ChargeNormalized : priReady,cls.AccentColor);
+            Tile(399,112,"[SPACE] JUMP",p1.IsAirborne ? "AIRBORNE!" : "Flip / Hop",p1.IsAirborne ? .55f : 1,new Color(.56f,.91f,.73f));
+            Tile(519,118,"[SHIFT] DASH",p1.DashCooldownNormalized>.01f ? "Recharging..." : "Dodge / Moats",1-p1.DashCooldownNormalized,new Color(.67f,.91f,1));
+
+            bool ready = p1.AbilityCooldownNormalized<=.01f;
+            float active = p1.AbilityActiveSecondsRemaining;
+            string status = active>.05f ? $"ACTIVE {active:0.0}s" : ready ? "READY!" : $"{p1.AbilityCooldownSecondsRemaining:0.0}s";
+            DrawRect(new Rect(645,top+11,414,height-20),new Color(.25f,.15f,.08f,.95f));
+            DrawRect(new Rect(645,top+11,5,height-20),cls.AccentColor);
+            Text(new Rect(660,top+16,164,19),"[RMB / E] "+cls.Tuning.abilityName.ToUpper(),13,Cream,TextAnchor.MiddleLeft);
+            var role = new Rect(828,top+17,116,17);
+            DrawRect(role,cls.AccentColor*.34f);
+            Text(role,cls.AbilityRoleTag,10,Cream);
+            Text(new Rect(947,top+16,101,19),status,12,Gold,TextAnchor.MiddleRight);
+            Text(new Rect(660,top+35,388,height-56),hint,12,Muted,TextAnchor.MiddleLeft,wrap:true);
+            Meter(new Rect(660,686,388,6),1-p1.AbilityCooldownNormalized,active>.05f ? Gold : cls.AccentColor);
+        }
+
+        private void DrawMatchOverOverlay()
+        {
+            PrepareHud();
+            var mm = MatchManager.Instance;
+            GUI.DrawTexture(new Rect(0,0,1280,720),_citadel,ScaleMode.ScaleAndCrop);
+            DrawRect(new Rect(0,0,1280,720),new Color(.08f,.04f,.015f,.72f));
+            Frame("Paper",new Rect(188,63,904,594));
+            string stage = mm.State==MatchState.Standings ? "Leaderboard" : "Final leaderboard";
+            Text(new Rect(220,85,840,24),$"{stage}  •  Round {mm.RoundNumber}  •  First to {ConfigManager.Current.match.pointsToWin} wins",16,Rubric);
+            Text(new Rect(220,107,840,46),mm.StatusBanner,36,Rubric,font:_grenze);
+            void Row(float y, string[] cells, Color color)
+            {
+                int[] widths = {60,181,140,75,75,105,96,90};
+                int x = 229;
+                for (int i=0;i<cells.Length;i++)
+                {
+                    Text(new Rect(x,y,widths[i]-5,33),cells[i],16,color);
+                    x+=widths[i];
+                }
+            }
+            DrawRect(new Rect(226,162,828,33),Dark);
+            Row(162,new[]{"Rank","Fighter","Class","Wins","KOs","Outlasted","Round","Points"},Cream);
+            float top = 196;
+            foreach (var s in mm.Standings)
+            {
+                DrawRect(new Rect(226,top,828,34),s.WonRound ? Rubric : new Color(.98f,.86f,.63f,.37f));
+                string team = ConfigManager.Current.match.teamMode ? (s.TeamIndex==0 ? "Sun   " : "Moon   ") : "";
+                Row(top,new[] {"#"+s.Rank,team+s.Name,s.SelectedClass.ToString(),s.Score.ToString(),
+                    s.MatchKills.ToString(),s.Outlasted.ToString(),"+"+s.Gained,s.Points.ToString()},s.WonRound ? Cream : Dark);
+                top+=36;
+            }
+            Text(new Rect(220,494,840,26),"100 points per win   •   10 per KO   •   1 per rival outlasted",16,Dark,font:_italic);
+            Text(new Rect(220,522,840,39),mm.BuildAwardsSummary(),15,Rubric,wrap:true);
+            if (mm.State==MatchState.Standings)
+                Text(new Rect(210,570,860,48),$"Next round in {Mathf.CeilToInt(mm.CountdownRemaining)}",29,Rubric,font:_grenze);
+            else
+            {
+                if (ActionButton(new Rect(417,574,210,44),"Rematch",true)) mm.StartNewMatch();
+                if (ActionButton(new Rect(653,574,210,44),"Return to party")) mm.ReturnToLobby();
+            }
+        }
+    }
+}

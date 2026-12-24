@@ -179,17 +179,7 @@ namespace RelicFu.Combat
 
                 case ProjectileKind.Fireball:
                 {
-                    var coreMat = VisualFactory.CreateLitMaterial(new Color(1.0f, 0.92f, 0.42f), 0.1f, 0.9f, new Color(1.0f, 0.72f, 0.15f) * 1.9f);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "FireCore", Vector3.zero, Vector3.one * .62f, coreMat);
-                    for (int i = 0; i < 3; i++)
-                    {
-                        var flame = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Fire",
-                            new Vector3((i - 1) * .18f, 0, -.18f), new Vector3(.61f, i == 1 ? 1.55f : 1f, .76f),
-                            VisualFactory.Elemental(new Color(1f, .46f, .025f, .9f), false, i * 2));
-                        flame.transform.localRotation = Quaternion.Euler(-82, 0, 0);
-                    }
-
-                    AddTrail(0.46f, 0.24f, new Color(1.0f, 0.42f, 0.08f, 0.72f), scale);
+                    FireVisual.Attach(_visualRoot, FireVisual.Kind.Fireball);
                     break;
                 }
 
@@ -222,7 +212,7 @@ namespace RelicFu.Combat
                 case ProjectileKind.SoulBolt:
                 {
                     var coreMat = VisualFactory.CreateLitMaterial(new Color(0.90f, 0.76f, 1.0f), 0.2f, 0.9f, new Color(0.74f, 0.38f, 1.0f) * 1.8f);
-                    var auraMat = VisualFactory.CreateTransparentMaterial(new Color(0.55f, 0.22f, 0.95f, 0.62f));
+                    var auraMat = VisualFactory.SharedTransparentMaterial(new Color(0.55f, 0.22f, 0.95f, 0.62f));
 
                     VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulCore", Vector3.zero, Vector3.one * 0.54f, coreMat);
                     var ring = new GameObject("SoulRing").transform;
@@ -244,7 +234,7 @@ namespace RelicFu.Combat
             trail.time = time;
             trail.startWidth = width * scale;
             trail.endWidth = 0.02f;
-            trail.material = VisualFactory.CreateTransparentMaterial(color);
+            trail.sharedMaterial = VisualFactory.SharedTransparentMaterial(color);
         }
 
         public void BoostSpeed(float multiplier)

@@ -12,7 +12,7 @@ const server = await createServer({
 let browser;
 try {
   await server.listen();
-  browser = await chromium.launch();
+  browser = await chromium.launch({channel:process.env.CHROME_CHANNEL || undefined});
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'game_config.json');
   for (const name of ['Templar', 'Ranger', 'Necromancer', 'Pyromancer', 'Bandit', 'Warlord', 'Witch', 'Priest']) {

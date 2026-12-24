@@ -5,8 +5,7 @@ using UnityEngine;
 
 namespace RelicFu.Classes
 {
-    // Mesh data is shared by lobby portraits and fighters. The material belongs
-    // to the individual rig so that stealth and damage flashes stay local.
+    // The portrait studio uses the original five-part model and lobby lighting.
     internal sealed class BrowserFighterMesh
     {
         private static readonly Dictionary<ClassId, BrowserFighterMesh> Models = new();

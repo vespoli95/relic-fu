@@ -27,6 +27,7 @@ namespace RelicFu.Platform
 
 #if UNITY_STANDALONE
             Application.runInBackground = true;
+            QualitySettings.antiAliasing = 4;
 #endif
 
 #if UNITY_SWITCH

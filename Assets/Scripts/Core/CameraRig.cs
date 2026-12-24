@@ -61,6 +61,7 @@ namespace RelicFu.Core
                 var f = _targets[i];
                 if (f == null || !f.IsAlive) continue;
                 Vector3 p = f.transform.position;
+                p.y = 0;
                 focus += p;
                 minPos = Vector3.Min(minPos, p);
                 maxPos = Vector3.Max(maxPos, p);

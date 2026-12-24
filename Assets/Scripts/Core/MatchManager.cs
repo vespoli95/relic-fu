@@ -235,10 +235,13 @@ namespace RelicFu.Core
         public void StartFromLobby()
         {
             if (!Slots.Exists(s => s.IsJoined)) ToggleSlotMode(0);
-            if (Slots.FindAll(s => s.IsJoined).Count == 1)
+            var first = Slots.Find(s => s.IsJoined);
+            if (!Slots.Exists(s => s.IsJoined && s != first))
             {
-                var rival = Slots.Find(s => s.SlotIndex > 0 && !s.IsJoined);
-                rival.TeamIndex = 1 - Slots.Find(s => s.IsJoined).TeamIndex;
+                // A single bot selected before Quick Match needs a keyboard opponent.
+                var rival = first.IsBot && !Slots[0].IsJoined
+                    ? Slots[0] : Slots.Find(s => s.SlotIndex > 0 && !s.IsJoined);
+                rival.TeamIndex = 1 - first.TeamIndex;
                 ToggleSlotMode(rival.SlotIndex);
             }
             StartNewMatch();

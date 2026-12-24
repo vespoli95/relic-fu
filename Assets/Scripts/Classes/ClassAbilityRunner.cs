@@ -120,6 +120,8 @@ namespace RelicFu.Classes
             _fighter.GrantHaste(tuning.abilityDuration, 1.12f);
             Blast(_fighter, transform.position, tuning.abilityRadius, 1, tuning.abilityName, 6.5f);
             FloatingTextOverlay.Spawn(_fighter.transform.position, "AEGIS SLAM!", _fighter.ClassDef.AccentColor, 0.85f);
+            float size = tuning.abilityRadius / 4;
+            CombatClip.Play("Slam", null, transform.position, Vector3.forward, new Vector3(size,1,size));
             VisualFactory.SpawnRingPulse(_fighter.transform.position, new Color(1f, 0.85f, 0.25f, 0.85f), 0.4f, tuning.abilityRadius, 0.35f);
             VisualFactory.SpawnBurst(_fighter.transform.position + Vector3.up * (0.9f * _fighter.FighterScale), new Color(1f, 0.85f, 0.25f), 10, 6f, 0.28f, 0.16f);
 
@@ -159,6 +161,7 @@ namespace RelicFu.Classes
             _fighter.ApplyKnockback(fwd * -9.5f);
 
             FloatingTextOverlay.Spawn(_fighter.transform.position, "HUNTER'S VOLLEY!", _fighter.ClassDef.AccentColor, 0.85f);
+            CombatClip.Play("Volley", null, origin, fwd, Vector3.one);
             VisualFactory.SpawnBurst(origin, _fighter.ClassDef.AccentColor, 10, 6.5f, 0.24f, 0.14f);
             VisualFactory.SpawnRingPulse(_fighter.transform.position + fwd * 0.6f, new Color(0.52f, 0.96f, 0.42f, 0.7f), 0.3f, 2.1f, 0.25f);
         }

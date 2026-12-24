@@ -22,8 +22,8 @@ namespace RelicFu.Classes
             Color warmWhite = new Color(1.0f, 0.96f, 0.72f);
             var shieldMat = VisualFactory.CreateLitMaterial(gold, 0.55f, 0.8f, gold * 0.85f);
             var trimMat = VisualFactory.CreateLitMaterial(warmWhite, 0.3f, 0.9f, warmWhite * 1.1f);
-            var domeMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.85f, 0.28f, 0.16f));
-            var ringMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.88f, 0.35f, 0.55f));
+            var domeMat = VisualFactory.SharedTransparentMaterial(new Color(1.0f, 0.85f, 0.28f, 0.16f));
+            var ringMat = VisualFactory.SharedTransparentMaterial(new Color(1.0f, 0.88f, 0.35f, 0.55f));
 
             // Ground golden sigil
             VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "WardSigilOuter", new Vector3(0f, 0.05f, 0f), new Vector3(2.35f, 0.03f, 2.35f), ringMat);
@@ -69,8 +69,8 @@ namespace RelicFu.Classes
             var root = new GameObject("ShadowMistRig");
             root.transform.SetParent(parent, false);
 
-            var mistMat = VisualFactory.CreateTransparentMaterial(new Color(0.32f, 0.88f, 1.0f, 0.34f));
-            var darkMistMat = VisualFactory.CreateTransparentMaterial(new Color(0.14f, 0.36f, 0.62f, 0.30f));
+            var mistMat = VisualFactory.SharedTransparentMaterial(new Color(0.32f, 0.88f, 1.0f, 0.34f));
+            var darkMistMat = VisualFactory.SharedTransparentMaterial(new Color(0.14f, 0.36f, 0.62f, 0.30f));
 
             VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, root.transform, "MistFloor", new Vector3(0f, 0.05f, 0f), new Vector3(2.2f, 0.04f, 2.2f), darkMistMat);
 
@@ -126,7 +126,7 @@ namespace RelicFu.Classes
         public static GameObject CreateMouseReticle(Color accentColor)
         {
             var root = new GameObject("PC_AimReticle");
-            var ringMat = VisualFactory.CreateTransparentMaterial(new Color(accentColor.r, accentColor.g, accentColor.b, 0.75f));
+            var ringMat = VisualFactory.SharedTransparentMaterial(new Color(accentColor.r, accentColor.g, accentColor.b, 0.75f));
             var dotMat = VisualFactory.CreateLitMaterial(Color.white, 0.1f, 0.9f, accentColor * 1.4f);
 
             // Center glowing dot
@@ -257,83 +257,42 @@ namespace RelicFu.Classes
 
     public class CinderNovaEffect : MonoBehaviour
     {
-        private readonly List<Transform> _flames = new List<Transform>();
-        private readonly List<Vector3> _dirs = new List<Vector3>();
-        private readonly List<Material> _mats = new List<Material>();
-        private Transform _core;
-        private Transform _scorchRing;
-        private float _radius;
-        private float _elapsed;
-        private const float Duration = 0.55f;
+        private FireVisual _fire;
+        private Transform _core, _dome;
+        private Material _coreMat, _domeMat;
+        private float _radius, _elapsed;
 
         public void Init(float radius)
         {
-            _radius = Mathf.Max(1.0f, radius);
-
-            var coreMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.92f, 0.45f, 0.9f));
-            var flameMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.38f, 0.08f, 0.85f));
-            var scorchMat = VisualFactory.CreateTransparentMaterial(new Color(0.95f, 0.24f, 0.04f, 0.55f));
-            _mats.Add(coreMat);
-            _mats.Add(flameMat);
-            _mats.Add(scorchMat);
-
-            _core = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, transform, "NovaCore", new Vector3(0f, 0.45f, 0f), Vector3.one * 0.7f, coreMat).transform;
-            _scorchRing = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, transform, "ScorchZone", new Vector3(0f, 0.06f, 0f), new Vector3(_radius * 2f, 0.04f, _radius * 2f), scorchMat).transform;
-
-            int flameCount = 12;
-            for (int i = 0; i < flameCount; i++)
-            {
-                float a = (i / (float)flameCount) * Mathf.PI * 2f;
-                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                var pillar = VisualFactory.CreatePrimitiveVisual(
-                    PrimitiveType.Cube, transform, $"FlameTongue_{i}",
-                    dir * (_radius * 0.35f) + Vector3.up * 0.45f,
-                    new Vector3(0.38f, 0.95f, 0.38f),
-                    i % 2 == 0 ? flameMat : coreMat);
-                pillar.transform.rotation = Quaternion.Euler(22f, a * Mathf.Rad2Deg, 0f);
-                _flames.Add(pillar.transform);
-                _dirs.Add(dir);
-            }
+            _radius = Mathf.Max(1,radius);
+            _coreMat = VisualFactory.CreateTransparentMaterial(new Color(1,.94f,.5f,.92f));
+            _domeMat = VisualFactory.CreateTransparentMaterial(new Color(1,.62f,.14f,.42f));
+            _core = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, transform, "NovaCore",
+                Vector3.up*.55f, Vector3.one*.9f, _coreMat).transform;
+            _dome = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, transform, "NovaBlastDome",
+                Vector3.up*.25f, Vector3.one, _domeMat).transform;
+            _fire = FireVisual.Attach(transform,FireVisual.Kind.Nova,_radius);
         }
 
         private void Update()
         {
             _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / Duration);
-            float easeOut = 1f - (1f - t) * (1f - t);
+            float t = Mathf.Clamp01(_elapsed/.62f);
+            float ease = 1-(1-t)*(1-t);
+            float c = Mathf.Lerp(.9f,_radius*1.25f,ease)*(1-t*.55f);
+            float d = Mathf.Lerp(.8f,_radius*2,ease);
+            _core.localScale = new Vector3(c,c*.72f,c);
+            _dome.localScale = new Vector3(d,d*.48f,d);
+            _fire.Progress(t);
+            _coreMat.color = new Color(1,.94f,.5f,.92f*(1-t*t));
+            _domeMat.color = new Color(1,.62f,.14f,.42f*(1-t*t));
+            if (t>=1) Destroy(gameObject);
+        }
 
-            if (_core != null)
-            {
-                float cs = Mathf.Lerp(0.8f, _radius * 1.15f, easeOut) * (1f - t * 0.55f);
-                _core.localScale = new Vector3(cs, cs * 0.7f, cs);
-            }
-
-            for (int i = 0; i < _flames.Count; i++)
-            {
-                if (_flames[i] == null) continue;
-                float dist = Mathf.Lerp(_radius * 0.25f, _radius * 0.98f, easeOut);
-                float height = Mathf.Sin(t * Mathf.PI) * 1.35f + 0.15f;
-                _flames[i].localPosition = _dirs[i] * dist + Vector3.up * (height * 0.5f);
-                _flames[i].localScale = new Vector3(0.36f * (1f - t * 0.45f), height, 0.36f * (1f - t * 0.45f));
-            }
-
-            for (int i = 0; i < _mats.Count; i++)
-            {
-                if (_mats[i] == null) continue;
-                Color c = _mats[i].color;
-                c.a = Mathf.Lerp(i == 2 ? 0.55f : 0.9f, 0f, t * t);
-                _mats[i].color = c;
-                if (_mats[i].HasProperty("_BaseColor")) _mats[i].SetColor("_BaseColor", c);
-            }
-
-            if (_elapsed >= Duration)
-            {
-                for (int i = 0; i < _mats.Count; i++)
-                {
-                    if (_mats[i] != null) Destroy(_mats[i]);
-                }
-                Destroy(gameObject);
-            }
+        private void OnDestroy()
+        {
+            Destroy(_coreMat);
+            Destroy(_domeMat);
         }
     }
 }

@@ -92,14 +92,14 @@ namespace RelicFu.Core
             return mat;
         }
 
-        public static Material Elemental(Color tint, bool portal = false, int phase = 0)
+        // Only share fixed colors. Pulses and other animated fades own their materials.
+        private static readonly Dictionary<Color, Material> TransparentMaterials = new();
+
+        public static Material SharedTransparentMaterial(Color color)
         {
-            string key = $"element_{tint}_{portal}_{phase}";
-            if (_matCache.TryGetValue(key, out var cached) && cached != null) return cached;
-            var mat = new Material(Resources.Load<Shader>("Elemental")) { color = tint };
-            mat.SetFloat("_Portal", portal ? 1 : 0);
-            mat.SetFloat("_Seed", phase);
-            return _matCache[key] = mat;
+            if (!TransparentMaterials.TryGetValue(color, out var mat) || mat == null)
+                TransparentMaterials[color] = mat = CreateTransparentMaterial(color);
+            return mat;
         }
 
         public static Material CreateTransparentMaterial(Color color)

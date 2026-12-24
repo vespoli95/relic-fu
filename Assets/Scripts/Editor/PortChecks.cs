@@ -30,10 +30,21 @@ namespace RelicFu.EditorTools
                 string name = def.Id.ToString();
                 Check(config.GetClassTuning(def.Id).displayName == name, name + " tuning");
                 Check(Resources.Load<TextAsset>("Fighters/" + name) != null, name + " mesh");
+                Check(Resources.Load<TextAsset>("Scenery/Effects/" + (int)def.Id) != null, name + " defeat");
+                Check(Resources.Load<TextAsset>("Scenery/Rigs/" + (int)def.Id) != null, name + " animation");
+                Check(Resources.Load<Texture2D>("Scenery/Hud/" + name) != null, name + " score card");
                 Check(Resources.Load<Texture2D>("Media/" + name.ToLowerInvariant()) != null, name + " portrait");
+                Check(Resources.Load<Texture2D>("Scenery/Menus/Row" + name) != null, name + " party row");
             }
+            foreach (string name in new[] { "Lobby", "Arenas", "ArenasSelected", "Phones", "Settings" })
+            {
+                var art = Resources.Load<Texture2D>("Scenery/Menus/" + name);
+                Check(art != null && art.width == 2560 && art.height == 1440, name + " menu");
+            }
+            foreach (string name in new[] { "Alegreya", "AlegreyaMedium", "AlegreyaItalic", "Grenze" })
+                Check(Resources.Load<Font>("Scenery/" + name) != null, name + " font");
             Check(Resources.Load<AudioClip>("Media/combat") != null, "audio bank");
-            foreach (string name in new[] { "Fighters/FighterPaint", "Elemental" })
+            foreach (string name in new[] { "Fighters/FighterPaint", "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
             {
                 var shader = Resources.Load<Shader>(name);
                 Check(shader != null && shader.isSupported, name + " shader");
@@ -45,6 +56,8 @@ namespace RelicFu.EditorTools
                 var arena = ArenaThemeBlueprints.Get(i);
                 Check(arena.Id == i && arena.SpawnLayout.Length == 8 && arena.Pads.Length >= 2, arena.Name);
                 Check(Resources.Load<Texture2D>("Arenas/" + i) != null, arena.Name + " floor");
+                Check(Resources.Load<TextAsset>("Scenery/" + i) != null, arena.Name + " scenery");
+                Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");
                 Check(Resources.Load<Texture2D>("Media/" + i) != null, arena.Name + " preview");
             }
 
@@ -61,6 +74,12 @@ namespace RelicFu.EditorTools
             Check(rows[0].Points == 125 && rows[0].Gained == 2 && rows[1].Gained == 1, "team survival");
             Debug.Log("Relic Fu validated eight fighter packs, ten arenas, audio, shaders and standings.");
         }
+
+        [MenuItem("Tools/RelicFu/Capture every screen", true)]
+        private static bool CanCapture() => CanRun();
+
+        [MenuItem("Tools/RelicFu/Capture every screen")]
+        public static void Capture() => new GameObject("Screen captures").AddComponent<LocalGraphicsProbe>();
 
         [MenuItem("Tools/RelicFu/Playtest all arenas", true)]
         private static bool CanRun()

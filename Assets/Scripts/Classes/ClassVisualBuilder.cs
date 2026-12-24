@@ -8,17 +8,15 @@ namespace RelicFu.Classes
     public class CharacterVisualRig
     {
         public GameObject Root;
+        public Transform Ground;
+        internal FighterMotion Motion;
         public Transform LeftFoot;
         public Transform RightFoot;
         public Transform LeftArm;
         public Transform RightArm;
         public Transform WeaponMuzzle;
         public GameObject NockedArrow;
-        public Vector3 ArrowRestPos, LeftFootRestPos, RightFootRestPos;
-        public Vector3 RightArmRestPos;
-        public Quaternion RightArmRestRot;
-        public Vector3 LeftArmRestPos;
-        public Quaternion LeftArmRestRot;
+        public Vector3 ArrowRestPos;
     }
 
     /// <summary>
@@ -39,42 +37,18 @@ namespace RelicFu.Classes
             var rig = new CharacterVisualRig { Root = root };
             if (includeBaseRing)
             {
-                var ring = MakeTrackedMat(classDef.AccentColor, .45f, .78f, classDef.AccentColor * .6f, outInstanceMaterials);
-                AddPart(PrimitiveType.Cylinder, root.transform, "BaseRing", new Vector3(0, .035f, 0),
-                    new Vector3(1.26f, .028f, 1.26f), ring, outRenderers);
+                rig.Ground = new GameObject("Ground indicators").transform;
+                rig.Ground.SetParent(parent, false);
+                var rim = CombatShapes.Ink(((Color)new Color32(9,11,18,255)).linear);
+                var ring = CombatShapes.Ink(classDef.AccentColor);
+                outInstanceMaterials.Add(rim);
+                outInstanceMaterials.Add(ring);
+                CombatShapes.Ring(rig.Ground, "BaseRingRim", .044f, .75f, .9f, rim);
+                CombatShapes.Ring(rig.Ground, "BaseRing", .048f, .55f, .77f, ring);
             }
-
-            BrowserFighterMesh.Attach(classDef.Id, rig, outRenderers, outInstanceMaterials);
-
-            rig.LeftFootRestPos = rig.LeftFoot.localPosition;
-            rig.RightFootRestPos = rig.RightFoot.localPosition;
-            rig.RightArmRestPos = rig.RightArm.localPosition;
-            rig.RightArmRestRot = rig.RightArm.localRotation;
-            rig.LeftArmRestPos = rig.LeftArm.localPosition;
-            rig.LeftArmRestRot = rig.LeftArm.localRotation;
+            // Portraits use the same model without the match ring and ink outline.
+            rig.Motion = new FighterMotion(classDef.Id,rig,outRenderers,outInstanceMaterials,includeBaseRing);
             return rig;
-        }
-
-        private static Material MakeTrackedMat(Color col, float metallic, float smoothness, Color? emission, List<Material> tracker)
-        {
-            var mat = new Material(VisualFactory.CreateLitMaterial(col, metallic, smoothness, emission));
-            tracker?.Add(mat);
-            return mat;
-        }
-
-        private static GameObject AddPart(
-            PrimitiveType type,
-            Transform parent,
-            string name,
-            Vector3 localPos,
-            Vector3 localScale,
-            Material mat,
-            List<Renderer> renderers)
-        {
-            var go = VisualFactory.CreatePrimitiveVisual(type, parent, name, localPos, localScale, mat, false);
-            var rend = go.GetComponent<Renderer>();
-            if (rend != null && renderers != null) renderers.Add(rend);
-            return go;
         }
     }
 }

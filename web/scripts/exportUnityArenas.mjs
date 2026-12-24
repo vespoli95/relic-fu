@@ -14,7 +14,7 @@ const server = await createServer({
 let browser;
 try {
   await server.listen();
-  browser = await chromium.launch();
+  browser = await chromium.launch({channel:process.env.CHROME_CHANNEL || undefined});
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'game_config.json');
   const arenas = await page.evaluate(async () => {
@@ -23,6 +23,8 @@ try {
     const { ARENA_THEME_BLUEPRINTS } = await import('/src/arena/arenaThemeBlueprints.ts');
     const { runeColors, runeHints, isHazard } = await import('/src/arena/arenaRunes.ts');
     const { ConfigManager } = await import('/src/config/configManager.ts');
+    const { weatheringReady } = await import('/src/core/weathering.ts');
+    await weatheringReady;
     const cfg = ConfigManager.current.arena;
     Object.assign(cfg, (await (await fetch('/game_config.json')).json()).arena);
     const { arenaWidth: w, arenaDepth: d } = cfg;
@@ -30,6 +32,8 @@ try {
     const normalized = ({ x, z }) => vec([x / w, z / d]);
     const round = x => Math.round(x * 1e6) / 1e6;
     const color = c => {
+      // Original layouts use plain RGBA objects. Three only accepts Color instances or hex here.
+      if (typeof c === 'object' && !c.isColor) return c;
       const { r, g, b } = new Color(c).convertLinearToSRGB();
       return { r: round(r), g: round(g), b: round(b), a: 1 };
     };
@@ -46,7 +50,7 @@ try {
       const pads = builder.runes.map(r => normalized(r.center));
       if (style < 0 || builder.spawnPoints.length !== 8 || !pads.length || !triangles.length) throw Error(bp.name);
       return {
-        image: builder.floorMaterial.map.image.toDataURL('image/jpeg', .95),
+        image: builder.floorMaterial.map.image.toDataURL('image/jpeg', .97),
         Id: bp.id, Name: bp.name, Subtitle: bp.subtitle,
         Rune: bp.rune, Hint: runeHints[bp.rune], RuneColor: color(runeColors[bp.rune]), Hazard: isHazard(bp.rune),
         Pads: pads, SpawnLayout: builder.spawnPoints.map(normalized),
@@ -67,8 +71,11 @@ try {
         CenterWellStyle: fields(inter.centerWell ?? {}),
         Moats: (inter.moats ?? []).map(m => ({ ...fields(m), Style: fields(m.style) })),
         Portals: (inter.portals ?? []).map(fields),
-        Barrels: (inter.barrels ?? []).map(b => ({ Nx:b.nx, Nz:b.nz })),
-        Foliage: (inter.foliage ?? []).map(f => ({ Nx:f.nx, Nz:f.nz, PetalColor:color(f.petalColor) })),
+        Barrels: (inter.barrels ?? []).map(b => ({ Nx:b.nx, Nz:b.nz,
+          Style: b.style?.bodyColor && { ...fields(b.style), ShapeStyle: b.style.shapeStyle === 'spore_pod' ? 1 : 0 } })),
+        Foliage: (inter.foliage ?? []).map(f => ({ Nx:f.nx, Nz:f.nz, PetalColor:color(f.petalColor),
+          Style: f.style?.leafDarkColor && { ...fields(f.style),
+            ShapeStyle: ['flower_bush','sea_reeds','crystal_fern','autumn_bramble'].indexOf(f.style.shapeStyle) } })),
       };
     });
   });

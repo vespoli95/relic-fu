@@ -15,6 +15,10 @@ namespace RelicFu.UI
     {
         private const float RefWidth = 1280f;
         private const float RefHeight = 720f;
+        private static readonly Color Cream = new Color32(247, 228, 191, 255);
+        private static readonly Color Rubric = new Color32(84, 16, 10, 255);
+        private static readonly Color Wine = new Color32(134, 31, 22, 255);
+        private static readonly Color Rule = new Color(.38f, .24f, .09f, .25f);
 
         public bool IsOpen { get; private set; }
 
@@ -24,7 +28,9 @@ namespace RelicFu.UI
         private Vector2 _scrollPos;
         private string _toastMessage = "";
         private float _toastTimer;
-        private Texture2D _whiteTex;
+        private PartyHudUI _ui;
+        private GUIStyle _stud, _trackStyle, _gripStyle;
+        private Texture2D _track, _grip;
 
         private void Awake()
         {
@@ -48,155 +54,161 @@ namespace RelicFu.UI
             }
         }
 
+        private void PrepareStyles()
+        {
+            if (_stud != null) return;
+            _track = Solid(new Color(.38f, .24f, .09f, .22f));
+            _grip = Solid(new Color32(122, 80, 38, 255));
+            _trackStyle = new GUIStyle { normal = { background = _track } };
+            _gripStyle = new GUIStyle { fixedWidth = 10f, normal = { background = _grip } };
+            _stud = new GUIStyle { fixedWidth = 14f, fixedHeight = 18f };
+        }
+
+        private static Texture2D Solid(Color color)
+        {
+            var texture = new Texture2D(1, 1);
+            texture.SetPixel(0, 0, color);
+            texture.Apply();
+            return texture;
+        }
+
+        private void OnDestroy()
+        {
+            if (_track != null) Destroy(_track);
+            if (_grip != null) Destroy(_grip);
+        }
+
+        private void Preset(float x, float width, string label, string key)
+        {
+            if (!_ui.MenuButton(new Rect(x, 58, width, 28), "Wood", label, 13, Cream)) return;
+            ConfigManager.ApplyPreset(key);
+            ShowToast($"Applied {label} preset!");
+        }
+
         private void OnGUI()
         {
             if (!IsOpen) return;
-
-            if (_whiteTex == null)
-            {
-                _whiteTex = new Texture2D(1, 1);
-                _whiteTex.SetPixel(0, 0, Color.white);
-                _whiteTex.Apply();
-            }
-
+            if (_ui == null) _ui = GetComponent<PartyHudUI>();
+            if (_ui == null) return;
+            _ui.PrepareHud();
+            PrepareStyles();
             if (_sliders == null) _sliders = ConfigManager.BuildSliderDescriptors();
 
             Matrix4x4 prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));
 
-            DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(0f, 0f, 0f, 0.58f));
+            // Positions follow .sliders-panel in the web stylesheet.
+            _ui.Backdrop("Settings");
+            _ui.Text(new Rect(159, 47, 340, 50), "Game Settings", 32, Rubric, TextAnchor.MiddleLeft, _ui.Grenze);
+            _ui.Text(new Rect(600, 58, 116, 28), "Presets:", 14, PartyHudUI.InkMid, TextAnchor.MiddleRight);
+            Preset(724, 77, "Balanced", "Default");
+            Preset(809, 97, "Hyper Chaos", "HyperChaos");
+            Preset(915, 99, "Tactical Duel", "TacticalDuel");
+            if (_ui.MenuButton(new Rect(1022, 58, 99, 28), "Wax", "CLOSE [ESC]", 13, Cream)) SetOpen(false);
 
-            Rect panel = new Rect(140, 26, 1000, 668);
-            DrawRect(panel, new Color(0.10f, 0.11f, 0.16f, 0.97f));
-            DrawRect(new Rect(panel.x, panel.y, panel.width, 6), new Color(1f, 0.80f, 0.25f));
-
-            GUI.Label(new Rect(panel.x + 20, panel.y + 12, 460, 28), "RELIC FU — LIVE CONFIG SLIDERS (game_config.json)");
-
-            // Quick Presets Row
-            GUI.Label(new Rect(panel.x + 485, panel.y + 14, 70, 24), "Presets:");
-            if (GUI.Button(new Rect(panel.x + 550, panel.y + 11, 110, 26), "Balanced"))
-            {
-                ConfigManager.ApplyPreset("Default");
-                ShowToast("Applied Balanced preset!");
-            }
-            if (GUI.Button(new Rect(panel.x + 666, panel.y + 11, 110, 26), "Hyper Chaos"))
-            {
-                ConfigManager.ApplyPreset("HyperChaos");
-                ShowToast("Applied Hyper Chaos preset!");
-            }
-            if (GUI.Button(new Rect(panel.x + 782, panel.y + 11, 110, 26), "Tactical Duel"))
-            {
-                ConfigManager.ApplyPreset("TacticalDuel");
-                ShowToast("Applied Tactical Duel preset!");
-            }
-            if (GUI.Button(new Rect(panel.x + panel.width - 96, panel.y + 11, 78, 26), "CLOSE"))
-            {
-                SetOpen(false);
-            }
-
-            // Category Tabs
-            float tabW = (panel.width - 40f) / _tabs.Length;
             for (int i = 0; i < _tabs.Length; i++)
             {
-                Color prevBg = GUI.backgroundColor;
-                GUI.backgroundColor = (i == _selectedTab) ? new Color(1f, 0.82f, 0.30f) : Color.white;
-                if (GUI.Button(new Rect(panel.x + 20 + i * tabW, panel.y + 46, tabW - 6, 28), _tabs[i]))
-                {
-                    _selectedTab = i;
-                    _scrollPos = Vector2.zero;
-                }
-                GUI.backgroundColor = prevBg;
+                bool active = i == _selectedTab;
+                if (!_ui.MenuButton(new Rect(159 + i * 161.35f, 110, 155.3f, 28), active ? "TabActive" : "Tab",
+                    _tabs[i], 14, active ? Cream : PartyHudUI.Ink)) continue;
+                _selectedTab = i;
+                _scrollPos = Vector2.zero;
             }
 
-            // Scrollable Sliders
-            Rect scrollViewRect = new Rect(panel.x + 20, panel.y + 84, panel.width - 40, 480);
-            var filtered = GetFilteredSliders();
-            float rowH = 34f;
-            float contentH = filtered.Count * rowH + 8f;
-            for (int i = 0; i < filtered.Count; i++)
-                if (i == 0 || filtered[i].Category != filtered[i - 1].Category) contentH += 28f;
+            DrawSliders(new Rect(159, 147, 978, 457));
 
-            _scrollPos = GUI.BeginScrollView(scrollViewRect, _scrollPos, new Rect(0, 0, scrollViewRect.width - 22, contentH));
-
-            var cfg = ConfigManager.Current;
-            string lastCat = "";
-            float y = 4f;
-
-            for (int i = 0; i < filtered.Count; i++)
+            if (_ui.MenuButton(new Rect(159, 617, 138, 28), "Wax", "SAVE CONFIG", 13, Cream))
             {
-                var s = filtered[i];
-                if (s.Category != lastCat)
+                ConfigManager.Save();
+                ShowToast("Saved to game_config.json!");
+            }
+            if (_ui.MenuButton(new Rect(305, 617, 160, 28), "Wood", "RELOAD FROM DISK", 13, Cream))
+            {
+                ConfigManager.Load();
+                ShowToast("Reloaded game_config.json!");
+            }
+            if (_ui.MenuButton(new Rect(473, 617, 132, 28), "Wood", "REBUILD ARENA", 13, Cream))
+            {
+                ArenaBuilder.Instance?.BuildArena(Mathf.Max(1, MatchManager.Instance != null ? MatchManager.Instance.RoundNumber : 1));
+                ShowToast("Rebuilt arena!");
+            }
+            if (_ui.MenuButton(new Rect(613, 617, 136, 28), "Wood", "RESET DEFAULTS", 13, Cream))
+            {
+                ConfigManager.ResetToDefaults(true);
+                ShowToast("Reset to defaults!");
+            }
+            if (!string.IsNullOrEmpty(_toastMessage))
+                _ui.Text(new Rect(760, 617, 361, 28), _toastMessage, 14, new Color32(31, 80, 39, 255), TextAnchor.MiddleRight);
+            _ui.Text(new Rect(159, 650, 962, 22), $"Active Config: {ConfigManager.ActiveConfigPath}", 12,
+                new Color32(95, 65, 36, 255), TextAnchor.MiddleLeft, _ui.Italic);
+
+            GUI.matrix = prevMatrix;
+        }
+
+        private void DrawSliders(Rect view)
+        {
+            const float rowHeight = 33f, headerHeight = 42f, width = 962f;
+            var filtered = GetFilteredSliders();
+            float height = filtered.Count * rowHeight + 10f;
+            for (int i = 0; i < filtered.Count; i++)
+                if (i == 0 || filtered[i].Category != filtered[i - 1].Category) height += headerHeight;
+
+            if (height > view.height)
+            {
+                _gripStyle.fixedHeight = view.height * view.height / height;
+                _scrollPos.y = GUI.VerticalSlider(new Rect(view.xMax - 10, view.y, 10, view.height), _scrollPos.y,
+                    0f, height - view.height, _trackStyle, _gripStyle);
+            }
+            _scrollPos = GUI.BeginScrollView(view, _scrollPos, new Rect(0, 0, width, height), GUIStyle.none, GUIStyle.none);
+            var cfg = ConfigManager.Current;
+            string category = "";
+            float y = 0f;
+            foreach (var s in filtered)
+            {
+                if (s.Category != category)
                 {
-                    lastCat = s.Category;
-                    DrawRect(new Rect(0, y, scrollViewRect.width - 24, 24), new Color(0.18f, 0.20f, 0.28f, 0.9f));
-                    GUI.Label(new Rect(8, y + 2, 420, 22), $"  {lastCat.ToUpper()}");
-                    y += 28f;
+                    category = s.Category;
+                    _ui.Piece("Category", new Rect(0, y + 10, width, 27));
+                    _ui.Text(new Rect(16, y + 10, 600, 27), category.ToUpper(), 13, new Color32(238, 201, 120, 255), TextAnchor.MiddleLeft);
+                    y += headerHeight;
                 }
+                var row = new Rect(0, y, width, rowHeight);
+                if (row.Contains(Event.current.mousePosition)) _ui.DrawRect(row, new Color(.45f, .29f, .11f, .12f));
+                _ui.DrawRect(new Rect(0, y + rowHeight - 1, width, 1), Rule);
+                _ui.Text(new Rect(10, y, 270, rowHeight), s.Label, 14, PartyHudUI.Ink, TextAnchor.MiddleLeft);
 
-                float cur = s.Getter(cfg);
-                GUI.Label(new Rect(10, y + 4, 270, 24), s.Label);
-
+                float value = s.Getter(cfg);
                 if (s.IsToggle)
                 {
-                    bool isOn = cur > 0.5f;
-                    if (GUI.Button(new Rect(290, y + 3, 120, 24), isOn ? "ENABLED" : "DISABLED"))
+                    bool on = value > .5f;
+                    if (_ui.MenuButton(new Rect(289, y + 3, 87, 26), on ? "On" : "Wood", on ? "ENABLED" : "DISABLED", 13, Cream))
                     {
-                        s.Setter(cfg, isOn ? 0f : 1f);
+                        s.Setter(cfg, on ? 0f : 1f);
                         ConfigManager.NotifyLiveEdit();
                     }
                 }
                 else
                 {
-                    float next = GUI.HorizontalSlider(new Rect(290, y + 10, 480, 18), cur, s.Min, s.Max);
+                    var track = new Rect(291, y + 7, 573, 18);
+                    float next = GUI.HorizontalSlider(track, value, s.Min, s.Max, GUIStyle.none, _stud);
                     if (s.WholeNumbers) next = Mathf.Round(next);
-
-                    string valStr = s.WholeNumbers ? $"{Mathf.RoundToInt(next)}" : $"{next:0.00}";
-                    GUI.Label(new Rect(788, y + 4, 110, 24), valStr);
-
-                    if (Mathf.Abs(next - cur) > 0.0001f)
+                    float x = track.x + 7 + Mathf.InverseLerp(s.Min, s.Max, next) * (track.width - 14);
+                    _ui.DrawRect(new Rect(track.x, y + 13, track.width, 6), new Color(.47f, .33f, .22f, .53f));
+                    _ui.DrawRect(new Rect(track.x, y + 13, x - track.x, 6), Wine);
+                    _ui.DrawRect(new Rect(track.x, y + 12, track.width, 2), new Color(.1f, .05f, .03f, .5f));
+                    _ui.DrawRect(new Rect(track.x, y + 18, track.width, 1), new Color(1f, .88f, .64f, .47f));
+                    _ui.Piece("Stud", new Rect(x - 7, y + 9, 14, 14));
+                    _ui.Text(new Rect(870, y, 82, rowHeight), s.WholeNumbers ? Mathf.RoundToInt(next).ToString() : next.ToString("0.00"),
+                        14, Rubric, TextAnchor.MiddleRight);
+                    if (Mathf.Abs(next - value) > .0001f)
                     {
                         s.Setter(cfg, next);
                         ConfigManager.NotifyLiveEdit();
                     }
                 }
-
-                y += rowH;
+                y += rowHeight;
             }
-
             GUI.EndScrollView();
-
-            // Footer Action Bar
-            float btnY = panel.y + panel.height - 86;
-            if (GUI.Button(new Rect(panel.x + 20, btnY, 210, 38), "SAVE TO game_config.json"))
-            {
-                ConfigManager.Save();
-                ShowToast("Saved to game_config.json!");
-            }
-            if (GUI.Button(new Rect(panel.x + 242, btnY, 170, 38), "RELOAD FROM DISK"))
-            {
-                ConfigManager.Load();
-                ShowToast("Reloaded game_config.json!");
-            }
-            if (GUI.Button(new Rect(panel.x + 424, btnY, 170, 38), "REBUILD ARENA"))
-            {
-                ArenaBuilder.Instance?.BuildArena(Mathf.Max(1, MatchManager.Instance != null ? MatchManager.Instance.RoundNumber : 1));
-                ShowToast("Rebuilt arena!");
-            }
-            if (GUI.Button(new Rect(panel.x + 606, btnY, 165, 38), "RESET DEFAULTS"))
-            {
-                ConfigManager.ResetToDefaults(true);
-                ShowToast("Reset to defaults!");
-            }
-
-            if (!string.IsNullOrEmpty(_toastMessage))
-            {
-                GUI.Label(new Rect(panel.x + 784, btnY + 8, 200, 28), _toastMessage);
-            }
-
-            GUI.Label(new Rect(panel.x + 20, panel.y + panel.height - 34, panel.width - 40, 24),
-                $"Active Config File: {ConfigManager.ActiveConfigPath}");
-
-            GUI.matrix = prevMatrix;
         }
 
         private List<SliderDescriptor> GetFilteredSliders()
@@ -224,14 +236,6 @@ namespace RelicFu.UI
         {
             _toastMessage = msg;
             _toastTimer = 2.5f;
-        }
-
-        private void DrawRect(Rect r, Color c)
-        {
-            Color prev = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, _whiteTex);
-            GUI.color = prev;
         }
     }
 }
