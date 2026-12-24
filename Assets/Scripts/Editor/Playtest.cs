@@ -4,11 +4,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using RelicFu.Classes;
 using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Input;
+using RelicFu.Net;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,7 +20,7 @@ namespace RelicFu.EditorTools
     /// <summary>
     /// Headless combat playtest for GitHub. Plays the real game with scripted input:
     /// every class must move, land its basic attack, use its ability and win a duel,
-    /// then all eight bots fight one full round.
+    /// then all eight bots fight one full round. Last, scripted players join an online lobby on this PC.
     /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
     public static class Playtest
@@ -79,6 +81,14 @@ namespace RelicFu.EditorTools
             cfg.arena.destructibleCrateCount = crates;
             cfg.match.enableRelicShrines = shrines;
             yield return Attempt(match, "Eight-bot round", Brawl(match));
+
+            // Connections need real time to answer.
+            Time.captureDeltaTime = 0f;
+            OnlineRoom.Codes = new LocalCodes();
+            yield return Attempt(match, "Hosting online", HostOnline(match));
+            CloseOnline();
+            yield return Attempt(match, "Joining online", JoinOnline(match));
+            CloseOnline();
 
             // GitHub turns these lines into notes on the run's page.
             foreach (string failure in Failures) Debug.Log("::error title=Playtest failed::" + failure);
@@ -163,6 +173,169 @@ namespace RelicFu.EditorTools
             Check(match.State == MatchState.RoundOver && alive <= 1, $"ended with {alive} fighters standing");
             Check(knockouts > 0, "no bot knocked out another");
             Results.Add($"Eight-bot round {knockouts} knockouts in {Time.time - start:0}s");
+        }
+
+        // ---- Online lobby. LocalCodes stands in for Unity Relay, and everything else is what players use. ----
+
+        private const string Code = "PLAY22";
+        private static readonly List<OnlineGuest> Guests = new();
+        private static OnlineLink _host;
+
+        private class LocalCodes : IOnlineCodes
+        {
+            public static readonly OnlineRoute Route = new() { Code = Code, Port = 47822 };
+            public Task<OnlineRoute> Create(int guests) => Task.FromResult(Route);
+            public Task<OnlineRoute> Join(string code) =>
+                code == Code ? Task.FromResult(Route) : throw new OnlineException(OnlineRoom.NoSuchGame);
+        }
+
+        /// <summary>The game hosts, and scripted guests join, get refused, drop out and come back.</summary>
+        private static IEnumerator HostOnline(MatchManager match)
+        {
+            var room = OnlineRoom.Instance;
+            foreach (var slot in match.Slots) match.Remove(slot);
+            match.ToggleSlotMode(3);
+            room.Create();
+            yield return Online(() => room.IsHost, 5f, "could not host", () => room.Notice);
+            Check(room.Code == Code && !match.Slots[0].IsBot && match.Slots[0].IsJoined, "the host did not get a seat");
+
+            var ada = Guest("ada", "Ada");
+            yield return Online(() => ada.Joined, 10f, "the right code did not work", () => ada.Ended);
+            var seat = match.Slots[ada.Seat];
+            Check(seat.Name == "Ada" && !seat.IsBot && match.Slots[3].IsBot, "the guest did not get an open seat");
+            Check(!match.CanStart(), "a match could start with an online guest");
+            yield return Online(() => ada.Config != null, 5f, "the match rules did not arrive");
+
+            // A guest changes their own seat, and everyone sees it.
+            var pick = seat.SelectedClass == ClassId.Witch ? ClassId.Templar : ClassId.Witch;
+            int team = seat.TeamIndex;
+            ada.PickClass(pick);
+            ada.SwitchTeam();
+            yield return Online(() => ada.Lobby[ada.Seat].classId == (int)pick && ada.Lobby[ada.Seat].team != team, 5f, "a guest could not change class and team");
+            match.SetSlotClass(ada.Seat, ClassId.Ranger);
+            Check(seat.SelectedClass == pick, "the host changed a guest's class");
+            CompareLobby(match, ada.Lobby);
+
+            var old = Guest("old", "Old", "another build");
+            yield return Online(() => old.Ended != null, 10f, "a different build was not refused");
+            Check(old.Ended == OnlineRoom.Explain("build"), "a different build was told: " + old.Ended);
+
+            // Seven guests and the host fill the game. The sixth new one takes the bot's seat.
+            for (int i = 2; i <= 7; i++)
+            {
+                var guest = Guest("guest" + i, "Guest " + i);
+                yield return Online(() => guest.Joined, 10f, $"guest {i} could not join", () => guest.Ended);
+            }
+            Check(match.Slots.All(s => s.IsJoined && !s.IsBot), "eight players did not fill the game");
+            var ninth = Guest("ninth", "Ninth");
+            yield return Online(() => ninth.Ended != null, 10f, "a ninth player was not refused");
+            Check(ninth.Ended == OnlineRoom.Explain("full"), "a ninth player was told: " + ninth.Ended);
+
+            // Dropping out holds the seat, and the same player gets it back.
+            int index = ada.Seat;
+            ada.Dispose();
+            yield return Online(() => !seat.Online.Connected, 15f, "the host did not notice a guest dropping out");
+            ada = Guest("ada", "Ada");
+            yield return Online(() => ada.Joined, 10f, "a guest could not rejoin", () => ada.Ended);
+            Check(ada.Seat == index && seat.Online.Connected && seat.SelectedClass == pick, "a guest did not get their seat back");
+
+            match.Remove(match.Slots[Guests[2].Seat]);
+            yield return Online(() => Guests[2].Ended != null, 5f, "a removed guest was not told");
+            Check(Guests[2].Ended == OnlineRoom.Kicked, "a removed guest was told: " + Guests[2].Ended);
+
+            room.Leave();
+            yield return Online(() => ada.Ended != null, 15f, "guests did not notice the host leaving");
+            Check(ada.Ended == OnlineRoom.HostLeft, "after the host left, a guest was told: " + ada.Ended);
+            Check(match.Slots.All(s => s.Online == null), "guests kept their seats after the game closed");
+            Results.Add("Online host 8 players, ninth refused");
+        }
+
+        /// <summary>The game joins a scripted host, copies its lobby, and goes back to its own when the host quits.</summary>
+        private static IEnumerator JoinOnline(MatchManager match)
+        {
+            var room = OnlineRoom.Instance;
+            foreach (var slot in match.Slots) match.Remove(slot);
+            room.Join("WRNG22");
+            yield return Online(() => room.Status == OnlineStatus.Off && room.Notice != null, 5f, "a wrong code gave no message");
+            Check(room.Notice == OnlineRoom.NoSuchGame, "a wrong code was told: " + room.Notice);
+
+            int ownGoal = ConfigManager.Current.match.pointsToWin, hostGoal = ownGoal == 7 ? 3 : 7;
+            var theirs = JsonUtility.FromJson<GameConfigData>(JsonUtility.ToJson(ConfigManager.Current));
+            theirs.match.pointsToWin = hostGoal;
+            var seats = Enumerable.Range(0, OnlineRoom.Seats).Select(i => new OnlineSeatInfo {
+                joined = i < 3, bot = i == 1 || i > 2, online = i == 2, connected = true, name = "Seat " + i, classId = 7 - i, team = i % 2
+            }).ToArray();
+
+            _host = new OnlineLink(LocalCodes.Route, true);
+            room.Join(" play-22 ");
+            string asked = null;
+            int guest = 0;
+            yield return Online(() => TryRead(ref guest, ref asked), 10f, "the game did not say hello");
+            var hello = OnlineMessage.Parse(asked);
+            Check(hello.type == "hello" && hello.build == OnlineRoom.Build && hello.id.Length > 0, "the game's hello was wrong: " + asked);
+            _host.Send(guest, new OnlineMessage { type = "seat", value = 2 }.Json());
+            _host.Send(guest, new OnlineMessage { type = "config", config = JsonUtility.ToJson(theirs) }.Json());
+            _host.Send(guest, new OnlineMessage { type = "lobby", seats = seats }.Json());
+            yield return Online(() => room.IsGuest, 5f, "the game did not join", () => room.Notice);
+            CompareLobby(match, seats);
+            Check(room.OwnSeat == 2 && ConfigManager.Current.match.pointsToWin == hostGoal, "the game did not take the host's rules");
+
+            // Only the guest's own seat can change, and only by asking the host.
+            match.SetSlotClass(1, ClassId.Ranger);
+            match.SetSlotClass(2, ClassId.Ranger);
+            yield return Online(() => TryRead(ref guest, ref asked), 5f, "the game did not ask for a class");
+            Check(OnlineMessage.Parse(asked) is { type: "class", value: (int)ClassId.Ranger }, "the game asked for: " + asked);
+            CompareLobby(match, seats);
+
+            _host.Dispose();
+            yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
+            Check(room.Notice == OnlineRoom.HostLeft, "after the host left, the game said: " + room.Notice);
+            Check(match.Slots.All(s => !s.IsJoined) && ConfigManager.Current.match.pointsToWin == ownGoal, "the game did not get its own lobby back");
+            Results.Add("Online guest joined and returned");
+        }
+
+        private static OnlineGuest Guest(string id, string name, string build = null)
+        {
+            var guest = new OnlineGuest(LocalCodes.Route, build ?? OnlineRoom.Build, id, name);
+            Guests.Add(guest);
+            return guest;
+        }
+
+        private static bool TryRead(ref int peer, ref string text)
+        {
+            _host.Update();
+            if (_host.Inbox.Count == 0) return false;
+            (peer, text) = _host.Inbox.Dequeue();
+            return true;
+        }
+
+        private static void CompareLobby(MatchManager match, OnlineSeatInfo[] seats)
+        {
+            for (int i = 0; i < seats.Length; i++)
+            {
+                var slot = match.Slots[i];
+                Check(slot.IsJoined == seats[i].joined && slot.IsBot == seats[i].bot && slot.Name == seats[i].name &&
+                    (int)slot.SelectedClass == seats[i].classId && slot.TeamIndex == seats[i].team, $"seat {i + 1} looked different to the guest");
+            }
+        }
+
+        private static IEnumerator Online(Func<bool> done, float seconds, string failure, Func<string> reason = null)
+        {
+            for (float end = Time.realtimeSinceStartup + seconds; !done();)
+            {
+                if (Time.realtimeSinceStartup > end) Check(false, reason == null ? failure : $"{failure}: {reason()}");
+                foreach (var guest in Guests) guest.Update();
+                yield return null;
+            }
+        }
+
+        private static void CloseOnline()
+        {
+            OnlineRoom.Instance.Leave();
+            foreach (var guest in Guests) guest.Dispose();
+            Guests.Clear();
+            _host?.Dispose();
+            _host = null;
         }
 
         private static void StartMatch(MatchManager match, params ClassId[] classes)

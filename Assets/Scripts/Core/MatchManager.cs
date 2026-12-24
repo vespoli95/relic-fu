@@ -39,6 +39,7 @@ namespace RelicFu.Core
         public int KnockoutFrame;
         public bool WonRound;
         public PhoneInput Phone;
+        public OnlineSeat Online;
         public int Pad = -1;
     }
 
@@ -134,9 +135,15 @@ namespace RelicFu.Core
             OnStateChanged?.Invoke();
         }
 
+        // Online games have one player per PC. Guests only change their own class and team.
+        private static bool IsOnline => OnlineRoom.Instance != null && (OnlineRoom.Instance.IsHost || OnlineRoom.Instance.IsGuest);
+        private static bool IsOnlineGuest => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest;
+        public static bool CanEdit(PlayerSlotSetup slot) => !IsOnline || OnlineRoom.Instance.CanEdit(slot);
+        public void NotifySlots() => OnStateChanged?.Invoke();
+
         public void JoinPad(int pad)
         {
-            if (State != MatchState.Lobby || Slots.Exists(s => s.Pad == pad)) return;
+            if (State != MatchState.Lobby || IsOnline || Slots.Exists(s => s.Pad == pad)) return;
             var slot = Slots.Find(s => !s.IsJoined);
             if (slot == null) return;
             slot.IsJoined = true;
@@ -147,6 +154,9 @@ namespace RelicFu.Core
 
         public void Remove(PlayerSlotSetup slot)
         {
+            if (IsOnlineGuest || (IsOnline && slot.SlotIndex == 0)) return;
+            if (slot.Online != null) OnlineRoom.Instance.Kick(slot);
+            slot.Online = null;
             slot.Phone = null;
             slot.Pad = -1;
             slot.IsJoined = false;
@@ -198,7 +208,8 @@ namespace RelicFu.Core
         public void SetSlotClass(int slotIndex, ClassId classId)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
-            if (Slots[slotIndex].SelectedClass == classId) return;
+            if (Slots[slotIndex].SelectedClass == classId || !CanEdit(Slots[slotIndex])) return;
+            if (IsOnlineGuest) { OnlineRoom.Instance.PickClass(classId); return; }
             Slots[slotIndex].SelectedClass = classId;
             OnStateChanged?.Invoke();
         }
@@ -206,13 +217,15 @@ namespace RelicFu.Core
         public void ToggleSlotTeam(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
+            if (!CanEdit(Slots[slotIndex])) return;
+            if (IsOnlineGuest) { OnlineRoom.Instance.SwitchTeam(); return; }
             Slots[slotIndex].TeamIndex = 1 - Slots[slotIndex].TeamIndex;
             OnStateChanged?.Invoke();
         }
 
         public void ToggleSlotMode(int slotIndex)
         {
-            if (State != MatchState.Lobby || slotIndex < 0 || slotIndex >= Slots.Count) return;
+            if (State != MatchState.Lobby || IsOnlineGuest || slotIndex < 0 || slotIndex >= Slots.Count) return;
             var slot = Slots[slotIndex];
             if (slot.Phone != null) slot.Phone.Kick();
             if (!slot.IsJoined)
@@ -221,7 +234,7 @@ namespace RelicFu.Core
                 slot.IsBot = slotIndex != 0;
                 slot.Name = slot.IsBot ? $"Bot {slotIndex}" : "Player 1";
             }
-            else if (slot.IsBot && slotIndex == 1)
+            else if (slot.IsBot && slotIndex == 1 && !IsOnline)
             {
                 slot.IsBot = false;
                 slot.Name = "Player 2";
@@ -232,10 +245,12 @@ namespace RelicFu.Core
 
         public bool CanStart()
         {
+            if (IsOnlineGuest) return false;
             int joined = 0, teams = 0;
             foreach (var slot in Slots)
             {
                 if (!slot.IsJoined) continue;
+                if (slot.Online != null) return false; // Online fights are not built yet.
                 if (State == MatchState.Lobby && slot.Phone != null && !slot.Phone.Connected) return false;
                 joined++;
                 teams |= 1 << slot.TeamIndex;
@@ -245,6 +260,7 @@ namespace RelicFu.Core
 
         public void StartFromLobby()
         {
+            if (IsOnlineGuest) return;
             if (!Slots.Exists(s => s.IsJoined)) ToggleSlotMode(0);
             var first = Slots.Find(s => s.IsJoined);
             if (!Slots.Exists(s => s.IsJoined && s != first))

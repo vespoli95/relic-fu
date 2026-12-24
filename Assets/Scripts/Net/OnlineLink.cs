@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Unity.Collections;
+using Unity.Networking.Transport;
+using Unity.Networking.Transport.Error;
+using Unity.Networking.Transport.Relay;
+using Unity.Networking.Transport.Utilities;
+using UnityEngine;
+
+namespace RelicFu.Net
+{
+    /// <summary>Where an online game lives: behind a Unity Relay server, or on this PC for tests.</summary>
+    public sealed class OnlineRoute
+    {
+        public string Code;
+        public RelayServerData? Relay;
+        public ushort Port;
+    }
+
+    /// <summary>
+    /// Carries text messages between a host and its guests. They arrive complete and in order.
+    /// Call Update once a frame, then read the Inbox. A null text means that peer has gone.
+    /// </summary>
+    public sealed class OnlineLink : IDisposable
+    {
+        public const int HostPeer = 1;
+        private const int MaxMessage = 32 * 1024, MaxPeers = 16;
+
+        private sealed class Peer
+        {
+            public NetworkConnection Connection;
+            public bool Open;
+            public float CloseAt = float.MaxValue;
+            public readonly Queue<byte[]> Outbox = new();
+        }
+
+        public readonly Queue<(int peer, string text)> Inbox = new();
+        /// <summary>True when the last peer to go closed the connection itself, rather than dropping out.</summary>
+        public bool ClosedByPeer { get; private set; }
+        /// <summary>True when Unity Relay has dropped this game.</summary>
+        public bool Broken => _relay && _driver.IsCreated && _driver.GetRelayConnectionStatus() == RelayConnectionStatus.AllocationInvalid;
+
+        private readonly Dictionary<int, Peer> _peers = new();
+        private readonly bool _relay, _hosting;
+        private NetworkDriver _driver;
+        private NetworkPipeline _pipeline;
+        private int _nextPeer = HostPeer;
+
+        public OnlineLink(OnlineRoute route, bool hosting)
+        {
+            _hosting = hosting;
+            _relay = route.Relay.HasValue;
+            var settings = new NetworkSettings();
+            settings.WithNetworkConfigParameters(maxConnectAttempts: 10, disconnectTimeoutMS: 10000);
+            settings.WithFragmentationStageParameters(MaxMessage);
+            var server = route.Relay.GetValueOrDefault();
+            if (_relay) settings.WithRelayParameters(ref server);
+            _driver = NetworkDriver.Create(settings);
+            // Both ends must create the same pipeline.
+            _pipeline = _driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
+
+            var here = NetworkEndpoint.LoopbackIpv4.WithPort(route.Port);
+            if (!hosting)
+            {
+                var connection = _driver.Connect(_relay ? server.Endpoint : here);
+                _peers.Add(_nextPeer++, new Peer { Connection = connection });
+            }
+            else if (_driver.Bind(_relay ? NetworkEndpoint.AnyIpv4 : here) != 0 || _driver.Listen() != 0)
+            {
+                _driver.Dispose();
+                throw new InvalidOperationException("Could not open a network port.");
+            }
+        }
+
+        public void Send(int peer, string text)
+        {
+            if (!_peers.TryGetValue(peer, out var to)) return;
+            var bytes = Encoding.UTF8.GetBytes(text);
+            if (bytes.Length > MaxMessage - 64) Debug.LogError($"[RelicFu] Online message too long: {bytes.Length} bytes");
+            else to.Outbox.Enqueue(bytes);
+        }
+
+        /// <summary>Disconnects a peer after its last messages have had time to arrive.</summary>
+        public void Close(int peer)
+        {
+            if (_peers.TryGetValue(peer, out var to)) to.CloseAt = Mathf.Min(to.CloseAt, Time.realtimeSinceStartup + 1f);
+        }
+
+        public void Update()
+        {
+            if (!_driver.IsCreated) return;
+            _driver.ScheduleUpdate().Complete();
+
+            if (_hosting)
+                for (var c = _driver.Accept(); c != default; c = _driver.Accept())
+                {
+                    if (_peers.Count >= MaxPeers) _driver.Disconnect(c);
+                    else _peers.Add(_nextPeer++, new Peer { Connection = c, Open = true });
+                }
+
+            foreach (int id in _peers.Keys.ToArray())
+            {
+                var peer = _peers[id];
+                Receive(id, peer);
+                while (peer.Open && peer.Outbox.Count > 0 && Transmit(peer, peer.Outbox.Peek())) peer.Outbox.Dequeue();
+                if (Time.realtimeSinceStartup < peer.CloseAt || !_peers.Remove(id)) continue;
+                _driver.Disconnect(peer.Connection);
+                Inbox.Enqueue((id, null));
+            }
+            _driver.ScheduleFlushSend().Complete();
+        }
+
+        private void Receive(int id, Peer peer)
+        {
+            NetworkEvent.Type what;
+            while ((what = _driver.PopEventForConnection(peer.Connection, out var stream)) != NetworkEvent.Type.Empty)
+            {
+                if (what == NetworkEvent.Type.Connect) peer.Open = true;
+                if (what == NetworkEvent.Type.Data)
+                {
+                    var bytes = new NativeArray<byte>(stream.Length, Allocator.Temp);
+                    stream.ReadBytes(bytes);
+                    Inbox.Enqueue((id, Encoding.UTF8.GetString(bytes.ToArray())));
+                }
+                if (what != NetworkEvent.Type.Disconnect) continue;
+                ClosedByPeer = (DisconnectReason)stream.ReadByte() == DisconnectReason.ClosedByRemote;
+                peer.Open = false;
+                if (_peers.Remove(id)) Inbox.Enqueue((id, null));
+                return;
+            }
+        }
+
+        // False means the queue is full, so try again next frame.
+        private bool Transmit(Peer peer, byte[] bytes)
+        {
+            if (_driver.BeginSend(_pipeline, peer.Connection, out var writer) != 0) return false;
+            var data = new NativeArray<byte>(bytes, Allocator.Temp);
+            writer.WriteBytes(data);
+            return _driver.EndSend(writer) >= 0;
+        }
+
+        public void Dispose()
+        {
+            if (!_driver.IsCreated) return;
+            foreach (var peer in _peers.Values) _driver.Disconnect(peer.Connection);
+            _peers.Clear();
+            // The goodbyes only leave on an update.
+            _driver.ScheduleUpdate().Complete();
+            _driver.Dispose();
+        }
+    }
+}

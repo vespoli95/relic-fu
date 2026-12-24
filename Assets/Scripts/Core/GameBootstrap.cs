@@ -73,6 +73,7 @@ namespace RelicFu.Core
 
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (GetComponent<Net.PhoneRoom>() == null) gameObject.AddComponent<Net.PhoneRoom>();
+            if (GetComponent<Net.OnlineRoom>() == null) gameObject.AddComponent<Net.OnlineRoom>();
 #endif
             if (GetComponent<ClassPortraitStudio>() == null)
                 gameObject.AddComponent<ClassPortraitStudio>();

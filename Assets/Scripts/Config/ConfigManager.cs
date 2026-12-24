@@ -14,6 +14,7 @@ namespace RelicFu.Config
         public const string ConfigFileName = "game_config.json";
 
         private static GameConfigData _current;
+        private static GameConfigData _own; // Set aside while a guest plays by the host's settings.
         private static DateTime _lastWriteUtc;
         private static string _activeConfigPath;
 
@@ -103,8 +104,33 @@ namespace RelicFu.Config
             return _current;
         }
 
+        /// <summary>Plays by an online host's settings. Sound and title settings stay this player's own, and nothing is saved.</summary>
+        public static void Borrow(string json)
+        {
+            GameConfigData host = null;
+            try { host = JsonUtility.FromJson<GameConfigData>(json); }
+            catch (ArgumentException) { }
+            if (host == null) return;
+            Sanitize(host);
+            _own ??= Current;
+            host.audio = _own.audio;
+            host.title = _own.title;
+            _current = host;
+            OnConfigChanged?.Invoke(_current);
+        }
+
+        /// <summary>Goes back to this player's own settings.</summary>
+        public static void Return()
+        {
+            if (_own == null) return;
+            _current = _own;
+            _own = null;
+            OnConfigChanged?.Invoke(_current);
+        }
+
         public static void Save(GameConfigData config = null)
         {
+            if (_own != null) return;
             if (config != null) _current = config;
             if (_current == null) _current = GameConfigData.CreateDefault();
 
@@ -133,6 +159,7 @@ namespace RelicFu.Config
 
         public static void ApplyPreset(string presetName, bool saveToDisk = false)
         {
+            if (_own != null) return;
             switch (presetName)
             {
                 case "HyperChaos":
@@ -167,7 +194,7 @@ namespace RelicFu.Config
 
         public static bool PollExternalFileChange()
         {
-            if (string.IsNullOrEmpty(_activeConfigPath) || !File.Exists(_activeConfigPath))
+            if (_own != null || string.IsNullOrEmpty(_activeConfigPath) || !File.Exists(_activeConfigPath))
                 return false;
 
             DateTime writeUtc = File.GetLastWriteTimeUtc(_activeConfigPath);
