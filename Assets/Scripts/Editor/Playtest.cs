@@ -216,6 +216,8 @@ namespace RelicFu.EditorTools
             var seat = match.Slots[ada.Seat];
             Check(seat.Name == "Ada" && !seat.IsBot && match.Slots[3].IsBot, "the guest did not get an open seat");
             Check(!match.CanStart(), "a match could start with an online guest");
+            match.OpenMenu();
+            Check(match.State == MatchState.Lobby, "the main menu opened over an online game");
             yield return Online(() => ada.Config != null, 5f, "the match rules did not arrive");
 
             // A guest changes their own seat, and everyone sees it.
@@ -303,6 +305,10 @@ namespace RelicFu.EditorTools
             yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
             Check(room.Notice == OnlineRoom.HostLeft, "after the host left, the game said: " + room.Notice);
             Check(match.Slots.All(s => !s.IsJoined) && ConfigManager.Current.match.pointsToWin == ownGoal, "the game did not get its own lobby back");
+            match.OpenMenu();
+            Check(match.State == MatchState.Title, "the main menu did not open after an online game");
+            match.OpenLobby();
+            Check(match.State == MatchState.Lobby, "the main menu did not open the lobby");
             Results.Add("Online guest joined and returned");
         }
 

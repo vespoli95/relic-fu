@@ -28,8 +28,9 @@ namespace RelicFu.UI
                 _onlineSeen = Online.Status;
             }
             if (MatchManager.Instance.State != MatchState.Lobby) _onlineOpen = false;
-            if (_onlineOpen && WasEscapePressed()) CloseOnlinePanel();
-            return _onlineOpen;
+            bool open = _onlineOpen;
+            if (open && WasEscapePressed()) CloseOnlinePanel();
+            return open;
         }
 
         private void OpenOnlinePanel()
@@ -41,8 +42,10 @@ namespace RelicFu.UI
         private void CloseOnlinePanel()
         {
             _onlineOpen = false;
-            if (Online.Status == OnlineStatus.Creating || Online.Status == OnlineStatus.Joining) Online.Leave();
-            Online.ClearNotice();
+            if (IsOnline) return;
+            // Without a game there is nothing behind the panel but the main menu.
+            Online.Leave();
+            ReturnToMainMenu();
         }
 
         private string Field(Rect r, string name, string value, int length, int size, TextAnchor align)
@@ -66,7 +69,7 @@ namespace RelicFu.UI
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,.78f));
             Frame("Paper",new Rect(290,140,700,440));
             Text(new Rect(330,164,400,50),"Play online",36,Rubric,TextAnchor.MiddleLeft,_grenze);
-            if (MenuButton(new Rect(851,176,99,28),"Wood","CLOSE (ESC)",13,Cream)) { CloseOnlinePanel(); return; }
+            if (MenuButton(new Rect(851,176,99,28),"Wood",IsOnline ? "LOBBY (ESC)" : "BACK (ESC)",13,Cream)) { CloseOnlinePanel(); return; }
             DrawRect(new Rect(330,224,620,1),new Color(.37f,.23f,.09f,.48f));
             switch (Online.Status)
             {
@@ -129,7 +132,7 @@ namespace RelicFu.UI
             if (MenuButton(new Rect(546,394,188,30),"Wood",Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY CODE",14,Cream)) CopyCode();
             Text(new Rect(330,438,620,26),players == 1 ? "Nobody else is here yet." : $"{players} of {mm.Slots.Count} players are here.",17,Ink);
             if (ActionButton(new Rect(416,488,216,44),"Back to the lobby",true)) _onlineOpen = false;
-            if (ActionButton(new Rect(648,488,216,44),Online.IsHost ? "Close game" : "Leave game")) { Online.Leave(); _onlineOpen = false; }
+            if (ActionButton(new Rect(648,488,216,44),Online.IsHost ? "Close game" : "Leave game")) { Online.Leave(); ReturnToMainMenu(); }
         }
 
         private void CopyCode()

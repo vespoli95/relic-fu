@@ -120,6 +120,7 @@ namespace RelicFu.UI
         {
             var slots = MatchManager.Instance.Slots;
             int targetSlot = (_focusedSlotIndex >= 0 && _focusedSlotIndex < slots.Count && slots[_focusedSlotIndex].IsJoined) ? _focusedSlotIndex : 0;
+            if (WasEscapePressed()) { ReturnToMainMenu(); return; }
             if (WasLeftPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, -1);
             if (WasRightPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, 1);
             if (WasConfirmPressed()) MatchManager.Instance.StartFromLobby();

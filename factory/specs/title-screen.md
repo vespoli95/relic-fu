@@ -18,11 +18,11 @@
 - The game opens on the painted citadel. The view moves down from the castle to the courtyard in 2.5 seconds.
 - All eight fighters charge in and brawl until someone presses a button: Templar against Bandit and Warlord against Priest in front, with the Ranger, Pyromancer, Necromancer and Witch trading shots behind. Nobody wins or falls. A few embers drift up.
 - "Relic Fu" is at the top and "Press any button to start" pulses below.
-- Any key, mouse button or gamepad button fades to the lobby, even during the opening. That press does not join a player.
+- Any key, mouse button or gamepad button opens the main menu (see `online-private-games.md`), even during the opening. A choice there fades to the lobby. That press does not join a player.
 - An original 20-second loop plays, on synthesized medieval instruments, then crossfades into the lobby theme.
-- It shows once per launch. Matches still return to the lobby.
+- It shows at launch, and again behind the main menu. Matches still return to the lobby.
 
-**Not included:** a main menu, settings or quit button on the title, new character animations, fight sounds on the title, a logo image.
+**Not included:** settings or quit button on the title, new character animations, fight sounds on the title, a logo image.
 
 **Tuning:** `title.introSeconds` 2.5, `title.promptPulseSeconds` 1.6, `title.fadeSeconds` 0.8 (screen and music).
 

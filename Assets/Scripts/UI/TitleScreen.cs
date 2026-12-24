@@ -8,13 +8,13 @@ using UnityEngine.InputSystem;
 namespace RelicFu.UI
 {
     // The opening screen: the citadel, then the eight fighters brawling in its courtyard.
-    // Any button fades to the lobby. Positions are at 1280x720.
+    // Any button opens the main menu, and a choice there fades to the lobby. Positions are at 1280x720.
     public partial class PartyHudUI
     {
         private const float CitadelTop = 60f, CourtyardTop = 740f;
 
         private float _titleTime;
-        private float _titleFade = -1f; // Seconds since the button press, or -1.
+        private float _titleFade = -1f; // Seconds since a menu choice, or -1.
         private TitleBattle _battle;
 
         private void UpdateTitle()
@@ -30,24 +30,31 @@ namespace RelicFu.UI
 
             if (_titleFade < 0)
             {
-                if (WasAnyButtonPressed()) _titleFade = 0;
+                if (_menuOpen) UpdateMainMenu(dt);
+                else if (WasAnyButtonPressed()) OpenMainMenu();
                 return;
             }
             _titleFade += dt;
-            if (_titleFade >= ConfigManager.Current.title.fadeSeconds/2) MatchManager.Instance.OpenLobby();
+            if (_titleFade >= ConfigManager.Current.title.fadeSeconds/2) LeaveMainMenu();
         }
 
         private void DrawTitle()
         {
-            if (_battle == null) return;
+            if (_battle == null)
+            {
+                DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f));
+                return;
+            }
             var cfg = ConfigManager.Current.title;
             GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_battle.Picture,ScaleMode.StretchToFill,false);
             DrawEmbers();
             GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_shade);
+            if (_menuOpen) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,.5f*Mathf.Clamp01(_menuTime/MenuFade)));
 
-            float name = Mathf.Clamp01((_titleTime-.3f)/.9f);
+            float name = _menuOpen ? 1 : Mathf.Clamp01((_titleTime-.3f)/.9f);
             TitleText(new Rect(140,58,1000,170),"Relic Fu",132,new Color32(244,204,116,255),name,4,_grenze);
 
+            if (_menuOpen) { DrawMainMenu(); return; }
             float prompt = Mathf.Clamp01((_titleTime-cfg.introSeconds-1)/.5f);
             float pulse = .5f+.5f*Mathf.Cos(_titleTime*2*Mathf.PI/cfg.promptPulseSeconds);
             TitleText(new Rect(340,628,600,44),"Press any button to start",28,Cream,prompt*Mathf.Lerp(.45f,1,pulse),2,_medium);
@@ -83,7 +90,7 @@ namespace RelicFu.UI
             }
         }
 
-        // Darkens the title after a press, then clears over the lobby.
+        // Darkens the title after a choice, then clears over the lobby.
         private void DrawTitleFade()
         {
             if (_titleFade < 0) return;

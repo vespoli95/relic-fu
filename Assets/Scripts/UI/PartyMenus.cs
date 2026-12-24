@@ -128,12 +128,11 @@ namespace RelicFu.UI
                 if (Action($"ONLINE {players}/8  •  {Online.Code}",176,"PhoneLive")) OpenOnlinePanel();
                 return;
             }
-            if (Online != null && Action("PLAY ONLINE",110,"Phone")) OpenOnlinePanel();
-            if (room == null) return;
-            bool live = room.Room != null;
+            bool live = room?.Room != null;
             int phones = MatchManager.Instance.Slots.FindAll(s => s.Phone?.Connected == true).Count;
-            if (Action(live ? $"PHONES {phones}/8  •  {room.Room}" : "PHONE QR (UP TO 8)",144,live ? "PhoneLive" : "Phone"))
+            if (room != null && Action(live ? $"PHONES {phones}/8  •  {room.Room}" : "PHONE QR (UP TO 8)",144,live ? "PhoneLive" : "Phone"))
                 room.Open();
+            if (Action("MAIN MENU",98)) ReturnToMainMenu();
         }
 
         private void DrawRules()

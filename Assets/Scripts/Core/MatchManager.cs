@@ -127,11 +127,20 @@ namespace RelicFu.Core
             }
         }
 
-        // The title shows once per launch. Matches return to the lobby.
+        // Leaves the title and its main menu. Matches return to the lobby.
         public void OpenLobby()
         {
             if (State != MatchState.Title) return;
             State = MatchState.Lobby;
+            OnStateChanged?.Invoke();
+        }
+
+        /// <summary>Goes back to the title and its main menu. Everyone keeps their seat.</summary>
+        public void OpenMenu()
+        {
+            if (State != MatchState.Lobby || IsOnline) return;
+            AutoStart = 0;
+            State = MatchState.Title;
             OnStateChanged?.Invoke();
         }
 
