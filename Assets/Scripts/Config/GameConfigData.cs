@@ -49,6 +49,7 @@ namespace RelicFu.Config
         public ArenaConfig arena = new ArenaConfig();
         public AudioConfig audio = new AudioConfig();
         public TitleConfig title = new TitleConfig();
+        public OnlineConfig online = new OnlineConfig();
         public ClassesConfig classes = new ClassesConfig();
 
         public ClassTuning GetClassTuning(ClassId id)
@@ -340,6 +341,13 @@ namespace RelicFu.Config
         public float introSeconds = 2.5f;
         public float promptPulseSeconds = 1.6f;
         public float fadeSeconds = 0.8f; // Screen and music
+    }
+
+    [Serializable]
+    public class OnlineConfig
+    {
+        public int updatesPerSecond = 30;
+        public int smoothingMs = 100; // Guests see the fight this much late, so uneven connections look smooth.
     }
 
     [Serializable]

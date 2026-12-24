@@ -30,6 +30,7 @@ namespace RelicFu.Classes
 
         public static void Play(string name, Transform owner, Vector3 pos, Vector3 direction, Vector3 scale)
         {
+            if (!Net.OnlineFx.Clip(name, owner, pos, direction, scale)) return;
             var go = new GameObject(name+" effect");
             direction.y = 0;
             go.transform.SetPositionAndRotation(pos,direction.sqrMagnitude > .001f ?

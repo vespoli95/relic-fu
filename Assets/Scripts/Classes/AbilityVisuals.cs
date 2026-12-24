@@ -104,6 +104,7 @@ namespace RelicFu.Classes
         /// </summary>
         public static void SpawnSoulBlinkTether(Vector3 start, Vector3 end, float scale = 1f)
         {
+            if (!Net.OnlineFx.Tether(start, end, scale)) return;
             var go = new GameObject("VFX_SoulBlinkTether");
             var fx = go.AddComponent<SoulBlinkTetherEffect>();
             fx.Init(start, end, scale);
@@ -114,6 +115,7 @@ namespace RelicFu.Classes
         /// </summary>
         public static void SpawnCinderNovaBurst(Vector3 center, float radius)
         {
+            if (!Net.OnlineFx.Nova(center, radius)) return;
             var go = new GameObject("VFX_CinderNova");
             go.transform.position = new Vector3(center.x, 0f, center.z);
             var fx = go.AddComponent<CinderNovaEffect>();

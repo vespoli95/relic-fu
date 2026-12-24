@@ -17,12 +17,14 @@ namespace RelicFu.Net
         internal int Peer;
         internal string Id;
         internal float DroppedAt;
+        internal readonly OnlineInput Input;
         public bool Connected => Peer != 0;
+        public OnlineSeat() => Input = new OnlineInput(this);
     }
 
     /// <summary>
     /// Private online games. The host's lobby is the real one: guests see a copy and ask for changes to their own seat.
-    /// Fights are not online yet, so a match can't start while a guest has a seat.
+    /// The host also runs the fight. Guests send their controls, and OnlineWatch shows them what the host sees.
     /// </summary>
     public sealed class OnlineRoom : MonoBehaviour
     {
@@ -47,6 +49,10 @@ namespace RelicFu.Net
         /// <summary>The last thing that went wrong, for the menu to show.</summary>
         public string Notice { get; private set; }
         public int OwnSeat => IsGuest ? _guest.Seat : 0;
+        /// <summary>True on a guest's PC, where the fight only follows the host's.</summary>
+        public static bool IsWatching => Instance != null && Instance.IsGuest;
+        /// <summary>The seat of the person at this PC.</summary>
+        public static int LocalSeat => Instance != null ? Instance.OwnSeat : 0;
 
         // Every build gets its own ID. The Editor has none, so it only plays with other Editors.
         public static string Build => Application.version + "/" + Application.buildGUID;
@@ -61,7 +67,9 @@ namespace RelicFu.Net
         private OnlineGuest _guest;
         private List<PlayerSlotSetup> _ownSlots;
         private OnlineSeatInfo[] _shown;
-        private string _shownConfig, _sentLobby, _sentConfig;
+        private string _shownConfig, _sentLobby, _sentConfig, _sentMatch;
+        private OnlineWatch _watch;
+        private float _nextFrame;
         private bool _configChanged;
         private float _nextSync;
         private int _attempt;
@@ -144,11 +152,20 @@ namespace RelicFu.Net
             _guest?.Dispose();
             _link = null;
             _guest = null;
+            _watch = null;
+            OnlineFx.Set(OnlineFx.Mode.Normal);
             if (Match == null) return;
             if (was == OnlineStatus.Hosting)
             {
+                bool fighting = Match.State != MatchState.Lobby && Match.State != MatchState.Title;
                 foreach (var slot in Match.Slots)
-                    if (slot.Online != null) { slot.Online = null; Match.Remove(slot); }
+                {
+                    if (slot.Online == null) continue;
+                    slot.Online.Peer = 0; // Bots finish a fight that is under way.
+                    slot.Online = null;
+                    if (fighting) slot.IsBot = true;
+                    else Match.Remove(slot);
+                }
                 if (Match.Slots[0].IsJoined && !Match.Slots[0].IsBot) Match.Slots[0].Name = "Player 1";
             }
             if (_ownSlots != null)
@@ -157,6 +174,7 @@ namespace RelicFu.Net
                 Match.Slots.AddRange(_ownSlots);
                 _ownSlots = null;
                 ConfigManager.Return();
+                if (Match.State != MatchState.Lobby && Match.State != MatchState.Title) Match.ReturnToLobby();
             }
             Match.NotifySlots();
         }
@@ -167,7 +185,7 @@ namespace RelicFu.Net
         {
             Status = status;
             Notice = null;
-            _sentLobby = _sentConfig = _shownConfig = null;
+            _sentLobby = _sentConfig = _sentMatch = _shownConfig = null;
             _shown = null;
             _configChanged = true;
             return ++_attempt;
@@ -231,7 +249,20 @@ namespace RelicFu.Net
                 var (peer, text) = _link.Inbox.Dequeue();
                 Receive(peer, text);
             }
-            if (Time.realtimeSinceStartup < _nextSync) return;
+            while (_link.Packets.Count > 0)
+            {
+                var (peer, bytes) = _link.Packets.Dequeue();
+                var seat = Match.Slots.Find(s => s.Online?.Peer == peer)?.Online;
+                if (seat != null && bytes[0] == (byte)OnlinePacket.Controls && ControlsFrame.TryRead(bytes, out var controls) &&
+                    controls.Round == Match.CountRound) seat.Input.Apply(controls);
+            }
+            OnlineFx.Set(Match.Slots.Exists(s => s.Online?.Connected == true) ? OnlineFx.Mode.Record : OnlineFx.Mode.Normal);
+            if (Time.realtimeSinceStartup >= _nextSync) SyncLobby();
+            SendMatch();
+        }
+
+        private void SyncLobby()
+        {
             _nextSync = Time.realtimeSinceStartup + SyncSeconds;
             foreach (var slot in Match.Slots)
                 if (slot.Online?.Connected == false && Match.State == MatchState.Lobby &&
@@ -243,6 +274,44 @@ namespace RelicFu.Net
             _configChanged = false;
             string config = new OnlineMessage { type = "config", config = JsonUtility.ToJson(ConfigManager.Current) }.Json();
             if (config != _sentConfig) Broadcast(_sentConfig = config);
+        }
+
+        // Goes out at once, so that a new round's arena is ready before its first frames.
+        private void SendMatch()
+        {
+            string match = new OnlineMessage { type = "match", match = Match.DescribeMatch() }.Json();
+            if (match == _sentMatch) return;
+            // The lobby and rules come first, because guests build the arena from them.
+            SyncLobby();
+            Broadcast(_sentMatch = match);
+        }
+
+        // After every fighter has moved.
+        private void LateUpdate()
+        {
+            if (!IsHost) return;
+            if (Match.State == MatchState.Lobby || Match.State == MatchState.Title) { OnlineFx.Take(); return; } // Menu clicks stay here.
+            float now = Time.realtimeSinceStartup;
+            if (now < _nextFrame) return;
+            _nextFrame = Mathf.Max(now - .02f, _nextFrame) + 1f / ConfigManager.Current.online.updatesPerSecond;
+            byte round = Match.CountRound;
+            byte[] effects = OnlineFx.Take();
+            byte[] frame = null, sparks = null;
+            foreach (var slot in Match.Slots)
+            {
+                if (slot.Online?.Connected != true) continue;
+                _link.SendFast(slot.Online.Peer, frame ??= OnlineFrame.Capture(Match, round).Write());
+                if (effects == null) continue;
+                if (sparks == null)
+                {
+                    sparks = new byte[effects.Length + 6];
+                    sparks[0] = (byte)OnlinePacket.Effects;
+                    BitConverter.GetBytes(now).CopyTo(sparks, 1);
+                    sparks[5] = round;
+                    effects.CopyTo(sparks, 6);
+                }
+                _link.Send(slot.Online.Peer, sparks);
+            }
         }
 
         private static OnlineSeatInfo Describe(PlayerSlotSetup slot) => new()
@@ -306,9 +375,10 @@ namespace RelicFu.Net
                 slot.Online = new OnlineSeat { Id = id };
             }
             slot.Online.Peer = peer;
+            slot.Online.Input.Reset();
             _link.Send(peer, new OnlineMessage { type = "seat", value = slot.SlotIndex }.Json());
             // Send this guest everything, including what the others already have.
-            _sentLobby = _sentConfig = null;
+            _sentLobby = _sentConfig = _sentMatch = null;
             _configChanged = true;
             _nextSync = 0;
             Match.NotifySlots();
@@ -331,9 +401,16 @@ namespace RelicFu.Net
                 _ownSlots = new List<PlayerSlotSetup>(Match.Slots);
                 Match.Slots.Clear();
                 for (int i = 0; i < Seats; i++) Match.Slots.Add(new PlayerSlotSetup { SlotIndex = i });
+                OnlineFx.Set(OnlineFx.Mode.Mute);
+                _watch = new OnlineWatch(_guest);
             }
             if (_guest.Config != _shownConfig) ConfigManager.Borrow(_shownConfig = _guest.Config);
-            if (_guest.Lobby == _shown) return;
+            if (_guest.Lobby != _shown) ShowLobby();
+            _watch.Update(Match);
+        }
+
+        private void ShowLobby()
+        {
             _shown = _guest.Lobby;
             for (int i = 0; i < Seats; i++)
             {

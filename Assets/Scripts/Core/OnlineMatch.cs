@@ -1,0 +1,85 @@
+using System;
+using System.Linq;
+using RelicFu.Arena;
+using RelicFu.Classes;
+using RelicFu.Combat;
+using RelicFu.Config;
+using RelicFu.Net;
+using UnityEngine;
+
+namespace RelicFu.Core
+{
+    // Online: the host describes its match, and a guest's match follows it instead of running its own.
+    public partial class MatchManager
+    {
+        /// <summary>Goes up with every new arena, so late messages from the last round can be told apart.</summary>
+        public byte CountRound { get; private set; }
+
+        private float _hostTimeScale = 1f;
+        private int _shownRound = -1;
+
+        internal OnlineMatchInfo DescribeMatch() => new()
+        {
+            state = (int)State, roundNumber = RoundNumber, countRound = CountRound, titleSeconds = TitleDuration,
+            banner = StatusBanner, killFeed = KillFeedText,
+            standings = Standings.Select(s => s.SlotIndex).ToArray(),
+            scores = Slots.Where(s => s.IsJoined).Select(s => new OnlineScore {
+                seat = s.SlotIndex, wins = s.Score, kills = s.MatchKills, deflects = s.MatchDeflects, outlasted = s.Outlasted,
+                points = s.Points, gained = s.Gained, rank = s.Rank, wonRound = s.WonRound
+            }).ToArray()
+        };
+
+        /// <summary>Takes over the host's state and scores, and builds each new round's arena and fighters.</summary>
+        internal void Follow(OnlineMatchInfo info)
+        {
+            var state = Enum.IsDefined(typeof(MatchState), info.state) ? (MatchState)info.state : MatchState.Lobby;
+            if (state == MatchState.Lobby || state == MatchState.Title)
+            {
+                _shownRound = -1;
+                _hostTimeScale = 1f;
+                if (State != MatchState.Lobby) ReturnToLobby();
+                return;
+            }
+            foreach (var score in info.scores ?? Array.Empty<OnlineScore>())
+            {
+                if (score.seat < 0 || score.seat >= Slots.Count) continue;
+                var slot = Slots[score.seat];
+                slot.Score = score.wins; slot.MatchKills = score.kills; slot.MatchDeflects = score.deflects; slot.Outlasted = score.outlasted;
+                slot.Points = score.points; slot.Gained = score.gained; slot.Rank = score.rank; slot.WonRound = score.wonRound;
+            }
+            Standings.Clear();
+            foreach (int seat in info.standings ?? Array.Empty<int>())
+                if (seat >= 0 && seat < Slots.Count) Standings.Add(Slots[seat]);
+            RoundNumber = info.roundNumber;
+            TitleDuration = info.titleSeconds;
+            StatusBanner = info.banner ?? "";
+            KillFeedText = info.killFeed ?? "";
+            if (info.countRound != _shownRound)
+            {
+                _shownRound = info.countRound;
+                CountRound = (byte)info.countRound;
+                ClearRoundEntities();
+                ArenaBuilder.Instance?.BuildArena(RoundNumber);
+                ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, 99f);
+                SpawnFighters();
+                foreach (var fighter in Fighters) fighter.BecomePuppet();
+            }
+            if (State == state) return;
+            State = state;
+            OnStateChanged?.Invoke();
+        }
+
+        /// <summary>Copies the clocks of one moment.</summary>
+        internal void Follow(OnlineFrame frame)
+        {
+            RoundTimerRemaining = frame.RoundTimer;
+            CountdownRemaining = frame.Countdown;
+            TitleRemaining = frame.Title;
+            CurrentSuddenDeathRadius = frame.DeathRadius;
+            IsPaused = frame.Frozen;
+            _hostTimeScale = Mathf.Clamp(frame.TimeScale, 0f, 1.5f);
+            RefreshTimeScale();
+            ArenaBuilder.Instance?.UpdateSuddenDeathVisual(IsSuddenDeath, CurrentSuddenDeathRadius);
+        }
+    }
+}

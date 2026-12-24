@@ -49,6 +49,36 @@ namespace RelicFu.Combat
         private Transform _visualRoot;
         private Transform _spinPart;
         private float _age;
+        private bool _puppet; // Online: placed by the host's messages, with no rules of its own.
+        private static int _spawned;
+        private int _id;
+
+        internal Net.ThingFrame Capture() => new() {
+            Id = _id, Kind = (int)Kind + (_isGiant ? 100 : 0), Owner = Owner != null ? Owner.SlotIndex : -1,
+            Position = transform.position, Yaw = transform.eulerAngles.y
+        };
+
+        internal static CombatProjectile SpawnPuppet(Net.ThingFrame thing, FighterController owner)
+        {
+            var kind = (ProjectileKind)Mathf.Min(thing.Kind % 100, (int)ProjectileKind.HolyBolt);
+            var go = new GameObject($"Online_{kind}_{thing.Id}");
+            var proj = go.AddComponent<CombatProjectile>();
+            proj._puppet = true;
+            proj._forceGiant = thing.Kind >= 100;
+            proj.Initialize(owner, kind, thing.Position, Quaternion.Euler(0, thing.Yaw, 0) * Vector3.forward, .1f, 4f, 1, "");
+            proj.Follow(thing, thing, 0);
+            return proj;
+        }
+
+        internal void Follow(Net.ThingFrame from, Net.ThingFrame to, float t)
+        {
+            // A portal moves a shot across the arena at once.
+            bool jumped = (to.Position - from.Position).sqrMagnitude > 16;
+            transform.SetPositionAndRotation(jumped ? from.Position : Vector3.Lerp(from.Position, to.Position, t),
+                Quaternion.Euler(0, Mathf.LerpAngle(from.Yaw, to.Yaw, t), 0));
+        }
+
+        private bool _forceGiant;
 
         public static void ClearAll()
         {
@@ -104,7 +134,8 @@ namespace RelicFu.Combat
             _sourceLabel = sourceLabel;
             _baseScale = owner != null ? owner.FighterScale : Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.45f, 1.4f);
             _spawnHeight = Mathf.Max(0.85f * _baseScale, origin.y);
-            _isGiant = owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
+            _id = _spawned = (_spawned + 1) & 0xffff;
+            _isGiant = _puppet ? _forceGiant : owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
             _isPhantom = owner != null && owner.ActiveBlessing == RelicBlessingType.PhantomBlade;
 
             direction.y = 0f;
@@ -279,6 +310,7 @@ namespace RelicFu.Combat
             {
                 _spinPart.Rotate(240f * dt, 420f * dt, 180f * dt, Space.Self);
             }
+            if (_puppet) return;
 
             // Necromancer Soul Bolt gently curves toward the nearest enemy ahead
             if (Kind == ProjectileKind.SoulBolt && _turnRate > 0.01f && _age > 0.06f)

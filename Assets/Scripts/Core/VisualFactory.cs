@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RelicFu.Net;
 using UnityEngine;
 
 namespace RelicFu.Core
@@ -141,6 +142,7 @@ namespace RelicFu.Core
 
         public static void SpawnBurst(Vector3 position, Color color, int count = 10, float speed = 7f, float lifetime = 0.35f, float scale = 0.22f)
         {
+            if (!OnlineFx.Burst(position, color, count, speed, lifetime, scale)) return;
             var host = new GameObject("VFX_Burst");
             host.transform.position = position;
             var fx = host.AddComponent<TransientBurstEffect>();
@@ -149,6 +151,7 @@ namespace RelicFu.Core
 
         public static void SpawnRingPulse(Vector3 position, Color color, float startRadius, float endRadius, float duration)
         {
+            if (!OnlineFx.Ring(position, color, startRadius, endRadius, duration)) return;
             var host = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             host.name = "VFX_Ring";
             Object.Destroy(host.GetComponent<Collider>());

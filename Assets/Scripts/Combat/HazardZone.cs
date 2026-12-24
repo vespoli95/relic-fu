@@ -27,6 +27,30 @@ namespace RelicFu.Combat
         private float _elapsed;
         private Transform _animRoot;
         private FireVisual _fire;
+        private bool _puppet; // Online: the host decides when it hurts and when it goes.
+        private static int _spawned;
+        private int _id;
+
+        internal static void Capture(List<Net.ThingFrame> into)
+        {
+            foreach (var zone in _activeZones)
+                if (zone != null)
+                    into.Add(new Net.ThingFrame {
+                        Id = zone._id, Kind = (int)zone._type, Owner = zone._owner != null ? zone._owner.SlotIndex : -1,
+                        Position = zone.transform.position, Radius = zone._radius, Duration = zone._duration, Elapsed = zone._elapsed
+                    });
+        }
+
+        internal static HazardZone SpawnPuppet(Net.ThingFrame thing, FighterController owner)
+        {
+            float duration = Mathf.Max(.2f, thing.Duration);
+            var zone = thing.Kind == (int)HazardType.WraithDecoy ? SpawnWraithDecoy(thing.Position, owner, duration)
+                : thing.Kind == (int)HazardType.FireEmber ? SpawnFireEmber(thing.Position, owner, thing.Radius, duration)
+                : SpawnBrambleSnare(thing.Position, owner, thing.Radius, duration, 1);
+            zone._puppet = true;
+            zone._elapsed = thing.Elapsed;
+            return zone;
+        }
 
         public static void ClearAll()
         {
@@ -124,6 +148,7 @@ namespace RelicFu.Combat
             _radius = radius;
             _duration = Mathf.Max(0.2f, duration);
             _power = power;
+            _id = _spawned = (_spawned + 1) & 0xffff;
             _activeZones.Add(this);
         }
 
@@ -136,14 +161,14 @@ namespace RelicFu.Combat
                 float fuse = _elapsed / Mathf.Max(.01f, _duration);
                 _animRoot.localPosition = Vector3.up * (Mathf.Sin(_elapsed * (6 + fuse * 14)) * .16f);
                 _animRoot.Rotate(0f, (45 + fuse * 220) * Time.deltaTime, 0f);
-                if (fuse < 1 && (_elapsed < .3f || !EnemyNearby())) return;
+                if (_puppet || (fuse < 1 && (_elapsed < .3f || !EnemyNearby()))) return;
                 VisualFactory.SpawnRingPulse(transform.position, new Color(.76f, .38f, 1), .3f, _radius, .34f);
                 VisualFactory.SpawnBurst(transform.position, Color.magenta, 18, 8, .36f, .24f);
                 Classes.ClassAbilityRunner.Blast(_owner, transform.position, _radius, 2, "Wraith Bomb", 5);
                 Destroy(gameObject);
                 return;
             }
-            if (_elapsed >= _duration)
+            if (_elapsed >= _duration && !_puppet)
             {
                 Destroy(gameObject);
                 return;
@@ -162,6 +187,7 @@ namespace RelicFu.Combat
                 _fire.Progress(1 - (_duration - _elapsed) / .3f);
             }
 
+            if (_puppet) return;
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return;
 

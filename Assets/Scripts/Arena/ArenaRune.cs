@@ -15,6 +15,27 @@ namespace RelicFu.Arena
         private Material _paint;
         private readonly HashSet<CombatProjectile> _crossed = new();
 
+        // In the order the arena places them, which is the same on every PC.
+        private static readonly List<ArenaRune> Placed = new();
+        private void OnEnable() => Placed.Add(this);
+        private void OnDisable() => Placed.Remove(this);
+
+        internal static void Capture(List<float> into)
+        {
+            foreach (var rune in Placed) into.Add(rune._remaining);
+        }
+
+        /// <summary>Online guests copy the host's timers. A hazard's timer jumps back up when it erupts.</summary>
+        internal static void Follow(List<float> remaining)
+        {
+            for (int i = 0; i < Placed.Count && i < remaining.Count; i++)
+            {
+                var rune = Placed[i];
+                if (rune._arena.Hazard && remaining[i] > rune._remaining + 1) rune.StartCoroutine(rune.Erupt());
+                rune._remaining = remaining[i];
+            }
+        }
+
         public static void Create(Transform parent, Vector3 center, ArenaThemeBlueprint bp, float radius, int index)
         {
             var root = new GameObject(bp.Rune + " seal");
@@ -95,7 +116,7 @@ namespace RelicFu.Arena
                 : _remaining > 0 ? ((Color)new Color32(37,32,56,255)).linear : color.linear;
             float span = _radius * (warn ? 1 - .65f * _remaining / 1.35f : 1);
             _disc.localScale = Vector3.one * span;
-            if (!active) return;
+            if (!active || Net.OnlineRoom.IsWatching) return;
 
             string kind = _arena.Rune;
             if (kind == "time" || kind == "tide")

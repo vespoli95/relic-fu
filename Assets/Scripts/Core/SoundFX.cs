@@ -95,6 +95,7 @@ namespace RelicFu.Core
 
         public static void Voice(ClassId id, string action, float x)
         {
+            if (!Net.OnlineFx.Voice(id, action, x)) return;
             if (Instance == null || (Time.unscaledTime < Instance._nextVoice && action != "Death" && action != "Victory")) return;
             string bank = id switch
             {
@@ -117,6 +118,7 @@ namespace RelicFu.Core
 
         public static void Play(SfxType type, float volumeScale = 1f, float pitchJitter = 0.05f)
         {
+            if (!Net.OnlineFx.Sound(type, volumeScale, pitchJitter)) return;
             if (Instance == null || Instance._voices.Count == 0) return;
             float master = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.masterVolume : 0.65f;
             if (master <= 0.001f) return;

@@ -21,7 +21,8 @@ namespace RelicFu.EditorTools
     /// <summary>
     /// Headless combat playtest for GitHub. Plays the real game with scripted input:
     /// every class must move, land its basic attack, use its ability and win a duel,
-    /// then all eight bots fight one full round. Last, scripted players join an online lobby on this PC.
+    /// then all eight bots fight one full round. Last, scripted players join online games on this PC, and a fight has to
+    /// end the same way for the host and the guest.
     /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
     public static class Playtest
@@ -89,6 +90,18 @@ namespace RelicFu.EditorTools
             yield return Attempt(match, "Hosting online", HostOnline(match));
             CloseOnline();
             yield return Attempt(match, "Joining online", JoinOnline(match));
+            CloseOnline();
+
+            cfg.match.roundTimeSeconds = 90f;
+            yield return Attempt(match, "Dropping out of an online fight", DropOut(match));
+            CloseOnline();
+            // A short round, one win. Sudden death makes sure it ends.
+            cfg.match.pointsToWin = 1;
+            cfg.match.roundTimeSeconds = 15f;
+            cfg.match.suddenDeathShrinkSpeed = 4f;
+            yield return Attempt(match, "Hosting an online fight", HostFight(match));
+            CloseOnline();
+            yield return Attempt(match, "Watching an online fight", WatchFight(match));
             CloseOnline();
 
             // GitHub turns these lines into notes on the run's page.
@@ -215,7 +228,6 @@ namespace RelicFu.EditorTools
             yield return Online(() => ada.Joined, 10f, "the right code did not work", () => ada.Ended);
             var seat = match.Slots[ada.Seat];
             Check(seat.Name == "Ada" && !seat.IsBot && match.Slots[3].IsBot, "the guest did not get an open seat");
-            Check(!match.CanStart(), "a match could start with an online guest");
             match.OpenMenu();
             Check(match.State == MatchState.Lobby, "the main menu opened over an online game");
             yield return Online(() => ada.Config != null, 5f, "the match rules did not arrive");
@@ -312,6 +324,142 @@ namespace RelicFu.EditorTools
             Results.Add("Online guest joined and returned");
         }
 
+        /// <summary>A guest steers their fighter, drops out so that a bot takes over, and comes back mid-match.</summary>
+        private static IEnumerator DropOut(MatchManager match)
+        {
+            var room = OnlineRoom.Instance;
+            foreach (var slot in match.Slots) match.Remove(slot);
+            room.Create();
+            var ada = Guest("ada", "Ada");
+            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            match.StartNewMatch();
+            yield return Online(() => match.IsGameplayActive && ada.Match?.countRound == match.CountRound && ada.Frames.Count > 0, 10f, "the guest did not see the match start");
+
+            var fighter = match.Fighters.Find(f => f.SlotIndex == ada.Seat);
+            Vector3 start = fighter.transform.position;
+            var inward = new Vector2(-start.x, -start.z).normalized;
+            yield return Online(() =>
+            {
+                ada.Steer(new FighterInputFrame { Move = inward, Aim = inward }, match.CountRound, true);
+                return Vector3.Distance(fighter.transform.position, start) > 1.5f;
+            }, 10f, "a guest's controls did not move their fighter");
+            int taps = 0;
+            yield return Online(() =>
+            {
+                ada.Steer(new FighterInputFrame { JumpPressed = taps++ == 3 }, match.CountRound, true);
+                return fighter.IsAirborne;
+            }, 5f, "a guest's jump did not arrive");
+
+            var late = Guest("late", "Late");
+            yield return Online(() => late.Ended != null, 10f, "a new player was not refused mid-match");
+            Check(late.Ended == OnlineRoom.Explain("started"), "a new player mid-match was told: " + late.Ended);
+
+            ada.Dispose();
+            yield return Online(() => !match.Slots[ada.Seat].Online.Connected, 15f, "the host did not notice a guest dropping out");
+            var host = match.Fighters.Find(f => f.SlotIndex == 0);
+            yield return Online(() => host.CurrentHealth < host.MaxHealth, 25f, "no bot took over for a guest who dropped out");
+            Check(match.State == MatchState.Playing, "the fight stopped when a guest dropped out");
+
+            int seat = ada.Seat;
+            ada = Guest("ada", "Ada");
+            yield return Online(() => ada.Joined && ada.Match != null && ada.Frames.Count > 0, 10f, "a guest could not come back mid-match", () => ada.Ended);
+            Check(ada.Seat == seat && match.Slots[seat].Online.Connected && ada.Match.countRound == match.CountRound, "a guest did not come back to their own fighter");
+            Results.Add("Online guest steered, dropped and returned");
+        }
+
+        private static readonly List<(float at, string text, byte[] bytes)> Recording = new();
+        private static readonly List<(int slot, int health, bool alive, Vector3 at)> Ending = new();
+        private static int[] _endingScores;
+
+        /// <summary>Eight fighters finish a match, and what a guest received matches the host's.</summary>
+        private static IEnumerator HostFight(MatchManager match)
+        {
+            var room = OnlineRoom.Instance;
+            foreach (var slot in match.Slots) match.Remove(slot);
+            room.Create();
+            var ada = Guest("ada", "Ada");
+            Recording.Clear();
+            ada.Recorder = (text, bytes) => Recording.Add((Time.realtimeSinceStartup, text, bytes));
+            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            for (int i = 2; i < 8; i++) match.ToggleSlotMode(i);
+            match.StartNewMatch();
+            int most = 0;
+            yield return Online(() =>
+            {
+                most = Mathf.Max(most, CombatProjectile.AllActive.Count);
+                return match.State == MatchState.MatchOver;
+            }, 90f, "the online match never ended");
+            yield return Online(() => ada.Match.state == (int)MatchState.MatchOver, 5f, "the guest did not hear about the end");
+            float end = Time.realtimeSinceStartup;
+            yield return Online(() => ada.Frames.Count > 0 && ada.Frames.Last().Time > end, 5f, "the guest stopped receiving frames");
+
+            var last = ada.Frames.Last();
+            Check(last.Fighters.Count == 8, $"the guest saw {last.Fighters.Count} fighters");
+            Ending.Clear();
+            foreach (var f in match.Fighters)
+            {
+                var seen = last.Fighters.Find(x => x.Slot == f.SlotIndex);
+                Check(seen.Health == f.CurrentHealth && seen.Has(FighterFlags.Alive) == f.IsAlive,
+                    $"{f.DisplayName} had {f.CurrentHealth} health, but the guest saw {seen.Health}");
+                Check(Vector3.Distance(seen.Position, f.transform.position) < .1f, $"{f.DisplayName} stood somewhere else for the guest");
+                Ending.Add((f.SlotIndex, f.CurrentHealth, f.IsAlive, f.transform.position));
+            }
+            foreach (var slot in match.Slots)
+            {
+                var seen = ada.Match.scores.First(s => s.seat == slot.SlotIndex);
+                Check(seen.kills == slot.MatchKills && seen.wins == slot.Score && seen.points == slot.Points && seen.rank == slot.Rank,
+                    $"{slot.Name}'s score was different for the guest");
+            }
+            Check(ada.Match.standings.SequenceEqual(match.Standings.Select(s => s.SlotIndex)), "the guest saw another leaderboard");
+            Check(match.Slots.Sum(s => s.MatchKills) > 0 && most > 0, "the test fight had no knockouts or shots");
+            _endingScores = match.Slots.Select(s => s.Points).ToArray();
+            Results.Add($"Online fight matched, {Recording.Sum(r => r.text?.Length ?? r.bytes.Length) / 1024} KB in {end - Recording[0].at:0}s");
+        }
+
+        /// <summary>Plays that recording to this game as a guest. Its own fighters must end up where the host's did.</summary>
+        private static IEnumerator WatchFight(MatchManager match)
+        {
+            Check(Recording.Count > 0 && Ending.Count == 8, "there was no recorded fight to watch");
+            var room = OnlineRoom.Instance;
+            foreach (var slot in match.Slots) match.Remove(slot);
+            _host = new OnlineLink(LocalCodes.Route, true);
+            room.Join(Code);
+            string asked = null;
+            int guest = 0;
+            yield return Online(() => TryRead(ref guest, ref asked), 10f, "the game did not say hello");
+
+            int next = 0, shots = 0;
+            float begin = Time.realtimeSinceStartup, first = Recording[0].at;
+            yield return Online(() =>
+            {
+                for (; next < Recording.Count && Recording[next].at - first <= Time.realtimeSinceStartup - begin; next++)
+                {
+                    var (_, text, bytes) = Recording[next];
+                    if (text != null) _host.Send(guest, text);
+                    else if (bytes[0] == 1) _host.SendFast(guest, bytes);
+                    else _host.Send(guest, bytes);
+                }
+                shots = Mathf.Max(shots, CombatProjectile.AllActive.Count);
+                Check(next == 0 || room.Status != OnlineStatus.Off, "the game left the fight: " + room.Notice);
+                return next == Recording.Count;
+            }, 120f, "the recording did not finish");
+            yield return Online(() => match.State == MatchState.MatchOver, 5f, "the game did not see the match end");
+            yield return Online(() => Ending.All(e => match.Fighters.Any(f => f.SlotIndex == e.slot && f.CurrentHealth == e.health && f.IsAlive == e.alive)), 5f,
+                "health looked different on the guest's screen", () => string.Join(", ", match.Fighters.Select(f => $"{f.SlotIndex}:{f.CurrentHealth}")));
+            foreach (var e in Ending)
+            {
+                var f = match.Fighters.Find(x => x.SlotIndex == e.slot);
+                Check(Vector3.Distance(f.transform.position, e.at) < .1f, $"{f.DisplayName} stood somewhere else on the guest's screen");
+            }
+            Check(match.Slots.Select(s => s.Points).SequenceEqual(_endingScores), "the scores were different on the guest's screen");
+            Check(shots > 0, "the guest's screen never showed a shot");
+
+            _host.Dispose();
+            yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
+            Check(match.State == MatchState.Lobby && match.Fighters.Count == 0 && Time.timeScale > .3f, "the game did not come back from the fight");
+            Results.Add("Online fight looked the same to a guest");
+        }
+
         private static OnlineGuest Guest(string id, string name, string build = null)
         {
             var guest = new OnlineGuest(LocalCodes.Route, build ?? OnlineRoom.Build, id, name);
@@ -352,6 +500,7 @@ namespace RelicFu.EditorTools
         private static void CloseOnline()
         {
             OnlineRoom.Instance.Leave();
+            if (MatchManager.Instance.State != MatchState.Lobby) MatchManager.Instance.ReturnToLobby();
             foreach (var guest in Guests) guest.Dispose();
             Guests.Clear();
             _host?.Dispose();

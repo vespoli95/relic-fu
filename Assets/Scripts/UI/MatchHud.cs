@@ -289,7 +289,7 @@ namespace RelicFu.UI
         private void DrawPlayerActionDock(MatchManager mm)
         {
             if (mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown) return;
-            var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==0);
+            var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicFu.Net.OnlineRoom.LocalSeat);
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
             string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for a one-hit KO!" : cls.AbilityShortHint;

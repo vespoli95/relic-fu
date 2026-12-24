@@ -36,7 +36,7 @@ namespace RelicFu.Arena
 
         private void Update()
         {
-            if (LinkedPortal == null || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
+            if (LinkedPortal == null || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive || Net.OnlineRoom.IsWatching) return;
 
             float now = Time.time;
 
@@ -178,6 +178,25 @@ namespace RelicFu.Arena
         private Color _burstColor = new Color(0.62f, 0.38f, 0.18f);
         private Color _bandColor = new Color(0.22f, 0.24f, 0.28f);
 
+        // In the order the arena places them, which is the same on every PC.
+        private static readonly List<DestructibleCrate> Placed = new();
+        internal static void Forget() => Placed.Clear();
+
+        /// <summary>One bit for each crate still standing.</summary>
+        internal static uint Standing()
+        {
+            uint bits = 0;
+            for (int i = 0; i < Placed.Count && i < 32; i++)
+                if (Placed[i] != null && Placed[i].gameObject.activeSelf) bits |= 1u << i;
+            return bits;
+        }
+
+        internal static void Follow(uint standing)
+        {
+            for (int i = 0; i < Placed.Count && i < 32; i++)
+                if (Placed[i] != null && (standing & (1u << i)) == 0) Placed[i].gameObject.SetActive(false);
+        }
+
         public static void Bind(Transform t, CrateStyle style)
         {
             var col = t.gameObject.AddComponent<BoxCollider>();
@@ -186,6 +205,7 @@ namespace RelicFu.Arena
             var crate = t.gameObject.AddComponent<DestructibleCrate>();
             crate._burstColor = style.BurstColor;
             crate._bandColor = style.BandColor;
+            Placed.Add(crate);
         }
 
         public void Shatter()
@@ -246,6 +266,23 @@ namespace RelicFu.Arena
         private float _charge;
         private float _cooldown;
 
+        private static SunstoneFountain _placed;
+        private void OnEnable() => _placed = this;
+        private void OnDisable() { if (_placed == this) _placed = null; }
+
+        internal static void Capture(out float charge, out float cooldown)
+        {
+            charge = _placed != null ? _placed._charge : 0;
+            cooldown = _placed != null ? _placed._cooldown : 0;
+        }
+
+        internal static void Follow(float charge, float cooldown)
+        {
+            if (_placed == null) return;
+            _placed._charge = charge;
+            _placed._cooldown = cooldown;
+        }
+
         public static void Bind(Transform t, FountainStyle style)
         {
             var f = t.gameObject.AddComponent<SunstoneFountain>();
@@ -292,6 +329,8 @@ namespace RelicFu.Arena
                 return;
             }
 
+            if (Net.OnlineRoom.IsWatching) { ShowCharge(); return; }
+
             var fighters = MatchManager.Instance.Fighters;
             FighterController occupant = null;
             int count = 0;
@@ -333,17 +372,18 @@ namespace RelicFu.Arena
             else
             {
                 _charge = Mathf.Max(0f, _charge - dt * 0.85f);
-                if (_chargeRing != null)
-                {
-                    bool vis = _charge > 0.02f;
-                    _chargeRing.gameObject.SetActive(vis);
-                    if (vis)
-                    {
-                        float ringSize = 0.8f + _charge * 3.5f;
-                        _chargeRing.localScale = new Vector3(ringSize, 0.025f, ringSize);
-                    }
-                }
+                ShowCharge();
             }
+        }
+
+        private void ShowCharge()
+        {
+            if (_chargeRing == null) return;
+            bool vis = _charge > 0.02f;
+            _chargeRing.gameObject.SetActive(vis);
+            if (!vis) return;
+            float ringSize = 0.8f + _charge * 3.5f;
+            _chargeRing.localScale = new Vector3(ringSize, 0.025f, ringSize);
         }
 
         private void Erupt(FighterController champion, IReadOnlyList<FighterController> fighters)
@@ -630,6 +670,30 @@ namespace RelicFu.Arena
             if (!_allBarrels.Contains(this)) _allBarrels.Add(this);
         }
 
+        internal static void Capture(List<Net.BarrelFrame> into)
+        {
+            foreach (var barrel in _allBarrels)
+                into.Add(new Net.BarrelFrame { Alive = barrel._alive, Ignited = barrel._ignited, Position = barrel.transform.position, Fuse = barrel._fuseTimer });
+        }
+
+        /// <summary>Online guests copy the host's barrels. Blasts and damage arrive as effects and health.</summary>
+        internal static void Follow(List<Net.BarrelFrame> from, List<Net.BarrelFrame> to, float t)
+        {
+            for (int i = 0; i < _allBarrels.Count && i < from.Count && i < to.Count; i++)
+            {
+                var barrel = _allBarrels[i];
+                var now = from[i];
+                if (barrel._alive && !now.Alive) { barrel._alive = barrel._ignited = false; barrel.SetVisualActive(false); barrel._warningRing.SetActive(false); }
+                else if (!barrel._alive && now.Alive) barrel.Respawn();
+                if (!now.Alive) continue;
+                if (now.Ignited && !barrel._ignited) barrel._warningRing.SetActive(true);
+                barrel._ignited = now.Ignited;
+                barrel._fuseTimer = now.Fuse;
+                barrel.transform.position = to[i].Alive ? Vector3.Lerp(now.Position, to[i].Position, t) : now.Position;
+                if (now.Ignited) barrel.ShowFuse();
+            }
+        }
+
         private void OnDisable()
         {
             _allBarrels.Remove(this);
@@ -673,6 +737,7 @@ namespace RelicFu.Arena
             float dt = Time.deltaTime;
             bool gameplayActive = MatchManager.Instance != null && MatchManager.Instance.IsGameplayActive;
 
+            if (Net.OnlineRoom.IsWatching && (!_alive || _ignited)) return;
             if (!_alive)
             {
                 if (!gameplayActive) return;
@@ -743,24 +808,7 @@ namespace RelicFu.Arena
             nextPos.y = 0f;
             transform.position = nextPos;
             _slideVel *= Mathf.Max(0f, 1f - 1.8f * dt);
-
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 34f);
-            float swell = 1.0f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 0.22f;
-            if (_bodyMesh != null) _bodyMesh.localScale = _baseScale * swell;
-            if (_bodyMat != null && _bodyMat.HasProperty("_EmissionColor"))
-            {
-                _bodyMat.EnableKeyword("_EMISSION");
-                _bodyMat.SetColor("_EmissionColor", new Color(1.0f, 0.36f, 0.05f) * (0.35f + pulse * 0.9f));
-            }
-            if (_warningMat != null)
-            {
-                _warningMat.color = new Color(1.0f, 0.42f, 0.10f, 0.28f + pulse * 0.34f);
-            }
-            if (_warningRing != null)
-            {
-                float ringScale = 4.6f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 2.2f;
-                _warningRing.transform.localScale = new Vector3(ringScale, 0.02f, ringScale);
-            }
+            ShowFuse();
 
             if (_fuseTimer < 0.46f)
             {
@@ -780,6 +828,27 @@ namespace RelicFu.Arena
             }
 
             if (_fuseTimer <= 0f) Detonate();
+        }
+
+        private void ShowFuse()
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 34f);
+            float swell = 1.0f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 0.22f;
+            if (_bodyMesh != null) _bodyMesh.localScale = _baseScale * swell;
+            if (_bodyMat != null && _bodyMat.HasProperty("_EmissionColor"))
+            {
+                _bodyMat.EnableKeyword("_EMISSION");
+                _bodyMat.SetColor("_EmissionColor", new Color(1.0f, 0.36f, 0.05f) * (0.35f + pulse * 0.9f));
+            }
+            if (_warningMat != null)
+            {
+                _warningMat.color = new Color(1.0f, 0.42f, 0.10f, 0.28f + pulse * 0.34f);
+            }
+            if (_warningRing != null)
+            {
+                float ringScale = 4.6f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 2.2f;
+                _warningRing.transform.localScale = new Vector3(ringScale, 0.02f, ringScale);
+            }
         }
 
         private void Detonate()
@@ -989,6 +1058,14 @@ namespace RelicFu.Arena
         public RelicBlessingType Blessing { get; private set; }
         private Transform _orb;
         private Color _color;
+        private static int _spawned;
+        private int _id;
+
+        internal static void Capture(List<Net.ThingFrame> into)
+        {
+            foreach (var shrine in _active)
+                if (shrine != null) into.Add(new Net.ThingFrame { Id = shrine._id, Kind = (int)shrine.Blessing, Owner = -1, Position = shrine.transform.position });
+        }
 
         public static void ClearAll()
         {
@@ -1048,6 +1125,7 @@ namespace RelicFu.Arena
             shrine.Blessing = blessing;
             shrine._orb = orb.transform;
             shrine._color = col;
+            shrine._id = _spawned = (_spawned + 1) & 0xffff;
             _active.Add(shrine);
             return shrine;
         }
@@ -1060,7 +1138,7 @@ namespace RelicFu.Arena
                 _orb.localPosition = new Vector3(0f, 1.05f + Mathf.Sin(Time.time * 4f) * 0.16f, 0f);
             }
 
-            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
+            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive || Net.OnlineRoom.IsWatching) return;
 
             var fighters = MatchManager.Instance.Fighters;
             for (int i = 0; i < fighters.Count; i++)

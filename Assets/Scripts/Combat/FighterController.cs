@@ -4,6 +4,7 @@ using RelicFu.Classes;
 using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Input;
+using RelicFu.Net;
 using RelicFu.UI;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ namespace RelicFu.Combat
     /// - Ranged fighters use arrows, fireballs, homing bolts and ice lances.
     /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and Relic Shrines.
     /// </summary>
-    public class FighterController : MonoBehaviour
+    public partial class FighterController : MonoBehaviour
     {
         private const float JumpVelocity = 12.8f;
         private const float JumpGravity = 42.0f;
@@ -237,7 +238,7 @@ namespace RelicFu.Combat
                 PrimitiveType.Cylinder, transform, "GroundShadow", new Vector3(0f, 0.03f, 0f), new Vector3(1.2f, 0.015f, 1.2f),
                 VisualFactory.SharedTransparentMaterial(new Color(0.05f, 0.06f, 0.10f, 0.42f)));
 
-            if (!IsBot && SlotIndex == 0)
+            if (!IsBot && SlotIndex == OnlineRoom.LocalSeat)
             {
                 _mouseReticle = AbilityVisuals.CreateMouseReticle(ClassDef.AccentColor);
                 _mouseReticle.SetActive(false);
@@ -266,10 +267,11 @@ namespace RelicFu.Combat
 
         private void Update()
         {
+            if (_puppet) return;
             if (!IsAlive || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive)
             {
                 if (IsAlive && _rig?.Motion != null && MatchManager.Instance != null && !MatchManager.Instance.IsFrozen)
-                    _rig.Motion.Pose("Idle",Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1),Time.deltaTime);
+                    Pose("Idle",Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1),Time.deltaTime);
                 if (_aimLine != null) _aimLine.SetActive(false);
                 if (_chargeRing != null) _chargeRing.SetActive(false);
                 if (_mouseReticle != null) _mouseReticle.SetActive(false);
@@ -703,18 +705,6 @@ namespace RelicFu.Combat
                 ApplyFighterScale(cfgScale);
             }
 
-            _rig.Ground.localPosition = Vector3.up * (_groundY - _posY);
-            _rig.Ground.gameObject.SetActive(IsAlive && !(IsBot && IsStealthed));
-            if (_groundShadow != null)
-            {
-                float airHeight = Mathf.Max(0f, _posY - _groundY);
-                float shScale = Mathf.Max(0.52f, 1f - airHeight * 0.22f) * FighterScale * 1.2f;
-                _groundShadow.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.03f, 0f);
-                _groundShadow.transform.localScale = new Vector3(shScale, 0.015f, shScale);
-                _groundShadow.SetActive(IsAlive);
-            }
-
-            var motion = _rig.Motion;
             float speed = new Vector2(_velocity.x,_velocity.z).magnitude;
             bool moving = speed > .45f;
             string pose;
@@ -756,14 +746,29 @@ namespace RelicFu.Combat
             {
                 _walkAnimPhase += dt*(9.5f+speed*.5f);
                 pose = IsAmbushReady ? "Ambush" : "Run";
-                progress = Mathf.Repeat(_walkAnimPhase*motion.Stride/(2*Mathf.PI),1);
+                progress = Mathf.Repeat(_walkAnimPhase*_rig.Motion.Stride/(2*Mathf.PI),1);
             }
             else
             {
                 pose = "Idle";
                 progress = Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1);
             }
-            motion.Pose(pose,progress,dt);
+            ShowBody(pose,progress,dt);
+        }
+
+        private void ShowBody(string pose, float progress, float dt)
+        {
+            _rig.Ground.localPosition = Vector3.up * (_groundY - _posY);
+            _rig.Ground.gameObject.SetActive(IsAlive && !(IsBot && IsStealthed));
+            if (_groundShadow != null)
+            {
+                float airHeight = Mathf.Max(0f, _posY - _groundY);
+                float shScale = Mathf.Max(0.52f, 1f - airHeight * 0.22f) * FighterScale * 1.2f;
+                _groundShadow.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.03f, 0f);
+                _groundShadow.transform.localScale = new Vector3(shScale, 0.015f, shScale);
+                _groundShadow.SetActive(IsAlive);
+            }
+            Pose(pose,progress,dt);
             if (_rig.NockedArrow != null) _rig.NockedArrow.SetActive(_primaryCooldownTimer<=.1f);
 
             if (_aimLine != null)
@@ -800,6 +805,7 @@ namespace RelicFu.Combat
 
         public void GrantRoundBlessing(RelicBlessingType blessing)
         {
+            if (_puppet) return;
             ActiveBlessing = blessing;
             FloatingTextOverlay.Spawn(transform.position, RelicShrine.GetBlessingDisplayName(blessing) + "!", Color.yellow, 1.25f);
         }
@@ -812,6 +818,7 @@ namespace RelicFu.Combat
 
         public bool TryDeflectProjectile(CombatProjectile incoming)
         {
+            if (_puppet) return false;
             if (HasAegisWard)
             {
                 Vector3 backDir = incoming.Owner != null
@@ -829,6 +836,7 @@ namespace RelicFu.Combat
 
         public void ApplyKnockback(Vector3 impulse)
         {
+            if (_puppet) return;
             impulse.y = 0f;
             _knockbackVel += impulse;
         }
@@ -840,7 +848,7 @@ namespace RelicFu.Combat
 
         public void ReceiveHit(FighterController attacker, Vector3 hitDir, int damage, string sourceLabel, bool isLethalOneShot = false)
         {
-            if (!IsAlive || IsInvulnerable) return;
+            if (_puppet || !IsAlive || IsInvulnerable) return;
             if (attacker != null && attacker.IsProtectedAlly(this)) return;
 
             if (HasAegisWard)
@@ -877,12 +885,7 @@ namespace RelicFu.Combat
             CombatClip.Play(((int)ClassDef.Id).ToString(),transform,transform.position,hitDir,Vector3.one*FighterScale);
             IsAlive = false;
             _isDrawingBow = false;
-            if (_aimLine != null) _aimLine.SetActive(false);
-            if (_chargeRing != null) _chargeRing.SetActive(false);
-            if (_aegisVisual != null) _aegisVisual.SetActive(false);
-            if (_shadowMistVisual != null) _shadowMistVisual.SetActive(false);
-            if (_empoweredAura != null) _empoweredAura.SetActive(false);
-            if (_mouseReticle != null) _mouseReticle.SetActive(false);
+            HideBody();
 
             if (isLethalOneShot && attacker != null && attacker.ClassDef.IsMelee)
             {
@@ -893,12 +896,21 @@ namespace RelicFu.Combat
             CameraRig.Instance?.AddShake(1.05f, 0.2f);
             MatchManager.Instance?.TriggerHitStop(1.0f);
 
+            MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
+        }
+
+        private void HideBody()
+        {
+            if (_aimLine != null) _aimLine.SetActive(false);
+            if (_chargeRing != null) _chargeRing.SetActive(false);
+            if (_aegisVisual != null) _aegisVisual.SetActive(false);
+            if (_shadowMistVisual != null) _shadowMistVisual.SetActive(false);
+            if (_empoweredAura != null) _empoweredAura.SetActive(false);
+            if (_mouseReticle != null) _mouseReticle.SetActive(false);
             if (_visualRoot != null) _visualRoot.SetActive(false);
             _rig.Ground.gameObject.SetActive(false);
             if (_groundShadow != null) _groundShadow.SetActive(false);
             if (_cc != null) _cc.enabled = false;
-
-            MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
         }
 
         private void TriggerHitFlash()
@@ -945,6 +957,7 @@ namespace RelicFu.Combat
 
         public void LaunchFromRune()
         {
+            if (_puppet) return;
             _velY = JumpVelocity * 1.18f;
             _isAirborne = _isFlipping = true;
             _flipProgress = _coyoteTimer = 0f;
@@ -957,12 +970,14 @@ namespace RelicFu.Combat
 
         public void ActivateStealth(float duration)
         {
+            if (_puppet) return;
             _stealthTimer = duration;
             SetStealthVisual(true);
         }
 
         public void BreakStealth()
         {
+            if (_puppet) return;
             if (_stealthTimer > 0f)
             {
                 _stealthTimer = 0f;
@@ -993,6 +1008,7 @@ namespace RelicFu.Combat
 
         public void ApplySlow(float factor, float duration)
         {
+            if (_puppet) return;
             bool wasSlowed = _slowTimer > 0f;
             _slowFactor = Mathf.Clamp(factor, 0.15f, 1f);
             _slowTimer = Mathf.Max(_slowTimer, duration);
@@ -1007,7 +1023,7 @@ namespace RelicFu.Combat
 
         public void TeleportTo(Vector3 targetPos)
         {
-            if (_cc == null) return;
+            if (_puppet || _cc == null) return;
             float destY = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.SampleGroundElevation(targetPos.x, targetPos.z, 10f) : 0f;
             _posY = destY;
             _groundY = destY;

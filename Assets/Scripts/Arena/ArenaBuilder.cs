@@ -69,6 +69,7 @@ namespace RelicFu.Arena
                 Destroy(_floor);
             }
             RelicShrine.ClearAll();
+            DestructibleCrate.Forget();
 
             _arenaRoot = new GameObject("MysticalArena");
             _arenaRoot.transform.SetParent(transform, false);

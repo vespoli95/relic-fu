@@ -51,7 +51,7 @@ namespace RelicFu.Core
     /// - Dramatic Final-Kill Slow-Mo Cam + Post-Match Party Awards
     /// - Live game_config.json hot-reloading
     /// </summary>
-    public class MatchManager : MonoBehaviour
+    public partial class MatchManager : MonoBehaviour
     {
         public static MatchManager Instance { get; private set; }
 
@@ -65,7 +65,7 @@ namespace RelicFu.Core
 
         public void Pause(bool paused)
         {
-            if (State == MatchState.Title || State == MatchState.Lobby || State == MatchState.MatchOver) return;
+            if (State == MatchState.Title || State == MatchState.Lobby || State == MatchState.MatchOver || IsOnlineGuest) return;
             IsPaused = paused;
             RefreshTimeScale();
         }
@@ -183,6 +183,7 @@ namespace RelicFu.Core
 
         private void RefreshTimeScale()
         {
+            if (IsOnlineGuest) { Time.timeScale = _hostTimeScale; return; }
             float basePace = Mathf.Clamp(ConfigManager.Current.match.gamePaceScale, 0.35f, 1.5f);
             if (IsFrozen)
             {
@@ -259,7 +260,6 @@ namespace RelicFu.Core
             foreach (var slot in Slots)
             {
                 if (!slot.IsJoined) continue;
-                if (slot.Online != null) return false; // Online fights are not built yet.
                 if (State == MatchState.Lobby && slot.Phone != null && !slot.Phone.Connected) return false;
                 joined++;
                 teams |= 1 << slot.TeamIndex;
@@ -269,7 +269,8 @@ namespace RelicFu.Core
 
         public void StartFromLobby()
         {
-            if (IsOnlineGuest) return;
+            // The start button for online fights comes with their screens.
+            if (IsOnlineGuest || Slots.Exists(s => s.Online != null)) return;
             if (!Slots.Exists(s => s.IsJoined)) ToggleSlotMode(0);
             var first = Slots.Find(s => s.IsJoined);
             if (!Slots.Exists(s => s.IsJoined && s != first))
@@ -285,6 +286,7 @@ namespace RelicFu.Core
 
         public void StartNewMatch()
         {
+            if (IsOnlineGuest) return;
             if (!CanStart()) return;
             Standings.Clear();
             if (State == MatchState.MatchOver)
@@ -349,6 +351,7 @@ namespace RelicFu.Core
             ClearRoundEntities();
 
             RoundNumber++;
+            CountRound++;
             ArenaBuilder.Instance?.BuildArena(RoundNumber);
             SpawnFighters();
 
@@ -423,8 +426,11 @@ namespace RelicFu.Core
 
                 slot.KnockoutFrame = int.MaxValue;
                 slot.Phone?.Reset();
-                IInputSource input = slot.Phone != null ? (IInputSource)slot.Phone : slot.IsBot
+                slot.Online?.Input.Reset();
+                IInputSource input = slot.Phone != null ? (IInputSource)slot.Phone : slot.Online != null ? slot.Online.Input : slot.IsBot
                     ? (IInputSource)new BotInputSource()
+                    // One player per PC online, so the first gamepad works without joining.
+                    : IsOnline ? new HumanInputSource(0, 0)
                     : new HumanInputSource(slot.Pad >= 0 ? -1 : slot.SlotIndex, slot.Pad);
 
                 Vector3 spawn = ArenaBuilder.Instance != null
@@ -684,6 +690,7 @@ namespace RelicFu.Core
 
         private void Update()
         {
+            if (IsOnlineGuest) return; // OnlineWatch follows the host's match.
             if (State == MatchState.Lobby) UpdateReadyCountdown();
             if (!IsFrozen)
             {

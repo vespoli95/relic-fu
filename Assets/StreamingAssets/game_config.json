@@ -68,6 +68,10 @@
         "promptPulseSeconds": 1.6,
         "fadeSeconds": 0.8
     },
+    "online": {
+        "updatesPerSecond": 30,
+        "smoothingMs": 100
+    },
     "classes": {
         "templar": {
             "enabled": true,

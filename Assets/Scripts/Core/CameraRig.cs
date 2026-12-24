@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RelicFu.Combat;
 using RelicFu.Config;
+using RelicFu.Net;
 using UnityEngine;
 
 namespace RelicFu.Core
@@ -42,6 +43,7 @@ namespace RelicFu.Core
 
         public void AddShake(float intensityMultiplier = 1f, float duration = 0.16f)
         {
+            if (!OnlineFx.Shake(intensityMultiplier, duration)) return;
             float baseIntensity = ConfigManager.Current.match.screenShakeIntensity;
             _shakeMagnitude = Mathf.Max(_shakeMagnitude, baseIntensity * intensityMultiplier);
             _shakeRemaining = Mathf.Max(_shakeRemaining, duration);
