@@ -1,24 +1,20 @@
 # <Feature name>
 
-- **Lane:** core systems | art and audio
-- **Status:** draft | approved | on dev | shipped | dropped
+**Status:** draft | approved | on dev | shipped | dropped
 
 > Anthony's words, unedited.
 
-**What it does:** the rules a player would notice, in 6 short bullets or fewer. Mention teams, bots or phones only if they behave differently.
+- What changes for players. 5 bullets or fewer, one short sentence each.
+- Include any default Anthony might disagree with, and anything big left out.
 
-**Not included:** one line.
+**Questions:** two at most, each with your suggested answer, or "none".
 
-**Tuning:** new `game_config.json` values and where they start, or "none".
+---
 
-**Assumptions:** only the choices Anthony might disagree with.
+*Agent notes. Anthony can skip these.*
 
-**Questions:** three at most, or "none".
-
-**Done when:** 4 checks or fewer, each something you can see or hear in the game.
-
-## After building
-
-- **Notes:** what differs from the spec, and what was not tested.
-- **Look and listen** (before the push to `dev`): what was shown, real capture or mockup, and Anthony's answer, or "nothing to see or hear"
+- **Lane:** core systems | art and audio
+- **Details:** technical choices, edge cases and new `game_config.json` values. 5 short bullets or fewer.
+- **Checks:** 3 or fewer, each something you can see or hear in the game.
+- **After building:** what differs from the spec, what wasn't tested, and what Anthony was shown (real capture or mockup) and said.
 - **Playtest verdict** (Anthony, before merging to main): ship | fix | new spec | drop
