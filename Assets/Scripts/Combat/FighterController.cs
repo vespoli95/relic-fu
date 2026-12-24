@@ -516,7 +516,7 @@ namespace RelicFu.Combat
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
                     if (angle > halfArc) continue;
                     if (ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
-                    other.ReceiveHit(this, _facing, 2, attackLabel, isLethalOneShot: empoweredLunge);
+                    if (ClassDef.Id != ClassId.Warlord) other.ReceiveHit(this, _facing, 2, attackLabel, isLethalOneShot: empoweredLunge);
                 }
             }
         }

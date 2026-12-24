@@ -263,7 +263,7 @@ namespace RelicFu.Classes
             FloatingTextOverlay.Spawn(start, tuning.abilityName.ToUpper(), color, .85f);
             VisualFactory.SpawnRingPulse(center, color, tuning.abilityRadius, .12f, .46f);
             VisualFactory.SpawnBurst(center, color, 25, 7f, .4f, .21f);
-            AffectNearbyRivals(center, tuning, true);
+            
         }
 
         private void ActivateSmokeBomb(ClassTuning tuning)
