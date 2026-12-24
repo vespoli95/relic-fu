@@ -27,7 +27,7 @@ namespace RelicFu.Net
     public sealed class OnlineRoom : MonoBehaviour
     {
         public const int Seats = 8;
-        internal const string
+        public const string
             NoSuchGame = "No game uses that code. Check it and try again.",
             NoAnswer = "That game didn't answer. Check the code and your connection.",
             HostLeft = "The host left, so the game has ended.",
@@ -82,7 +82,7 @@ namespace RelicFu.Net
 
         private void NoteConfig(GameConfigData _) => _configChanged = true;
 
-        internal static string Explain(string reason) => reason switch
+        public static string Explain(string reason) => reason switch
         {
             "build" => "That game is a different version of Relic Fu. Everyone needs the same build.",
             "full" => "That game is full.",
