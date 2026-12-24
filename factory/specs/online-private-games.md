@@ -31,5 +31,5 @@
   - Two PCs on different internet connections join through Relay and finish a match.
   - Movement and hits look the same on both screens and feel responsive.
   - The host leaving returns everyone to their own lobby with a message.
-- **After building:** first push in progress. Creating, joining and the shared lobby work underneath, with tests, but no button opens them yet. The second and third tests cover the lobby only until fights are online.
+- **After building:** the first push is on `dev`: creating, joining and the shared lobby. The second and third tests cover the lobby only until fights are online. Not tested: Relay itself, and typing in the new screens. Shown to Anthony as six mockups, drawn by the real menu code outside Unity. He said "it's good", and asked for a main menu to choose online or local.
 - **Playtest verdict** (Anthony, before merging to main):

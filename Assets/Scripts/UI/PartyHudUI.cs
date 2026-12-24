@@ -55,6 +55,7 @@ namespace RelicFu.UI
             }
             if (_battle != null) Destroy(_battle.gameObject);
 
+            if (UpdateOnline()) return;
             if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
             if (_pickingArena)
             {
@@ -66,7 +67,7 @@ namespace RelicFu.UI
                 if (WasEscapePressed()) PhoneRoom.Instance.Visible = false;
                 return;
             }
-            if (HumanInputSource.WasMenuTogglePressed())
+            if (HumanInputSource.WasMenuTogglePressed() && !IsOnlineGuest)
             {
                 if (_sliderDrawer != null) _sliderDrawer.Toggle();
             }

@@ -84,6 +84,7 @@ namespace RelicFu.UI
             PrepareHud();
             var mm = MatchManager.Instance;
             var room = PhoneRoom.Instance;
+            if (_onlineOpen) { DrawOnline(); return; }
             if (_pickingArena) { DrawArenaPicker(); return; }
             if (room != null && room.Visible) { DrawRoom(room); return; }
 
@@ -119,7 +120,15 @@ namespace RelicFu.UI
 #endif
             bool muted = AudioListener.volume <= 0;
             if (Action(muted ? "AUDIO: OFF" : "AUDIO: ON",90)) AudioListener.volume = muted ? 1 : 0;
-            if (Action("CONFIG (F1)",96)) _sliderDrawer?.Toggle();
+            // An online host's settings apply to every guest.
+            if (!IsOnlineGuest && Action("CONFIG (F1)",96)) _sliderDrawer?.Toggle();
+            if (IsOnline)
+            {
+                int players = MatchManager.Instance.Slots.FindAll(s => s.IsJoined && !s.IsBot).Count;
+                if (Action($"ONLINE {players}/8  •  {Online.Code}",176,"PhoneLive")) OpenOnlinePanel();
+                return;
+            }
+            if (Online != null && Action("PLAY ONLINE",110,"Phone")) OpenOnlinePanel();
             if (room == null) return;
             bool live = room.Room != null;
             int phones = MatchManager.Instance.Slots.FindAll(s => s.Phone?.Connected == true).Count;
@@ -152,7 +161,7 @@ namespace RelicFu.UI
             for (int i=0;i<rules.Length;i++)
             {
                 var r = new Rect(x,95,widths[i],28);
-                bool clicked = MenuButton(r,"Rule","",10,InkMuted);
+                bool clicked = MenuButton(r,"Rule","",10,InkMuted) && !IsOnlineGuest;
                 float key = Width(rules[i].Item1,10);
                 Text(new Rect(x+13,97,key+4,24),rules[i].Item1,10,InkMuted,TextAnchor.MiddleLeft);
                 Text(new Rect(x+22+key,96,widths[i]-key-28,25),rules[i].Item2,14,Ink,TextAnchor.MiddleLeft);
@@ -190,7 +199,7 @@ namespace RelicFu.UI
                 if (selected) ink = def.IsMelee ? new Color(1,.82f,.79f) : new Color(.78f,.96f,.82f);
                 Tag(new Rect(r.xMax-51,r.y+7.5f,44,14),def.IsMelee ? "MELEE" : "RANGED",9,ink,
                     new Color(type.r,type.g,type.b,selected ? .5f : .18f),selected ? new Color(ink.r,ink.g,ink.b,.5f) : new Color(type.r,type.g,type.b,.48f));
-                if (!clicked) continue;
+                if (!clicked || !MatchManager.CanEdit(focus)) continue;
                 if (!focus.IsJoined) mm.ToggleSlotMode(focus.SlotIndex);
                 mm.SetSlotClass(focus.SlotIndex,def.Id);
             }
@@ -201,7 +210,8 @@ namespace RelicFu.UI
             DrawPortrait(new Rect(46,318,256,256),hero.Id);
             Piece("Badge",new Rect(46,241,256,27));
             string owner = !focus.IsJoined ? "OPEN SLOT" : focus.Name.ToUpper() +
-                (focus.SlotIndex == 0 && !focus.IsBot && focus.Phone == null && focus.Pad < 0 ? " (HOST)" : "");
+                (IsOnlineGuest && focus.SlotIndex == Online.OwnSeat ? " (YOU)" :
+                focus.SlotIndex == 0 && !focus.IsBot && focus.Phone == null && focus.Pad < 0 ? " (HOST)" : "");
             Text(new Rect(56,241,236,27),owner,12,Ink);
             Piece(hero.IsMelee ? "Melee" : "Ranged",new Rect(46,588,256,30));
             string damage = hero.IsMelee ? "2 DAMAGE" : hero.Archetype == AttackArchetype.RangedBow ? "1–2 DAMAGE" : "1 DAMAGE";
@@ -270,16 +280,26 @@ namespace RelicFu.UI
             Text(new Rect(793,152,200,46),"Fighters",30,Vellum,TextAnchor.MiddleLeft,_grenze);
             Text(new Rect(801+title,167,70,24),$"{joined} / {mm.Slots.Count}",16,new Color32(224,186,116,255),TextAnchor.MiddleLeft);
             var open = mm.Slots.Find(s => s.SlotIndex > 0 && !s.IsJoined);
+            if (IsOnline) room = null;
             float add = room != null ? 1080 : 1161;
-            if (MenuButton(new Rect(add,163,76,23),"Wood","+ ADD BOT",11,Cream,open != null))
+            if (!IsOnlineGuest && MenuButton(new Rect(add,163,76,23),"Wood","+ ADD BOT",11,Cream,open != null))
             {
                 mm.ToggleSlotMode(open.SlotIndex);
                 _focusedSlotIndex = open.SlotIndex;
             }
             if (room != null && MenuButton(new Rect(1161,163,76,23),room.Room != null ? "PhoneLive" : "Phone",
                 room.Room != null ? "QR  •  "+room.Room : "PHONE QR",11,Cream)) room.Open();
-            Text(new Rect(802,209,150,29),"Bluetooth gamepad",15,Amber,TextAnchor.MiddleLeft);
-            Text(new Rect(950,209,278,29),"Pair in device settings  ·  A / × to join",15,Parchment,TextAnchor.MiddleRight,_medium);
+            if (IsOnline)
+            {
+                Text(new Rect(802,209,150,29),"Invite code",15,Amber,TextAnchor.MiddleLeft);
+                Text(new Rect(960,209,170,29),string.Join(" ",Online.Code.ToCharArray()),18,Vellum,TextAnchor.MiddleRight);
+                if (MenuButton(new Rect(1146,213,82,21),"Wood",Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY",11,Cream)) CopyCode();
+            }
+            else
+            {
+                Text(new Rect(802,209,150,29),"Bluetooth gamepad",15,Amber,TextAnchor.MiddleLeft);
+                Text(new Rect(950,209,278,29),"Pair in device settings  ·  A / × to join",15,Parchment,TextAnchor.MiddleRight,_medium);
+            }
 
             // The browser scrolls a full party. Slightly shorter rows keep all eight in view.
             for (int i=0;i<mm.Slots.Count;i++)
@@ -294,6 +314,12 @@ namespace RelicFu.UI
         {
             row = new Rect(row.x,row.y+1.5f,row.width,42);
             Piece("RowOpen",row);
+            if (IsOnline) Text(new Rect(1000,row.y,228,row.height),IsOnlineGuest ? "Waiting for a player" : "or share the code",14,new Color32(204,180,143,255),TextAnchor.MiddleRight,_italic);
+            if (IsOnlineGuest)
+            {
+                Text(new Rect(802,row.y,190,row.height),$"Slot {slot.SlotIndex+1} — Open",16,new Color32(240,213,163,255),TextAnchor.MiddleLeft);
+                return;
+            }
             if (GUI.enabled && row.Contains(Event.current.mousePosition)) DrawRect(row,new Color(.6f,.21f,.13f,.5f));
             Text(new Rect(802,row.y,240,row.height),$"+ Slot {slot.SlotIndex+1} — Add {(slot.SlotIndex == 0 ? "Host KB" : "Bot")}",
                 16,new Color32(240,213,163,255),TextAnchor.MiddleLeft);
@@ -326,10 +352,25 @@ namespace RelicFu.UI
                 right -= 5;
                 return clicked;
             }
-            if (Pill("Kick","×",21)) { mm.Remove(slot); return; }
-            if (ConfigManager.Current.match.teamMode && Pill(slot.TeamIndex == 0 ? "Sun" : "Moon",slot.TeamIndex == 0 ? "SUN" : "MOON",44))
+            void Badge(string label, Color ink, Color fill, Color border)
+            {
+                float width = Width(label,10)+16;
+                right -= width;
+                Tag(new Rect(right,row.y+4,width,17),label,10,ink,fill,border);
+                right -= 5;
+            }
+            bool editable = MatchManager.CanEdit(slot);
+            if (!IsOnlineGuest && !(IsOnline && index == 0) && Pill("Kick","×",21)) { mm.Remove(slot); return; }
+            if (ConfigManager.Current.match.teamMode && Pill(slot.TeamIndex == 0 ? "Sun" : "Moon",slot.TeamIndex == 0 ? "SUN" : "MOON",44) && editable)
                 mm.ToggleSlotTeam(index);
-            if (slot.Phone != null)
+            if (IsOnline && !slot.IsBot)
+            {
+                bool lost = slot.Online?.Connected == false;
+                Badge(lost ? "RECONN..." : index == Online.OwnSeat ? "YOU" : index == 0 ? "HOST" : "ONLINE",
+                    lost ? Amber : new Color32(224,240,255,255),lost ? new Color32(54,33,15,255) : new Color32(22,51,74,255),
+                    lost ? new Color32(184,131,44,255) : new Color32(98,147,184,255));
+            }
+            else if (slot.Phone != null)
             {
                 string state = !slot.Phone.Connected ? "RECONN..." : slot.Phone.Ready ? "READY" : "PHONE";
                 float width = Width(state,10)+16;
@@ -353,11 +394,17 @@ namespace RelicFu.UI
                 Text(new Rect(right,row.y+4,54,17),mode,10,Cream);
                 right -= 5;
                 // The second seat can also use the other half of the keyboard.
-                if (slot.IsBot && index == 1 && Pill("Arrow","KEYS 2",54)) mm.ToggleSlotMode(index);
+                if (slot.IsBot && index == 1 && !IsOnline && Pill("Arrow","KEYS 2",54)) mm.ToggleSlotMode(index);
             }
             Text(new Rect(852,row.y+1,Mathf.Max(60,right-856),22),slot.Name,16,new Color32(255,243,218,255),TextAnchor.MiddleLeft);
 
             float y = row.y+23;
+            if (!editable)
+            {
+                Text(new Rect(852,y-1,377,21),def.Tuning.displayName.ToUpper(),15,Color.Lerp(new Color(1,.98f,.91f),def.AccentColor,.38f),TextAnchor.MiddleLeft);
+                if (GUI.Button(row,GUIContent.none,GUIStyle.none)) _focusedSlotIndex = index;
+                return;
+            }
             if (selected) Tag(new Rect(1177,y+1,52,17),"EDITING",9,Vellum,Wine,Wine);
             float end = selected ? 1145 : 1203;
             if (MenuButton(new Rect(852,y,26,19),"Arrow","<",13,Cream)) { _focusedSlotIndex = index; mm.CycleSlotClass(index,-1); }
@@ -386,13 +433,15 @@ namespace RelicFu.UI
                 Piece("On",new Rect(690,663,300,30));
                 Text(new Rect(700,663,280,30),$"ALL PHONES READY — STARTING IN {seconds}...",13,Vellum);
             }
-            string label = seconds > 0 ? $"START NOW ({seconds}s)" : joined < 2 ? "QUICK MATCH (ENTER)" :
+            bool waiting = IsOnlineGuest || mm.Slots.Exists(s => s.Online != null);
+            string label = IsOnlineGuest ? "WAITING FOR THE HOST" : waiting ? "ONLINE FIGHTS COME NEXT" : seconds > 0 ? $"START NOW ({seconds}s)" : joined < 2 ? "QUICK MATCH (ENTER)" :
                 mm.CanStart() ? "START MATCH (ENTER)" : "CHECK TEAMS OR PHONES";
             var start = new Rect(1004,659,239,38);
             Frame("Accent",start);
-            if (GUI.enabled && start.Contains(Event.current.mousePosition)) DrawRect(start,new Color(1,.8f,.45f,.17f));
+            if (waiting) DrawRect(start,new Color(.1f,.05f,.03f,.55f));
+            else if (GUI.enabled && start.Contains(Event.current.mousePosition)) DrawRect(start,new Color(1,.8f,.45f,.17f));
             Text(new Rect(1014,659,219,38),label,17,Vellum);
-            if (GUI.Button(start,GUIContent.none,GUIStyle.none)) mm.StartFromLobby();
+            if (GUI.Button(start,GUIContent.none,GUIStyle.none) && !waiting) mm.StartFromLobby();
         }
 
         private void DrawArenaPicker()
