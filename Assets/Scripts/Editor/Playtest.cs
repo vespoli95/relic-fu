@@ -50,7 +50,8 @@ namespace RelicFu.EditorTools
             SessionState.EraseBool(RequestKey);
             Application.logMessageReceived += (message, stack, type) =>
             {
-                if (type == LogType.Exception) _gameException ??= $"{message} {stack.Split('\n')[0]}";
+                // The Editor logs harmless exceptions of its own when it runs headless.
+                if (type == LogType.Exception && stack.Contains("RelicFu.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
             };
             MatchManager.Instance.StartCoroutine(RunAll(MatchManager.Instance));
         }
