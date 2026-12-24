@@ -17,7 +17,7 @@ flowchart LR
   V -- yes --> R{Anthony looks and listens: go ahead?}
   R -- fix --> D
   R -- yes --> P
-  P --> E{GitHub build passes?}
+  P --> E{GitHub build and playtest pass?}
   E -- no --> D
   E -- yes --> F{Prod track playtest: ship it?}
   F -- fix --> D
@@ -30,7 +30,7 @@ flowchart LR
 3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
 4. **Build.** The agent builds the approved spec on the latest `dev` and fills in the notes.
 5. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
-6. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds every push, and the agent fixes it if that build fails.
+6. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
 7. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
 8. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
 
@@ -49,7 +49,7 @@ flowchart TD
   A3 --> G{Go ahead?}
   G -- fix --> L
   G -- yes --> P
-  P --> K[GitHub build]
+  P --> K[GitHub build and playtest]
   K --> T[Playtest before main]
 ```
 
@@ -57,7 +57,14 @@ Images, fonts, shaders, C# and audio files can be edited or replaced directly. T
 
 ## What gets checked
 
-GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
+GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about 45 seconds):
+
+- **Each of the eight characters** has to move, land a basic attack, use its ability and win a duel.
+- **All eight bots** fight one full round, which has to end with at least one knockout.
+
+It checks that combat works, not that it looks right, feels good or is balanced. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
+
+Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
 Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load and that scoring works. For combat or arena changes, run **Tools > RelicFu > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
 
@@ -68,7 +75,7 @@ Move up only when the trigger is true.
 | Version | Add | Trigger |
 | --- | --- | --- |
 | **v0** | This folder | Now |
-| **v1: automatic checks** | Run validation in the dev track on GitHub. Add Unity tests, starting with scoring, damage and cooldowns. Make the arena playtest runnable from the command line. | 3 features shipped through v0 |
+| **v1: automatic checks** | Combat playtest on GitHub (done early, 2026-12-24). Still to add: validation in the dev track, tests for scoring and exact damage, and a playtest of all ten arenas. | 3 features shipped through v0 |
 | **v2: assembly line** | A script that runs spec, build and check, and stops at every gate. A second agent that reviews the change against the spec. | v1 has caught real bugs |
 | **v3: lights-out** | GitHub issues start agents that open pull requests. Separate worktrees allow parallel work. | Agent changes rarely need fixing at review |
 
@@ -95,3 +102,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | Shorter specs | Quick to read and approve |
 | 2026-12-24 | Look and listen before pushing art or audio to `dev` | Anthony sees or hears what changed and gives the go-ahead |
 | 2026-12-24 | The game's overall theme is a kind of digitized medieval | Anthony's direction, from choosing the synthesized title music over recorded instruments |
+| 2026-12-24 | Playtest combat on GitHub after each `dev` build | Catches broken characters early. It reuses the build's Unity image to stay fast, and covers one arena for now |

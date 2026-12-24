@@ -107,3 +107,20 @@ jobs:
           path: build/StandaloneWindows64
           if-no-files-found: error
           retention-days: 30
+
+      - name: Playtest every character's combat
+        # Reuses the Unity image and Library from the build above, so it only adds the time Unity needs to start and play.
+        # It runs after the upload, so a failed playtest still leaves a .exe to try.
+        uses: game-ci/unity-builder@v6
+        timeout-minutes: 4
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version || 'auto' }}
+          buildMethod: RelicFu.EditorTools.Playtest.RunFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true

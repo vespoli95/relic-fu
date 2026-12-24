@@ -5,7 +5,7 @@
 
 ## Branching & CI/CD Tracks
 
-- **Dev track (`dev` branch)**: Default branch for all agent work. Start from the latest `dev` (`git fetch origin && git checkout dev && git pull --ff-only origin dev`). Pushes and pull requests to `dev` build the Unity Windows executable and upload it as the `RelicFu-Windows-x64-Dev` artifact.
+- **Dev track (`dev` branch)**: Default branch for all agent work. Start from the latest `dev` (`git fetch origin && git checkout dev && git pull --ff-only origin dev`). Pushes and pull requests to `dev` build the Unity Windows executable, upload it as the `RelicFu-Windows-x64-Dev` artifact, then run a headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`).
 - **Prod track (`main` branch)**: Manual-only promotion and release. **NEVER** push directly to `main`, **NEVER** merge `dev` into `main`, and **NEVER** trigger `prod-track.yml`. The user playtests the current `dev` build, records a verdict in each feature's spec, then merges and publishes prod manually.
 
 ## Agent Workflow Rules
@@ -15,4 +15,4 @@
   - Show before and after for each thing that changed: screenshots of the same view, a short clip if it moves, and playable audio files for sound, including sound generated in code. If it's new, say so and show only the new version.
   - Save them in `screenshots/<short-name>/` and put them in the chat or IDE too, with one line on what changed in each. Say whether each is a real capture from the game or a mockup.
   - Then stop and wait. An approved spec is not the go-ahead. If the user asks for changes, or the look or sound changes after the go-ahead, show it again.
-- For any other feature or bug fix that is implemented: automatically commit & push to `origin dev`. Commit only the files your change touched. No local check is needed, and don't wait for a playtest. GitHub compiles and builds every push to `dev`: look at the result, and if it fails, fix it and push again. Say what you couldn't test.
+- For any other feature or bug fix that is implemented: automatically commit & push to `origin dev`. Commit only the files your change touched. No local check is needed, and don't wait for a playtest. GitHub builds and playtests every push to `dev`: look at the result, and if it fails, fix it and push again. If a character's attack or ability changes on purpose, update the playtest in the same commit. Never loosen it just to make it pass. Say what you couldn't test.
