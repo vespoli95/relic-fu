@@ -45,6 +45,8 @@ namespace RelicFu.EditorTools
                 Check(Resources.Load<Font>("Scenery/" + name) != null, name + " font");
             Check(Resources.Load<AudioClip>("Media/combat") != null, "audio bank");
             Check(Resources.Load<AudioClip>("Media/horns") != null, "battle horns");
+            Check(Resources.Load<AudioClip>("Media/title") != null, "title theme");
+            Check(Resources.Load<Texture2D>("Media/citadel") != null, "title backdrop");
             foreach (string name in new[] { "Fighters/FighterPaint", "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
             {
                 var shader = Resources.Load<Shader>(name);
@@ -77,7 +79,8 @@ namespace RelicFu.EditorTools
         }
 
         [MenuItem("Tools/RelicFu/Capture every screen", true)]
-        private static bool CanCapture() => CanRun();
+        private static bool CanCapture() => CanRun() ||
+            Application.isPlaying && MatchManager.Instance != null && MatchManager.Instance.State == MatchState.Title;
 
         [MenuItem("Tools/RelicFu/Capture every screen")]
         public static void Capture() => new GameObject("Screen captures").AddComponent<LocalGraphicsProbe>();

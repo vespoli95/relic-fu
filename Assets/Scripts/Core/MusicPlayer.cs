@@ -9,6 +9,7 @@ namespace RelicFu.Core
     /// and Schroeder stone-hall reverberation across two seamlessly looping themes:
     /// 1. Menu / Lobby Theme ("Harp of the Golden Keep" in 6/8 D Dorian: Celtic harp, wooden flute, bowed cello, lute, bodhran, timbrel).
     /// 2. Battle Theme ("Knights of the Sunstone" in 4/4 D Minor: Celtic harp cascades, lute, medieval fiddle, hunting horns, cello, nakers, tabor, chapel bell).
+    /// The title theme ("The Gate Opens", also D Dorian) is a finished file, because composing it at launch took too long.
     /// Smoothly crossfades between themes as matches begin and end.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
@@ -17,11 +18,14 @@ namespace RelicFu.Core
 
         public static MusicPlayer Instance { get; private set; }
 
+        private AudioSource _titleSource;
         private AudioSource _lobbySource;
         private AudioSource _battleSource;
+        private AudioClip _titleClip;
         private AudioClip _lobbyClip;
         private AudioClip _battleClip;
 
+        private float _titleBlend = 1f; // 1 = title theme, 0 = the themes below
         private float _battleBlend; // 0 = lobby theme, 1 = battle theme
         private bool _wasInBattle;
 
@@ -47,6 +51,12 @@ namespace RelicFu.Core
         {
             Instance = this;
 
+            _titleSource = gameObject.AddComponent<AudioSource>();
+            _titleSource.loop = true;
+            _titleSource.playOnAwake = false;
+            _titleSource.spatialBlend = 0f;
+            _titleSource.volume = 0f;
+
             _lobbySource = gameObject.AddComponent<AudioSource>();
             _lobbySource.loop = true;
             _lobbySource.playOnAwake = false;
@@ -59,13 +69,15 @@ namespace RelicFu.Core
             _battleSource.spatialBlend = 0f;
             _battleSource.volume = 0f;
 
+            _titleClip = Resources.Load<AudioClip>("Media/title");
             _lobbyClip = ComposeMedievalTavernLobbyTheme();
             _battleClip = ComposeMedievalSiegeBattleTheme();
 
+            _titleSource.clip = _titleClip;
             _lobbySource.clip = _lobbyClip;
             _battleSource.clip = _battleClip;
 
-            _lobbySource.Play();
+            _titleSource.Play();
             _battleBlend = 0f;
             _wasInBattle = false;
         }
@@ -88,6 +100,12 @@ namespace RelicFu.Core
             }
             _wasInBattle = inBattle;
 
+            if (_titleBlend > 0f && MatchManager.Instance != null && MatchManager.Instance.State != MatchState.Title)
+            {
+                if (!inBattle && !_lobbySource.isPlaying) _lobbySource.Play();
+                _titleBlend = Mathf.MoveTowards(_titleBlend, 0f, Time.unscaledDeltaTime / ConfigManager.Current.title.fadeSeconds);
+            }
+
             float targetBlend = inBattle ? 1f : 0f;
             _battleBlend = Mathf.MoveTowards(_battleBlend, targetBlend, Time.unscaledDeltaTime * 1.15f);
 
@@ -97,14 +115,25 @@ namespace RelicFu.Core
 
             if (Time.timeScale <= 0.001f) baseGain *= 0.55f;
 
+            float titleGain = Mathf.Sin(_titleBlend * Mathf.PI * 0.5f) * baseGain;
+            baseGain *= Mathf.Cos(_titleBlend * Mathf.PI * 0.5f);
             float lobbyGain = Mathf.Cos(_battleBlend * Mathf.PI * 0.5f) * baseGain;
             float battleGain = Mathf.Sin(_battleBlend * Mathf.PI * 0.5f) * baseGain;
 
+            _titleSource.volume = titleGain;
             _lobbySource.volume = lobbyGain;
             _battleSource.volume = battleGain;
 
             if (_battleBlend <= 0.001f && _battleSource.isPlaying) _battleSource.Pause();
             if (_battleBlend >= 0.999f && _lobbySource.isPlaying) _lobbySource.Pause();
+            if (_titleBlend <= 0f && _titleClip != null)
+            {
+                // The title never returns, so release its theme.
+                _titleSource.Stop();
+                _titleSource.clip = null;
+                Resources.UnloadAsset(_titleClip);
+                _titleClip = null;
+            }
         }
 
         private static float MidiToFreq(int midi) => 440f * Mathf.Pow(2f, (midi - 69) / 12f);

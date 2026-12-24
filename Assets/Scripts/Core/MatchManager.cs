@@ -15,6 +15,7 @@ namespace RelicFu.Core
 {
     public enum MatchState
     {
+        Title,
         Lobby,
         Countdown,
         Playing,
@@ -53,7 +54,7 @@ namespace RelicFu.Core
     {
         public static MatchManager Instance { get; private set; }
 
-        public MatchState State { get; private set; } = MatchState.Lobby;
+        public MatchState State { get; private set; } = MatchState.Title;
         public bool IsPaused { get; private set; }
         public bool IsFrozen => IsPaused || _isTuningMenuOpen;
         public bool IsGameplayActive => State == MatchState.Playing && !IsFrozen;
@@ -63,7 +64,7 @@ namespace RelicFu.Core
 
         public void Pause(bool paused)
         {
-            if (State == MatchState.Lobby || State == MatchState.MatchOver) return;
+            if (State == MatchState.Title || State == MatchState.Lobby || State == MatchState.MatchOver) return;
             IsPaused = paused;
             RefreshTimeScale();
         }
@@ -123,6 +124,14 @@ namespace RelicFu.Core
                     SelectedClass = ClassCatalog.GetByIndex(UnityEngine.Random.Range(0, ClassCatalog.All.Count)).Id
                 });
             }
+        }
+
+        // The title shows once per launch. Matches return to the lobby.
+        public void OpenLobby()
+        {
+            if (State != MatchState.Title) return;
+            State = MatchState.Lobby;
+            OnStateChanged?.Invoke();
         }
 
         public void JoinPad(int pad)

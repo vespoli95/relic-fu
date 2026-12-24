@@ -94,3 +94,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | No local check before pushing to `dev` | GitHub already builds every push |
 | 2026-12-24 | Shorter specs | Quick to read and approve |
 | 2026-12-24 | Look and listen before pushing art or audio to `dev` | Anthony sees or hears what changed and gives the go-ahead |
+| 2026-12-24 | The game's overall theme is a kind of digitized medieval | Anthony's direction, from choosing the synthesized title music over recorded instruments |

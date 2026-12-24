@@ -48,6 +48,12 @@ namespace RelicFu.UI
             }
 #endif
             if (MatchManager.Instance == null) return;
+            if (MatchManager.Instance.State == MatchState.Title)
+            {
+                UpdateTitle();
+                return;
+            }
+            if (_battle != null) Destroy(_battle.gameObject);
 
             if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
             if (_pickingArena)
@@ -193,6 +199,9 @@ namespace RelicFu.UI
 
             switch (MatchManager.Instance.State)
             {
+                case MatchState.Title:
+                    DrawTitle();
+                    break;
                 case MatchState.Lobby:
                     DrawLobby();
                     break;
@@ -206,6 +215,7 @@ namespace RelicFu.UI
             }
 
             if (MatchManager.Instance.IsPaused) DrawPause();
+            DrawTitleFade();
             GUI.matrix = prevMatrix;
         }
 

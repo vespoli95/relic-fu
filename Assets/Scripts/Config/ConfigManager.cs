@@ -186,6 +186,7 @@ namespace RelicFu.Config
             if (cfg.combat == null) cfg.combat = new CombatConfig();
             if (cfg.arena == null) cfg.arena = new ArenaConfig();
             if (cfg.audio == null) cfg.audio = new AudioConfig();
+            if (cfg.title == null) cfg.title = new TitleConfig();
             if (cfg.classes == null) cfg.classes = GameConfigData.CreateDefault().classes;
             if (cfg.classes.templar == null) cfg.classes.templar = GameConfigData.CreateDefault().classes.templar;
             if (cfg.classes.ranger == null) cfg.classes.ranger = GameConfigData.CreateDefault().classes.ranger;
@@ -258,6 +259,10 @@ namespace RelicFu.Config
 
             cfg.audio.masterVolume = Mathf.Clamp01(cfg.audio.masterVolume);
             cfg.audio.musicVolume = Mathf.Clamp01(cfg.audio.musicVolume);
+
+            cfg.title.introSeconds = Mathf.Clamp(cfg.title.introSeconds, 0f, 10f);
+            cfg.title.promptPulseSeconds = Mathf.Clamp(cfg.title.promptPulseSeconds, 0.5f, 5f);
+            cfg.title.fadeSeconds = Mathf.Clamp(cfg.title.fadeSeconds, 0.1f, 3f);
         }
 
         public static List<SliderDescriptor> BuildSliderDescriptors()

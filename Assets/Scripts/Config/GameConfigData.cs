@@ -48,6 +48,7 @@ namespace RelicFu.Config
         public CombatConfig combat = new CombatConfig();
         public ArenaConfig arena = new ArenaConfig();
         public AudioConfig audio = new AudioConfig();
+        public TitleConfig title = new TitleConfig();
         public ClassesConfig classes = new ClassesConfig();
 
         public ClassTuning GetClassTuning(ClassId id)
@@ -331,6 +332,14 @@ namespace RelicFu.Config
     {
         public float masterVolume = 0.65f;
         public float musicVolume = 0.3f;
+    }
+
+    [Serializable]
+    public class TitleConfig
+    {
+        public float introSeconds = 2.5f;
+        public float promptPulseSeconds = 1.6f;
+        public float fadeSeconds = 0.8f; // Screen and music
     }
 
     [Serializable]

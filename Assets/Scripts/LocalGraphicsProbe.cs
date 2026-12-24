@@ -18,9 +18,17 @@ public class LocalGraphicsProbe : MonoBehaviour
     IEnumerator Start()
     {
         Application.runInBackground = true;
+        var mm = MatchManager.Instance;
+        if (mm.State==MatchState.Title)
+        {
+            yield return new WaitForSecondsRealtime(.5f);
+            yield return Shot("title-screen-opening");
+            yield return new WaitForSecondsRealtime(ConfigManager.Current.title.introSeconds+2f);
+            yield return Shot("title-screen");
+            mm.OpenLobby();
+        }
         yield return new WaitForSecondsRealtime(2.5f);
         yield return Shot("lobby");
-        var mm = MatchManager.Instance;
         var cfg = ConfigManager.Current;
         for(int i=0;i<8;i++) { mm.ToggleSlotMode(i); mm.SetSlotClass(i,ClassCatalog.GetByIndex(i).Id); }
         cfg.match.teamMode=true;
