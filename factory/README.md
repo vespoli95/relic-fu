@@ -2,7 +2,7 @@
 
 **Version:** v0, workbench. **Status:** first feature on `dev`.
 
-A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec, and playtests `dev` before anything goes to `main`.
+A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec, looks at or listens to every art and audio change before it is pushed, and playtests `dev` before anything goes to `main`.
 
 ## The loop
 
@@ -12,7 +12,11 @@ flowchart LR
   B --> C{Anthony approves?}
   C -- no --> B
   C -- yes --> D[Build on dev]
-  D --> P[Push to dev]
+  D --> V{Changes what players see or hear?}
+  V -- no --> P[Push to dev]
+  V -- yes --> R{Anthony looks and listens: go ahead?}
+  R -- fix --> D
+  R -- yes --> P
   P --> E{GitHub build passes?}
   E -- no --> D
   E -- yes --> F{Prod track playtest: ship it?}
@@ -24,9 +28,11 @@ flowchart LR
 1. **Brief.** Anthony describes the feature to the agent in a paragraph, for example: *"New feature: ..."*. No file or template to fill in.
 2. **Spec.** The agent reads the relevant code, creates `factory/specs/<short-name>.md`, fills it in and summarizes it in chat with its assumptions and up to three questions. A spec should take a minute to read. It writes no game code yet.
 3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
-4. **Build.** The agent builds the approved spec on the latest `dev`, fills in the notes, commits only this feature's files with the spec, and pushes to `dev`. No local check is needed. GitHub builds every push, and the agent fixes it if that build fails. Art and audio changes wait for a look at the screenshots before the commit, as AGENTS.md says.
-5. **Gate 2, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
-6. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
+4. **Build.** The agent builds the approved spec on the latest `dev` and fills in the notes.
+5. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
+6. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds every push, and the agent fixes it if that build fails.
+7. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
+8. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
 
 Work on one feature at a time. Unity can't open the same project folder twice.
 
@@ -37,9 +43,12 @@ flowchart TD
   S[Approved spec] --> L{Lane}
   L -- Core systems --> C1[Edit C# in Assets/Scripts]
   L -- Art and audio --> A1[Edit or replace files in Assets/]
-  A1 --> A3[Save screenshots]
-  C1 --> P[Push to dev]
-  A3 --> P
+  A1 --> A3[Show before and after]
+  C1 -- changes look or sound --> A3
+  C1 -- nothing to see or hear --> P[Push to dev]
+  A3 --> G{Go ahead?}
+  G -- fix --> L
+  G -- yes --> P
   P --> K[GitHub build]
   K --> T[Playtest before main]
 ```
@@ -48,7 +57,7 @@ Images, fonts, shaders, C# and audio files can be edited or replaced directly. T
 
 ## What gets checked
 
-GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Everything else is found in the playtest.
+GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
 Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load and that scoring works. For combat or arena changes, run **Tools > RelicFu > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
 
@@ -60,7 +69,7 @@ Move up only when the trigger is true.
 | --- | --- | --- |
 | **v0** | This folder | Now |
 | **v1: automatic checks** | Run validation in the dev track on GitHub. Add Unity tests, starting with scoring, damage and cooldowns. Make the arena playtest runnable from the command line. | 3 features shipped through v0 |
-| **v2: assembly line** | A script that runs spec, build and check, and stops at both gates. A second agent that reviews the change against the spec. | v1 has caught real bugs |
+| **v2: assembly line** | A script that runs spec, build and check, and stops at every gate. A second agent that reviews the change against the spec. | v1 has caught real bugs |
 | **v3: lights-out** | GitHub issues start agents that open pull requests. Separate worktrees allow parallel work. | Agent changes rarely need fixing at review |
 
 Known issue for v1: the validation checks that shaders are supported, which may fail on a GitHub runner without a graphics card.
@@ -84,3 +93,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | Playtest on the prod track, not the dev track | Passing changes reach `dev` without waiting. The playtest decides what reaches `main` |
 | 2026-12-24 | No local check before pushing to `dev` | GitHub already builds every push |
 | 2026-12-24 | Shorter specs | Quick to read and approve |
+| 2026-12-24 | Look and listen before pushing art or audio to `dev` | Anthony sees or hears what changed and gives the go-ahead |

@@ -20,4 +20,5 @@
 ## After building
 
 - **Notes:** what differs from the spec, and what was not tested.
+- **Look and listen** (before the push to `dev`): what was shown, real capture or mockup, and Anthony's answer, or "nothing to see or hear"
 - **Playtest verdict** (Anthony, before merging to main): ship | fix | new spec | drop
