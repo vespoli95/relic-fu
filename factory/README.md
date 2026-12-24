@@ -57,7 +57,7 @@ Images, fonts, shaders, C# and audio files can be edited or replaced directly. T
 
 ## What gets checked
 
-GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about 45 seconds):
+GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about a minute):
 
 - **Each of the eight characters** has to move, land a basic attack, use its ability and win a duel.
 - **All eight bots** fight one full round, which has to end with at least one knockout.
