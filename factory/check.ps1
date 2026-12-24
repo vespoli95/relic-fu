@@ -1,4 +1,4 @@
-# Relic Fu factory check: validate the project, then build it.
+# Relic Fu factory check (optional): validate the project, then build it.
 # Run from Windows PowerShell with the project closed in the Unity Editor:
 #   .\factory\check.ps1                 validate, then rebuild RelicFu.exe
 #   .\factory\check.ps1 -ValidateOnly   validate only (faster while iterating)
@@ -63,7 +63,7 @@ if ($proc.ExitCode -ne 0) {
 Write-Host "Validation passed." -ForegroundColor Green
 
 if ($ValidateOnly) {
-    Write-Host "Build skipped (-ValidateOnly). Run the full check before pushing." -ForegroundColor Yellow
+    Write-Host "Build skipped (-ValidateOnly)." -ForegroundColor Yellow
     exit 0
 }
 
