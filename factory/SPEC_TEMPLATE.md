@@ -3,9 +3,7 @@
 - **Lane:** core systems | art and audio
 - **Status:** draft | approved | on dev | shipped | dropped
 
-## Brief (Anthony writes this)
-
-What should players experience, and why is it worth adding? One paragraph.
+## Brief (the agent pastes Anthony's words here, unedited)
 
 ## Spec (the agent writes this, Anthony approves it)
 
@@ -22,7 +20,9 @@ What should players experience, and why is it worth adding? One paragraph.
 - [ ]
 - [ ] `.\factory\check.ps1` passes
 
-**Questions for Anthony:**
+**Assumptions** (defaults the agent chose):
+
+**Questions for Anthony** (three at most):
 
 ## Build notes (the agent writes this)
 

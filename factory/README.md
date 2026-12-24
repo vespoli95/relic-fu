@@ -21,10 +21,10 @@ flowchart LR
   F -- yes --> G[Anthony merges to main]
 ```
 
-1. **Brief.** Copy `SPEC_TEMPLATE.md` to `specs/<short-name>.md` and write the Brief paragraph.
-2. **Spec.** Tell the agent: *"Read AGENTS.md and factory/README.md. Fill in the Spec section of factory/specs/<short-name>.md. Don't write code."*
-3. **Gate 1.** Read the spec, answer its questions and set the status to `approved`.
-4. **Build.** In a fresh session: *"Build the approved spec in factory/specs/<short-name>.md on the latest dev. Run factory/check.ps1 and fix failures. Fill in Build notes, commit only this feature's files and push to dev."* Art and audio changes wait for a look at the screenshots before the commit, as AGENTS.md says.
+1. **Brief.** Anthony describes the feature to the agent in a paragraph, for example: *"New feature: ..."*. No file or template to fill in.
+2. **Spec.** The agent reads the relevant code, creates `factory/specs/<short-name>.md`, fills it in and summarizes it in chat with its assumptions and up to three questions. It writes no game code yet.
+3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
+4. **Build.** The agent builds the approved spec on the latest `dev`, runs `factory/check.ps1` and fixes failures. It fills in Build notes, commits only this feature's files with the spec, and pushes to `dev`. Art and audio changes wait for a look at the screenshots before the commit, as AGENTS.md says.
 5. **Gate 2, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
 6. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
 
@@ -36,16 +36,15 @@ Work on one feature at a time. Unity can't open the same project folder twice.
 flowchart TD
   S[Approved spec] --> L{Lane}
   L -- Core systems --> C1[Edit C# in Assets/Scripts]
-  L -- Art and audio --> A1[Edit the source in web/]
-  A1 --> A2[npm run export:unity and test:coverage]
-  A2 --> A3[Save screenshots]
+  L -- Art and audio --> A1[Edit or replace files in Assets/]
+  A1 --> A3[Save screenshots]
   C1 --> K[check.ps1]
   A3 --> K
   K --> P[Push to dev]
   P --> T[Playtest before main]
 ```
 
-Fighter models, arenas, scenery, HUD frames and audio are generated from `web/`. Hand edits to those files under `Assets/Resources` are lost at the next export, so the art lane changes the source instead.
+Images, fonts, shaders, C# and audio files can be edited or replaced directly. The fighter rigs, arena scenery and combat effects are compressed `.bytes` files, so they can't be opened in an art tool. To change one, replace it with a normal Unity asset and update the code that loads it.
 
 ## What the check covers
 
@@ -87,4 +86,5 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | First lanes: core systems, art and audio | Anthony's priorities |
 | 2026-12-24 | Use `factory/`, not `docs/` | `.gitignore` excludes `docs/` |
 | 2026-12-24 | Plain Markdown and PowerShell | Works with any coding agent |
+| 2026-12-24 | A paragraph in chat is the whole brief | The agent writes the spec file, so starting a feature takes one message |
 | 2026-12-24 | Playtest on the prod track, not the dev track | Passing changes reach `dev` without waiting. The playtest decides what reaches `main` |
