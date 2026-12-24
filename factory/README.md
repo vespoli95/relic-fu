@@ -28,7 +28,7 @@ flowchart LR
 1. **Brief.** Anthony describes the feature to the agent in a paragraph, for example: *"New feature: ..."*. No file or template to fill in.
 2. **Spec.** The agent reads the relevant code, creates `factory/specs/<short-name>.md`, fills it in and pastes the part above the line in chat, with nothing added. That part is 80 words at most, not counting Anthony's own words, and takes 20 seconds to read. If it's longer, cut it before showing it. It writes no game code yet.
 3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
-4. **Build.** The agent builds the approved spec on the latest `dev` and fills in the notes.
+4. **Build.** The agent builds the approved spec and its tests on the latest `dev` and fills in the notes.
 5. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
 6. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
 7. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
@@ -63,6 +63,8 @@ GitHub's build on `dev` proves that the C# compiles and the Windows game builds.
 - **All eight bots** fight one full round, which has to end with at least one knockout.
 
 It checks that combat works, not that it looks right, feels good or is balanced. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
+
+Each feature adds the tests in its spec to the same playtest, in the same push as the feature. Together they have to fit in the step's 4-minute limit.
 
 Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
@@ -103,4 +105,5 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | Look and listen before pushing art or audio to `dev` | Anthony sees or hears what changed and gives the go-ahead |
 | 2026-12-24 | The game's overall theme is a kind of digitized medieval | Anthony's direction, from choosing the synthesized title music over recorded instruments |
 | 2026-12-24 | Specs are 80 words at most, with agent notes below a line | "Shorter specs" wasn't enough: Anthony still found them too long to read |
+| 2026-12-24 | Every spec lists its automated tests, built with the feature | Anthony asked for tests. A feature that breaks later fails on GitHub before he plays it |
 | 2026-12-24 | Playtest combat on GitHub after each `dev` build | Catches broken characters early. It reuses the build's Unity image to stay fast, and covers one arena for now |
