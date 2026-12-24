@@ -28,7 +28,8 @@ namespace RelicFu.Core
         CrateBreak,
         ShrinePickup,
         CountdownTick,
-        RoundWin
+        RoundWin,
+        BattleHorns
     }
 
     /// <summary>
@@ -198,6 +199,8 @@ namespace RelicFu.Core
             _clips[SfxType.ShrinePickup] = SynthHarpArpeggio("ShrinePickup", 0.48f, new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.055f, 0.26f);
             _clips[SfxType.CountdownTick] = SynthWoodTick("CountdownTick", 0.11f, 440f);
             _clips[SfxType.RoundWin] = SynthHarpArpeggio("RoundWin", 0.65f, new[] { 392f, 493.88f, 587.33f, 783.99f }, 0.075f, 0.28f);
+            // Recorded French horns and trombone: three uneven blasts, a lone horn climbing over a held D, then a full close on D.
+            _clips[SfxType.BattleHorns] = Resources.Load<AudioClip>("Media/horns");
         }
 
         private static AudioClip SynthBowRelease(string name, float duration, int seed)

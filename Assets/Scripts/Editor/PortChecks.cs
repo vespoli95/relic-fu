@@ -44,6 +44,7 @@ namespace RelicFu.EditorTools
             foreach (string name in new[] { "Alegreya", "AlegreyaMedium", "AlegreyaItalic", "Grenze" })
                 Check(Resources.Load<Font>("Scenery/" + name) != null, name + " font");
             Check(Resources.Load<AudioClip>("Media/combat") != null, "audio bank");
+            Check(Resources.Load<AudioClip>("Media/horns") != null, "battle horns");
             foreach (string name in new[] { "Fighters/FighterPaint", "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
             {
                 var shader = Resources.Load<Shader>(name);
@@ -102,10 +103,12 @@ namespace RelicFu.EditorTools
             var previous = match.Slots.ToArray();
             int preset = cfg.arena.arenaPreset;
             float countdown = cfg.match.roundStartCountdown;
+            float title = cfg.match.battleTitleSeconds;
             Directory.CreateDirectory("screenshots/unity");
             try
             {
                 cfg.match.roundStartCountdown = .1f;
+                cfg.match.battleTitleSeconds = 0f;
                 for (int i = 0; i < previous.Length; i++)
                     match.Slots[i] = new PlayerSlotSetup {
                         SlotIndex = i, Name = "Bot " + (i + 1), IsBot = true, IsJoined = true,
@@ -147,6 +150,7 @@ namespace RelicFu.EditorTools
                 match.Slots.AddRange(previous);
                 cfg.arena.arenaPreset = preset;
                 cfg.match.roundStartCountdown = countdown;
+                cfg.match.battleTitleSeconds = title;
                 ArenaBuilder.Instance.BuildArena();
             }
         }

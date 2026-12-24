@@ -4,6 +4,7 @@
         "pointsToWin": 5,
         "roundTimeSeconds": 75.0,
         "suddenDeathShrinkSpeed": 1.0,
+        "battleTitleSeconds": 3.2,
         "roundStartCountdown": 2.0,
         "roundEndDelay": 2.200000047683716,
         "hitStopDuration": 0.06499999761581421,

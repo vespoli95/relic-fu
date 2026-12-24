@@ -155,7 +155,8 @@ namespace RelicFu.UI
 
             DrawWorldHealthBars(mm);
             DrawPlayerActionDock(mm);
-            if (!string.IsNullOrEmpty(mm.StatusBanner))
+            if (mm.TitleRemaining>0) DrawBattleTitle(mm);
+            else if (!string.IsNullOrEmpty(mm.StatusBanner))
             {
                 bool intro = mm.State==MatchState.Countdown;
                 float w = intro ? 540 : 690;
@@ -186,6 +187,26 @@ namespace RelicFu.UI
             var fps = new Rect(10,691,58,21);
             DrawRect(fps,Track);
             Text(fps,$"{_fps}  FPS",11,_fps<30 ? new Color(1,.45f,.36f) : Cream);
+        }
+
+        private void DrawBattleTitle(MatchManager mm)
+        {
+            float elapsed = mm.TitleDuration-mm.TitleRemaining;
+            float pop = Mathf.Clamp01(elapsed/.14f);
+            float alpha = Mathf.Min(pop,Mathf.Clamp01(mm.TitleRemaining/.35f));
+            float scale = Mathf.Lerp(1.7f,1,1-(1-pop)*(1-pop)) + .04f*elapsed/mm.TitleDuration;
+            var center = new Vector3(640,335,0);
+            var prev = GUI.matrix;
+            GUI.matrix = prev*Matrix4x4.TRS(center,Quaternion.identity,new Vector3(scale,scale,1))*Matrix4x4.Translate(-center);
+            var r = new Rect(140,225,1000,220);
+            var outline = new Color(Dark.r,Dark.g,Dark.b,alpha*alpha);
+            for (int i=0;i<12;i++)
+            {
+                float a = i*Mathf.PI/6;
+                Text(new Rect(r.x+Mathf.Cos(a)*5,r.y+Mathf.Sin(a)*5+2,r.width,r.height),"BATTLE!",170,outline,font:_grenze);
+            }
+            Text(r,"BATTLE!",170,new Color(Gold.r,Gold.g,Gold.b,alpha),font:_grenze);
+            GUI.matrix = prev;
         }
 
         private void DrawCard(Rect r, FighterController f, PlayerSlotSetup slot, bool compact)

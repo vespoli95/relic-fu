@@ -69,6 +69,8 @@ namespace RelicFu.Core
         }
         public float RoundTimerRemaining { get; private set; }
         public float CountdownRemaining { get; private set; }
+        public float TitleDuration { get; private set; }
+        public float TitleRemaining { get; private set; }
         public float CurrentSuddenDeathRadius { get; private set; } = 99f;
         public bool IsSuddenDeath => State == MatchState.Playing && RoundTimerRemaining <= 0f;
         public string StatusBanner { get; private set; } = "CHOOSE YOUR MYSTICAL CLASS";
@@ -287,6 +289,7 @@ namespace RelicFu.Core
                 if (!slot.Phone.Connected) Remove(slot);
             }
             if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
+            TitleRemaining = 0f;
             _slowMoTimer = 0f;
             _hitStopTimer = 0f;
             RefreshTimeScale();
@@ -327,8 +330,22 @@ namespace RelicFu.Core
             CountdownRemaining = afterStandings ? 0f : matchCfg.roundStartCountdown;
             int lastTick = Mathf.CeilToInt(CountdownRemaining);
             string arenaTitle = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.CurrentArenaName : "Arena";
-            StatusBanner = $"ROUND {RoundNumber} • {arenaTitle.ToUpper()}";
+            TitleDuration = TitleRemaining = RoundNumber == 1 ? Mathf.Max(0f, matchCfg.battleTitleSeconds) : 0f;
+            StatusBanner = TitleRemaining > 0f ? "BATTLE!" : $"ROUND {RoundNumber} • {arenaTitle.ToUpper()}";
             OnStateChanged?.Invoke();
+
+            if (TitleRemaining > 0f)
+            {
+                // Let the slow arena-loading frame pass so the horns and the title start together.
+                yield return null;
+                SoundFX.Play(SfxType.BattleHorns, 0.95f, 0f);
+                SoundFX.Play(SfxType.Clash, 0.5f);
+                while (TitleRemaining > 0f)
+                {
+                    yield return null;
+                    if (!IsFrozen) TitleRemaining = Mathf.Max(0f, TitleRemaining - Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+                }
+            }
 
             while (CountdownRemaining > 0f)
             {

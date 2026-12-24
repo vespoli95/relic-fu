@@ -252,6 +252,7 @@ namespace RelicFu.Config
         public int pointsToWin = 5;
         public float roundTimeSeconds = 75f;
         public float suddenDeathShrinkSpeed = 1f;
+        public float battleTitleSeconds = 3.2f; // Before the round 1 countdown. 0 turns it off.
         public float roundStartCountdown = 2f;
         public float roundEndDelay = 2.2f;
         public float hitStopDuration = 0.065f;
