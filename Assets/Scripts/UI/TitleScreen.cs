@@ -91,7 +91,8 @@ namespace RelicFu.UI
             if (MatchManager.Instance.State != MatchState.Title && Event.current.type == EventType.Repaint)
                 _titleFade += Mathf.Min(Time.unscaledDeltaTime,.05f);
             float dark = _titleFade <= half ? _titleFade/half : 2-_titleFade/half;
-            if (dark <= 0) { _titleFade = -1; return; }
+            // Zero is also where the fade starts, so only the lobby can end it.
+            if (dark <= 0 && MatchManager.Instance.State != MatchState.Title) { _titleFade = -1; return; }
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,Mathf.Clamp01(dark)));
         }
 

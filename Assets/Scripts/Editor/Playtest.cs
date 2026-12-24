@@ -11,6 +11,7 @@ using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Input;
 using RelicFu.Net;
+using RelicFu.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -64,7 +65,7 @@ namespace RelicFu.EditorTools
             Time.captureDeltaTime = 1f / 30f;
             UnityEngine.Random.InitState(1);
             if (Camera.main != null) Camera.main.cullingMask = 0;
-            match.OpenLobby(); // Leave the title screen, as any button press does.
+            yield return Attempt(match, "Title screen", LeaveTitle(match));
             var cfg = ConfigManager.Current;
             cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = cfg.match.hitStopDuration = 0f;
             cfg.match.teamMode = false;
@@ -119,6 +120,17 @@ namespace RelicFu.EditorTools
             }
             match.ReturnToLobby();
             yield return null;
+        }
+
+        /// <summary>Starts the fade that a button press starts, and waits for the lobby.</summary>
+        private static IEnumerator LeaveTitle(MatchManager match)
+        {
+            var ui = UnityEngine.Object.FindAnyObjectByType<PartyHudUI>();
+            var fade = typeof(PartyHudUI).GetField("_titleFade", BindingFlags.Instance | BindingFlags.NonPublic);
+            Check(ui != null && fade != null, "PartyHudUI._titleFade was renamed, so update Playtest.cs");
+            yield return null;
+            fade.SetValue(ui, 0f);
+            yield return Online(() => match.State == MatchState.Lobby, 10f, "a button press did not open the lobby");
         }
 
         private static IEnumerator Duel(MatchManager match, ClassId id)
