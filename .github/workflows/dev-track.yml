@@ -1,4 +1,4 @@
-name: Dev Track — Test, Coverage, Web Deploy & Windows Build
+name: Dev Track — Unity Windows Build
 
 on:
   push:
@@ -22,106 +22,24 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  test-and-build:
-    name: Typecheck, Unit Tests (≥50% Coverage) & Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    defaults:
-      run:
-        working-directory: web
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Run unit tests with coverage threshold (50%)
-        run: npm run test:coverage
-
-      - name: Build bundle
-        env:
-          VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
-        run: npm run build
-
-      - name: Upload coverage report artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RelicFu-Web-Coverage
-          path: web/coverage
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload dev web bundle artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RelicFu-Web-Dev
-          path: web/dist
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Setup Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-        uses: actions/configure-pages@v5
-
-      - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
-
-  deploy-pages:
-    name: Deploy Dev Track to GitHub Pages
-    needs: test-and-build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: pages-dev
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
   build-windows:
     name: Build Windows x64 (.exe)
-    needs: test-and-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
       group: dev-windows-${{ github.ref }}
       cancel-in-progress: true
-    permissions:
-      contents: read
 
     steps:
-      - name: Check Unity license secret
+      - name: Check Unity account secrets
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then
-            echo "::error::Unity license secret is not configured. Add UNITY_LICENSE (and UNITY_EMAIL / UNITY_PASSWORD for Unity Personal) or UNITY_SERIAL under Settings -> Secrets and variables -> Actions. You can run the 'Acquire Unity Activation File' workflow (.github/workflows/unity-activation.yml) to generate a .alf file for license activation."
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
             exit 1
           fi
 
@@ -140,9 +58,10 @@ jobs:
             Library-StandaloneWindows64-
 
       - name: Build Windows x64 (RelicFu.exe)
-        uses: game-ci/unity-builder@v4
+        # v6 or later is required: v4 only looks for "-3" editor images, and Unity 6000.7 ships as "-4".
+        # Personal licenses activate with the email and password. UNITY_SERIAL is only for Unity Pro.
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}

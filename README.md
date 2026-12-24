@@ -1,8 +1,10 @@
 # Relic Fu
 
-A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as a **Unity desktop** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A fast-paced couch party brawler set in mystical medieval lore, built as a **Unity desktop** game for Windows. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
-## Running the Browser Version (Recommended for Quick Testing)
+> **Development is Unity only.** Start with [Running Unity on Windows](#running-unity-on-windows). The browser version is no longer developed or deployed. Its source stays in `web/` because Unity's models, arenas, HUD frames, audio and phone controller are generated from it.
+
+## Browser Version (No Longer Developed)
 
 The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API).
 
@@ -132,8 +134,8 @@ Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
 - Use **F1** or **Tab** to open the live settings.
 - Select **Quit** in the standalone lobby to exit.
 
-### Unit Tests & Coverage (50% Enforced)
-Run the Vitest unit test suite from `web/`:
+### Web Export Tests (50% Coverage Enforced)
+Run the Vitest suite from `web/` after changing anything Unity resources are generated from. The dev pipeline does not run it:
 ```bash
 npm test
 npm run test:coverage
@@ -141,27 +143,23 @@ npm run test:coverage
 `npm run test:coverage` enforces at least **50% coverage** across statements, branches, functions, and lines in `web/src/**/*.ts` (configured in [`web/vitest.config.ts`](web/vitest.config.ts)).
 
 ### Automated CI/CD Pipelines (Dev & Prod Tracks + Windows)
-This repository separates the Browser Dev/Prod tracks and Unity Windows pipelines cleanly:
-- **Dev Track — Test, Coverage, Web Deploy & Windows Build ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Runs `npm ci`, `npm run typecheck`, `npm run test:coverage` (enforcing **≥50% unit test coverage**), and `npm run build`, uploads **`RelicFu-Web-Coverage`** and **`RelicFu-Web-Dev`**, automatically deploys `web/dist` to **GitHub Pages** on pushes to `dev`, and builds the Unity Windows x64 `.exe` bundle via `game-ci/unity-builder@v4` (uploaded as **`RelicFu-Windows-x64-Dev`**).
-- **Prod Track — Verify & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Triggers verification (`npm ci`, `npm run typecheck`, `npm run test:coverage`, `npm run build`, and **`RelicFu-Web-Prod`** artifact upload) on `pull_request` / `push` to `main`. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen prod host).
-- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch` until Unity license secrets are configured. Powered by `game-ci/unity-builder@v4`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
+- **Dev Track — Unity Windows Build ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Builds the Unity Windows x64 `.exe` bundle via `game-ci/unity-builder@v6` and uploads it as **`RelicFu-Windows-x64-Dev`**. It does not test, build or deploy the browser version.
+- **Prod Track — Unity Windows Build & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Builds the same Windows bundle on `pull_request` / `push` to `main` and uploads it as **`RelicFu-Windows-x64-Prod`**. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen store or host).
+- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v6`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
 
 #### One-Time GitHub Secrets Setup (Unity Personal License)
-Add the following repository secrets under **Settings → Secrets and variables → Actions**:
-- **`UNITY_LICENSE`**: Full XML contents of your Unity `.ulf` license file:
-  - **From local Unity Hub**: Sign in locally, activate a free Personal license, and copy `Unity_lic.ulf` from `C:\ProgramData\Unity\Unity_lic.ulf` (Windows), `/Library/Application Support/Unity/Unity_lic.ulf` (macOS), or `~/.local/share/unity3d/Unity/Unity_lic.ulf` (Linux).
-  - **Or via GitHub Actions**: Run the **Acquire Unity Activation File** workflow ([`.github/workflows/unity-activation.yml`](.github/workflows/unity-activation.yml)), download the `unity-activation-file` `.alf` artifact, upload it at [license.unity3d.com](https://license.unity3d.com/) to obtain your `.ulf` file, and paste its contents into `UNITY_LICENSE`.
+All three workflows need two repository secrets under **Settings → Secrets and variables → Actions**. A free Unity Personal account is enough:
 - **`UNITY_EMAIL`**: Your Unity account email.
 - **`UNITY_PASSWORD`**: Your Unity account password.
 
 #### Downloading & Running the CI Build on Windows
-1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicFu-Windows-x64`**.
+1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicFu-Windows-x64-Dev`** (dev track), **`RelicFu-Windows-x64-Prod`** (prod track) or **`RelicFu-Windows-x64`** (manual build or release).
 2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
 3. Double-click **`RelicFu.exe`** to play.
 
 ## Playing in Unity
 
-All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Join with keyboard and mouse** in slot one, add bots, connect controllers or open a phone room. To share a keyboard, add a bot to slot two and select **Keys 2**. Select a player row and choose a fighter card to change class.
+All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Slot 1 — Add Host KB**, add bots, connect controllers or open a phone room. To share a keyboard, add a bot to slot two and select **Keys 2**. Select a player row and choose a fighter from the class buttons, or use the arrows on the row.
 
 Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fighter on each side. Choose a single map or **Rotate all arenas** to cycle through the ten [arena rules](#browser-arenas-and-fighters). You can also toggle relic shrines and set the number of round wins needed to win the match. The leaderboard counts 100 points per win, 10 per enemy knockout and 1 per opponent outlasted.
 
@@ -196,12 +194,12 @@ Open the pause menu to return to the party. Between rounds the standings count d
 
 ### Phone controllers in Unity
 
-1. Connect the desktop and phones to the same trusted Wi-Fi. Choose **Join by phone**. This starts an unencrypted HTTP and WebSocket server on TCP port 8787. The desktop serves the bundled controller directly, so local play works offline.
+1. Connect the desktop and phones to the same trusted Wi-Fi. Choose **Phone QR**. This starts an unencrypted HTTP and WebSocket server on TCP port 8787. The desktop serves the bundled controller directly, so local play works offline.
 2. Scan the QR code or enter the displayed URL. If the desktop has multiple network adapters, use **Switch network** to show the address on your Wi-Fi network. Allow inbound connections on the private network if prompted.
-3. Use **Phones only** to free all local keyboard, bot and gamepad seats. **Back to party** hides the QR code and keeps the room open. **Close room** disconnects phones and stops the server.
+3. Use **All-phones TV mode** to free all local keyboard, bot and gamepad seats. **Close (Esc)** hides the QR code and keeps the room open. **Close room** disconnects phones and stops the server.
 4. Choose classes and tap **Ready**. When every phone is ready and the teams are valid, a three-second countdown starts. A bot covers a disconnected phone during play. Reopen the controller in the same browser to reclaim the seat.
 
-For remote phones, **Open WebRTC bridge** opens a tab in the host's browser and connects to the PeerJS signaling service. Keep the tab open. Remote players enter the four-character code in the [web controller](web/controller.html) hosted over HTTPS. Internet connectivity and a network that permits WebRTC are required for this option.
+For remote phones, **Online play (WebRTC bridge)** opens a tab in the host's browser and connects to the PeerJS signaling service. Keep the tab open. Remote players enter the four-character code in the [web controller](web/controller.html) hosted over HTTPS. Internet connectivity and a network that permits WebRTC are required for this option.
 
 ### Tuning and port checks
 
@@ -209,6 +207,7 @@ Use **F1** or **Tab** for live sliders and presets, or **Tools → RelicFu → C
 
 - Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio, shaders and scoring.
 - Enter Play Mode with an empty lobby, choose **Tools → RelicFu → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
+- **Tools → RelicFu → Capture every screen** works the same way. It steps through the lobby, menus, arenas, sudden death and results and saves each one to `screenshots/unity/`.
 - The Unity resources are checked in. After changing the [art](web/src/art/README.md), models, arena layouts, [sound bank](web/src/audio/AUDIO.md) or phone controller, regenerate the affected resources and run the consistency tests.
 
 ```bash
@@ -218,5 +217,9 @@ npx playwright install chromium
 npm run export:unity
 npm run test:coverage
 ```
+
+The lobby and matches share the animated rigs in `Resources/Scenery/Rigs`. The lobby lights them with `Fighters/Portrait.shader`, which matches the browser's portrait studio. The Unity scene exporter reads the web game's geometry, lights, texture coordinates and animated parts. It samples the class animator and combat effects as 3D transform tracks. Unity interpolates the tracks during play and controls movement, collisions, damage and targeting. The HUD exporter renders empty frames from the web stylesheets so Unity can draw live text, meters and buttons over them. The menu exporter does the same for the lobby, arena picker, phone room and settings, using the running web game.
+
+For graphics-only changes, run `node scripts/exportUnityArenas.mjs`, `node scripts/exportUnityScene.mjs`, `node scripts/exportUnityHud.mjs` and `node scripts/exportUnityMenus.mjs` from `web/`. Rebuild the Unity player after importing the resources. Compare captures at the same resolution and arena settings. Custom map dimensions scale the exported scenery and floor art.
 
 The phone host targets the Unity Editor and standalone desktop builds. Console-specific frame pacing remains in `SwitchPlatformConfig.cs`. Switch builds and hardware controls need separate verification.

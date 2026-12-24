@@ -1,4 +1,4 @@
-name: Prod Track — Verify & Manual Release
+name: Prod Track — Unity Windows Build & Manual Release
 
 on:
   pull_request:
@@ -23,51 +23,90 @@ permissions:
   contents: read
 
 jobs:
-  verify-and-build:
-    name: Verify Typecheck, Unit Tests (≥50% Coverage) & Build
+  build-windows:
+    name: Build Windows x64 (.exe)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 45
 
     steps:
+      - name: Check Unity account secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: web/package-lock.json
+          fetch-depth: 0
+          lfs: true
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-StandaloneWindows64-
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Run unit tests with coverage threshold (50%)
-        run: npm run test:coverage
-
-      - name: Build production bundle
+      - name: Build Windows x64 (RelicFu.exe)
+        # v6 or later is required: v4 only looks for "-3" editor images, and Unity 6000.7 ships as "-4".
+        # Personal licenses activate with the email and password. UNITY_SERIAL is only for Unity Pro.
+        uses: game-ci/unity-builder@v6
         env:
-          VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
-        run: npm run build
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: auto
+          buildName: RelicFu
+          buildsPath: build
+          buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
 
-      - name: Upload production web bundle artifact
+      - name: Fix permissions and verify Windows build
+        env:
+          BUILD_NAME: RelicFu
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
+
+          rm -rf build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip \
+                 build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
+
+          OUT_DIR="build/StandaloneWindows64"
+          MISSING=0
+          for req in \
+            "${OUT_DIR}/${BUILD_NAME}.exe" \
+            "${OUT_DIR}/${BUILD_NAME}_Data" \
+            "${OUT_DIR}/${BUILD_NAME}_Data/StreamingAssets/game_config.json" \
+            "${OUT_DIR}/UnityPlayer.dll"
+          do
+            if [ ! -e "$req" ]; then
+              echo "::error::Expected Windows build output is missing: $req"
+              MISSING=1
+            fi
+          done
+
+          ls -lah "$OUT_DIR"
+          if [ "$MISSING" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Upload production Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RelicFu-Web-Prod
-          path: web/dist
+          name: RelicFu-Windows-x64-Prod
+          path: build/StandaloneWindows64
           if-no-files-found: error
           retention-days: 90
 
   publish-prod:
     name: Publish Production Release (Manual Only)
-    needs: verify-and-build
+    needs: build-windows
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -81,17 +120,17 @@ jobs:
             exit 1
           fi
 
-      - name: Download verified production bundle
+      - name: Download verified Windows build
         uses: actions/download-artifact@v4
         with:
-          name: RelicFu-Web-Prod
+          name: RelicFu-Windows-x64-Prod
           path: prod-dist
 
-      - name: Verify production bundle contents
+      - name: Verify Windows build contents
         run: |
-          for req in prod-dist/index.html prod-dist/controller.html; do
-            if [ ! -f "$req" ]; then
-              echo "::error::Missing expected production bundle file: $req"
+          for req in prod-dist/RelicFu.exe prod-dist/RelicFu_Data prod-dist/UnityPlayer.dll; do
+            if [ ! -e "$req" ]; then
+              echo "::error::Missing expected Windows build file: $req"
               exit 1
             fi
           done
@@ -101,8 +140,8 @@ jobs:
         env:
           RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
-          echo "TODO: Plug in chosen production deploy step here (e.g. Cloudflare Pages, Vercel, Netlify, S3/CloudFront, or custom host)."
-          echo "Verified prod bundle is ready in prod-dist/."
+          echo "TODO: Plug in chosen production deploy step here (e.g. GitHub Releases, itch.io or Steam)."
+          echo "Verified Windows build is ready in prod-dist/."
           if [ -n "$RELEASE_NOTES" ]; then
             echo "Release notes: $RELEASE_NOTES"
           fi
