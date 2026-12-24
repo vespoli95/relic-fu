@@ -118,8 +118,9 @@ namespace RelicFu.UI
         {
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.71f));
             Frame("Scroll",new Rect(370,212,540,92));
-            Text(new Rect(390,220,500,42),"Paused",36,Rubric,font:_grenze);
+            Text(new Rect(390,220,500,42),IsOnlineGuest ? "The host paused the match" : "Paused",36,Rubric,font:_grenze);
             Text(new Rect(392,259,496,28),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+            if (IsOnlineGuest) return;
             if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
             if (ActionButton(new Rect(536,384,208,44),"Tuning [F1]")) _sliderDrawer?.Toggle();
             if (ActionButton(new Rect(536,437,208,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
@@ -147,9 +148,17 @@ namespace RelicFu.UI
             string timer = mm.IsSuddenDeath ? "SUDDEN DEATH!" : $"R{mm.RoundNumber} • {Mathf.CeilToInt(mm.RoundTimerRemaining)}s";
             Text(new Rect(1042,16,222,21),timer,16,Cream);
             Text(new Rect(1042,36,222,19),ArenaBuilder.Instance.CurrentArenaName,12,Muted,font:_italic);
-            GUI.enabled = !mm.IsPaused;
-            if (ActionButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
-            bool leave = ActionButton(new Rect(1156,66,108,28),"Lobby");
+            bool leave = false;
+            GUI.enabled = !mm.IsPaused && !_leaving;
+            if (IsOnlineGuest)
+            {
+                if (ActionButton(new Rect(1156,66,108,28),"Leave [Esc]")) _leaving = true;
+            }
+            else
+            {
+                if (ActionButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
+                leave = ActionButton(new Rect(1156,66,108,28),"Lobby");
+            }
             GUI.enabled = true;
             if (leave) { mm.ReturnToLobby(); return; }
 
@@ -279,7 +288,8 @@ namespace RelicFu.UI
                 _labelCount = used;
                 DrawRect(r,f.IsBot ? Brass : f.ClassDef.AccentColor);
                 DrawRect(new Rect(r.x+1,r.y+1,98,27),new Color(.09f,.047f,.025f,.96f));
-                Text(new Rect(r.x,r.y,100,18),f.IsBot ? "BOT" : "P"+(f.SlotIndex+1),14,f.ClassDef.AccentColor);
+                Text(new Rect(r.x,r.y,100,18),f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) :
+                    f.SlotIndex==Online.OwnSeat ? "YOU" : mm.Slots[f.SlotIndex].Name,14,f.ClassDef.AccentColor);
                 float step = 90f/Mathf.Max(1,f.MaxHealth);
                 for (int h=0;h<f.MaxHealth;h++)
                     DrawRect(new Rect(r.x+6+h*step,r.y+19,step-3,5),h<f.CurrentHealth ? new Color(.25f,.93f,.4f) : new Color(.3f,.14f,.1f));
@@ -374,6 +384,11 @@ namespace RelicFu.UI
             Text(new Rect(220,522,840,39),mm.BuildAwardsSummary(),15,Rubric,wrap:true);
             if (mm.State==MatchState.Standings)
                 Text(new Rect(210,570,860,48),$"Next round in {Mathf.CeilToInt(mm.CountdownRemaining)}",29,Rubric,font:_grenze);
+            else if (IsOnlineGuest)
+            {
+                Text(new Rect(392,574,260,44),"Waiting for the host...",19,Dark,font:_italic);
+                if (ActionButton(new Rect(678,574,210,44),"Leave game")) LeaveFight();
+            }
             else
             {
                 if (ActionButton(new Rect(417,574,210,44),"Rematch",true)) mm.StartNewMatch();

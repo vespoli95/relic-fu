@@ -432,9 +432,9 @@ namespace RelicFu.UI
                 Piece("On",new Rect(690,663,300,30));
                 Text(new Rect(700,663,280,30),$"ALL PHONES READY — STARTING IN {seconds}...",13,Vellum);
             }
-            bool waiting = IsOnlineGuest || mm.Slots.Exists(s => s.Online != null);
-            string label = IsOnlineGuest ? "WAITING FOR THE HOST" : waiting ? "ONLINE FIGHTS COME NEXT" : seconds > 0 ? $"START NOW ({seconds}s)" : joined < 2 ? "QUICK MATCH (ENTER)" :
-                mm.CanStart() ? "START MATCH (ENTER)" : "CHECK TEAMS OR PHONES";
+            bool waiting = IsOnlineGuest;
+            string label = waiting ? "WAITING FOR THE HOST" : seconds > 0 ? $"START NOW ({seconds}s)" : joined < 2 ? "QUICK MATCH (ENTER)" :
+                mm.CanStart() ? "START MATCH (ENTER)" : IsOnline ? "CHECK TEAMS" : "CHECK TEAMS OR PHONES";
             var start = new Rect(1004,659,239,38);
             Frame("Accent",start);
             if (waiting) DrawRect(start,new Color(.1f,.05f,.03f,.55f));

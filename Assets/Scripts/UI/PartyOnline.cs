@@ -5,9 +5,10 @@ using UnityEngine;
 namespace RelicFu.UI
 {
     // The Play online panel: create a private game, enter a friend's code, or see the code of the current game.
+    // Also what a guest sees in place of the host's pause and lobby buttons during a match.
     public partial class PartyHudUI
     {
-        private bool _onlineOpen;
+        private bool _onlineOpen, _leaving;
         private OnlineStatus _onlineSeen;
         private string _onlineName, _onlineCode = "";
         private GUIStyle _fieldText;
@@ -31,6 +32,43 @@ namespace RelicFu.UI
             bool open = _onlineOpen;
             if (open && WasEscapePressed()) CloseOnlinePanel();
             return open;
+        }
+
+        /// <summary>During a match, a guest can only stay or leave. Returns true if that is the case.</summary>
+        private bool UpdateOnlineFight()
+        {
+            bool watching = IsOnlineGuest && MatchManager.Instance.State != MatchState.Lobby;
+            if (!watching) _leaving = false;
+            else if (WasEscapePressed() || WasPadStartPressed()) _leaving = !_leaving;
+            OnlineWatch.HandsOff = _leaving;
+            return watching;
+        }
+
+        private static bool WasPadStartPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            foreach (var pad in UnityEngine.InputSystem.Gamepad.all)
+                if (pad.startButton.wasPressedThisFrame) return true;
+#endif
+            return false;
+        }
+
+        // The fight goes on behind this.
+        private void DrawLeaving()
+        {
+            DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.6f));
+            Frame("Scroll",new Rect(370,232,540,92));
+            Text(new Rect(390,240,500,42),"Leave the game?",36,Rubric,font:_grenze);
+            Text(new Rect(392,279,496,28),$"A bot will fight for you. Code {Online.Code} lets you back in.",17,Dark,font:_italic);
+            if (ActionButton(new Rect(424,351,208,44),"Keep playing",true)) _leaving = false;
+            if (ActionButton(new Rect(648,351,208,44),"Leave game")) LeaveFight();
+        }
+
+        private void LeaveFight()
+        {
+            _leaving = false;
+            Online.Leave();
+            ReturnToMainMenu();
         }
 
         private void OpenOnlinePanel()

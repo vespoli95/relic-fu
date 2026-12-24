@@ -269,8 +269,7 @@ namespace RelicFu.Core
 
         public void StartFromLobby()
         {
-            // The start button for online fights comes with their screens.
-            if (IsOnlineGuest || Slots.Exists(s => s.Online != null)) return;
+            if (IsOnlineGuest) return;
             if (!Slots.Exists(s => s.IsJoined)) ToggleSlotMode(0);
             var first = Slots.Find(s => s.IsJoined);
             if (!Slots.Exists(s => s.IsJoined && s != first))

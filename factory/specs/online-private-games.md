@@ -35,5 +35,9 @@
   - Two PCs on different internet connections join through Relay and finish a match.
   - Movement and hits look the same on both screens and feel responsive.
   - The host leaving returns everyone to their own lobby with a message.
-- **After building:** the first push is on `dev`: creating, joining and the shared lobby. The second and third tests cover the lobby only until fights are online. Not tested: Relay itself, and typing in the new screens. Shown to Anthony as six mockups, drawn by the real menu code outside Unity. He said "it's good", and asked for a main menu to choose online or local. Three more mockups of the menu: "Yep perfect". The menu is not tested in Unity or with a gamepad.
+- **After building:** creating, joining, the shared lobby, the main menu and online fights are on `dev`. All the tests above run on every push, plus one that replays a recorded match to the game as a guest and compares its screen with the host's.
+  - Online, name tags show players' names, and "YOU" over your own fighter. Guests get "Leave" in place of "Pause" and "Lobby", and wait for the host after a match.
+  - Anthony approved the screens as mockups drawn by the real menu code outside Unity: the lobby ("it's good"), the main menu ("Yep perfect") and the fight screens ("Yes").
+  - Not tested: Relay and real internet play, how it feels with lag, the new screens running in Unity, typing in them, and a gamepad in the menus.
+  - Before internet play works, Anthony has to link a free Unity Cloud project under Edit > Project Settings > Services.
 - **Playtest verdict** (Anthony, before merging to main):

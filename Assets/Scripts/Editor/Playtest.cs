@@ -332,7 +332,7 @@ namespace RelicFu.EditorTools
             room.Create();
             var ada = Guest("ada", "Ada");
             yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
-            match.StartNewMatch();
+            match.StartFromLobby();
             yield return Online(() => match.IsGameplayActive && ada.Match?.countRound == match.CountRound && ada.Frames.Count > 0, 10f, "the guest did not see the match start");
 
             var fighter = match.Fighters.Find(f => f.SlotIndex == ada.Seat);

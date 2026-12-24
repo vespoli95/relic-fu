@@ -55,7 +55,7 @@ namespace RelicFu.UI
             }
             if (_battle != null) Destroy(_battle.gameObject);
 
-            if (UpdateOnline()) return;
+            if (UpdateOnline() || UpdateOnlineFight()) return;
             if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
             if (_pickingArena)
             {
@@ -216,7 +216,8 @@ namespace RelicFu.UI
                     break;
             }
 
-            if (MatchManager.Instance.IsPaused) DrawPause();
+            if (_leaving) DrawLeaving();
+            else if (MatchManager.Instance.IsPaused) DrawPause();
             DrawTitleFade();
             GUI.matrix = prevMatrix;
         }
