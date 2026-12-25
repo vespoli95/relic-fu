@@ -22,7 +22,7 @@ namespace RelicFu.EditorTools
     /// Headless combat playtest for GitHub. Plays the real game with scripted input:
     /// every class must move, land its basic attack, use its ability and win a duel,
     /// then all eight bots fight one full round. Last, scripted players join online games on this PC, and a fight has to
-    /// end the same way for the host and the guest.
+    /// end the same way for the host and the guest, also with lag and lost messages.
     /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
     public static class Playtest
@@ -103,6 +103,16 @@ namespace RelicFu.EditorTools
             CloseOnline();
             yield return Attempt(match, "Watching an online fight", WatchFight(match));
             CloseOnline();
+
+            // 150 ms there and back, and one message in twenty lost each way.
+            OnlineLink.TestLine = (5f, 75, 25);
+            yield return Attempt(match, "Pressing buttons on a bad connection", PressButtons(match));
+            CloseOnline();
+            yield return Attempt(match, "Hosting on a bad connection", HostFight(match));
+            CloseOnline();
+            yield return Attempt(match, "Watching on a bad connection", WatchFight(match));
+            CloseOnline();
+            OnlineLink.TestLine = null;
 
             // GitHub turns these lines into notes on the run's page.
             foreach (string failure in Failures) Debug.Log("::error title=Playtest failed::" + failure);
@@ -367,6 +377,52 @@ namespace RelicFu.EditorTools
             Results.Add("Online guest steered, dropped and returned");
         }
 
+        private static string Line => OnlineLink.TestLine == null ? "" : " on a bad connection";
+
+        /// <summary>Every press has to reach the fighter exactly once, even when messages go missing.</summary>
+        private static IEnumerator PressButtons(MatchManager match)
+        {
+            foreach (var slot in match.Slots) match.Remove(slot);
+            OnlineRoom.Instance.Create();
+            var ada = Guest("ada", "Ada");
+            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            match.StartFromLobby();
+            yield return Online(() => match.IsGameplayActive && ada.Match?.countRound == match.CountRound && ada.Frames.Count > 0, 10f, "the guest did not see the match start");
+            var fighter = match.Fighters.Find(f => f.SlotIndex == ada.Seat);
+            var ears = new Listener { Source = (IInputSource)InputOf.GetValue(fighter) };
+            Control(fighter, ears);
+
+            const int presses = 10;
+            int pressed = 0;
+            float begin = Time.realtimeSinceStartup, nextSend = 0;
+            var pressedAt = new List<float>();
+            yield return Online(() =>
+            {
+                float now = Time.realtimeSinceStartup;
+                bool press = pressed < presses && now > begin + .5f + pressed * .3f;
+                if (press) { pressed++; pressedAt.Add(now); }
+                bool send = now >= nextSend;
+                if (send) nextSend = now + 1f / 30f;
+                ada.Steer(new FighterInputFrame { AbilityPressed = press }, match.CountRound, send);
+                return pressed == presses && now > pressedAt.Last() + 1f;
+            }, 10f, "the presses took too long");
+            Check(ears.Heard.Count == presses, $"{ears.Heard.Count} of {presses} button presses arrived");
+            Results.Add($"{presses} of {presses} presses arrived{Line}, after {ears.Heard.Select((t, i) => t - pressedAt[i]).Average() * 1000:0} ms");
+        }
+
+        private class Listener : IInputSource
+        {
+            public IInputSource Source;
+            public readonly List<float> Heard = new();
+
+            public FighterInputFrame PollInput(FighterController self)
+            {
+                var frame = Source.PollInput(self);
+                if (frame.AbilityPressed) Heard.Add(Time.realtimeSinceStartup);
+                return frame;
+            }
+        }
+
         private static readonly List<(float at, string text, byte[] bytes)> Recording = new();
         private static readonly List<(int slot, int health, bool alive, Vector3 at)> Ending = new();
         private static int[] _endingScores;
@@ -390,7 +446,8 @@ namespace RelicFu.EditorTools
                 return match.State == MatchState.MatchOver;
             }, 90f, "the online match never ended");
             yield return Online(() => ada.Match.state == (int)MatchState.MatchOver, 5f, "the guest did not hear about the end");
-            float end = Time.realtimeSinceStartup;
+            // On a slow line, everyone has to stand still first.
+            float end = Time.realtimeSinceStartup + (OnlineLink.TestLine == null ? 0f : 1f);
             yield return Online(() => ada.Frames.Count > 0 && ada.Frames.Last().Time > end, 5f, "the guest stopped receiving frames");
 
             var last = ada.Frames.Last();
@@ -413,7 +470,7 @@ namespace RelicFu.EditorTools
             Check(ada.Match.standings.SequenceEqual(match.Standings.Select(s => s.SlotIndex)), "the guest saw another leaderboard");
             Check(match.Slots.Sum(s => s.MatchKills) > 0 && most > 0, "the test fight had no knockouts or shots");
             _endingScores = match.Slots.Select(s => s.Points).ToArray();
-            Results.Add($"Online fight matched, {Recording.Sum(r => r.text?.Length ?? r.bytes.Length) / 1024} KB in {end - Recording[0].at:0}s");
+            Results.Add($"Online fight matched{Line}, {Recording.Sum(r => r.text?.Length ?? r.bytes.Length) / 1024} KB in {end - Recording[0].at:0}s");
         }
 
         /// <summary>Plays that recording to this game as a guest. Its own fighters must end up where the host's did.</summary>
@@ -457,7 +514,7 @@ namespace RelicFu.EditorTools
             _host.Dispose();
             yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
             Check(match.State == MatchState.Lobby && match.Fighters.Count == 0 && Time.timeScale > .3f, "the game did not come back from the fight");
-            Results.Add("Online fight looked the same to a guest");
+            Results.Add("Online fight looked the same to a guest" + Line);
         }
 
         private static OnlineGuest Guest(string id, string name, string build = null)
@@ -518,11 +575,12 @@ namespace RelicFu.EditorTools
             Check(match.IsGameplayActive && match.Fighters.Count == classes.Length, "the match did not start");
         }
 
+        private static readonly FieldInfo InputOf = typeof(FighterController).GetField("_input", BindingFlags.Instance | BindingFlags.NonPublic);
+
         private static void Control(FighterController fighter, IInputSource input)
         {
-            var field = typeof(FighterController).GetField("_input", BindingFlags.Instance | BindingFlags.NonPublic);
-            Check(field != null, "FighterController._input was renamed, so update Playtest.cs");
-            field.SetValue(fighter, input);
+            Check(InputOf != null, "FighterController._input was renamed, so update Playtest.cs");
+            InputOf.SetValue(fighter, input);
         }
 
         private static IEnumerator Wait(float seconds)

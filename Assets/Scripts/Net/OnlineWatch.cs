@@ -19,7 +19,6 @@ namespace RelicFu.Net
         private readonly Dictionary<int, HazardZone> _zones = new();
         private readonly Dictionary<int, RelicShrine> _shrines = new();
         private readonly HashSet<int> _seen = new();
-        private readonly HumanInputSource _hands = new(0, 0);
         private OnlineMatchInfo _shown;
         private float _ahead, _nextSend;
         private bool _clockSet;
@@ -27,6 +26,8 @@ namespace RelicFu.Net
 
         /// <summary>Set while a menu has the keyboard, so typing and clicking don't move the fighter.</summary>
         public static bool HandsOff;
+        /// <summary>The player at this PC. Tests swap in a scripted one.</summary>
+        public static IInputSource Hands = new HumanInputSource(0, 0);
 
         public OnlineWatch(OnlineGuest guest) => _guest = guest;
 
@@ -120,7 +121,7 @@ namespace RelicFu.Net
         {
             var own = match.Fighters.Find(f => f.SlotIndex == _guest.Seat);
             if (own == null) return;
-            var input = _hands.PollInput(own);
+            var input = Hands.PollInput(own);
             bool playing = match.IsGameplayActive && own.IsAlive && !HandsOff;
             own.ShowReticle(playing && input.HasCursorWorldPos, input.CursorWorldPos);
             bool send = now >= _nextSend;

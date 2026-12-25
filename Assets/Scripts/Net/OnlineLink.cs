@@ -27,6 +27,8 @@ namespace RelicFu.Net
     public sealed class OnlineLink : IDisposable
     {
         public const int HostPeer = 1;
+        /// <summary>For tests: a bad connection for every new link. It applies to what each end sends, so the delay counts both ways.</summary>
+        public static (float lossPercent, uint delayMs, uint jitterMs)? TestLine;
         private const int MaxMessage = 32 * 1024, MaxPeers = 16;
 
         private sealed class Peer
@@ -60,6 +62,8 @@ namespace RelicFu.Net
             settings.WithFragmentationStageParameters(MaxMessage);
             var server = route.Relay.GetValueOrDefault();
             if (_relay) settings.WithRelayParameters(ref server);
+            if (TestLine is { } line)
+                settings.WithNetworkSimulatorParameters(sendPacketLossPercent: line.lossPercent, sendDelayMS: line.delayMs, sendJitterMS: line.jitterMs);
             _driver = NetworkDriver.Create(settings);
             // Both ends must create the same pipelines in the same order.
             _reliable = _driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));

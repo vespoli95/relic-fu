@@ -31,6 +31,8 @@ jobs:
     concurrency:
       group: dev-windows-${{ github.ref }}
       cancel-in-progress: true
+    outputs:
+      linked: ${{ steps.link.outputs.linked }}
 
     steps:
       - name: Check Unity account secrets
@@ -48,6 +50,15 @@ jobs:
         with:
           fetch-depth: 0
           lfs: true
+
+      - name: Check for a Unity Cloud link
+        id: link
+        run: |
+          if grep -qE '^  cloudProjectId: [^ ]' ProjectSettings/ProjectSettings.asset; then
+            echo "linked=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Internet test skipped::Link the game to Unity Cloud (Edit > Project Settings > Services) to turn it on."
+          fi
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -124,3 +135,85 @@ jobs:
           manualExit: true
           versioning: None
           allowDirtyBuild: true
+
+  # These jobs run the uploaded game itself, so a failure here still leaves a .exe to try.
+  online-one-computer:
+    name: Online match on one computer
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - &script
+        name: Get the test script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - &game
+        name: Get the game
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-Dev
+          path: game
+      - name: Play as host and guest
+        run: .github/scripts/online-test.ps1 both
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-one-computer
+          path: online
+          retention-days: 7
+
+  internet-host:
+    name: Internet match (host)
+    needs: build-windows
+    if: needs.build-windows.outputs.linked == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - *script
+      - *game
+      - name: Create a private game
+        run: .github/scripts/online-test.ps1 host
+      - name: Share the invite code
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-code
+          path: online/code.txt
+          retention-days: 1
+          overwrite: true
+      - name: Play the match
+        run: .github/scripts/online-test.ps1 finish-host
+      - name: Share the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-host
+          path: online
+          retention-days: 7
+          overwrite: true
+
+  internet-guest:
+    name: Internet match (guest)
+    needs: build-windows
+    if: needs.build-windows.outputs.linked == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - *script
+      - *game
+      - name: Join with the code and compare results
+        run: .github/scripts/online-test.ps1 guest
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-guest
+          path: online
+          retention-days: 7
+          overwrite: true
