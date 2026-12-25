@@ -280,10 +280,10 @@ namespace RelicFu.EditorTools
             CheckProps(arena, place);
             CheckWalls(arena, bp, place);
             CheckEmblem(arena, bp, place);
-            // A pillar that doesn't fit takes the ring on the floor with it. The arena before this one is switched off, but still there until the frame ends.
+            // A pillar that doesn't fit takes the ring on the floor with it. The floor's picture has no rings on the emblem. The arena before this one is switched off, but still there until the frame ends.
             foreach (var t in arena.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf && t.parent.gameObject.activeInHierarchy &&
-                    bp.KeepPillars.Contains(int.Parse(t.name.Substring(11))))
+                    bp.KeepPillars.Contains(int.Parse(t.name.Substring(11))) && !PillarOnEmblem(bp, int.Parse(t.name.Substring(11))))
                     Check(arena.GetComponentsInChildren<Transform>().Any(c => c.name == "BareFloor_" + t.name.Substring(11)), $"{place}{t.name} is gone but its ring is still on the floor");
 
             // Spread out from the first spawn over the open floor, half a metre at a time.
@@ -316,9 +316,7 @@ namespace RelicFu.EditorTools
         {
             int pillars = arena.GetComponentsInChildren<BoxCollider>().Count(box => box.name.StartsWith("Pillar_"));
             var walls = arena.GetComponentsInChildren<BreakableWall>();
-            bool Clear(int pillar) => !ArenaBuilder.OnEmblem(Around(new Vector3(bp.PillarLayout[pillar].x * ArenaBuilder.Width, 0, -bp.PillarLayout[pillar].y * ArenaBuilder.Depth),
-                ArenaBuilder.PillarWidth(bp, pillar)));
-            Check(pillars == bp.KeepPillars.Take(ArenaBuilder.IsSmall ? 2 : 3).Count(Clear), $"{place}{pillars} pillars stand");
+            Check(pillars == bp.KeepPillars.Take(ArenaBuilder.IsSmall ? 2 : 3).Count(i => !PillarOnEmblem(bp, i)), $"{place}{pillars} pillars stand");
             // A small arena may lose a section that would cross the emblem.
             int sections = bp.Walls.Take(ArenaBuilder.IsSmall ? 2 : 4).Sum(wall => wall.Sections.Length);
             Check(ArenaBuilder.IsSmall ? walls.Length > 0 && walls.Length <= sections : walls.Length == sections, $"{place}{walls.Length} wall sections stand");
@@ -352,6 +350,9 @@ namespace RelicFu.EditorTools
         }
 
         private static Rect Around(Vector3 at, float size) => new(at.x - size * .5f, at.z - size * .5f, size, size);
+
+        private static bool PillarOnEmblem(ArenaThemeBlueprint bp, int i) => ArenaBuilder.OnEmblem(Around(
+            new Vector3(bp.PillarLayout[i].x * ArenaBuilder.Width, 0, -bp.PillarLayout[i].y * ArenaBuilder.Depth), ArenaBuilder.PillarWidth(bp, i)));
 
         /// <summary>Only a fountain stands on the emblem in the middle of the floor.</summary>
         private static void CheckEmblem(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
