@@ -87,6 +87,18 @@ class Prop:
             if dot(cross(sub(f[1], f[0]), sub(f[2], f[0])), turn((0, 0, -1), *rot)) < 0: f = f[::-1]
             self.faces += [(f, ink)]+([(f[::-1], ink)] if both else [])
 
+    def flat(self, at, r, sides, ink, rot=(0, 0, 0), inks=None):
+        """A disc that faces up, or one wedge of it for each of the inks."""
+        at_ = lambda a, q: [m+n for m, n in zip(turn((q*math.cos(a), 0, q*math.sin(a)), *rot), at)]
+        edge = [at_(2*math.pi*(k+.5)/sides, r) for k in range(sides)]
+        if inks: self.faces += [([list(at), edge[(k+1) % sides], edge[k]], inks[k % len(inks)]) for k in range(sides)]
+        else: self.faces.append((edge[::-1], ink))
+
+    def fit(self, x, y, z):
+        """For wall tops: takes sizes in metres and undoes the arena's stretching of the block."""
+        self.faces = [([[a/x, b/y, c/z] for a, b, c in f], ink) for f, ink in self.faces]
+        return self
+
     def triangles(self): return sum(len(f)-2 for f, _ in self.faces)
 
     def save(self, folder, name):
@@ -303,6 +315,209 @@ def crescent():
     return p
 
 
+# ---- Arena 4, Bramble Ruin: a druids' wood
+
+def stump():
+    p = Prop()
+    p.drum((0, 0, 0), [(.46, -.37), (.38, -.1), (.38, .26)], 8, 'oak')
+    for r, y, ink in ((.31, .3, 'ivory'), (.22, .305, 'oak'), (.15, .31, 'ivory')): p.flat((0, y, 0), r, 8, ink)
+    p.box((.2, .36, -.16), (.09, .16, .09), 'ivory', line=0)
+    p.drum((.2, .42, -.16), [(.2, 0), (.13, .12), (0, .17)], 6, 'ember', line=.03)
+    for a in (100, 150, 205): p.fold((0, 0, 0), (-.09, .12, -.02), (0, .3, 0), (.09, .12, -.02), 'leaf', (-.16, .34, .04), (80, a+70, 0))
+    return p.fit(.93, .75, .72)
+
+
+def ivy():
+    p = Prop()
+    for x, h, turned in ((-.27, .8, 1), (0, 1.1, -1), (.27, .7, 1)):
+        p.box((x, -h/2, 0), (.04, h, .04), 'oak', line=0)
+        for i in range(int(h/.2)):
+            s = turned*(1 if i % 2 else -1)
+            p.fold((0, .1, 0), (-.13, .02, .03), (0, -.16, -.03), (.13, .02, .03), 'leaf', (x+s*.07, -.12-i*.2, -.04), (0, 0, s*28))
+        p.drum((x, -h-.04, -.03), [(0, -.09), (.08, 0), (0, .09)], 4, 'ember', line=.02)
+    return p
+
+
+def thistles(stems):
+    p = Prop()
+    for x, z, h, s, lean in stems:
+        p.box((x, h/2, z), (.06, h, .06), 'leaf', (0, 0, lean), line=.025)
+        top = turn((0, h/2, 0), 0, 0, lean); at = (x+top[0], h/2+top[1], z)
+        p.drum(at, [(s*.3, -s*.35), (s*.5, 0), (s*.34, s*.3)], 6, 'leaf', (0, 0, lean), line=.03)
+        for i in range(7):
+            p.fold((0, 0, 0), (-s*.2, s*.6, 0), (0, s*1.1, -s*.1), (s*.2, s*.6, 0), 'violet', (at[0], at[1]+s*.2, at[2]), (38 if i else 0, i*60, lean), both=True)
+    for i in range(8):
+        a = i*45+10; c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.fold((0, 0, 0), (-.09, .2, 0), (0, .56, -.08), (.09, .2, 0), 'leaf', (c*.06, .02, s_*.06), (62, 90-a, 0), both=True)
+    return p
+
+
+def frog():
+    """A frog on the rim, looking up. Its mouth faces +Z, toward the middle."""
+    p = Prop()
+    p.box((0, .14, -.04), (.5, .24, .36), 'leaf')
+    p.box((0, .15, .17), (.4, .05, .06), 'line', line=0)
+    p.box((0, .08, .16), (.38, .09, .08), 'ivory', line=0)
+    for s in (-1, 1):
+        p.box((s*.15, .31, .02), (.17, .17, .17), 'leaf', line=.03)
+        p.box((s*.15, .37, .07), (.12, .12, .1), 'ivory', (-45, 0, 0), line=0)
+        p.box((s*.15, .4, .1), (.06, .08, .07), 'line', (-45, 0, 0), line=0)
+        p.box((s*.29, .07, .06), (.12, .14, .26), 'leaf', (0, s*20, 0), line=.03)
+    return p
+
+
+def clover():
+    """Lies flat. It is one color, so it needs no outline."""
+    p = Prop()
+    for i in range(4):
+        for s in (-1, 1): p.plate([(0, .05), (s*.24, .26), (s*.22, .44), (s*.1, .5), (0, .42)], .14, 'gold', rot=(90, i*90, 0), line=0)
+    return p
+
+
+# ---- Arena 5, Cinder Forge
+
+def anvil():
+    """Stands side-on to the camera, its horn toward +X, so it is longer than the block it replaces."""
+    p = Prop()
+    p.box((0, -.2, .02), (.5, .44, .46), 'oak', line=0)
+    p.box((0, .07, 0), (.46, .12, .36), 'iron', line=.03)
+    p.box((0, .17, 0), (.26, .12, .24), 'iron', line=0)
+    p.box((-.08, .31, 0), (.56, .18, .36), 'iron', line=.03)
+    p.drum((.18, .33, 0), [(.19, 0), (0, .36)], 4, 'iron', (0, 0, -90), line=.03)
+    p.box((-.1, .42, .01), (.4, .06, .12), 'ember', (0, 14, 0), line=0)
+    p.box((.02, .43, -.02), (.16, .06, .08), 'gold', (0, 14, 0), line=0)
+    return p.fit(.46, .85, .72)
+
+
+def hammer():
+    p = cloth('ember', 'iron')
+    p.box((0, -.64, 0), (.08, .46, .07), 'ivory', line=0)
+    p.box((0, -.4, 0), (.4, .18, .08), 'iron', line=0)
+    return p
+
+
+# ---- Arena 6, Frostglass Fjord: a longship's shields
+
+def roundshield():
+    p = Prop(); tilt = (-12, 0, 0)
+    p.box((0, -.08, .02), (.76, .38, .62), 'oak', line=0)
+    p.drum((0, .14, 0), [(.45, 0), (.45, .08)], 8, 'iron', tilt, line=.03)
+    p.flat((0, .235, 0), .39, 8, None, tilt, ('teal', 'ivory'))
+    p.drum((0, .22, 0), [(.14, 0), (.07, .12)], 6, 'gold', tilt, line=.03)
+    return p.fit(.93, .54, .72)
+
+
+def snowflake():
+    p = cloth('ice', 'iron')
+    for a in (0, 60, 120): p.box((0, -.58, 0), (.07, .52, .07), 'teal', (0, 0, a), line=0)
+    p.plate([(0, -.46), (.1, -.58), (0, -.7), (-.1, -.58)], .09, 'teal', line=0)
+    return p
+
+
+# ---- Arena 7, Jackal Vault: a desert tomb
+
+def scarab():
+    p = Prop(); lie = (98, 0, 0); at = (0, .14, 0)
+    p.box((0, -.08, 0), (.84, .38, .7), 'gold', line=0)
+    for y, w in ((-.2, .84), (0, .9), (.2, .76)): p.plate([(-w/2, y-.035), (w/2, y-.035), (w/2, y+.035), (-w/2, y+.035)], .08, 'line', at, lie, line=0)
+    p.plate([(-.2, -.4), (.2, -.4), (.35, -.16), (.35, .12), (.2, .34), (-.2, .34), (-.35, .12), (-.35, -.16)], .14, 'line', at, lie, line=0)
+    for s in (-1, 1): p.plate([(s*.02, -.36), (s*.17, -.34), (s*.3, -.14), (s*.29, .06), (s*.02, .06)], .22, 'teal', at, lie, line=0)
+    p.plate([(-.28, .1), (.28, .1), (.16, .25), (-.16, .25)], .22, 'gold', at, lie, line=0)
+    p.plate([(-.11, .28), (.11, .28), (.06, .37), (-.06, .37)], .2, 'gold', at, lie, line=0)
+    return p.fit(.93, .54, .72)
+
+
+def ankh():
+    p = cloth('teal', 'gold')
+    ring = lambda k: [(k*.15*math.cos(i*math.pi/3), -.4+k*.17*math.sin(i*math.pi/3)) for i in range(6)]
+    p.plate(ring(1), .065, 'gold', line=0)
+    p.plate(ring(.5), .08, 'teal', line=0)
+    p.box((0, -.71, 0), (.08, .32, .07), 'gold', line=0)
+    p.box((0, -.61, 0), (.36, .08, .07), 'gold', line=0)
+    return p
+
+
+# ---- Arena 8, Lantern Grove: a blossom festival
+
+def lantern():
+    """Its sides slope in, because the camera looks down on it."""
+    p = Prop()
+    p.drum((0, 0, 0), [(.32, -.37), (.32, -.26)], 6, 'oak', line=0)
+    p.drum((0, 0, 0), [(.32, -.26), (.44, -.12), (.4, .06), (.17, .34)], 6, 'gold')
+    p.drum((0, 0, 0), [(.355, .125), (.275, .225)], 6, 'ember', line=0)
+    p.drum((0, 0, 0), [(.18, .33), (.18, .39), (0, .5)], 6, 'oak', line=.025)
+    return p.fit(.93, .75, .72)
+
+
+def lanterns():
+    """Three paper lanterns on cords, in place of a banner."""
+    p = Prop()
+    for x, h, ink in ((-.28, .5, 'ivory'), (0, .82, 'ember'), (.28, .42, 'violet')):
+        p.box((x, -h/2, 0), (.03, h, .03), 'gold', line=0)
+        p.drum((x, -h, 0), [(.07, -.3), (.13, -.21), (.13, -.09), (.07, 0)], 5, ink, line=.025)
+        p.box((x, -h-.36, 0), (.04, .12, .04), 'gold', line=0)
+    return p
+
+
+def irises(stems):
+    p = Prop()
+    for i in range(8):
+        a = i*45+20; c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.fold((0, 0, 0), (-.07, .36, 0), (0, .8 if i % 2 else .62, -.1), (.07, .36, 0), 'leaf', (c*.08, 0, s_*.08), (34, 90-a, 0), both=True)
+    for x, z, h, s, lean in stems:
+        p.box((x, h/2, z), (.06, h, .06), 'leaf', (0, 0, lean), line=.025)
+        top = turn((0, h/2, 0), 0, 0, lean); at = (x+top[0], h/2+top[1], z-.04)
+        for i in range(3):
+            p.fold((0, 0, 0), (-s*.42, s*.55, .02), (0, s*1.05, s*.12), (s*.42, s*.55, .02), 'violet', at, (76, i*120+180, 0), both=True)
+            p.fold((0, 0, 0), (-s*.16, s*.3, 0), (0, s*.55, 0), (s*.16, s*.3, 0), 'gold', (at[0], at[1]+.03, at[2]), (68, i*120+180, 0), both=True)
+            p.fold((0, 0, 0), (-s*.26, s*.45, 0), (0, s*.85, s*.1), (s*.26, s*.45, 0), 'ivory', at, (24, i*120, 0), both=True)
+    return p
+
+
+# ---- Arena 9, Brass Meridian: clockwork
+
+def cog():
+    p = Prop(); tilt = (-10, 0, 0)
+    p.box((0, -.1, .02), (.7, .34, .58), 'iron', line=0)
+    for i in range(4): p.box((0, .13, 0), (.92, .1, .15), 'gold', (-10, i*45, 0) if i == 0 else (0, i*45, 0), line=.03)
+    p.drum((0, .08, 0), [(.34, 0), (.34, .13)], 8, 'gold', line=0)
+    p.flat((0, .22, 0), .2, 8, 'line')
+    p.drum((0, .2, 0), [(.12, 0), (.12, .06)], 6, 'ember', line=0)
+    return p.fit(.93, .54, .72)
+
+
+def hourglass():
+    p = cloth('gold', 'iron')
+    for s in (-1, 1):
+        p.plate([(-.17, -.56+s*.24), (.17, -.56+s*.24), (0, -.56)], .065, 'iron', line=0)
+        p.box((0, -.56+s*.25, 0), (.42, .06, .07), 'iron', line=0)
+    p.plate([(-.09, -.76), (.09, -.76), (0, -.63)], .08, 'ivory', line=0)
+    return p
+
+
+# ---- Arena 10, Tempest Crown
+
+def crown():
+    p = Prop()
+    p.box((0, -.16, 0), (.42, .52, .56), 'iron', line=0)
+    p.box((0, .16, 0), (.54, .13, .66), 'teal')
+    p.drum((0, .22, 0), [(.25, 0), (.27, .14)], 8, 'gold', line=.03)
+    p.flat((0, .37, 0), .22, 8, 'line')
+    for i in range(8):
+        a, b = (2*math.pi*(i+k)/8+math.pi/8 for k in (0, 1)); m = (a+b)/2
+        f = [[.27*math.cos(a), .35, .27*math.sin(a)], [.27*math.cos(b), .35, .27*math.sin(b)], [.32*math.cos(m), .6, .32*math.sin(m)]]
+        p.faces += [(f, 'gold'), (f[::-1], 'gold')]
+    p.drum((0, .37, 0), [(.1, 0), (0, .16)], 4, 'violet', line=.02)
+    return p.fit(.5, .85, .72)
+
+
+def bolt():
+    p = cloth('iron', 'ice')
+    p.plate([(-.04, -.26), (.17, -.26), (.05, -.56), (-.17, -.56)], .07, 'gold', line=0)
+    p.plate([(-.06, -.5), (.18, -.5), (-.12, -.9)], .07, 'gold', line=0)
+    return p
+
+
 ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=banner(),
                   foliage0=sunflowers([(-.2, .12, 1.15, .3, 6), (.24, -.02, .86, .26, -8), (-.04, -.28, .58, .22, 4)]),
                   foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)])),
@@ -313,7 +528,18 @@ ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=
                                  [(.12, .08, 1.28, -6), (-.16, .02, .9, 9)], (-.34, -.3))),
           3: dict(spout=owl(), centerpiece=crescent(), merlon=book(), banner=moon(),
                   foliage0=moonflowers([(-.18, .12, 1.0, .34, 8), (.22, 0, .74, .3, -9), (-.02, -.28, .46, .25, 3)]),
-                  foliage1=moonflowers([(.16, .12, 1.1, .34, -6), (-.24, -.08, .66, .3, 10)]))}
+                  foliage1=moonflowers([(.16, .12, 1.1, .34, -6), (-.24, -.08, .66, .3, 10)])),
+          4: dict(spout=frog(), centerpiece=clover(), merlon=stump(), banner=ivy(),
+                  foliage0=thistles([(-.16, .12, 1.0, .24, 8), (.22, .02, .74, .22, -9), (-.04, -.26, .5, .19, 3)]),
+                  foliage1=thistles([(.16, .1, 1.1, .25, -6), (-.24, -.06, .7, .22, 10)])),
+          5: dict(merlon=anvil(), banner=hammer()),
+          6: dict(merlon=roundshield(), banner=snowflake()),
+          7: dict(merlon=scarab(), banner=ankh()),
+          8: dict(merlon=lantern(), banner=lanterns(),
+                  foliage0=irises([(-.18, .12, 1.0, .34, 8), (.22, 0, .76, .3, -9), (0, -.24, .54, .27, 2)]),
+                  foliage1=irises([(.16, .12, 1.08, .34, -6), (-.22, -.06, .72, .3, 9)])),
+          9: dict(merlon=cog(), banner=hourglass()),
+          10: dict(merlon=crown(), banner=bolt())}
 
 if __name__ == '__main__':
     for arena, props in ARENAS.items():

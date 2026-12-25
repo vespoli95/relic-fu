@@ -4,14 +4,13 @@
 
 > Make map objects look more interesting
 
-- Each arena gets its own plants, wall-top blocks, forked banners and fountain, if it has one.
-- Sunstone Courtyard: sunflowers, shields, lion fountain.
-- Sunken Moat Keep: cattails, scallop shells, anchor banners.
-- Arcane Portal Sanctum: moonflowers, spell books, owl fountain.
-- Seven arenas are still to come.
+- Each arena gets its own wall tops, banners, plants and fountain, where it has them.
+- Sunstone: sunflowers, shields, lion fountain. Moat: cattails, scallop shells. Portal: moonflowers, spell books, owl fountain.
+- Bramble: thistles, stumps, ivy, frog fountain. Grove: irises, paper lanterns.
+- Forge: anvils. Fjord: round shields. Jackal: scarabs. Brass: cogs. Tempest: crowns.
 - Crates, powder barrels, pillars, portals, pools and platforms stay. Nothing plays differently.
 
-**Questions:** none. Ant chose one arena first, and kept the old crates and barrels after seeing new ones.
+**Questions:** none. Ant kept the old crates and barrels.
 
 ---
 
@@ -34,6 +33,7 @@ Pillars, towers, portals and pools already vary or move. Platforms are plain but
 - **Details:**
   - **Designs, Sunstone:** sunflowers are angular heads on stems that still bend when touched. Four low spouts arc water into the fountain, and a sun disc replaces the cube. Banners have forked ends. Put the detail on top: the camera looks down at 58 degrees and a crate is about 40 pixels wide.
   - **Designs, Moat and Portal:** a harbour and a wizards' library. The Portal fountain has violet and ice jets, because teal is lost in its bright water, and a moon in the middle.
+  - **Designs, the last seven:** each arena has one idea that reads from the game camera, on its wall tops and banners. Ivy (Bramble) and hanging lanterns (Grove) replace the vines, by the `VineBlossom` node. Bramble's fountain has teal and ice jets and a clover in the middle.
   - **Build:** ordinary `.obj` models that share one small colour image, in `Assets/Resources/Props/(arena id)/`. A new `ArenaProps.cs`, called at the end of `ArenaScenery.Load`, swaps them in by node name. Arenas without new models keep the old ones, so the `.bytes` files don't change.
   - **Keep working:** keep the nodes the code looks up (`Sway`, `Crystal`, `Water`, `Charge`). The sun keeps the crystal's material, which shows whether the fountain is ready.
   - **Colliders:** none on any of these, so the fountain stays low enough to stand in.
@@ -44,6 +44,6 @@ Pillars, towers, portals and pools already vary or move. Platforms are plain but
   - You can tell at a glance what breaks, what explodes and what is only decoration.
   - The new props look right beside the old pillars and walls, which keep their stone texture.
   - Moving banners and water don't distract from the fighters.
-- **Later,** one push per arena or two. Crates and powder barrels keep their shared look. Then platforms and towers.
-- **After building:** Sunstone Courtyard, then Moat and Portal together. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed, but into the wall, which hid their ends. New ones lean 11.5 degrees out. GitHub's build, playtest and online match passed; the internet match was skipped, because Unity Cloud isn't linked.
+- **Later:** platforms and towers. Crates and powder barrels keep their shared look. Small arenas leave a dark ring on the floor where a pillar was taken out.
+- **After building:** Sunstone Courtyard, then Moat and Portal together, then the other seven. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed, but into the wall, which hid their ends. New ones lean 11.5 degrees out. GitHub's build, playtest and online match passed; the internet match was skipped, because Unity Cloud isn't linked.
 - **Playtest verdict** (Anthony, before merging to main):

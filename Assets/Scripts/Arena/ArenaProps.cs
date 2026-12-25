@@ -61,7 +61,7 @@ namespace RelicFu.Arena
                     if (t.forward.z < -.3f) t.localRotation *= Quaternion.Euler(0, 180, 0);
                     Show(t, Model(arena, "merlon"), paint);
                 }
-                else if (t.name == "BannerCloth")
+                else if (t.name == "BannerCloth" || t.name == "VineBlossom")
                 {
                     // The hanger sways a little into the wall, so the cloth leans out by more than that.
                     var hanger = t.parent;
