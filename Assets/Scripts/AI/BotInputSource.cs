@@ -1,3 +1,4 @@
+using RelicFu.Arena;
 using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Core;
@@ -197,7 +198,7 @@ namespace RelicFu.AI
             }
             else if (self.ClassDef.Archetype == AttackArchetype.RangedBow)
             {
-                float engageDist = Mathf.Max(15f, ConfigManager.Current.arena.arenaWidth * 0.62f);
+                float engageDist = Mathf.Max(15f, ArenaBuilder.Width * 0.62f);
                 if (!_chargingBow)
                 {
                     if (_attackThinkCooldown <= 0f && distToTarget < engageDist)
@@ -232,7 +233,7 @@ namespace RelicFu.AI
             }
             else
             {
-                float engageDist = Mathf.Max(14f, ConfigManager.Current.arena.arenaWidth * 0.56f);
+                float engageDist = Mathf.Max(14f, ArenaBuilder.Width * 0.56f);
                 if (_attackThinkCooldown <= 0f && distToTarget < engageDist)
                 {
                     if (Random.value < 0.45f + diff * 0.45f)

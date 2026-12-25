@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RelicFu.Arena;
 using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Net;
@@ -76,8 +77,8 @@ namespace RelicFu.Core
             float aspect = Mathf.Max(1.0f, _cam.aspect);
 
             // Frame the entire playing surface cleanly (including outer perimeter walls)
-            float halfW = arena.arenaWidth * 0.5f + 1.3f;
-            float halfD = arena.arenaDepth * 0.5f + 1.3f;
+            float halfW = ArenaBuilder.Width * 0.5f + 1.3f;
+            float halfD = ArenaBuilder.Depth * 0.5f + 1.3f;
             float bottomAngleRad = Mathf.Min(tiltRad + halfFovRad, 86f * Mathf.Deg2Rad);
             float denomDepth = Mathf.Max(0.15f, Mathf.Sin(halfFovRad) / Mathf.Sin(bottomAngleRad));
             float distForDepth = halfD / denomDepth;
@@ -90,7 +91,7 @@ namespace RelicFu.Core
                 focus /= aliveCount;
                 focus *= 0.16f; // Subtle follow while keeping the full larger arena framed
                 float span = Vector3.Distance(minPos, maxPos);
-                float diag = Mathf.Max(1f, Mathf.Sqrt(arena.arenaWidth * arena.arenaWidth + arena.arenaDepth * arena.arenaDepth));
+                float diag = Mathf.Max(1f, new Vector2(ArenaBuilder.Width, ArenaBuilder.Depth).magnitude);
                 float spanNorm = Mathf.Clamp01(span / diag);
                 targetDist = fullArenaDist * Mathf.Lerp(0.95f, 1.08f, spanNorm);
             }

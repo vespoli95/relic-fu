@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using RelicFu.Arena;
 using RelicFu.Classes;
 using RelicFu.Combat;
 using RelicFu.Config;
@@ -21,7 +22,7 @@ namespace RelicFu.EditorTools
     /// <summary>
     /// Headless combat playtest for GitHub. Plays the real game with scripted input:
     /// every class must move, land its basic attack, use its ability and win a duel,
-    /// then all eight bots fight one full round. Last, scripted players join online games on this PC, and a fight has to
+    /// then every arena is built at both sizes, and four and eight bots each fight one full round. Last, scripted players join online games on this PC, and a fight has to
     /// end the same way for the host and the guest, also with lag and lost messages.
     /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
@@ -76,13 +77,19 @@ namespace RelicFu.EditorTools
             bool shrines = cfg.match.enableRelicShrines;
             cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = 0;
             cfg.match.enableRelicShrines = false;
+            // The duels use spots measured on the full-size arena.
+            int small = cfg.arena.smallMaxFighters;
+            cfg.arena.smallMaxFighters = 0;
             foreach (var def in ClassCatalog.All)
                 yield return Attempt(match, def.Id.ToString(), Duel(match, def.Id));
 
             cfg.arena.pillarCount = pillars;
             cfg.arena.destructibleCrateCount = crates;
             cfg.match.enableRelicShrines = shrines;
-            yield return Attempt(match, "Eight-bot round", Brawl(match));
+            cfg.arena.smallMaxFighters = small;
+            yield return Attempt(match, "Arena sizes", BothSizes(match));
+            yield return Attempt(match, "Four-bot round", Brawl(match, 4));
+            yield return Attempt(match, "Eight-bot round", Brawl(match, 8));
 
             // Connections need real time to answer.
             Time.captureDeltaTime = 0f;
@@ -198,16 +205,109 @@ namespace RelicFu.EditorTools
             Results.Add($"{id} attack {basic}, ability {ability}");
         }
 
-        private static IEnumerator Brawl(MatchManager match)
+        /// <summary>Builds every arena for four fighters and for eight, and checks that nothing is in the way.</summary>
+        private static IEnumerator BothSizes(MatchManager match)
         {
-            StartMatch(match, ClassCatalog.All.Select(def => def.Id).ToArray());
+            var cfg = ConfigManager.Current.arena;
+            var arena = ArenaBuilder.Instance;
+            int preset = cfg.arenaPreset;
+            for (int id = 1; id <= ArenaThemeBlueprints.Count; id++)
+            foreach (int fighters in new[] { 4, 8 })
+            {
+                cfg.arenaPreset = id;
+                Seat(match, ClassCatalog.All.Take(fighters).Select(def => def.Id).ToArray());
+                arena.BuildArena();
+                CheckSize(fighters);
+                string place = $"{arena.CurrentArenaName} for {fighters}: ";
+                CheckLayout(arena, ArenaThemeBlueprints.Get(id), place);
+                yield return null;
+            }
+            cfg.arenaPreset = preset;
+            Results.Add($"{ArenaThemeBlueprints.Count} arenas fit at both sizes");
+        }
+
+        private static void CheckSize(int fighters)
+        {
+            var cfg = ConfigManager.Current.arena;
+            bool small = fighters <= cfg.smallMaxFighters;
+            Check(ArenaBuilder.Width == (small ? cfg.smallArenaWidth : cfg.arenaWidth) && ArenaBuilder.Depth == (small ? cfg.smallArenaDepth : cfg.arenaDepth),
+                $"{fighters} fighters got a {ArenaBuilder.Width} by {ArenaBuilder.Depth} arena");
+        }
+
+        private static void CheckLayout(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
+        {
+            float w = ArenaBuilder.Width, d = ArenaBuilder.Depth;
+            Physics.SyncTransforms();
+            var goals = new List<(string name, Vector3 at)>();
+            for (int i = 0; i < 8; i++) goals.Add(($"spawn {i + 1}", arena.GetSpawnPoint(i)));
+
+            // You can stand on the platform you see, and walk to the foot of its stairs.
+            foreach (var e in bp.ElevatedStructures)
+            {
+                var top = new Vector3(e.Nx * w, e.TopY, -e.Nz * d);
+                Check(Mathf.Abs(arena.SampleGroundElevation(top.x, top.z, 10f) - e.TopY) < .01f, $"{place}{e.Name} can't be stood on");
+                var bounds = GameObject.Find(e.Name).GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds);
+                Check(bounds.Any(b => b.size.x > e.Width * .8f && b.size.z > e.Depth * .8f && new Vector2(b.center.x - top.x, b.center.z - top.z).magnitude < .1f),
+                    $"{place}{e.Name} is drawn somewhere else");
+                float alongX = e.Width * .5f + e.StairsLength + .6f, alongZ = e.Depth * .5f + e.StairsLength + .6f;
+                goals.Add((e.Name + "'s stairs", new Vector3(top.x, 0, top.z) + e.StairsSide switch {
+                    StairSide.PosX => Vector3.right * alongX, StairSide.NegX => Vector3.left * alongX,
+                    StairSide.PosZ => Vector3.back * alongZ, _ => Vector3.forward * alongZ // The layout's Z points the other way.
+                }));
+            }
+            foreach (var p in bp.Portals)
+                foreach (string end in new[] { "_A", "_B" })
+                {
+                    var at = GameObject.Find(p.Name + end).transform.position;
+                    foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+                        Check(Physics.Raycast(at + side * .9f + Vector3.up * 5f, Vector3.down, 10f, 1 << 1), $"{place}{p.Name + end} is not on the floor");
+                    goals.Add((p.Name + end, new Vector3(at.x, 0, at.z)));
+                }
+            foreach (var box in arena.GetComponentsInChildren<BoxCollider>())
+            {
+                if (!box.name.StartsWith("Pillar_") && !box.name.StartsWith("Crate_") && !box.name.StartsWith("AlchemistBarrel_")) continue;
+                for (int x = -1; x <= 1; x++)
+                for (int z = -1; z <= 1; z++)
+                    Check(arena.SampleGroundElevation(box.bounds.center.x + x * box.bounds.extents.x, box.bounds.center.z + z * box.bounds.extents.z, 10f) < .01f,
+                        $"{place}{box.name} touches a platform");
+            }
+
+            // Spread out from the first spawn over the open floor, half a metre at a time.
+            const float step = .5f;
+            var reached = new HashSet<Vector2Int>();
+            var open = new Queue<Vector2Int>();
+            var first = Vector2Int.RoundToInt(new Vector2(goals[0].at.x, goals[0].at.z) / step);
+            open.Enqueue(first);
+            reached.Add(first);
+            while (open.Count > 0)
+            {
+                var cell = open.Dequeue();
+                foreach (var way in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                {
+                    var next = cell + way;
+                    var at = new Vector3(next.x * step, 0, next.y * step);
+                    if (reached.Contains(next) || arena.SampleGroundElevation(at.x, at.z, 10f) > .15f ||
+                        Physics.CheckSphere(at + Vector3.up * .6f, .45f, 1 << 0, QueryTriggerInteraction.Ignore)) continue;
+                    reached.Add(next);
+                    open.Enqueue(next);
+                }
+                Check(reached.Count < w * d / (step * step), place + "the walls have a gap");
+            }
+            foreach (var (name, at) in goals)
+                Check(reached.Any(cell => new Vector2(cell.x * step - at.x, cell.y * step - at.z).magnitude < .8f), $"{place}{name} can't be reached");
+        }
+
+        private static IEnumerator Brawl(MatchManager match, int fighters)
+        {
+            StartMatch(match, ClassCatalog.All.Take(fighters).Select(def => def.Id).ToArray());
+            CheckSize(fighters);
             float start = Time.time;
             // Sudden death closes the arena, so every round has to end.
             yield return Until(() => match.State != MatchState.Playing, 150f, "the round never ended");
             int alive = match.Fighters.Count(f => f.IsAlive), knockouts = match.Slots.Sum(s => s.MatchKills);
             Check(match.State == MatchState.RoundOver && alive <= 1, $"ended with {alive} fighters standing");
             Check(knockouts > 0, "no bot knocked out another");
-            Results.Add($"Eight-bot round {knockouts} knockouts in {Time.time - start:0}s");
+            Results.Add($"{fighters}-bot round {knockouts} knockouts in {Time.time - start:0}s");
         }
 
         // ---- Online lobby. LocalCodes stands in for Unity Relay, and everything else is what players use. ----
@@ -322,6 +422,17 @@ namespace RelicFu.EditorTools
             yield return Online(() => TryRead(ref guest, ref asked), 5f, "the game did not ask for a class");
             Check(OnlineMessage.Parse(asked) is { type: "class", value: (int)ClassId.Ranger }, "the game asked for: " + asked);
             CompareLobby(match, seats);
+
+            // The guest builds the arena that fits the host's seats, first for three fighters and then for five.
+            for (int round = 1; round <= 2; round++)
+            {
+                int fighters = round == 1 ? 3 : 5;
+                for (int i = 0; i < seats.Length; i++) seats[i].joined = i < fighters;
+                _host.Send(guest, new OnlineMessage { type = "lobby", seats = seats }.Json());
+                _host.Send(guest, new OnlineMessage { type = "match", match = new OnlineMatchInfo { state = (int)MatchState.Playing, roundNumber = round, countRound = round } }.Json());
+                yield return Online(() => match.Fighters.Count == fighters, 5f, $"the game did not follow the host into a fight with {fighters}");
+                CheckSize(fighters);
+            }
 
             _host.Dispose();
             yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
@@ -564,13 +675,18 @@ namespace RelicFu.EditorTools
             _host = null;
         }
 
-        private static void StartMatch(MatchManager match, params ClassId[] classes)
+        private static void Seat(MatchManager match, params ClassId[] classes)
         {
             for (int i = 0; i < match.Slots.Count; i++)
                 match.Slots[i] = new PlayerSlotSetup {
                     SlotIndex = i, Name = "Bot " + (i + 1), IsBot = true, IsJoined = i < classes.Length,
                     TeamIndex = i % 2, SelectedClass = classes[Mathf.Min(i, classes.Length - 1)]
                 };
+        }
+
+        private static void StartMatch(MatchManager match, params ClassId[] classes)
+        {
+            Seat(match, classes);
             match.StartNewMatch();
             Check(match.IsGameplayActive && match.Fighters.Count == classes.Length, "the match did not start");
         }

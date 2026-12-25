@@ -11,6 +11,9 @@ namespace RelicFu.Arena
 
         public string CurrentArenaName { get; private set; } = "Sunstone Courtyard";
         public int CurrentArenaThemeIndex { get; private set; } = 1;
+        /// <summary>Size of the arena that is standing now. Small matches get a smaller one than the config's.</summary>
+        public static float Width { get; private set; } = 41f;
+        public static float Depth { get; private set; } = 26f;
 
         private GameObject _arenaRoot;
         private Mesh _floor;
@@ -78,8 +81,9 @@ namespace RelicFu.Arena
             _elevatedRamps.Clear();
 
             var cfg = ConfigManager.Current.arena;
-            float w = cfg.arenaWidth;
-            float d = cfg.arenaDepth;
+            PickSize(cfg);
+            float w = Width;
+            float d = Depth;
 
             int theme = cfg.arenaPreset == 0
                 ? ((Mathf.Max(1, roundNumber) - 1) % ArenaThemeBlueprints.Count) + 1
@@ -90,18 +94,17 @@ namespace RelicFu.Arena
             CurrentArenaName = bp.Name;
 
             ApplyBlueprintAtmosphere(bp);
-            int pillars = Mathf.Clamp(cfg.pillarCount + bp.PillarDelta, 0,
-                Mathf.Min(bp.PillarLayout.Length, Mathf.FloorToInt(w * d / 90f)));
-            _arenaRoot.AddComponent<ArenaScenery>().Load(bp, w, d, pillars);
-            BuildColliders(bp, w, d, pillars);
             BuildElevatedStructures(bp, w, d);
+            var leftOut = LeaveOutProps(bp, w, d, cfg);
+            _arenaRoot.AddComponent<ArenaScenery>().Load(bp, w, d, leftOut);
+            BuildColliders(bp, w, d, leftOut);
             // Bake before adding breakable props. Bots can strike crates to open their path.
             Physics.SyncTransforms();
             float clearance = .52f * cfg.fighterScale + .12f;
             Routes = new AI.ArenaRoutes(w, d, point => Inside(point, clearance) &&
                 SampleGroundElevation(point.x, point.z, 10f) < .15f &&
                 !Physics.CheckSphere(point + Vector3.up * .6f, clearance, 1 << 0, QueryTriggerInteraction.Ignore));
-            BuildBlueprintInteractables(bp, w, d, cfg.destructibleCrateCount);
+            BuildBlueprintInteractables(bp, w, d, leftOut);
 
             var sdRing = VisualFactory.CreatePrimitiveVisual(
                 PrimitiveType.Cylinder, _arenaRoot.transform, "SuddenDeathRing",
@@ -123,6 +126,52 @@ namespace RelicFu.Arena
                 ArenaRune.Create(_arenaRoot.transform, pos, bp, radius, i);
             }
         }
+
+        /// <summary>Seats don't change during a match, and guests get them before each round, so every PC picks the same size.</summary>
+        private static void PickSize(ArenaConfig cfg)
+        {
+            int fighters = MatchManager.Instance != null ? MatchManager.Instance.Slots.FindAll(s => s.IsJoined).Count : 0;
+            bool small = fighters > 0 && fighters <= cfg.smallMaxFighters;
+            Width = small ? Mathf.Min(cfg.smallArenaWidth, cfg.arenaWidth) : cfg.arenaWidth;
+            Depth = small ? Mathf.Min(cfg.smallArenaDepth, cfg.arenaDepth) : cfg.arenaDepth;
+        }
+
+        private static float PillarWidth(ArenaThemeBlueprint bp, int i) => Mathf.Max(1, bp.PillarScale[i]) *
+            (bp.PillarStyle == PillarStyle.SeaBastionPier ? 1.65f : bp.PillarStyle == PillarStyle.CrystalObelisk ? 1.45f : 1.55f);
+
+        /// <summary>
+        /// Names the pillars, barrels and crates that this match goes without: those over the configured count, and those that
+        /// would touch the fountain, a platform, its stairs or each other. Props keep their size, so that happens when the arena shrinks.
+        /// </summary>
+        private HashSet<string> LeaveOutProps(ArenaThemeBlueprint bp, float w, float d, ArenaConfig cfg)
+        {
+            const float gap = .3f, fountainRadius = 2.2f, propWidth = 1.25f;
+            var leftOut = new HashSet<string>();
+            var taken = new List<Rect>();
+            foreach (var p in _elevatedPlatforms) taken.Add(Rect.MinMaxRect(p.MinX, p.MinZ, p.MaxX, p.MaxZ));
+            foreach (var r in _elevatedRamps) taken.Add(Rect.MinMaxRect(r.MinX, r.MinZ, r.MaxX, r.MaxZ));
+
+            void Place(string name, float nx, float nz, float size, bool wanted)
+            {
+                var box = new Rect(nx * w - size * .5f, -nz * d - size * .5f, size, size);
+                bool fits = wanted && (!bp.HasCenterWell || Distance(box, default) >= fountainRadius) &&
+                    taken.TrueForAll(other => Distance(box, other) >= gap);
+                if (fits) taken.Add(box);
+                else leftOut.Add(name);
+            }
+
+            int pillars = cfg.pillarCount + bp.PillarDelta;
+            for (int i = 0; i < bp.PillarLayout.Length; i++)
+                Place($"RunePillar_{i}", bp.PillarLayout[i].x, bp.PillarLayout[i].y, PillarWidth(bp, i), i < pillars);
+            for (int i = 0; i < bp.Barrels.Length; i++)
+                Place($"AlchemistBarrel_{i}", bp.Barrels[i].Nx, bp.Barrels[i].Nz, propWidth, true);
+            for (int i = 0; i < bp.CrateLayout.Length; i++)
+                Place($"Crate_{i}", bp.CrateLayout[i].x, bp.CrateLayout[i].y, propWidth, i < cfg.destructibleCrateCount);
+            return leftOut;
+        }
+
+        private static float Distance(Rect a, Rect b) => new Vector2(
+            Mathf.Max(0, a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(0, a.yMin - b.yMax, b.yMin - a.yMax)).magnitude;
 
         private static void ApplyBlueprintAtmosphere(ArenaThemeBlueprint bp)
         {
@@ -162,7 +211,7 @@ namespace RelicFu.Arena
             }
         }
 
-        private void BuildColliders(ArenaThemeBlueprint bp, float w, float d, int pillars)
+        private void BuildColliders(ArenaThemeBlueprint bp, float w, float d, HashSet<string> leftOut)
         {
             // Three faces down -Z, Unity faces down +Z. Reflect the gameplay plane
             // exactly like the exported meshes, including wall normals and stairs.
@@ -184,17 +233,16 @@ namespace RelicFu.Arena
                 wall.rotation = Quaternion.LookRotation(-outward);
                 wall.gameObject.AddComponent<BoxCollider>().size = new Vector3((b-a).magnitude,8,1.04f);
             }
-            for (int i = 0; i < pillars; i++)
+            for (int i = 0; i < bp.PillarLayout.Length; i++)
             {
+                if (leftOut.Contains($"RunePillar_{i}")) continue;
                 var point = bp.PillarLayout[i];
                 var obj = new GameObject("Pillar_" + i);
                 obj.transform.SetParent(_arenaRoot.transform, false);
                 obj.transform.position = new Vector3(point.x*w,0,-point.y*d);
-                float size = Mathf.Max(1, bp.PillarScale[i]);
-                float width = bp.PillarStyle == PillarStyle.SeaBastionPier ? 1.65f :
-                    bp.PillarStyle == PillarStyle.CrystalObelisk ? 1.45f : 1.55f;
+                float width = PillarWidth(bp, i);
                 var shape = obj.AddComponent<BoxCollider>();
-                shape.size = new Vector3(width,2.3f,width) * size;
+                shape.size = new Vector3(width,2.3f * Mathf.Max(1, bp.PillarScale[i]),width);
                 shape.center = Vector3.up * shape.size.y * .5f;
             }
         }
@@ -277,7 +325,7 @@ namespace RelicFu.Arena
             }
         }
 
-        private void BuildBlueprintInteractables(ArenaThemeBlueprint bp, float w, float d, int crateCount)
+        private void BuildBlueprintInteractables(ArenaThemeBlueprint bp, float w, float d, HashSet<string> leftOut)
         {
             var root = _arenaRoot.transform;
             if (bp.HasCenterWell)
@@ -291,19 +339,15 @@ namespace RelicFu.Arena
                 RunicPortal.BindPair(root.Find(p.Name + "_A"), root.Find(p.Name + "_B"), p.Color);
             for (int i = 0; i < bp.Barrels.Length; i++)
             {
+                if (leftOut.Contains($"AlchemistBarrel_{i}")) continue;
                 var style = bp.Barrels[i].Style;
                 AlchemistBarrel.Bind(root.Find($"AlchemistBarrel_{i}"), style.BodyColor.a > 0 ? style : BarrelStyle.Default);
             }
             for (int i = 0; i < bp.Foliage.Length; i++)
                 InteractiveFoliage.Bind(root.Find($"ArenaFoliage_{i}"), bp.Foliage[i].PetalColor);
 
-            int toPlace = Mathf.Min(crateCount, Mathf.FloorToInt(w * d / 90f));
             for (int i = 0; i < bp.CrateLayout.Length; i++)
-            {
-                var crate = root.Find($"Crate_{i}");
-                if (i >= toPlace) crate.gameObject.SetActive(false);
-                else DestructibleCrate.Bind(crate, bp.CrateStyle);
-            }
+                if (!leftOut.Contains($"Crate_{i}")) DestructibleCrate.Bind(root.Find($"Crate_{i}"), bp.CrateStyle);
         }
 
         public Vector3 GetSpawnPoint(int slotIndex)
@@ -466,13 +510,12 @@ namespace RelicFu.Arena
 
         public Vector3 GetRandomSafeInteriorPoint()
         {
-            var cfg = ConfigManager.Current.arena;
             for (int attempt = 0; attempt < 12; attempt++)
             {
                 Vector3 candidate = new Vector3(
-                    Random.Range(-cfg.arenaWidth * 0.28f, cfg.arenaWidth * 0.28f),
+                    Random.Range(-Width * 0.28f, Width * 0.28f),
                     0f,
-                    Random.Range(-cfg.arenaDepth * 0.26f, cfg.arenaDepth * 0.26f));
+                    Random.Range(-Depth * 0.26f, Depth * 0.26f));
                 if (Inside(candidate, 1f) && !IsInMoat(candidate) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
                 {
                     candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);

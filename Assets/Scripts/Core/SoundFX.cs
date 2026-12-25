@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RelicFu.Arena;
 using RelicFu.Config;
 using UnityEngine;
 
@@ -109,7 +110,7 @@ namespace RelicFu.Core
             if (clip == null) return;
             var source = Instance.AcquireVoice();
             source.pitch = id == ClassId.Warlord ? .84f : id == ClassId.Priest ? 1.12f : 1f;
-            source.panStereo = Mathf.Clamp(1.5f * x / ConfigManager.Current.arena.arenaWidth, -.8f, .8f);
+            source.panStereo = Mathf.Clamp(1.5f * x / ArenaBuilder.Width, -.8f, .8f);
             source.volume = ConfigManager.Current.audio.masterVolume * .74f;
             source.clip = clip;
             source.Play();

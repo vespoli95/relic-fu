@@ -67,7 +67,7 @@ namespace RelicFu.Arena
             return data;
         }
 
-        public void Load(ArenaThemeBlueprint bp, float width, float depth, int pillars)
+        public void Load(ArenaThemeBlueprint bp, float width, float depth, HashSet<string> leftOut)
         {
             var data = Read(bp.Id.ToString(),bp.Id,_meshes,_paints);
             Shader.SetGlobalVector("_ArenaSun", V(data.lights));
@@ -78,36 +78,45 @@ namespace RelicFu.Arena
 
             var objects = new Transform[data.nodes.Length];
             float sx = width / data.width, sz = depth / data.depth;
+            // The surrounding architecture stretches with the arena. A parent does it, because the floor and the
+            // slanted walls are turned, and their own axes don't follow the arena's.
+            var stretched = new GameObject("Stretched").transform;
+            stretched.SetParent(transform, false);
+            stretched.localScale = new Vector3(sx,1,sz);
             for (int i=0; i<objects.Length; i++)
             {
                 var n = data.nodes[i];
                 var t = objects[i] = new GameObject(n.name).transform;
-                t.SetParent(n.parent < 0 ? transform : objects[n.parent], false);
                 var pos = V(n.p);
                 var scale = V(n.s);
+                var parent = n.parent < 0 ? stretched : objects[n.parent];
                 if (n.parent < 0)
                 {
-                    pos.x *= sx;
-                    pos.z *= sz;
-                    // Stretch the surrounding architecture with custom rules. Props and
-                    // platforms retain their physical footprints.
-                    if (n.name.StartsWith("RunePillar_"))
+                    if (leftOut.Contains(n.name)) t.gameObject.SetActive(false);
+                    if (KeepsSize(bp, n.name))
                     {
-                        if (int.Parse(n.name.Substring(11)) >= pillars) t.gameObject.SetActive(false);
-                    }
-                    else if (sx != 1 || sz != 1)
-                    {
-                        bool fixedSize = n.name.StartsWith("Crate_") || n.name.StartsWith("AlchemistBarrel_") ||
-                            n.name.StartsWith("ArenaFoliage_") || n.name == "SunstoneFountain" ||
-                            Array.Exists(bp.ElevatedStructures, e => e.Name == n.name) ||
-                            Array.Exists(bp.Portals, p => n.name == p.Name + "_A" || n.name == p.Name + "_B");
-                        if (!fixedSize)
+                        parent = transform;
+                        pos.x *= sx;
+                        pos.z *= sz;
+                        // A platform's parts hold their full-size positions, so move the whole to where its walkable top is.
+                        foreach (var e in bp.ElevatedStructures)
+                            if (e.Name == n.name) pos += new Vector3(e.Nx * (width - data.width), 0, -e.Nz * (depth - data.depth));
+                        // Portals stand where the layout says, because fighters come out of them there.
+                        foreach (var p in bp.Portals)
                         {
-                            float scaleX = Array.Exists(bp.Moats, m => m.Name == n.name) ? Mathf.Min(1,width/36) : sx;
-                            scale = Vector3.Scale(scale, new Vector3(scaleX,1,sz));
+                            if (n.name == p.Name + "_A") (pos.x, pos.z) = (p.Ax * width, -p.Az * depth);
+                            if (n.name == p.Name + "_B") (pos.x, pos.z) = (p.Bx * width, -p.Bz * depth);
                         }
                     }
+                    else if (Array.Exists(bp.Moats, m => m.Name == n.name))
+                    {
+                        parent = transform;
+                        pos.x *= sx;
+                        pos.z *= sz;
+                        scale = Vector3.Scale(scale, new Vector3(Mathf.Min(1,width/36),1,sz));
+                    }
                 }
+                t.SetParent(parent, false);
                 t.localPosition = pos;
                 t.localRotation = new Quaternion(n.q[0],n.q[1],n.q[2],n.q[3]);
                 t.localScale = scale;
@@ -121,6 +130,13 @@ namespace RelicFu.Arena
                 renderer.receiveShadows = n.receive;
             }
         }
+
+        /// <summary>Props and platforms keep their physical footprints in an arena of another size.</summary>
+        private static bool KeepsSize(ArenaThemeBlueprint bp, string name) =>
+            name.StartsWith("RunePillar_") || name.StartsWith("Crate_") || name.StartsWith("AlchemistBarrel_") ||
+            name.StartsWith("ArenaFoliage_") || name == "SunstoneFountain" ||
+            Array.Exists(bp.ElevatedStructures, e => e.Name == name) ||
+            Array.Exists(bp.Portals, p => name == p.Name + "_A" || name == p.Name + "_B");
 
         private static Mesh ReadMesh(BinaryReader reader)
         {

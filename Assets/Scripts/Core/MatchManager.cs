@@ -356,10 +356,9 @@ namespace RelicFu.Core
             SpawnFighters();
 
             var matchCfg = ConfigManager.Current.match;
-            var arenaCfg = ConfigManager.Current.arena;
             RoundTimerRemaining = matchCfg.roundTimeSeconds;
             _shrineSpawnTimer = matchCfg.shrineSpawnInterval * 0.65f;
-            CurrentSuddenDeathRadius = Mathf.Max(arenaCfg.arenaWidth, arenaCfg.arenaDepth) * 0.65f;
+            CurrentSuddenDeathRadius = Mathf.Max(ArenaBuilder.Width, ArenaBuilder.Depth) * 0.65f;
             ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, CurrentSuddenDeathRadius);
 
             bool afterStandings = State == MatchState.Standings;

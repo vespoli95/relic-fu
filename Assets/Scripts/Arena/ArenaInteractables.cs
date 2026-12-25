@@ -777,9 +777,8 @@ namespace RelicFu.Arena
 
             // Slide & bounce inside arena walls/obstacles
             Vector3 nextPos = transform.position + _slideVel * dt;
-            var arenaCfg = ConfigManager.Current.arena;
-            float halfW = arenaCfg.arenaWidth * 0.5f - 0.62f;
-            float halfD = arenaCfg.arenaDepth * 0.5f - 0.62f;
+            float halfW = ArenaBuilder.Width * 0.5f - 0.62f;
+            float halfD = ArenaBuilder.Depth * 0.5f - 0.62f;
 
             if (nextPos.x < -halfW || nextPos.x > halfW)
             {

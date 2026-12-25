@@ -279,6 +279,9 @@ namespace RelicFu.Config
             cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, 10);
             cfg.arena.arenaWidth = Mathf.Clamp(cfg.arena.arenaWidth, 14f, 52f);
             cfg.arena.arenaDepth = Mathf.Clamp(cfg.arena.arenaDepth, 10f, 36f);
+            cfg.arena.smallMaxFighters = Mathf.Clamp(cfg.arena.smallMaxFighters, 0, 8);
+            cfg.arena.smallArenaWidth = Mathf.Clamp(cfg.arena.smallArenaWidth, 14f, 52f);
+            cfg.arena.smallArenaDepth = Mathf.Clamp(cfg.arena.smallArenaDepth, 10f, 36f);
             cfg.arena.pillarCount = Mathf.Clamp(cfg.arena.pillarCount, 0, 14);
             cfg.arena.destructibleCrateCount = Mathf.Clamp(cfg.arena.destructibleCrateCount, 0, 14);
             cfg.arena.fighterScale = Mathf.Clamp(cfg.arena.fighterScale, 0.45f, 1.4f);
@@ -336,6 +339,9 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Arena", Label = "Arena Map (0=Rot,1-10)", Min = 0, Max = 10, WholeNumbers = true, Getter = c => c.arena.arenaPreset, Setter = (c, v) => c.arena.arenaPreset = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Width", Min = 16f, Max = 48f, WholeNumbers = true, Getter = c => c.arena.arenaWidth, Setter = (c, v) => c.arena.arenaWidth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Depth", Min = 12f, Max = 32f, WholeNumbers = true, Getter = c => c.arena.arenaDepth, Setter = (c, v) => c.arena.arenaDepth = v },
+                new SliderDescriptor { Category = "Arena", Label = "Small Arena Up To (fighters)", Min = 0, Max = 8, WholeNumbers = true, Getter = c => c.arena.smallMaxFighters, Setter = (c, v) => c.arena.smallMaxFighters = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Arena", Label = "Small Arena Width", Min = 16f, Max = 48f, WholeNumbers = true, Getter = c => c.arena.smallArenaWidth, Setter = (c, v) => c.arena.smallArenaWidth = v },
+                new SliderDescriptor { Category = "Arena", Label = "Small Arena Depth", Min = 12f, Max = 32f, WholeNumbers = true, Getter = c => c.arena.smallArenaDepth, Setter = (c, v) => c.arena.smallArenaDepth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Fighter Scale", Min = 0.5f, Max = 1.25f, Getter = c => c.arena.fighterScale, Setter = (c, v) => c.arena.fighterScale = v },
                 new SliderDescriptor { Category = "Arena", Label = "Camera Zoom Padding", Min = 0f, Max = 16f, Getter = c => c.arena.cameraZoomPadding, Setter = (c, v) => c.arena.cameraZoomPadding = v },
                 new SliderDescriptor { Category = "Arena", Label = "Camera Tilt (deg)", Min = 40f, Max = 75f, WholeNumbers = true, Getter = c => c.arena.cameraTiltDegrees, Setter = (c, v) => c.arena.cameraTiltDegrees = v },
