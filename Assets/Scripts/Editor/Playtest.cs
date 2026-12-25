@@ -501,7 +501,7 @@ namespace RelicFu.EditorTools
             foreach (var slot in match.Slots) match.Remove(slot);
             room.Create();
             var ada = Guest("ada", "Ada");
-            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            yield return Online(() => ada.Joined, 10f, "could not join", () => WhyNot(ada));
             match.StartFromLobby();
             yield return Online(() => match.IsGameplayActive && ada.Match?.countRound == match.CountRound && ada.Frames.Count > 0, 10f, "the guest did not see the match start");
 
@@ -537,6 +537,10 @@ namespace RelicFu.EditorTools
             Results.Add("Online guest steered, dropped and returned");
         }
 
+        /// <summary>How far each end got, for a guest who never made it in.</summary>
+        private static string WhyNot(OnlineGuest guest) => guest.Ended ??
+            $"the host was {OnlineRoom.Instance.Status} in {MatchManager.Instance.State} with {MatchManager.Instance.Slots.Count(s => s.Online != null)} guests, and the guest had seat {guest.Seat} and {(guest.Lobby == null ? "no lobby" : "a lobby")}";
+
         private static string Line => OnlineLink.TestLine == null ? "" : " on a bad connection";
 
         /// <summary>Every press has to reach the fighter exactly once, even when messages go missing.</summary>
@@ -545,7 +549,7 @@ namespace RelicFu.EditorTools
             foreach (var slot in match.Slots) match.Remove(slot);
             OnlineRoom.Instance.Create();
             var ada = Guest("ada", "Ada");
-            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            yield return Online(() => ada.Joined, 10f, "could not join", () => WhyNot(ada));
             match.StartFromLobby();
             yield return Online(() => match.IsGameplayActive && ada.Match?.countRound == match.CountRound && ada.Frames.Count > 0, 10f, "the guest did not see the match start");
             var fighter = match.Fighters.Find(f => f.SlotIndex == ada.Seat);
@@ -596,7 +600,7 @@ namespace RelicFu.EditorTools
             var ada = Guest("ada", "Ada");
             Recording.Clear();
             ada.Recorder = (text, bytes) => Recording.Add((Time.realtimeSinceStartup, text, bytes));
-            yield return Online(() => ada.Joined, 10f, "could not join", () => ada.Ended);
+            yield return Online(() => ada.Joined, 10f, "could not join", () => WhyNot(ada));
             for (int i = 2; i < 8; i++) match.ToggleSlotMode(i);
             match.StartNewMatch();
             int most = 0;
