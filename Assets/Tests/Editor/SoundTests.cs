@@ -40,8 +40,17 @@ namespace RelicFu.Tests
             Time.captureDeltaTime = 0; // They are composed in real time.
             yield return Until(() => lobby.clip != null && battle.clip != null, "the themes were never finished", 60);
             Time.captureDeltaTime = 1f / 30f;
-            foreach (var theme in new[] { lobby.clip, battle.clip })
+            // Composed here again, because the game does it on other threads, where the coverage tool can't see it.
+            foreach (var (theme, compose) in new (AudioClip, System.Func<float[]>)[] {
+                (lobby.clip, MusicPlayer.ComposeMedievalTavernLobbyTheme), (battle.clip, MusicPlayer.ComposeMedievalSiegeBattleTheme) })
             {
+                var played = new float[theme.samples];
+                theme.GetData(played, 0);
+                var written = compose();
+                Assert.AreEqual(written.Length, played.Length, theme.name);
+                float off = 0;
+                for (int i = 0; i < written.Length; i++) off = Mathf.Max(off, Mathf.Abs(written[i] - played[i]));
+                Assert.Less(off, .001f, theme.name + " came out differently on another thread");
                 var (peak, loudness) = Measure(theme);
                 Assert.That(peak, Is.InRange(.1f, 1f), theme.name);
                 Assert.Greater(loudness, .01f, theme.name);

@@ -164,7 +164,7 @@ namespace RelicFu.Core
         // TRACK 1: MENU / LOBBY THEME ("Harp of the Golden Keep")
         // Key: D Dorian | Meter: 6/8 Flowing Medieval Ballad (186 8ths/min) | 16 Bars (96 steps)
         // =========================================================================
-        private static float[] ComposeMedievalTavernLobbyTheme()
+        internal static float[] ComposeMedievalTavernLobbyTheme()
         {
             const float stepsPerMin = 186f;
             const int totalSteps = 96;
@@ -358,7 +358,7 @@ namespace RelicFu.Core
         // TRACK 2: IN-GAME BATTLE THEME ("Tourney of the Iron Crown")
         // Key: D Dorian | Meter: 4/4 Energetic Medieval Battle Dance | 138 BPM | 16 Bars (64 Beats)
         // =========================================================================
-        private static float[] ComposeMedievalSiegeBattleTheme()
+        internal static float[] ComposeMedievalSiegeBattleTheme()
         {
             const float bpm = 138f;
             const int totalBeats = 64;
