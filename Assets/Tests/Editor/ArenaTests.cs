@@ -18,6 +18,17 @@ namespace RelicFu.Tests
 
         private static int[] Arenas => Enumerable.Range(1, 10).ToArray();
 
+        [UnityTest] public IEnumerator EveryArenaShowsItsOwnProps([ValueSource(nameof(Arenas))] int arena) => Play(Props(arena));
+        private IEnumerator Props(int arena)
+        {
+            Fight(ClassId.Templar, arena: arena);
+            yield return Frames(3);
+            // Some arenas have no plants or no fountain.
+            foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("centerpiece", "Jets") })
+                if (Resources.Load($"Props/{arena}/{model}") != null)
+                    Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
+        }
+
         [UnityTest] public IEnumerator EveryRuneDoesItsJob([ValueSource(nameof(Arenas))] int arena) => Play(Rune(arena));
         private IEnumerator Rune(int arena)
         {

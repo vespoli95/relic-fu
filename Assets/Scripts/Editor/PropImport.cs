@@ -8,6 +8,9 @@ namespace RelicFu.EditorTools
     {
         private bool IsProp => assetPath.StartsWith("Assets/Resources/Props/");
 
+        /// <summary>Raise this after a change below, so that Unity imports the props again.</summary>
+        public override uint GetVersion() => 1;
+
         private void OnPreprocessModel()
         {
             if (!IsProp) return;
@@ -22,6 +25,9 @@ namespace RelicFu.EditorTools
         {
             if (!IsProp) return;
             var image = (TextureImporter)assetImporter;
+            // A .meta file with only a guid counts as a very old one, and Unity then makes a cubemap.
+            image.textureType = TextureImporterType.Default;
+            image.textureShape = TextureImporterShape.Texture2D;
             image.mipmapEnabled = false;
             image.filterMode = FilterMode.Point;
             image.textureCompression = TextureImporterCompression.Uncompressed;
