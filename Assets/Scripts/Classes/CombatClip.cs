@@ -20,7 +20,8 @@ namespace RelicFu.Classes
 
             public Clip(string name)
             {
-                var data = ArenaScenery.Read("Effects/"+name,0,Meshes,Paints);
+                var data = ArenaScenery.Read("Effects/"+name,Meshes);
+                foreach (var paint in data.paints) Paints.Add(ArenaScenery.CreatePaint(paint));
                 Tracks = data.nodes;
                 Haze = System.Array.ConvertAll(data.paints, p => p.unlit);
                 // Blades are solid. Everything else shows one tile in four, so the fight behind it stays clear.

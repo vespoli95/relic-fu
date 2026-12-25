@@ -179,8 +179,6 @@ namespace RelicFu.Net
             Match.NotifySlots();
         }
 
-        public void ClearNotice() => Notice = null;
-
         private int Begin(OnlineStatus status)
         {
             Status = status;

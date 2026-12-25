@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using RelicFu.Combat;
-using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.UI;
 using UnityEngine;
@@ -89,23 +88,6 @@ namespace RelicFu.Arena
         }
     }
 
-    [System.Serializable]
-    public struct MoatStyle
-    {
-        public Color WaterColor;
-        public Color WaterEmissive;
-        public Color RimColor;
-        public Color FoamColor;
-
-        public static MoatStyle Default => new MoatStyle
-        {
-            WaterColor = new Color(0.08f, 0.44f, 0.66f),
-            WaterEmissive = new Color(0.06f, 0.26f, 0.44f),
-            RimColor = new Color(0.32f, 0.36f, 0.42f),
-            FoamColor = new Color(0.68f, 0.92f, 1.0f)
-        };
-    }
-
     public class MoatWaterHazard : MonoBehaviour
     {
         private Vector2 _halfExtents;
@@ -158,16 +140,8 @@ namespace RelicFu.Arena
     [System.Serializable]
     public struct CrateStyle
     {
-        public Color WoodColor;
         public Color BandColor;
         public Color BurstColor;
-
-        public static CrateStyle Default => new CrateStyle
-        {
-            WoodColor = new Color(0.58f, 0.34f, 0.15f),
-            BandColor = new Color(0.22f, 0.24f, 0.28f),
-            BurstColor = new Color(0.62f, 0.38f, 0.18f)
-        };
     }
 
     /// <summary>
@@ -224,27 +198,17 @@ namespace RelicFu.Arena
     [System.Serializable]
     public struct FountainStyle
     {
-        public Color RimColor;
-        public Color StoneColor;
-        public Color WaterColor;
-        public Color WaterEmissive;
         public Color CrystalColor;
         public Color CrystalEmissive;
         public Color CooldownColor;
-        public Color ChargeColor;
         public string CalloutText;
         public Color WardColor;
 
         public static FountainStyle Default => new FountainStyle
         {
-            RimColor = new Color(0.95f, 0.76f, 0.24f),
-            StoneColor = new Color(0.86f, 0.78f, 0.62f),
-            WaterColor = new Color(0.14f, 0.78f, 0.92f),
-            WaterEmissive = new Color(0.12f, 0.56f, 0.78f),
             CrystalColor = new Color(1.0f, 0.85f, 0.25f),
             CrystalEmissive = new Color(1.0f, 0.78f, 0.20f),
             CooldownColor = new Color(0.28f, 0.65f, 0.85f),
-            ChargeColor = new Color(1.0f, 0.86f, 0.22f, 0.55f),
             CalloutText = "SOLAR WARD!",
             WardColor = new Color(1f, 0.88f, 0.25f)
         };
@@ -410,207 +374,16 @@ namespace RelicFu.Arena
         }
     }
 
-    public enum LaunchPadShapeStyle
-    {
-        WindRune = 0,
-        ArcaneGlyph = 1,
-        SporeCap = 2
-    }
-
-    public struct LaunchPadStyle
-    {
-        public Color RimColor;
-        public Color BaseColor;
-        public Color RuneColor;
-        public Color RuneEmissive;
-        public string CalloutText;
-        public float LaunchSpeed;
-        public float ProjectileBoost;
-        public LaunchPadShapeStyle ShapeStyle;
-
-        public static LaunchPadStyle Default => new LaunchPadStyle
-        {
-            RimColor = new Color(0.92f, 0.74f, 0.25f),
-            BaseColor = new Color(0.14f, 0.56f, 0.72f),
-            RuneColor = new Color(0.26f, 0.96f, 0.88f),
-            RuneEmissive = new Color(0.28f, 1.15f, 0.98f),
-            CalloutText = "WIND BOOST!",
-            LaunchSpeed = 16.5f,
-            ProjectileBoost = 1.38f,
-            ShapeStyle = LaunchPadShapeStyle.WindRune
-        };
-    }
-
-    /// <summary>
-    /// Quadrant Boost Pad / Bounce Shroom:
-    /// Launches fighters along their facing direction and supercharges passing projectiles!
-    /// </summary>
-    public class SunstoneLaunchPad : MonoBehaviour
-    {
-        private Transform _spinRune;
-        private Material _runeMat;
-        private LaunchPadStyle _style;
-        private float _cooldown;
-        private float _bounceAnim;
-        private readonly Dictionary<Object, float> _projCooldowns = new Dictionary<Object, float>();
-
-        private void OnDestroy()
-        {
-            Destroy(_runeMat);
-        }
-
-        public static SunstoneLaunchPad Create(Transform parent, Vector3 pos, string name, LaunchPadStyle? style = null)
-        {
-            var s = style ?? LaunchPadStyle.Default;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 0.025f, pos.z);
-
-            var rimMat = VisualFactory.CreateLitMaterial(s.RimColor, 0.6f, 0.75f);
-            var baseMat = VisualFactory.CreateLitMaterial(s.BaseColor, 0.25f, 0.75f);
-            var runeMat = new Material(VisualFactory.CreateLitMaterial(s.RuneColor, 0.3f, 0.85f, s.RuneEmissive));
-
-            GameObject spinRune;
-            if (s.ShapeStyle == LaunchPadShapeStyle.SporeCap)
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "MossRing", Vector3.zero, new Vector3(2.1f, 0.03f, 2.1f), rimMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "ShroomStem", new Vector3(0f, 0.08f, 0f), new Vector3(0.95f, 0.14f, 0.95f), baseMat);
-                spinRune = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, go.transform, "SporeCap", new Vector3(0f, 0.16f, 0f), new Vector3(1.85f, 0.42f, 1.85f), runeMat);
-            }
-            else
-            {
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "PadRim", Vector3.zero, new Vector3(2.1f, 0.025f, 2.1f), rimMat);
-                VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "PadBase", new Vector3(0f, 0.015f, 0f), new Vector3(1.75f, 0.025f, 1.75f), baseMat);
-                Vector3 crossScale = s.ShapeStyle == LaunchPadShapeStyle.ArcaneGlyph ? new Vector3(1.22f, 0.022f, 1.22f) : new Vector3(1.05f, 0.02f, 1.05f);
-                spinRune = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "WindRuneCross", new Vector3(0f, 0.032f, 0f), crossScale, runeMat);
-                if (s.ShapeStyle == LaunchPadShapeStyle.ArcaneGlyph)
-                    spinRune.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
-            }
-
-            var pad = go.AddComponent<SunstoneLaunchPad>();
-            pad._spinRune = spinRune.transform;
-            pad._runeMat = runeMat;
-            pad._style = s;
-            return pad;
-        }
-
-        private void Update()
-        {
-            float dt = Time.deltaTime;
-            bool ready = _cooldown <= 0f;
-            if (_spinRune != null)
-            {
-                if (_style.ShapeStyle == LaunchPadShapeStyle.SporeCap)
-                {
-                    if (_bounceAnim > 0f)
-                    {
-                        _bounceAnim = Mathf.Max(0f, _bounceAnim - dt * 3.5f);
-                        float sc = 1f + Mathf.Sin(_bounceAnim * Mathf.PI) * 0.28f;
-                        _spinRune.localScale = new Vector3(1.85f * sc, 0.42f * (1.25f - 0.25f * sc), 1.85f * sc);
-                    }
-                    else
-                    {
-                        float breathe = 1f + Mathf.Sin(Time.time * 3.2f + transform.position.x) * 0.04f;
-                        _spinRune.localScale = new Vector3(1.85f * breathe, 0.42f, 1.85f * breathe);
-                    }
-                }
-                else
-                {
-                    _spinRune.Rotate(0f, (ready ? 135f : 30f) * dt, 0f);
-                }
-            }
-
-            if (_cooldown > 0f)
-            {
-                _cooldown = Mathf.Max(0f, _cooldown - dt);
-                if (_runeMat != null)
-                {
-                    _runeMat.color = _style.RuneColor * 0.42f;
-                    if (_runeMat.HasProperty("_EmissionColor"))
-                        _runeMat.SetColor("_EmissionColor", _style.RuneEmissive * 0.20f);
-                }
-            }
-            else if (_runeMat != null)
-            {
-                _runeMat.color = _style.RuneColor;
-                if (_runeMat.HasProperty("_EmissionColor"))
-                    _runeMat.SetColor("_EmissionColor", _style.RuneEmissive);
-            }
-
-            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive) return;
-
-            float now = Time.time;
-            var projs = CombatProjectile.AllActive;
-            for (int i = 0; i < projs.Count; i++)
-            {
-                var p = projs[i];
-                if (p == null) continue;
-                if (_projCooldowns.TryGetValue(p, out float readyAt) && now < readyAt) continue;
-
-                Vector3 diff = p.transform.position - transform.position;
-                diff.y = 0f;
-                if (diff.magnitude <= 1.35f)
-                {
-                    _projCooldowns[p] = now + 0.6f;
-                    p.BoostSpeed(_style.ProjectileBoost);
-                    VisualFactory.SpawnRingPulse(transform.position, new Color(_style.RuneColor.r, _style.RuneColor.g, _style.RuneColor.b, 0.85f), 0.25f, 1.5f, 0.24f);
-                    SoundFX.Play(SfxType.ShrinePickup, 0.42f, 0.14f);
-                }
-            }
-
-            if (_cooldown > 0f) return;
-
-            var fighters = MatchManager.Instance.Fighters;
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive) continue;
-                Vector3 diff = f.transform.position - transform.position;
-                diff.y = 0f;
-                if (diff.magnitude <= 1.25f)
-                {
-                    Vector3 dir = f.FacingDirection;
-                    dir.y = 0f;
-                    if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
-                    dir.Normalize();
-
-                    f.ApplyKnockback(dir * _style.LaunchSpeed);
-                    _cooldown = 2.8f;
-                    _bounceAnim = 1.0f;
-                    VisualFactory.SpawnBurst(transform.position + Vector3.up * 0.5f, _style.RuneColor, 12, 8f, 0.30f, 0.18f);
-                    VisualFactory.SpawnRingPulse(transform.position, new Color(_style.RuneColor.r, _style.RuneColor.g, _style.RuneColor.b, 0.9f), 0.3f, 2.0f, 0.28f);
-                    FloatingTextOverlay.Spawn(f.transform.position, _style.CalloutText, _style.RuneColor, 0.85f);
-                    SoundFX.Play(SfxType.Dash, 0.85f, 0.12f);
-                    break;
-                }
-            }
-        }
-    }
-
-    public enum BarrelShapeStyle
-    {
-        Barrel = 0,
-        SporePod = 1
-    }
-
     [System.Serializable]
     public struct BarrelStyle
     {
         public Color BodyColor;
-        public Color HoopColor;
-        public Color SparkColor;
-        public Color WarningColor;
         public string SourceLabel;
-        public BarrelShapeStyle ShapeStyle;
 
         public static BarrelStyle Default => new BarrelStyle
         {
             BodyColor = new Color(0.76f, 0.16f, 0.14f),
-            HoopColor = new Color(0.92f, 0.72f, 0.22f),
-            SparkColor = new Color(1.0f, 0.56f, 0.12f),
-            WarningColor = new Color(1.0f, 0.42f, 0.10f, 0.45f),
-            SourceLabel = "Alchemist Barrel",
-            ShapeStyle = BarrelShapeStyle.Barrel
+            SourceLabel = "Alchemist Barrel"
         };
     }
 
@@ -923,29 +696,6 @@ namespace RelicFu.Arena
         }
     }
 
-    public enum FoliageShapeStyle
-    {
-        FlowerBush = 0,
-        SeaReeds = 1,
-        CrystalFern = 2,
-        AutumnBramble = 3
-    }
-
-    [System.Serializable]
-    public struct FoliageStyle
-    {
-        public Color LeafDarkColor;
-        public Color LeafBrightColor;
-        public FoliageShapeStyle ShapeStyle;
-
-        public static FoliageStyle Default => new FoliageStyle
-        {
-            LeafDarkColor = new Color(0.14f, 0.48f, 0.20f),
-            LeafBrightColor = new Color(0.24f, 0.64f, 0.28f),
-            ShapeStyle = FoliageShapeStyle.FlowerBush
-        };
-    }
-
     /// <summary>
     /// Reactive Courtyard Flower Bed / Coastal Reeds / Crystal Fern / Autumn Bramble:
     /// Springs away when fighters or projectiles brush through it and scatters colorful petals!
@@ -973,49 +723,26 @@ namespace RelicFu.Arena
             if (_burstCooldown > 0f) _burstCooldown -= dt;
 
             bool pushed = false;
-            float pushX = 0f;
-            float pushZ = 0f;
+            float pushX = 0f, pushZ = 0f;
+            var at = transform.position;
+            void Brush(Vector3 by, float strength)
+            {
+                float dx = at.x - by.x, dz = at.z - by.z, square = dx * dx + dz * dz;
+                if (square > 1.45f * 1.45f) return;
+                pushed = true;
+                if (square <= 0.0001f) return;
+                strength /= Mathf.Sqrt(square);
+                pushX += dx * strength;
+                pushZ += dz * strength;
+            }
 
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters != null)
-            {
-                for (int i = 0; i < fighters.Count; i++)
-                {
-                    var f = fighters[i];
-                    if (f == null || !f.IsAlive) continue;
-                    float dx = transform.position.x - f.transform.position.x;
-                    float dz = transform.position.z - f.transform.position.z;
-                    float dist = Mathf.Sqrt(dx * dx + dz * dz);
-                    if (dist <= 1.45f)
-                    {
-                        pushed = true;
-                        if (dist > 0.01f)
-                        {
-                            pushX += (dx / dist) * 0.45f;
-                            pushZ += (dz / dist) * 0.45f;
-                        }
-                    }
-                }
-            }
-
+                foreach (var f in fighters)
+                    if (f != null && f.IsAlive) Brush(f.transform.position, 0.45f);
             var projs = CombatProjectile.AllActive;
             for (int i = 0; i < projs.Count; i++)
-            {
-                var p = projs[i];
-                if (p == null) continue;
-                float dx = transform.position.x - p.transform.position.x;
-                float dz = transform.position.z - p.transform.position.z;
-                float dist = Mathf.Sqrt(dx * dx + dz * dz);
-                if (dist <= 1.45f)
-                {
-                    pushed = true;
-                    if (dist > 0.01f)
-                    {
-                        pushX += (dx / dist) * 0.55f;
-                        pushZ += (dz / dist) * 0.55f;
-                    }
-                }
-            }
+                if (projs[i] != null) Brush(projs[i].transform.position, 0.55f);
 
             if (pushed)
             {
@@ -1024,12 +751,12 @@ namespace RelicFu.Arena
                 if (_burstCooldown <= 0f)
                 {
                     _burstCooldown = 0.55f;
-                    VisualFactory.SpawnBurst(transform.position + Vector3.up * 0.5f, _petalColor, 6, 4.2f, 0.42f, 0.11f);
+                    VisualFactory.SpawnBurst(at + Vector3.up * 0.5f, _petalColor, 6, 4.2f, 0.42f, 0.11f);
                 }
             }
 
-            float breezeX = Mathf.Sin(Time.time * 2.2f + transform.position.x * 0.4f) * 0.04f;
-            float breezeZ = Mathf.Cos(Time.time * 1.9f + transform.position.z * 0.4f) * 0.04f;
+            float breezeX = Mathf.Sin(Time.time * 2.2f + at.x * 0.4f) * 0.04f;
+            float breezeZ = Mathf.Cos(Time.time * 1.9f + at.z * 0.4f) * 0.04f;
 
             _velX += (breezeX - _tiltX) * 48f * dt;
             _velZ += (breezeZ - _tiltZ) * 48f * dt;
@@ -1172,216 +899,6 @@ namespace RelicFu.Arena
         private void OnDestroy()
         {
             _active.Remove(this);
-        }
-    }
-
-    public struct GeyserStyle
-    {
-        public Color RimColor;
-        public Color GrateColor;
-        public Color WaterColor;
-        public Color BurstColor;
-        public float CycleDuration;
-        public float PhaseOffset;
-        public float KnockbackForce;
-        public float Radius;
-
-        public static GeyserStyle Default => new GeyserStyle
-        {
-            RimColor = new Color(0.72f, 0.52f, 0.24f),
-            GrateColor = new Color(0.24f, 0.28f, 0.34f),
-            WaterColor = new Color(0.20f, 0.82f, 0.96f),
-            BurstColor = new Color(0.55f, 0.92f, 1.0f),
-            CycleDuration = 6.5f,
-            PhaseOffset = 0f,
-            KnockbackForce = 15.5f,
-            Radius = 2.65f
-        };
-    }
-
-    /// <summary>
-    /// Interactive Tidal Geyser Vent (Sunken Moat Keep):
-    /// Bubbles softly, rumbles with an expanding froth warning ring for 0.9s (either on cycle or when stepped on),
-    /// then erupts in a tall sea-spray column that blasts nearby fighters outward!
-    /// </summary>
-    public class GeyserVent : MonoBehaviour
-    {
-        private Transform _grateMesh;
-        private Transform _waterCore;
-        private Material _waterMat;
-        private GameObject _warningRing;
-        private Material _warningMat;
-        private GameObject _plumeMesh;
-        private Material _plumeMat;
-        private GeyserStyle _style;
-
-        private int _state; // 0 = idle, 1 = warning, 2 = erupting
-        private float _timer;
-        private float _plumeTimer;
-
-        private void OnDestroy()
-        {
-            Destroy(_waterMat);
-            Destroy(_warningMat);
-            Destroy(_plumeMat);
-        }
-
-        public static GeyserVent Create(Transform parent, Vector3 pos, string name, GeyserStyle? style = null)
-        {
-            var s = style ?? GeyserStyle.Default;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 0.02f, pos.z);
-
-            var rimMat = VisualFactory.CreateLitMaterial(s.RimColor, 0.65f, 0.72f);
-            var grateMat = VisualFactory.CreateLitMaterial(s.GrateColor, 0.35f, 0.45f);
-            var waterMat = new Material(VisualFactory.CreateLitMaterial(s.WaterColor, 0.2f, 0.9f, s.WaterColor * 0.8f));
-            var warningMat = VisualFactory.CreateTransparentMaterial(new Color(0.45f, 0.94f, 1.0f, 0.48f));
-            var plumeMat = VisualFactory.CreateTransparentMaterial(new Color(0.72f, 0.96f, 1.0f, 0.68f));
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "GeyserRim", Vector3.zero, new Vector3(2.15f, 0.03f, 2.15f), rimMat);
-            var grate = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "GeyserGrate", new Vector3(0f, 0.015f, 0f), new Vector3(1.72f, 0.028f, 1.72f), grateMat);
-            var core = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "GeyserWaterCore", new Vector3(0f, 0.026f, 0f), new Vector3(1.22f, 0.03f, 1.22f), waterMat);
-            var warn = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "GeyserWarningRing", new Vector3(0f, 0.04f, 0f), new Vector3(0.6f, 0.02f, 0.6f), warningMat);
-            warn.SetActive(false);
-
-            var plume = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "GeyserPlume", new Vector3(0f, 1.35f, 0f), new Vector3(1.25f, 1.35f, 1.25f), plumeMat);
-            plume.SetActive(false);
-
-            var vent = go.AddComponent<GeyserVent>();
-            vent._grateMesh = grate.transform;
-            vent._waterCore = core.transform;
-            vent._waterMat = waterMat;
-            vent._warningRing = warn;
-            vent._warningMat = warningMat;
-            vent._plumeMesh = plume;
-            vent._plumeMat = plumeMat;
-            vent._style = s;
-            float ph = s.PhaseOffset % Mathf.Max(0.1f, s.CycleDuration);
-            if (ph < 0f) ph += s.CycleDuration;
-            vent._timer = ph;
-            return vent;
-        }
-
-        private void Update()
-        {
-            float dt = Time.deltaTime;
-            bool gameplayActive = MatchManager.Instance != null && MatchManager.Instance.IsGameplayActive;
-
-            if (_state == 2)
-            {
-                _plumeTimer -= dt;
-                float frac = Mathf.Max(0f, _plumeTimer / 0.45f);
-                if (_plumeMesh != null)
-                {
-                    _plumeMesh.SetActive(frac > 0f);
-                    float sc = 1.25f * (1f + (1f - frac) * 0.4f);
-                    _plumeMesh.transform.localScale = new Vector3(sc, 1.45f * frac, sc);
-                    _plumeMesh.transform.localPosition = new Vector3(0f, 1.4f * frac, 0f);
-                }
-                if (_plumeMat != null)
-                {
-                    _plumeMat.color = new Color(0.72f, 0.96f, 1.0f, 0.68f * frac);
-                }
-                if (_plumeTimer <= 0f)
-                {
-                    _state = 0;
-                    _timer = 0f;
-                    if (_plumeMesh != null) _plumeMesh.SetActive(false);
-                }
-                return;
-            }
-
-            if (!gameplayActive)
-            {
-                if (_warningRing != null) _warningRing.SetActive(false);
-                if (_plumeMesh != null) _plumeMesh.SetActive(false);
-                float shimmer = 1f + Mathf.Sin(Time.time * 3f + transform.position.x) * 0.05f;
-                if (_waterCore != null) _waterCore.localScale = new Vector3(1.22f * shimmer, 0.03f, 1.22f * shimmer);
-                return;
-            }
-
-            var fighters = MatchManager.Instance.Fighters;
-            if (_state == 0)
-            {
-                _timer += dt;
-                float shimmer = 1f + Mathf.Sin(Time.time * 4.5f + transform.position.x) * 0.08f;
-                if (_waterCore != null) _waterCore.localScale = new Vector3(1.22f * shimmer, 0.03f, 1.22f * shimmer);
-
-                bool steppedOn = false;
-                if (_timer >= 1.8f)
-                {
-                    for (int i = 0; i < fighters.Count; i++)
-                    {
-                        var f = fighters[i];
-                        if (f == null || !f.IsAlive) continue;
-                        Vector3 d = f.transform.position - transform.position;
-                        d.y = 0f;
-                        if (d.magnitude <= 1.15f)
-                        {
-                            steppedOn = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (steppedOn || _timer >= _style.CycleDuration - 0.9f)
-                {
-                    _state = 1;
-                    _timer = 0.9f;
-                    if (_warningRing != null) _warningRing.SetActive(true);
-                }
-                return;
-            }
-
-            _timer -= dt;
-            float progress = 1f - Mathf.Max(0f, _timer) / 0.9f;
-            float ringScale = 0.9f + progress * (_style.Radius * 2f - 0.9f);
-            if (_warningRing != null)
-            {
-                _warningRing.SetActive(true);
-                _warningRing.transform.localScale = new Vector3(ringScale, 0.02f, ringScale);
-            }
-            if (_warningMat != null)
-                _warningMat.color = new Color(0.45f, 0.94f, 1.0f, 0.28f + progress * 0.45f);
-            if (_grateMesh != null)
-                _grateMesh.localPosition = new Vector3(0f, 0.015f + Mathf.Sin(Time.time * 42f) * 0.015f, 0f);
-
-            if (_timer <= 0f)
-            {
-                Erupt(fighters);
-            }
-        }
-
-        private void Erupt(IReadOnlyList<FighterController> fighters)
-        {
-            _state = 2;
-            _plumeTimer = 0.45f;
-            if (_warningRing != null) _warningRing.SetActive(false);
-            if (_grateMesh != null) _grateMesh.localPosition = new Vector3(0f, 0.015f, 0f);
-            if (_plumeMesh != null) _plumeMesh.SetActive(true);
-
-            VisualFactory.SpawnBurst(transform.position + Vector3.up * 0.8f, _style.BurstColor, 18, 10.5f, 0.42f, 0.22f);
-            VisualFactory.SpawnRingPulse(transform.position, new Color(_style.BurstColor.r, _style.BurstColor.g, _style.BurstColor.b, 0.9f), 0.4f, _style.Radius * 1.15f, 0.34f);
-            SoundFX.Play(SfxType.Dash, 0.9f, -0.18f);
-            CameraRig.Instance?.AddShake(0.32f, 0.09f);
-
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive) continue;
-                Vector3 diff = f.transform.position - transform.position;
-                diff.y = 0f;
-                float dist = diff.magnitude;
-                if (dist <= _style.Radius)
-                {
-                    Vector3 dir = dist > 0.08f ? diff / dist : f.FacingDirection;
-                    dir.y = 0f;
-                    if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
-                    f.ApplyKnockback(dir.normalized * _style.KnockbackForce);
-                    FloatingTextOverlay.Spawn(f.transform.position, "GEYSER BLAST!", _style.BurstColor, 0.9f);
-                }
-            }
         }
     }
 }

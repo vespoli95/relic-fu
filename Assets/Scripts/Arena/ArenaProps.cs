@@ -44,7 +44,7 @@ namespace RelicFu.Arena
                     Show(plant, Model(arena, "foliage" + Index(t) % 2), paint);
                 }
                 else if (t.TryGetComponent<BreakableWall>(out var wall))
-                    {
+                {
                     string model = wall.Short ? "short" : "wall";
                     wall.Dress(new[] { Model(arena, model + 0), Model(arena, model + 1), Model(arena, model + 2) }, paint, WallInks[arena - 1]);
                 }
@@ -106,7 +106,6 @@ namespace RelicFu.Arena
     internal sealed class FountainJets : MonoBehaviour
     {
         private const int Drops = 7;
-        private readonly CombatShapes.TileMesh _tiles = new();
         private Mesh _mesh;
         private Color _ink;
         private float _shown = -1;
@@ -132,6 +131,7 @@ namespace RelicFu.Arena
             if (time == _shown) return;
             _shown = time;
             float flow = Mathf.Repeat(time * 3.2f, Drops);
+            var tiles = CombatShapes.TileMesh.Shared;
             for (int jet = 0; jet < 4; jet++)
             {
                 float turn = jet * Mathf.PI * .5f;
@@ -139,11 +139,11 @@ namespace RelicFu.Arena
                 for (int i = 0; i < Drops; i++)
                 {
                     float t = Mathf.Repeat(i + flow, Drops) / Drops, half = .1f - .035f * t;
-                    _tiles.Add(side * (1.5f - 1.25f * t) + Vector3.up * (.16f + 2.2f * t * (1 - t)), Vector2.zero, half,
+                    tiles.Add(side * (1.5f - 1.25f * t) + Vector3.up * (.16f + 2.2f * t * (1 - t)), Vector2.zero, half,
                         i % 2 == 0 ? _ink : Inks.Ice, false, Mathf.Max(.5f, 1 - .035f / half));
                 }
             }
-            _tiles.Build(_mesh);
+            tiles.Build(_mesh);
         }
 
         private void OnDestroy() => Destroy(_mesh);

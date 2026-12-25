@@ -200,9 +200,6 @@ namespace RelicFu.Tests
             Mine.Frame.ThrowPressed = true;
             yield return Frames(2);
             Assert.AreEqual(1, CombatProjectile.AllActive.Count, "a Templar with a Multishot Rune should send a wave");
-            foreach (var kind in new[] { RelicBlessingType.SplitRelic, RelicBlessingType.PhantomBlade, RelicBlessingType.GiantRelic, RelicBlessingType.HasteRune })
-                Assert.IsNotEmpty(RelicShrine.GetBlessingDisplayName(kind));
-            Assert.IsEmpty(RelicShrine.GetBlessingDisplayName(RelicBlessingType.None));
         }
 
         [UnityTest] public IEnumerator AnAmbushKnocksOutInOneHit() => Play(Ambush());

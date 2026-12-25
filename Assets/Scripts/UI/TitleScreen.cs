@@ -1,9 +1,7 @@
 using RelicFu.Config;
 using RelicFu.Core;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace RelicFu.UI
 {
@@ -105,7 +103,6 @@ namespace RelicFu.UI
 
         private static bool WasAnyButtonPressed()
         {
-#if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             // Leave fullscreen and system shortcuts such as Alt+Tab alone.
             if (kb != null && !kb.f11Key.isPressed && !kb.leftAltKey.isPressed && !kb.rightAltKey.isPressed &&
@@ -130,10 +127,6 @@ namespace RelicFu.UI
                     pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame) return true;
             }
             return false;
-#else
-            return UnityEngine.Input.anyKeyDown && !UnityEngine.Input.GetKeyDown(KeyCode.F11) &&
-                !UnityEngine.Input.GetKey(KeyCode.LeftAlt) && !UnityEngine.Input.GetKey(KeyCode.RightAlt);
-#endif
         }
     }
 }

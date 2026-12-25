@@ -46,10 +46,8 @@ namespace RelicFu.UI
 
         private static bool WasPadStartPressed()
         {
-#if ENABLE_INPUT_SYSTEM
             foreach (var pad in UnityEngine.InputSystem.Gamepad.all)
                 if (pad.startButton.wasPressedThisFrame) return true;
-#endif
             return false;
         }
 

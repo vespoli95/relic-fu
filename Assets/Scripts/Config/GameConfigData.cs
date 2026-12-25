@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace RelicFu.Config
 {
@@ -22,21 +21,6 @@ namespace RelicFu.Config
         RangedFireball = 2,
         RangedSoulBolt = 3,
         RangedIce = 4
-    }
-
-    public enum ArenaPresetMode
-    {
-        RotateEveryRound = 0,
-        SunstoneCourtyard = 1,
-        SunkenMoatKeep = 2,
-        ArcanePortalSanctum = 3,
-        BrambleRuin = 4,
-        CinderForge = 5,
-        FrostglassFjord = 6,
-        JackalVault = 7,
-        LanternGrove = 8,
-        BrassMeridian = 9,
-        TempestCrown = 10
     }
 
     [Serializable]
@@ -75,7 +59,6 @@ namespace RelicFu.Config
 
             cfg.classes.templar = new ClassTuning
             {
-                enabled = true,
                 displayName = "Templar",
                 title = "Oathbound Paladin",
                 weaponName = "Radiant Greatsword",
@@ -92,7 +75,6 @@ namespace RelicFu.Config
 
             cfg.classes.ranger = new ClassTuning
             {
-                enabled = true,
                 displayName = "Ranger",
                 title = "Sylvan Marksman",
                 weaponName = "Recurve Longbow",
@@ -109,7 +91,6 @@ namespace RelicFu.Config
 
             cfg.classes.necromancer = new ClassTuning
             {
-                enabled = true,
                 displayName = "Necromancer",
                 title = "Gravelord",
                 weaponName = "Bone Reaper Scythe",
@@ -126,7 +107,6 @@ namespace RelicFu.Config
 
             cfg.classes.pyromancer = new ClassTuning
             {
-                enabled = true,
                 displayName = "Pyromancer",
                 title = "Ember Witch",
                 weaponName = "Phoenix Flame Staff",
@@ -143,7 +123,6 @@ namespace RelicFu.Config
 
             cfg.classes.bandit = new ClassTuning
             {
-                enabled = true,
                 displayName = "Bandit",
                 title = "Highwayman",
                 weaponName = "Twin Steel Daggers",
@@ -160,7 +139,6 @@ namespace RelicFu.Config
 
             cfg.classes.warlord = new ClassTuning
             {
-                enabled = true,
                 displayName = "Warlord",
                 title = "Breaker of the Forge",
                 weaponName = "Basalt Maul",
@@ -177,7 +155,6 @@ namespace RelicFu.Config
 
             cfg.classes.witch = new ClassTuning
             {
-                enabled = true,
                 displayName = "Witch",
                 title = "Frostweaver",
                 weaponName = "Crescent Staff",
@@ -194,7 +171,6 @@ namespace RelicFu.Config
 
             cfg.classes.priest = new ClassTuning
             {
-                enabled = true,
                 displayName = "Priest",
                 title = "Dawnkeeper",
                 weaponName = "Sunburst Mace",
@@ -380,7 +356,6 @@ namespace RelicFu.Config
     [Serializable]
     public class ClassTuning
     {
-        public bool enabled = true;
         public string displayName = "Hero";
         public string title = "Adventurer";
         public string weaponName = "Weapon";

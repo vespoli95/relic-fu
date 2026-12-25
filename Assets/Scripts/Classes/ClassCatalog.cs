@@ -10,7 +10,6 @@ namespace RelicFu.Classes
         public AttackArchetype Archetype;
         public bool IsMelee => Archetype == AttackArchetype.Melee;
         public Color PrimaryColor;
-        public Color SecondaryColor;
         public Color AccentColor;
         public string LoreBlurb;
         public string BasicAttackName;
@@ -30,7 +29,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Templar,
                 Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(0.84f, 0.87f, 0.92f),
-                SecondaryColor = new Color(0.18f, 0.30f, 0.56f),
                 AccentColor = new Color(1.0f, 0.84f, 0.24f),
                 LoreBlurb = "Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.",
                 BasicAttackName = "Radiant Cleave",
@@ -43,7 +41,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Ranger,
                 Archetype = AttackArchetype.RangedBow,
                 PrimaryColor = new Color(0.20f, 0.52f, 0.28f),
-                SecondaryColor = new Color(0.42f, 0.28f, 0.16f),
                 AccentColor = new Color(0.56f, 1.0f, 0.44f),
                 LoreBlurb = "Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.",
                 BasicAttackName = "Longbow Arrow",
@@ -56,7 +53,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Necromancer,
                 Archetype = AttackArchetype.RangedSoulBolt,
                 PrimaryColor = new Color(0.26f, 0.16f, 0.38f),
-                SecondaryColor = new Color(0.14f, 0.12f, 0.18f),
                 AccentColor = new Color(0.76f, 0.44f, 1.0f),
                 LoreBlurb = "Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.",
                 BasicAttackName = "Soul Bolt",
@@ -69,7 +65,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Pyromancer,
                 Archetype = AttackArchetype.RangedFireball,
                 PrimaryColor = new Color(0.76f, 0.18f, 0.14f),
-                SecondaryColor = new Color(0.22f, 0.13f, 0.14f),
                 AccentColor = new Color(1.0f, 0.56f, 0.14f),
                 LoreBlurb = "Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.",
                 BasicAttackName = "Fireball",
@@ -82,7 +77,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Bandit,
                 Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(.2f, .34f, .64f),
-                SecondaryColor = new Color(.12f, .16f, .26f),
                 AccentColor = new Color(.3f, .96f, 1f),
                 LoreBlurb = "A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.",
                 BasicAttackName = "Twin Dagger Slash",
@@ -95,7 +89,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Warlord,
                 Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(.9f, .34f, .08f),
-                SecondaryColor = new Color(.26f, .14f, .12f),
                 AccentColor = new Color(1f, .48f, .09f),
                 LoreBlurb = "The last smith of Cinder Forge. Each hammer blow rings like a siege bell.",
                 BasicAttackName = "Maul Sweep",
@@ -108,7 +101,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Witch,
                 Archetype = AttackArchetype.RangedIce,
                 PrimaryColor = new Color(.26f, .8f, .98f),
-                SecondaryColor = new Color(.08f, .29f, .48f),
                 AccentColor = new Color(.62f, .96f, 1f),
                 LoreBlurb = "A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.",
                 BasicAttackName = "Ice Lance",
@@ -121,7 +113,6 @@ namespace RelicFu.Classes
                 Id = ClassId.Priest,
                 Archetype = AttackArchetype.Melee,
                 PrimaryColor = new Color(.74f, .13f, .22f),
-                SecondaryColor = new Color(1f, .94f, .78f),
                 AccentColor = new Color(1f, .85f, .39f),
                 LoreBlurb = "Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.",
                 BasicAttackName = "Mace Sweep",

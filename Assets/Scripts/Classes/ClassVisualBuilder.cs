@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using RelicFu.Config;
 using RelicFu.Core;
 using UnityEngine;
 
@@ -10,13 +9,8 @@ namespace RelicFu.Classes
         public GameObject Root;
         public Transform Ground;
         internal FighterMotion Motion;
-        public Transform LeftFoot;
-        public Transform RightFoot;
-        public Transform LeftArm;
-        public Transform RightArm;
         public Transform WeaponMuzzle;
         public GameObject NockedArrow;
-        public Vector3 ArrowRestPos;
     }
 
     /// <summary>

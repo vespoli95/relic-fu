@@ -217,6 +217,8 @@ namespace RelicFu.Classes
             Blast(_fighter, center, tuning.abilityRadius, 2, tuning.abilityName, 5.5f);
         }
 
+        private static readonly RaycastHit[] Hits = new RaycastHit[32];
+
         // Obstacles use layer 0. Elevated platforms use the arena's separate sweep.
         public static bool IsBlocked(Vector3 start, Vector3 end, float scale)
         {
@@ -224,11 +226,9 @@ namespace RelicFu.Classes
             start += height;
             end += height;
             Vector3 ray = end - start;
-            foreach (var hit in Physics.RaycastAll(start, ray.normalized, ray.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
-            {
-                if (hit.collider.GetComponent<DestructibleCrate>() || hit.collider.GetComponent<AlchemistBarrel>()) continue;
-                return true;
-            }
+            int count = Physics.RaycastNonAlloc(start, ray.normalized, Hits, ray.magnitude, 1 << 0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!Hits[i].collider.TryGetComponent<DestructibleCrate>(out _) && !Hits[i].collider.TryGetComponent<AlchemistBarrel>(out _)) return true;
             return ArenaBuilder.Instance != null && ArenaBuilder.Instance.SweepElevatedWalls(start, end, 0f, start.y, out _);
         }
 

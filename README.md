@@ -205,7 +205,7 @@ For remote phones, **Online play (WebRTC bridge)** opens a tab in the host's bro
 
 Use **F1** or **Tab** for live sliders and presets, or **Tools → RelicFu → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
 
-- Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio, shaders and scoring.
+- Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio and shaders.
 - Enter Play Mode with an empty lobby, choose **Tools → RelicFu → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
 - **Tools → RelicFu → Capture every screen** works the same way. It steps through the lobby, menus, arenas, sudden death and results and saves each one to `screenshots/unity/`.
 - The Unity resources are checked in. After changing the [art](web/src/art/README.md), models, arena layouts, [sound bank](web/src/audio/AUDIO.md) or phone controller, regenerate the affected resources and run the consistency tests.

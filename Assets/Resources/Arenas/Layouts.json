@@ -3,7 +3,6 @@
     {
       "Id": 1,
       "Name": "Sunstone Courtyard",
-      "Subtitle": "Octagonal Royal Tournament Keep",
       "Rune": "sun",
       "Hint": "Step on a sun seal for a shield and a burst of speed.",
       "RuneColor": {
@@ -111,13 +110,6 @@
         4,
         2
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 0,
-      "WallStyle": 0,
-      "BannerStyle": 0,
       "PillarStyle": 0,
       "KeepPillars": [
         3,
@@ -274,12 +266,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.6,
-          "g": 0.36,
-          "b": 0.16,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.25,
@@ -290,82 +276,6 @@
           "r": 0.64,
           "g": 0.4,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.11,
-      "Palette": {
-        "TileA": {
-          "r": 0.84,
-          "g": 0.74,
-          "b": 0.56,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.55,
-          "g": 0.49,
-          "b": 0.4,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.7,
-          "g": 0.62,
-          "b": 0.48,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.95,
-          "g": 0.76,
-          "b": 0.24,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.21,
-          "g": 0.22,
-          "b": 0.24,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.68,
-          "g": 0.048,
-          "b": 0.027,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.16,
-          "g": 0.58,
-          "b": 0.28,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.32,
-          "g": 0.27,
-          "b": 0.22,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.55,
-          "b": 0.12,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.92,
-          "b": 0.35,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 1,
-          "g": 0.9,
-          "b": 0.4,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 1,
-          "g": 0.68,
-          "b": 0.8,
           "a": 1
         }
       },
@@ -401,7 +311,6 @@
       "ElevatedStructures": [
         {
           "Name": "WestRoyalPavilion",
-          "Style": 0,
           "Nx": -0.257,
           "Nz": -0.11,
           "Width": 3.4,
@@ -409,12 +318,10 @@
           "TopY": 1.3,
           "StairsSide": 0,
           "StairsWidth": 2,
-          "StairsLength": 2,
-          "StepCount": 6
+          "StairsLength": 2
         },
         {
           "Name": "EastGuardPlatform",
-          "Style": 0,
           "Nx": 0.265,
           "Nz": 0.124,
           "Width": 3.4,
@@ -422,8 +329,7 @@
           "TopY": 1.3,
           "StairsSide": 3,
           "StairsWidth": 2,
-          "StairsLength": 2,
-          "StepCount": 6
+          "StairsLength": 2
         }
       ],
       "HasCenterWell": true,
@@ -434,66 +340,14 @@
           "Nz": -0.24,
           "Width": 6.8,
           "DepthFrac": 0.112,
-          "Name": "NorthSunPool",
-          "Style": {
-            "WaterColor": {
-              "r": 0.03,
-              "g": 0.55,
-              "b": 0.63,
-              "a": 1
-            },
-            "WaterEmissive": {
-              "r": 0.02,
-              "g": 0.3,
-              "b": 0.32,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.85,
-              "g": 0.57,
-              "b": 0.21,
-              "a": 1
-            },
-            "FoamColor": {
-              "r": 0.7,
-              "g": 1,
-              "b": 0.95,
-              "a": 1
-            }
-          }
+          "Name": "NorthSunPool"
         },
         {
           "Nx": 0.061,
           "Nz": 0.327,
           "Width": 3.25,
           "DepthFrac": 0.157,
-          "Name": "SouthSunPool",
-          "Style": {
-            "WaterColor": {
-              "r": 0.03,
-              "g": 0.55,
-              "b": 0.63,
-              "a": 1
-            },
-            "WaterEmissive": {
-              "r": 0.02,
-              "g": 0.3,
-              "b": 0.32,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.85,
-              "g": 0.57,
-              "b": 0.21,
-              "a": 1
-            },
-            "FoamColor": {
-              "r": 0.7,
-              "g": 1,
-              "b": 0.95,
-              "a": 1
-            }
-          }
+          "Name": "SouthSunPool"
         }
       ],
       "Portals": [
@@ -527,8 +381,6 @@
       ],
       "Foliage": [
         {
-          "Nx": -0.24,
-          "Nz": -0.408,
           "PetalColor": {
             "r": 0.95,
             "g": 0.24,
@@ -537,8 +389,6 @@
           }
         },
         {
-          "Nx": 0.397,
-          "Nz": 0.323,
           "PetalColor": {
             "r": 0.32,
             "g": 0.76,
@@ -547,8 +397,6 @@
           }
         },
         {
-          "Nx": -0.43,
-          "Nz": -0.288,
           "PetalColor": {
             "r": 0.95,
             "g": 0.24,
@@ -557,8 +405,6 @@
           }
         },
         {
-          "Nx": -0.438,
-          "Nz": 0.113,
           "PetalColor": {
             "r": 0.72,
             "g": 0.42,
@@ -567,8 +413,6 @@
           }
         },
         {
-          "Nx": 0.303,
-          "Nz": -0.399,
           "PetalColor": {
             "r": 0.32,
             "g": 0.76,
@@ -581,7 +425,6 @@
     {
       "Id": 2,
       "Name": "Sunken Moat Keep",
-      "Subtitle": "L-Shaped Tidal Harbor",
       "Rune": "tide",
       "Hint": "Ride a tide seal to leap forward. Shots crossing it speed up.",
       "RuneColor": {
@@ -689,13 +532,6 @@
         4,
         2
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 1,
-      "WallStyle": 1,
-      "BannerStyle": 1,
       "PillarStyle": 1,
       "KeepPillars": [
         1,
@@ -858,12 +694,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.52,
-          "g": 0.31,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.34,
@@ -874,82 +704,6 @@
           "r": 0.56,
           "g": 0.35,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.12,
-      "Palette": {
-        "TileA": {
-          "r": 0.38,
-          "g": 0.46,
-          "b": 0.54,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.36,
-          "g": 0.42,
-          "b": 0.48,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.28,
-          "g": 0.34,
-          "b": 0.4,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.84,
-          "g": 0.58,
-          "b": 0.26,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.12,
-          "g": 0.62,
-          "b": 0.76,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.86,
-          "g": 0.42,
-          "b": 0.18,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.22,
-          "g": 0.68,
-          "b": 0.56,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.46,
-          "g": 0.32,
-          "b": 0.2,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.48,
-          "b": 0.12,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.88,
-          "b": 0.42,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 0.75,
-          "g": 0.94,
-          "b": 1,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 0.45,
-          "g": 0.85,
-          "b": 0.96,
           "a": 1
         }
       },
@@ -985,7 +739,6 @@
       "ElevatedStructures": [
         {
           "Name": "WestWatchhouse",
-          "Style": 1,
           "Nx": -0.3,
           "Nz": -0.11,
           "Width": 3.3,
@@ -993,8 +746,7 @@
           "TopY": 1.25,
           "StairsSide": 0,
           "StairsWidth": 2,
-          "StairsLength": 1.9,
-          "StepCount": 5
+          "StairsLength": 1.9
         }
       ],
       "HasCenterWell": false,
@@ -1005,33 +757,7 @@
           "Nz": 0.23,
           "Width": 2.8,
           "DepthFrac": 0.28,
-          "Name": "Moat_E",
-          "Style": {
-            "WaterColor": {
-              "r": 0.08,
-              "g": 0.44,
-              "b": 0.66,
-              "a": 1
-            },
-            "WaterEmissive": {
-              "r": 0.06,
-              "g": 0.28,
-              "b": 0.46,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.32,
-              "g": 0.36,
-              "b": 0.42,
-              "a": 1
-            },
-            "FoamColor": {
-              "r": 0.68,
-              "g": 0.92,
-              "b": 1,
-              "a": 1
-            }
-          }
+          "Name": "Moat_E"
         }
       ],
       "Portals": [
@@ -1060,26 +786,7 @@
               "b": 0.13,
               "a": 1
             },
-            "HoopColor": {
-              "r": 0.92,
-              "g": 0.72,
-              "b": 0.24,
-              "a": 1
-            },
-            "SparkColor": {
-              "r": 1,
-              "g": 0.64,
-              "b": 0.22,
-              "a": 1
-            },
-            "WarningColor": {
-              "r": 1,
-              "g": 0.44,
-              "b": 0.14,
-              "a": 0.45
-            },
-            "SourceLabel": "Naval Powder Keg",
-            "ShapeStyle": 0
+            "SourceLabel": "Naval Powder Keg"
           }
         },
         {
@@ -1092,103 +799,33 @@
               "b": 0.13,
               "a": 1
             },
-            "HoopColor": {
-              "r": 0.92,
-              "g": 0.72,
-              "b": 0.24,
-              "a": 1
-            },
-            "SparkColor": {
-              "r": 1,
-              "g": 0.64,
-              "b": 0.22,
-              "a": 1
-            },
-            "WarningColor": {
-              "r": 1,
-              "g": 0.44,
-              "b": 0.14,
-              "a": 0.45
-            },
-            "SourceLabel": "Naval Powder Keg",
-            "ShapeStyle": 0
+            "SourceLabel": "Naval Powder Keg"
           }
         }
       ],
       "Foliage": [
         {
-          "Nx": 0.04,
-          "Nz": -0.42,
           "PetalColor": {
             "r": 0.76,
             "g": 0.52,
             "b": 0.24,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.14,
-              "g": 0.4,
-              "b": 0.32,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.22,
-              "g": 0.56,
-              "b": 0.42,
-              "a": 1
-            },
-            "ShapeStyle": 1
           }
         },
         {
-          "Nx": -0.2,
-          "Nz": 0.42,
           "PetalColor": {
             "r": 0.76,
             "g": 0.52,
             "b": 0.24,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.14,
-              "g": 0.4,
-              "b": 0.32,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.22,
-              "g": 0.56,
-              "b": 0.42,
-              "a": 1
-            },
-            "ShapeStyle": 1
           }
         },
         {
-          "Nx": -0.434,
-          "Nz": 0.141,
           "PetalColor": {
             "r": 0.45,
             "g": 0.88,
             "b": 0.94,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.14,
-              "g": 0.4,
-              "b": 0.32,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.22,
-              "g": 0.56,
-              "b": 0.42,
-              "a": 1
-            },
-            "ShapeStyle": 1
           }
         }
       ]
@@ -1196,7 +833,6 @@
     {
       "Id": 3,
       "Name": "Arcane Portal Sanctum",
-      "Subtitle": "Cruciform Floating Astral Island & Warp Gates",
       "Rune": "arcane",
       "Hint": "Violet seals instantly recharge your special ability.",
       "RuneColor": {
@@ -1332,13 +968,6 @@
         8,
         5
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 2,
-      "WallStyle": 2,
-      "BannerStyle": 2,
       "PillarStyle": 2,
       "KeepPillars": [
         4,
@@ -1500,12 +1129,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.54,
-          "g": 0.3,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.76,
           "g": 0.58,
@@ -1516,82 +1139,6 @@
           "r": 0.6,
           "g": 0.36,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 26,
-      "MoteScale": 0.1,
-      "Palette": {
-        "TileA": {
-          "r": 0.24,
-          "g": 0.2,
-          "b": 0.38,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.28,
-          "g": 0.24,
-          "b": 0.44,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.2,
-          "g": 0.17,
-          "b": 0.34,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.95,
-          "g": 0.78,
-          "b": 0.3,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.26,
-          "g": 0.88,
-          "b": 1,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.84,
-          "g": 0.36,
-          "b": 1,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.96,
-          "g": 0.74,
-          "b": 0.28,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.62,
-          "g": 0.34,
-          "b": 0.86,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 0.66,
-          "g": 0.36,
-          "b": 1,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 0.42,
-          "g": 0.96,
-          "b": 1,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 0.42,
-          "g": 0.94,
-          "b": 1,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 0.88,
-          "g": 0.44,
-          "b": 1,
           "a": 1
         }
       },
@@ -1627,7 +1174,6 @@
       "ElevatedStructures": [
         {
           "Name": "NWAstralDais",
-          "Style": 2,
           "Nx": -0.18,
           "Nz": -0.25,
           "Width": 3.1,
@@ -1635,12 +1181,10 @@
           "TopY": 1.35,
           "StairsSide": 2,
           "StairsWidth": 2,
-          "StairsLength": 1.8,
-          "StepCount": 6
+          "StairsLength": 1.8
         },
         {
           "Name": "EastSpireTerrace",
-          "Style": 2,
           "Nx": 0.3,
           "Nz": 0.04,
           "Width": 2.6,
@@ -1648,36 +1192,11 @@
           "TopY": 1.2,
           "StairsSide": 1,
           "StairsWidth": 1.8,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": true,
       "CenterWellStyle": {
-        "RimColor": {
-          "r": 0.95,
-          "g": 0.78,
-          "b": 0.3,
-          "a": 1
-        },
-        "StoneColor": {
-          "r": 0.28,
-          "g": 0.24,
-          "b": 0.44,
-          "a": 1
-        },
-        "WaterColor": {
-          "r": 0.24,
-          "g": 0.68,
-          "b": 0.98,
-          "a": 1
-        },
-        "WaterEmissive": {
-          "r": 0.22,
-          "g": 0.5,
-          "b": 0.96,
-          "a": 1
-        },
         "CrystalColor": {
           "r": 0.82,
           "g": 0.44,
@@ -1695,12 +1214,6 @@
           "g": 0.34,
           "b": 0.56,
           "a": 1
-        },
-        "ChargeColor": {
-          "r": 0.78,
-          "g": 0.42,
-          "b": 1,
-          "a": 0.55
         },
         "CalloutText": "ASTRAL WARD!",
         "WardColor": {
@@ -1729,103 +1242,35 @@
       "Barrels": [],
       "Foliage": [
         {
-          "Nx": -0.44,
-          "Nz": -0.14,
           "PetalColor": {
             "r": 0.32,
             "g": 0.92,
             "b": 1,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.16,
-              "b": 0.34,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.34,
-              "b": 0.78,
-              "a": 1
-            },
-            "ShapeStyle": 2
           }
         },
         {
-          "Nx": 0.44,
-          "Nz": 0.14,
           "PetalColor": {
             "r": 0.32,
             "g": 0.92,
             "b": 1,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.16,
-              "b": 0.34,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.34,
-              "b": 0.78,
-              "a": 1
-            },
-            "ShapeStyle": 2
           }
         },
         {
-          "Nx": 0.17,
-          "Nz": -0.42,
           "PetalColor": {
             "r": 0.88,
             "g": 0.42,
             "b": 1,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.16,
-              "b": 0.34,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.34,
-              "b": 0.78,
-              "a": 1
-            },
-            "ShapeStyle": 2
           }
         },
         {
-          "Nx": -0.17,
-          "Nz": 0.42,
           "PetalColor": {
             "r": 0.88,
             "g": 0.42,
             "b": 1,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.16,
-              "b": 0.34,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.34,
-              "b": 0.78,
-              "a": 1
-            },
-            "ShapeStyle": 2
           }
         }
       ]
@@ -1833,7 +1278,6 @@
     {
       "Id": 4,
       "Name": "Bramble Ruin",
-      "Subtitle": "S-Stepped Autumn Druid Abbey",
       "Rune": "thorn",
       "Hint": "Step on a leaf seal to snare nearby rivals.",
       "RuneColor": {
@@ -1955,13 +1399,6 @@
         1,
         8
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 3,
-      "WallStyle": 3,
-      "BannerStyle": 3,
       "PillarStyle": 3,
       "KeepPillars": [
         1,
@@ -2117,12 +1554,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.56,
-          "g": 0.35,
-          "b": 0.16,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.36,
@@ -2133,82 +1564,6 @@
           "r": 0.6,
           "g": 0.38,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 28,
-      "MoteScale": 0.11,
-      "Palette": {
-        "TileA": {
-          "r": 0.48,
-          "g": 0.52,
-          "b": 0.38,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.46,
-          "g": 0.48,
-          "b": 0.38,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.32,
-          "g": 0.4,
-          "b": 0.26,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.88,
-          "g": 0.62,
-          "b": 0.22,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.22,
-          "g": 0.72,
-          "b": 0.32,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.92,
-          "g": 0.44,
-          "b": 0.16,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.76,
-          "g": 0.34,
-          "b": 0.86,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.2,
-          "g": 0.56,
-          "b": 0.24,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 0.96,
-          "g": 0.62,
-          "b": 0.16,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 0.72,
-          "g": 1,
-          "b": 0.42,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 0.86,
-          "g": 1,
-          "b": 0.38,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 0.96,
-          "g": 0.58,
-          "b": 0.24,
           "a": 1
         }
       },
@@ -2244,7 +1599,6 @@
       "ElevatedStructures": [
         {
           "Name": "NERuinedChapel",
-          "Style": 3,
           "Nx": 0.23,
           "Nz": -0.2,
           "Width": 3.3,
@@ -2252,36 +1606,11 @@
           "TopY": 1.3,
           "StairsSide": 1,
           "StairsWidth": 2,
-          "StairsLength": 1.9,
-          "StepCount": 6
+          "StairsLength": 1.9
         }
       ],
       "HasCenterWell": true,
       "CenterWellStyle": {
-        "RimColor": {
-          "r": 0.48,
-          "g": 0.52,
-          "b": 0.4,
-          "a": 1
-        },
-        "StoneColor": {
-          "r": 0.32,
-          "g": 0.46,
-          "b": 0.28,
-          "a": 1
-        },
-        "WaterColor": {
-          "r": 0.18,
-          "g": 0.84,
-          "b": 0.58,
-          "a": 1
-        },
-        "WaterEmissive": {
-          "r": 0.12,
-          "g": 0.58,
-          "b": 0.38,
-          "a": 1
-        },
         "CrystalColor": {
           "r": 0.46,
           "g": 0.98,
@@ -2299,12 +1628,6 @@
           "g": 0.44,
           "b": 0.32,
           "a": 1
-        },
-        "ChargeColor": {
-          "r": 0.42,
-          "g": 0.96,
-          "b": 0.48,
-          "a": 0.55
         },
         "CalloutText": "SYLVAN WARD!",
         "WardColor": {
@@ -2341,26 +1664,7 @@
               "b": 0.2,
               "a": 1
             },
-            "HoopColor": {
-              "r": 0.24,
-              "g": 0.42,
-              "b": 0.16,
-              "a": 1
-            },
-            "SparkColor": {
-              "r": 1,
-              "g": 0.74,
-              "b": 0.18,
-              "a": 1
-            },
-            "WarningColor": {
-              "r": 0.92,
-              "g": 0.62,
-              "b": 0.14,
-              "a": 0.45
-            },
-            "SourceLabel": "Thorn Pod",
-            "ShapeStyle": 1
+            "SourceLabel": "Thorn Pod"
           }
         },
         {
@@ -2373,26 +1677,7 @@
               "b": 0.2,
               "a": 1
             },
-            "HoopColor": {
-              "r": 0.24,
-              "g": 0.42,
-              "b": 0.16,
-              "a": 1
-            },
-            "SparkColor": {
-              "r": 1,
-              "g": 0.74,
-              "b": 0.18,
-              "a": 1
-            },
-            "WarningColor": {
-              "r": 0.92,
-              "g": 0.62,
-              "b": 0.14,
-              "a": 0.45
-            },
-            "SourceLabel": "Thorn Pod",
-            "ShapeStyle": 1
+            "SourceLabel": "Thorn Pod"
           }
         },
         {
@@ -2405,128 +1690,41 @@
               "b": 0.2,
               "a": 1
             },
-            "HoopColor": {
-              "r": 0.24,
-              "g": 0.42,
-              "b": 0.16,
-              "a": 1
-            },
-            "SparkColor": {
-              "r": 1,
-              "g": 0.74,
-              "b": 0.18,
-              "a": 1
-            },
-            "WarningColor": {
-              "r": 0.92,
-              "g": 0.62,
-              "b": 0.14,
-              "a": 0.45
-            },
-            "SourceLabel": "Thorn Pod",
-            "ShapeStyle": 1
+            "SourceLabel": "Thorn Pod"
           }
         }
       ],
       "Foliage": [
         {
-          "Nx": -0.04,
-          "Nz": -0.43,
           "PetalColor": {
             "r": 0.95,
             "g": 0.48,
             "b": 0.18,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.24,
-              "g": 0.42,
-              "b": 0.16,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.54,
-              "b": 0.2,
-              "a": 1
-            },
-            "ShapeStyle": 3
           }
         },
         {
-          "Nx": 0.099,
-          "Nz": 0.425,
           "PetalColor": {
             "r": 0.36,
             "g": 0.92,
             "b": 0.64,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.24,
-              "g": 0.42,
-              "b": 0.16,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.46,
-              "g": 0.54,
-              "b": 0.2,
-              "a": 1
-            },
-            "ShapeStyle": 3
           }
         },
         {
-          "Nx": -0.44,
-          "Nz": 0.14,
           "PetalColor": {
             "r": 0.95,
             "g": 0.48,
             "b": 0.18,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.44,
-              "b": 0.18,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.32,
-              "g": 0.58,
-              "b": 0.22,
-              "a": 1
-            },
-            "ShapeStyle": 3
           }
         },
         {
-          "Nx": 0.44,
-          "Nz": -0.14,
           "PetalColor": {
             "r": 0.98,
             "g": 0.76,
             "b": 0.2,
             "a": 1
-          },
-          "Style": {
-            "LeafDarkColor": {
-              "r": 0.18,
-              "g": 0.44,
-              "b": 0.18,
-              "a": 1
-            },
-            "LeafBrightColor": {
-              "r": 0.32,
-              "g": 0.58,
-              "b": 0.22,
-              "a": 1
-            },
-            "ShapeStyle": 3
           }
         }
       ]
@@ -2534,7 +1732,6 @@
     {
       "Id": 5,
       "Name": "Cinder Forge",
-      "Subtitle": "Volcanic Foundry",
       "Rune": "lava",
       "Hint": "Jump clear when the furnace vents flash red.",
       "RuneColor": {
@@ -2698,13 +1895,6 @@
         7,
         2
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 2,
-      "WallStyle": 2,
-      "BannerStyle": 2,
       "PillarStyle": 2,
       "KeepPillars": [
         2,
@@ -2852,12 +2042,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.54,
-          "g": 0.3,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.76,
           "g": 0.58,
@@ -2868,82 +2052,6 @@
           "r": 0.6,
           "g": 0.36,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.403928,
-          "g": 0.329418,
-          "b": 0.380398,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.325496,
-          "g": 0.192163,
-          "b": 0.231379,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.272951,
-          "g": 0.15803,
-          "b": 0.191831,
-          "a": 1
-        },
-        "Trim": {
-          "r": 1,
-          "g": 0.729415,
-          "b": 0.286281,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.709808,
-          "g": 0.184319,
-          "b": 0.133339,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 1,
-          "g": 0.729415,
-          "b": 0.286281,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.96,
-          "g": 0.74,
-          "b": 0.28,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.709808,
-          "g": 0.184319,
-          "b": 0.133339,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.376477,
-          "b": 0.047063,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.7993,
-          "b": 0.768409,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 1,
-          "g": 0.376477,
-          "b": 0.047063,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 1,
-          "g": 0.729415,
-          "b": 0.286281,
           "a": 1
         }
       },
@@ -2979,7 +2087,6 @@
       "ElevatedStructures": [
         {
           "Name": "CastingGallery",
-          "Style": 2,
           "Nx": -0.22,
           "Nz": -0.17,
           "Width": 3.5,
@@ -2987,8 +2094,7 @@
           "TopY": 1.32,
           "StairsSide": 0,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,
@@ -3014,7 +2120,6 @@
     {
       "Id": 6,
       "Name": "Frostglass Fjord",
-      "Subtitle": "Glacier Crossing",
       "Rune": "frost",
       "Hint": "Flashing ice slows fighters. Dash or jump over the freeze.",
       "RuneColor": {
@@ -3158,13 +2263,6 @@
         2,
         10
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 1,
-      "WallStyle": 1,
-      "BannerStyle": 1,
       "PillarStyle": 1,
       "KeepPillars": [
         2,
@@ -3305,12 +2403,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.52,
-          "g": 0.31,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.34,
@@ -3321,82 +2413,6 @@
           "r": 0.56,
           "g": 0.35,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.600005,
-          "g": 0.800003,
-          "b": 0.886276,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.388241,
-          "g": 0.584319,
-          "b": 0.721572,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.327031,
-          "g": 0.496031,
-          "b": 0.61433,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.752945,
-          "g": 0.972549,
-          "b": 1,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.13726,
-          "g": 0.25883,
-          "b": 0.466673,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.752945,
-          "g": 0.972549,
-          "b": 1,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.22,
-          "g": 0.68,
-          "b": 0.56,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.13726,
-          "g": 0.25883,
-          "b": 0.466673,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 0.454908,
-          "g": 1,
-          "b": 1,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 0.814442,
-          "g": 1,
-          "b": 1,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 0.454908,
-          "g": 1,
-          "b": 1,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 0.752945,
-          "g": 0.972549,
-          "b": 1,
           "a": 1
         }
       },
@@ -3432,7 +2448,6 @@
       "ElevatedStructures": [
         {
           "Name": "GlacierWatch",
-          "Style": 1,
           "Nx": -0.27,
           "Nz": -0.247,
           "Width": 3,
@@ -3440,8 +2455,7 @@
           "TopY": 1.32,
           "StairsSide": 2,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,
@@ -3452,42 +2466,14 @@
           "Nz": -0.051,
           "Width": 2.55,
           "DepthFrac": 0.385,
-          "Name": "IceRun",
-          "Style": {
-            "WaterColor": {
-              "r": 0.145103,
-              "g": 0.56079,
-              "b": 0.803924,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.50981,
-              "g": 0.458829,
-              "b": 0.541182,
-              "a": 1
-            }
-          }
+          "Name": "IceRun"
         },
         {
           "Nx": 0.211,
           "Nz": 0.145,
           "Width": 6.3,
           "DepthFrac": 0.104,
-          "Name": "Inlet",
-          "Style": {
-            "WaterColor": {
-              "r": 0.086279,
-              "g": 0.521574,
-              "b": 0.729415,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.50981,
-              "g": 0.458829,
-              "b": 0.541182,
-              "a": 1
-            }
-          }
+          "Name": "Inlet"
         }
       ],
       "Portals": [
@@ -3511,7 +2497,6 @@
     {
       "Id": 7,
       "Name": "Jackal Vault",
-      "Subtitle": "Tomb of the Two Suns",
       "Rune": "sand",
       "Hint": "Flashing sand traps pull grounded fighters toward the center.",
       "RuneColor": {
@@ -3633,13 +2618,6 @@
         8,
         6
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 0,
-      "WallStyle": 0,
-      "BannerStyle": 0,
       "PillarStyle": 0,
       "KeepPillars": [
         4,
@@ -3790,12 +2768,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.6,
-          "g": 0.36,
-          "b": 0.16,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.25,
@@ -3806,82 +2778,6 @@
           "r": 0.64,
           "g": 0.4,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.909805,
-          "g": 0.721572,
-          "b": 0.403928,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.705886,
-          "g": 0.407849,
-          "b": 0.207849,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.60081,
-          "g": 0.343931,
-          "b": 0.17155,
-          "a": 1
-        },
-        "Trim": {
-          "r": 1,
-          "g": 0.84314,
-          "b": 0.356869,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.031373,
-          "g": 0.494123,
-          "b": 0.533339,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 1,
-          "g": 0.84314,
-          "b": 0.356869,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.16,
-          "g": 0.58,
-          "b": 0.28,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.031373,
-          "g": 0.494123,
-          "b": 0.533339,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.6902,
-          "b": 0.141182,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.878415,
-          "b": 0.772304,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 1,
-          "g": 0.6902,
-          "b": 0.141182,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 1,
-          "g": 0.84314,
-          "b": 0.356869,
           "a": 1
         }
       },
@@ -3917,7 +2813,6 @@
       "ElevatedStructures": [
         {
           "Name": "SunAltar",
-          "Style": 0,
           "Nx": 0.205,
           "Nz": -0.222,
           "Width": 3.6,
@@ -3925,12 +2820,10 @@
           "TopY": 1.32,
           "StairsSide": 2,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         },
         {
           "Name": "BurialVault",
-          "Style": 0,
           "Nx": -0.104,
           "Nz": -0.212,
           "Width": 3,
@@ -3938,8 +2831,7 @@
           "TopY": 1.32,
           "StairsSide": 1,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,
@@ -3975,7 +2867,6 @@
     {
       "Id": 8,
       "Name": "Lantern Grove",
-      "Subtitle": "The Blossom Festival",
       "Rune": "bloom",
       "Hint": "Collect a blossom to recover one heart.",
       "RuneColor": {
@@ -4111,13 +3002,6 @@
         7,
         4
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 3,
-      "WallStyle": 3,
-      "BannerStyle": 3,
       "PillarStyle": 3,
       "KeepPillars": [
         3,
@@ -4260,12 +3144,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.56,
-          "g": 0.35,
-          "b": 0.16,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.36,
@@ -4276,82 +3154,6 @@
           "r": 0.6,
           "g": 0.38,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.705886,
-          "g": 0.501966,
-          "b": 0.466673,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.411771,
-          "g": 0.243143,
-          "b": 0.33334,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.347311,
-          "g": 0.201971,
-          "b": 0.279711,
-          "a": 1
-        },
-        "Trim": {
-          "r": 1,
-          "g": 0.784317,
-          "b": 0.478437,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.788238,
-          "g": 0.121574,
-          "b": 0.274516,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 1,
-          "g": 0.784317,
-          "b": 0.478437,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.76,
-          "g": 0.34,
-          "b": 0.86,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.788238,
-          "g": 0.121574,
-          "b": 0.274516,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.513731,
-          "b": 0.713729,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.827865,
-          "b": 0.886265,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 1,
-          "g": 0.513731,
-          "b": 0.713729,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 1,
-          "g": 0.784317,
-          "b": 0.478437,
           "a": 1
         }
       },
@@ -4387,7 +3189,6 @@
       "ElevatedStructures": [
         {
           "Name": "LanternStage",
-          "Style": 3,
           "Nx": -0.22,
           "Nz": -0.092,
           "Width": 3.4,
@@ -4395,8 +3196,7 @@
           "TopY": 1.32,
           "StairsSide": 0,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,
@@ -4407,21 +3207,7 @@
           "Nz": 0.115,
           "Width": 2.4,
           "DepthFrac": 0.229,
-          "Name": "KoiRun",
-          "Style": {
-            "WaterColor": {
-              "r": 0.215692,
-              "g": 0.600005,
-              "b": 0.576476,
-              "a": 1
-            },
-            "RimColor": {
-              "r": 0.50981,
-              "g": 0.458829,
-              "b": 0.541182,
-              "a": 1
-            }
-          }
+          "Name": "KoiRun"
         }
       ],
       "Portals": [
@@ -4442,8 +3228,6 @@
       "Barrels": [],
       "Foliage": [
         {
-          "Nx": 0.295,
-          "Nz": -0.124,
           "PetalColor": {
             "r": 1,
             "g": 0.533339,
@@ -4452,8 +3236,6 @@
           }
         },
         {
-          "Nx": -0.434,
-          "Nz": -0.085,
           "PetalColor": {
             "r": 1,
             "g": 0.733337,
@@ -4462,8 +3244,6 @@
           }
         },
         {
-          "Nx": -0.256,
-          "Nz": 0.425,
           "PetalColor": {
             "r": 1,
             "g": 0.533339,
@@ -4472,8 +3252,6 @@
           }
         },
         {
-          "Nx": 0.068,
-          "Nz": 0.255,
           "PetalColor": {
             "r": 1,
             "g": 0.733337,
@@ -4482,8 +3260,6 @@
           }
         },
         {
-          "Nx": 0.432,
-          "Nz": 0.041,
           "PetalColor": {
             "r": 1,
             "g": 0.533339,
@@ -4496,7 +3272,6 @@
     {
       "Id": 9,
       "Name": "Brass Meridian",
-      "Subtitle": "Clockwork Viaduct",
       "Rune": "time",
       "Hint": "Clock seals halve ability time remaining and slow passing shots.",
       "RuneColor": {
@@ -4632,13 +3407,6 @@
         3,
         2
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 1,
-      "WallStyle": 1,
-      "BannerStyle": 1,
       "PillarStyle": 1,
       "KeepPillars": [
         3,
@@ -4791,12 +3559,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.52,
-          "g": 0.31,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.24,
           "g": 0.34,
@@ -4807,82 +3569,6 @@
           "r": 0.56,
           "g": 0.35,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.521574,
-          "g": 0.388241,
-          "b": 0.313732,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.215692,
-          "g": 0.262751,
-          "b": 0.352947,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.17831,
-          "g": 0.218871,
-          "b": 0.296611,
-          "a": 1
-        },
-        "Trim": {
-          "r": 1,
-          "g": 0.764709,
-          "b": 0.33334,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.643142,
-          "g": 0.360791,
-          "b": 0.145103,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 1,
-          "g": 0.764709,
-          "b": 0.33334,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.22,
-          "g": 0.68,
-          "b": 0.56,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.643142,
-          "g": 0.360791,
-          "b": 0.145103,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 1,
-          "g": 0.874512,
-          "b": 0.478437,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 1,
-          "g": 0.946253,
-          "b": 0.8196,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 1,
-          "g": 0.874512,
-          "b": 0.478437,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 1,
-          "g": 0.764709,
-          "b": 0.33334,
           "a": 1
         }
       },
@@ -4918,7 +3604,6 @@
       "ElevatedStructures": [
         {
           "Name": "WestDepot",
-          "Style": 1,
           "Nx": -0.359,
           "Nz": -0.104,
           "Width": 3,
@@ -4926,12 +3611,10 @@
           "TopY": 1.32,
           "StairsSide": 0,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         },
         {
           "Name": "ClockTower",
-          "Style": 1,
           "Nx": 0.393,
           "Nz": 0.017,
           "Width": 3.3,
@@ -4939,8 +3622,7 @@
           "TopY": 1.32,
           "StairsSide": 3,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,
@@ -4976,7 +3658,6 @@
     {
       "Id": 10,
       "Name": "Tempest Crown",
-      "Subtitle": "Skyborne Citadel",
       "Rune": "storm",
       "Hint": "Lightning strikes flashing seals. Jump clear or dash through.",
       "RuneColor": {
@@ -5140,13 +3821,6 @@
         7,
         6
       ],
-      "UvScale": {
-        "x": 0.9534883720930233,
-        "y": 0.9285714285714286
-      },
-      "SurroundStyle": 2,
-      "WallStyle": 2,
-      "BannerStyle": 2,
       "PillarStyle": 2,
       "KeepPillars": [
         3,
@@ -5288,12 +3962,6 @@
         }
       ],
       "CrateStyle": {
-        "WoodColor": {
-          "r": 0.54,
-          "g": 0.3,
-          "b": 0.15,
-          "a": 1
-        },
         "BandColor": {
           "r": 0.76,
           "g": 0.58,
@@ -5304,82 +3972,6 @@
           "r": 0.6,
           "g": 0.36,
           "b": 0.18,
-          "a": 1
-        }
-      },
-      "MoteCount": 22,
-      "MoteScale": 0.09,
-      "Palette": {
-        "TileA": {
-          "r": 0.270594,
-          "g": 0.298045,
-          "b": 0.521574,
-          "a": 1
-        },
-        "Wall": {
-          "r": 0.219614,
-          "g": 0.278438,
-          "b": 0.470594,
-          "a": 1
-        },
-        "Terrace": {
-          "r": 0.181691,
-          "g": 0.232391,
-          "b": 0.398011,
-          "a": 1
-        },
-        "Trim": {
-          "r": 0.450986,
-          "g": 0.984314,
-          "b": 1,
-          "a": 1
-        },
-        "AccentPrimary": {
-          "r": 0.443143,
-          "g": 0.294124,
-          "b": 0.886276,
-          "a": 1
-        },
-        "AccentSecondary": {
-          "r": 0.450986,
-          "g": 0.984314,
-          "b": 1,
-          "a": 1
-        },
-        "AccentTertiary": {
-          "r": 0.96,
-          "g": 0.74,
-          "b": 0.28,
-          "a": 1
-        },
-        "Cornice": {
-          "r": 0.443143,
-          "g": 0.294124,
-          "b": 0.886276,
-          "a": 1
-        },
-        "FlameOuter": {
-          "r": 0.458829,
-          "g": 0.917648,
-          "b": 1,
-          "a": 1
-        },
-        "FlameCore": {
-          "r": 0.815282,
-          "g": 0.964094,
-          "b": 1,
-          "a": 1
-        },
-        "MoteA": {
-          "r": 0.458829,
-          "g": 0.917648,
-          "b": 1,
-          "a": 1
-        },
-        "MoteB": {
-          "r": 0.450986,
-          "g": 0.984314,
-          "b": 1,
           "a": 1
         }
       },
@@ -5415,7 +4007,6 @@
       "ElevatedStructures": [
         {
           "Name": "StormSpire",
-          "Style": 2,
           "Nx": -0.206,
           "Nz": -0.27,
           "Width": 3,
@@ -5423,8 +4014,7 @@
           "TopY": 1.32,
           "StairsSide": 0,
           "StairsWidth": 1.9,
-          "StairsLength": 1.8,
-          "StepCount": 5
+          "StairsLength": 1.8
         }
       ],
       "HasCenterWell": false,

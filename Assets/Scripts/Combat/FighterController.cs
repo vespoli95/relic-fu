@@ -212,9 +212,9 @@ namespace RelicFu.Combat
             }
 
             // Forward-facing ground chevron so aim direction is immediately clear
-            var chevL = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronL", new Vector3(-0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat, false);
+            var chevL = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronL", new Vector3(-0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat);
             chevL.transform.localRotation = Quaternion.Euler(0f, 35f, 0f);
-            var chevR = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronR", new Vector3(0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat, false);
+            var chevR = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronR", new Vector3(0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat);
             chevR.transform.localRotation = Quaternion.Euler(0f, -35f, 0f);
 
             _aimDashes = InkRing.Create(transform, "BowAimLine", InkRing.Kind.Dashes, ClassDef.AccentColor, .12f, 1);
@@ -920,10 +920,8 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
-                if (mat.HasProperty("_Flash")) mat.SetFloat("_Flash", 1f);
-                Color flash = Color.white;
-                mat.color = flash;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", flash);
+                mat.SetFloat("_Flash", 1f);
+                mat.color = Color.white;
             }
         }
 
@@ -933,11 +931,10 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
-                if (mat.HasProperty("_Flash")) mat.SetFloat("_Flash", 0f);
+                mat.SetFloat("_Flash", 0f);
                 Color c = _originalColors[i];
                 if (IsStealthed) c.a = 0.28f;
                 mat.color = c;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             }
         }
 
@@ -1002,7 +999,6 @@ namespace RelicFu.Combat
                 Color c = _originalColors[i];
                 c.a = stealthed ? 0.28f : 1f;
                 mat.color = c;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             }
         }
 

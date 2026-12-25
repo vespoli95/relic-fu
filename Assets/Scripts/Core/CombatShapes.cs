@@ -60,7 +60,8 @@ namespace RelicFu.Core
             return Attach(parent, "Crystal", _diamond, mat);
         }
 
-        private static readonly Dictionary<string,Mesh> Symbols = new();
+        // Each symbol has one array of rows, so the array itself is the key.
+        private static readonly Dictionary<(string[],float,bool,Color?),Mesh> Symbols = new();
 
         /// <summary>
         /// A symbol from a small text grid, one letter per tile, with a dark line around it. It faces the camera, or lies
@@ -68,7 +69,7 @@ namespace RelicFu.Core
         /// </summary>
         public static Transform Symbol(Transform parent, string name, string[] rows, float tile, bool flat = false, Color? star = null)
         {
-            string key = $"{string.Join("/",rows)} {tile} {flat} {star}";
+            var key = (rows,tile,flat,star);
             if (!Symbols.TryGetValue(key, out var mesh) || mesh == null)
             {
                 int height = rows.Length, width = rows[0].Length;
@@ -110,6 +111,9 @@ namespace RelicFu.Core
         /// <summary>Tiles for the InkTiles shader.</summary>
         internal sealed class TileMesh
         {
+            /// <summary>For effects that are drawn again and again. Fill it and build it in one go.</summary>
+            public static readonly TileMesh Shared = new();
+
             private readonly List<Vector3> _points = new(), _corners = new();
             private readonly List<Vector2> _places = new();
             private readonly List<Color> _inks = new();
@@ -127,7 +131,8 @@ namespace RelicFu.Core
                     _corners.Add(new Vector3(corner.x,corner.y,line));
                     _inks.Add(ink);
                 }
-                _triangles.AddRange(new[] { j,j+2,j+1, j,j+3,j+2 });
+                _triangles.Add(j); _triangles.Add(j+2); _triangles.Add(j+1);
+                _triangles.Add(j); _triangles.Add(j+3); _triangles.Add(j+2);
             }
 
             public Mesh Build(Mesh mesh = null)

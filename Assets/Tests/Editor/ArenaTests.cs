@@ -14,19 +14,43 @@ namespace RelicFu.Tests
     /// <summary>What the arenas do to fighters.</summary>
     public class ArenaTests : DuelTest
     {
-        [UnityTest] public IEnumerator EveryArenaFitsAtBothSizes() => Play(Playtest.BothSizes(Match));
-
         private static int[] Arenas => Enumerable.Range(1, 10).ToArray();
 
-        [UnityTest] public IEnumerator EveryArenaShowsItsOwnProps([ValueSource(nameof(Arenas))] int arena) => Play(Props(arena));
-        private IEnumerator Props(int arena)
+        [UnityTest] public IEnumerator EveryArenaShowsItsOwnProps() => Play(Props());
+        private IEnumerator Props()
         {
-            Fight(ClassId.Templar, arena: arena);
-            yield return Frames(3);
-            // Some arenas have no plants or no fountain.
-            foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("centerpiece", "Jets") })
-                if (Resources.Load($"Props/{arena}/{model}") != null)
-                    Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
+            foreach (int arena in Arenas)
+            {
+                Config.arena.arenaPreset = arena;
+                ArenaBuilder.Instance.BuildArena();
+                yield return null; // The last arena is gone after this frame.
+                // Some arenas have no plants or no fountain.
+                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("centerpiece", "Jets") })
+                    if (Resources.Load($"Props/{arena}/{model}") != null)
+                        Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
+            }
+        }
+
+        [UnityTest] public IEnumerator AnArenaThatComesBackLooksNew() => Play(ComesBack());
+        private IEnumerator ComesBack()
+        {
+            MeshRenderer Floor(int arena)
+            {
+                Config.arena.arenaPreset = arena;
+                ArenaBuilder.Instance.BuildArena();
+                return ArenaBuilder.Instance.GetComponentsInChildren<MeshRenderer>().First(r => r.name == "CourtyardFloor");
+            }
+            Mesh Model(Component part) => part.GetComponent<MeshFilter>().sharedMesh;
+            var first = Floor(1);
+            var (model, paint) = (Model(first), first.sharedMaterial);
+            yield return null;
+            Assert.AreNotSame(model, Model(Floor(2)));
+            yield return null;
+            var again = Floor(1);
+            yield return null;
+            Assert.IsTrue(paint == null && again.sharedMaterial != null, "an arena should clean up its own paint and no other");
+            Assert.AreSame(model, Model(again), "the models should be kept instead of read again");
+            Assert.Greater(Model(again).vertexCount, 0);
         }
 
         [UnityTest] public IEnumerator EveryRuneDoesItsJob([ValueSource(nameof(Arenas))] int arena) => Play(Rune(arena));
@@ -149,8 +173,6 @@ namespace RelicFu.Tests
             SunstoneFountain.Capture(out charge, out _);
             Assert.That(charge, Is.InRange(.1f, .69f), "the charge should drain while nobody stands there");
         }
-
-        [UnityTest] public IEnumerator ShotsBreakAWall() => Play(Playtest.BreakWall(Match));
 
         [UnityTest] public IEnumerator FightersJumpOverAWallAndCutItDown() => Play(Wall());
         private IEnumerator Wall()

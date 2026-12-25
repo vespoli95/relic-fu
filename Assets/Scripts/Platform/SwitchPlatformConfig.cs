@@ -1,7 +1,5 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace RelicFu.Platform
 {
@@ -43,7 +41,6 @@ namespace RelicFu.Platform
         /// </summary>
         public void PulseRumble(int slotIndex, float lowFreq = 0.25f, float highFreq = 0.5f, float duration = 0.1f)
         {
-#if ENABLE_INPUT_SYSTEM
             if (slotIndex >= 0 && slotIndex < Gamepad.all.Count)
             {
                 var pad = Gamepad.all[slotIndex];
@@ -53,10 +50,8 @@ namespace RelicFu.Platform
                     StartCoroutine(StopRumbleAfter(pad, duration));
                 }
             }
-#endif
         }
 
-#if ENABLE_INPUT_SYSTEM
         private System.Collections.IEnumerator StopRumbleAfter(Gamepad pad, float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
@@ -65,6 +60,5 @@ namespace RelicFu.Platform
                 pad.SetMotorSpeeds(0f, 0f);
             }
         }
-#endif
     }
 }

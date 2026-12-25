@@ -34,6 +34,7 @@ namespace RelicFu.UI
 
         private void Awake()
         {
+            useGUILayout = false;
             _sliders = ConfigManager.BuildSliderDescriptors();
         }
 
@@ -92,7 +93,6 @@ namespace RelicFu.UI
             if (_ui == null) return;
             _ui.PrepareHud();
             PrepareStyles();
-            if (_sliders == null) _sliders = ConfigManager.BuildSliderDescriptors();
 
             Matrix4x4 prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));

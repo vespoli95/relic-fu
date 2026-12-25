@@ -5,96 +5,29 @@ using UnityEngine;
 namespace RelicFu.Core
 {
     /// <summary>
-    /// Creates safe runtime materials (works on both Built-in RP and URP without pink shaders)
-    /// and lightweight procedural VFX bursts for hits, clashes, slashes, and abilities.
+    /// Creates shared runtime materials, simple shapes, and lightweight procedural VFX bursts for hits, clashes, slashes, and abilities.
     /// </summary>
     public static class VisualFactory
     {
-        private static Shader _cachedOpaqueShader;
-        private static Shader _cachedUnlitShader;
-        private static Shader _cachedPrimitiveFallbackShader;
-        private static Font _cachedFont;
-        private static readonly Dictionary<string, Material> _matCache = new Dictionary<string, Material>();
-
-        public static Font GetDefaultFont()
-        {
-            if (_cachedFont != null) return _cachedFont;
-
-            // Unity 2022.2+ / Unity 6 uses LegacyRuntime.ttf; older Unity uses Arial.ttf
-            _cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (_cachedFont == null)
-                _cachedFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            return _cachedFont;
-        }
-
-        private static Shader GetPrimitiveFallbackShader()
-        {
-            if (_cachedPrimitiveFallbackShader != null) return _cachedPrimitiveFallbackShader;
-
-            var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            temp.hideFlags = HideFlags.HideAndDontSave;
-            var renderer = temp.GetComponent<Renderer>();
-            if (renderer != null && renderer.sharedMaterial != null)
-            {
-                _cachedPrimitiveFallbackShader = renderer.sharedMaterial.shader;
-            }
-
-            if (Application.isPlaying) Object.Destroy(temp);
-            else Object.DestroyImmediate(temp);
-
-            return _cachedPrimitiveFallbackShader;
-        }
-
-        private static Shader GetLitShader()
-        {
-            if (_cachedOpaqueShader != null) return _cachedOpaqueShader;
-
-            _cachedOpaqueShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Standard");
-            if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Legacy Shaders/Diffuse");
-            if (_cachedOpaqueShader == null) _cachedOpaqueShader = Shader.Find("Sprites/Default");
-            if (_cachedOpaqueShader == null) _cachedOpaqueShader = GetPrimitiveFallbackShader();
-            return _cachedOpaqueShader;
-        }
-
-        private static Shader GetUnlitShader()
-        {
-            if (_cachedUnlitShader != null) return _cachedUnlitShader;
-
-            _cachedUnlitShader = Shader.Find("Sprites/Default");
-            if (_cachedUnlitShader == null) _cachedUnlitShader = Shader.Find("Unlit/Color");
-            if (_cachedUnlitShader == null) _cachedUnlitShader = GetLitShader();
-            if (_cachedUnlitShader == null) _cachedUnlitShader = GetPrimitiveFallbackShader();
-            return _cachedUnlitShader;
-        }
+        // Both shaders are in the project's Always Included Shaders.
+        private static readonly Dictionary<(Color, float, float, Color?), Material> LitMaterials = new();
+        // Only share fixed colors. Pulses and other animated fades own their materials.
+        private static readonly Dictionary<Color, Material> TransparentMaterials = new();
 
         public static Material CreateLitMaterial(Color color, float metallic = 0.15f, float smoothness = 0.45f, Color? emission = null)
         {
-            string key = $"lit_{color.r:F2}_{color.g:F2}_{color.b:F2}_{color.a:F2}_{metallic:F1}_{smoothness:F1}_{emission?.GetHashCode() ?? 0}";
-            if (_matCache.TryGetValue(key, out var cached) && cached != null)
-                return cached;
-
-            Shader shader = GetLitShader() ?? GetPrimitiveFallbackShader();
-            var mat = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
-            mat.color = color;
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
-            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
-            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", smoothness);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
-
+            var key = (color, metallic, smoothness, emission);
+            if (LitMaterials.TryGetValue(key, out var mat) && mat != null) return mat;
+            mat = new Material(Shader.Find("Standard")) { color = color };
+            mat.SetFloat("_Metallic", metallic);
+            mat.SetFloat("_Glossiness", smoothness);
             if (emission.HasValue)
             {
                 mat.EnableKeyword("_EMISSION");
-                if (mat.HasProperty("_EmissionColor"))
-                    mat.SetColor("_EmissionColor", emission.Value);
+                mat.SetColor("_EmissionColor", emission.Value);
             }
-
-            _matCache[key] = mat;
-            return mat;
+            return LitMaterials[key] = mat;
         }
-
-        // Only share fixed colors. Pulses and other animated fades own their materials.
-        private static readonly Dictionary<Color, Material> TransparentMaterials = new();
 
         public static Material SharedTransparentMaterial(Color color)
         {
@@ -103,14 +36,7 @@ namespace RelicFu.Core
             return mat;
         }
 
-        public static Material CreateTransparentMaterial(Color color)
-        {
-            Shader shader = GetUnlitShader() ?? GetPrimitiveFallbackShader();
-            var mat = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
-            mat.color = color;
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
-            return mat;
-        }
+        public static Material CreateTransparentMaterial(Color color) => new(Shader.Find("Sprites/Default")) { color = color };
 
         public static GameObject CreatePrimitiveVisual(
             PrimitiveType type,
@@ -118,8 +44,7 @@ namespace RelicFu.Core
             string name,
             Vector3 localPos,
             Vector3 localScale,
-            Material mat,
-            bool keepCollider = false)
+            Material mat)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
@@ -127,16 +52,10 @@ namespace RelicFu.Core
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;
 
-            var renderer = go.GetComponent<Renderer>();
-            if (renderer != null && mat != null)
-                renderer.sharedMaterial = mat;
-
-            if (!keepCollider)
-            {
-                var col = go.GetComponent<Collider>();
-                if (col != null) { col.enabled = false; Object.Destroy(col); }
-            }
-
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            var col = go.GetComponent<Collider>();
+            col.enabled = false;
+            Object.Destroy(col);
             return go;
         }
 
@@ -159,8 +78,7 @@ namespace RelicFu.Core
     /// <summary>Square sparks that fly out and fall, all in one mesh.</summary>
     public class TransientBurstEffect : MonoBehaviour
     {
-        private readonly List<Vector3> _velocities = new List<Vector3>();
-        private readonly CombatShapes.TileMesh _tiles = new();
+        private Vector3[] _velocities;
         private Mesh _mesh;
         private float _elapsed, _lifetime, _baseScale, _shown = -1f;
 
@@ -171,10 +89,11 @@ namespace RelicFu.Core
             Color = ink;
             _lifetime = Mathf.Max(0.08f, lifetime);
             _baseScale = Mathf.Max(scale, 0.2f);
+            _velocities = new Vector3[count];
             for (int i = 0; i < count; i++)
             {
                 float angle = (i / (float)count) * Mathf.PI * 2f + Random.Range(-0.3f, 0.3f);
-                _velocities.Add(new Vector3(Mathf.Cos(angle), Random.Range(0.3f, 1.1f), Mathf.Sin(angle)) * (speed * Random.Range(0.65f, 1.25f)));
+                _velocities[i] = new Vector3(Mathf.Cos(angle), Random.Range(0.3f, 1.1f), Mathf.Sin(angle)) * (speed * Random.Range(0.65f, 1.25f));
             }
             _mesh = new Mesh();
             _mesh.MarkDynamic();
@@ -193,9 +112,10 @@ namespace RelicFu.Core
             if (time == _shown) return;
             _shown = time;
             float half = _baseScale * 0.5f * Mathf.Lerp(1f, 0.45f, time / _lifetime);
+            var tiles = CombatShapes.TileMesh.Shared;
             foreach (var velocity in _velocities)
-                _tiles.Add(velocity * time + Vector3.down * (7f * time * time), Vector2.zero, half, Color, false, Mathf.Max(0.5f, 1f - 0.035f / half));
-            _tiles.Build(_mesh);
+                tiles.Add(velocity * time + Vector3.down * (7f * time * time), Vector2.zero, half, Color, false, Mathf.Max(0.5f, 1f - 0.035f / half));
+            tiles.Build(_mesh);
         }
 
         private void Update()

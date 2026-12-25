@@ -82,7 +82,6 @@
     },
     "classes": {
         "templar": {
-            "enabled": true,
             "displayName": "Templar",
             "title": "Oathbound Paladin",
             "weaponName": "Radiant Greatsword",
@@ -97,7 +96,6 @@
             "startingShieldCharges": 0
         },
         "ranger": {
-            "enabled": true,
             "displayName": "Ranger",
             "title": "Sylvan Marksman",
             "weaponName": "Recurve Longbow",
@@ -112,7 +110,6 @@
             "startingShieldCharges": 0
         },
         "necromancer": {
-            "enabled": true,
             "displayName": "Necromancer",
             "title": "Gravelord",
             "weaponName": "Bone Reaper Scythe",
@@ -127,7 +124,6 @@
             "startingShieldCharges": 0
         },
         "pyromancer": {
-            "enabled": true,
             "displayName": "Pyromancer",
             "title": "Ember Witch",
             "weaponName": "Phoenix Flame Staff",
@@ -142,7 +138,6 @@
             "startingShieldCharges": 0
         },
         "bandit": {
-            "enabled": true,
             "displayName": "Bandit",
             "title": "Highwayman",
             "weaponName": "Twin Steel Daggers",
@@ -157,7 +152,6 @@
             "startingShieldCharges": 0
         },
         "warlord": {
-            "enabled": true,
             "displayName": "Warlord",
             "title": "Breaker of the Forge",
             "weaponName": "Basalt Maul",
@@ -172,7 +166,6 @@
             "startingShieldCharges": 0
         },
         "witch": {
-            "enabled": true,
             "displayName": "Witch",
             "title": "Frostweaver",
             "weaponName": "Crescent Staff",
@@ -187,7 +180,6 @@
             "startingShieldCharges": 0
         },
         "priest": {
-            "enabled": true,
             "displayName": "Priest",
             "title": "Dawnkeeper",
             "weaponName": "Sunburst Mace",

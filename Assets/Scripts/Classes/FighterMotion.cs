@@ -19,7 +19,8 @@ namespace RelicFu.Classes
 
             public Model(ClassId id)
             {
-                Data = ArenaScenery.Read("Rigs/"+(int)id,0,Meshes,Paints);
+                Data = ArenaScenery.Read("Rigs/"+(int)id,Meshes);
+                foreach (var paint in Data.paints) Paints.Add(ArenaScenery.CreatePaint(paint));
                 foreach (var motion in Data.motions) Motions.Add(motion.name,motion);
                 for (int i=0;i<Paints.Count;i++)
                 {
@@ -91,8 +92,14 @@ namespace RelicFu.Classes
                 var p = Vector3.Lerp(V(a,first),V(a,next),mix);
                 var r = Quaternion.Lerp(Q(a,first),Q(a,next),mix);
                 var s = Vector3.Lerp(V(a,first+7),V(a,next+7),mix);
-                t.SetLocalPositionAndRotation(Vector3.Lerp(t.localPosition,p,_blend),Quaternion.Lerp(t.localRotation,r,_blend));
-                t.localScale = Vector3.Lerp(t.localScale,s,_blend);
+                if (_blend<1)
+                {
+                    p = Vector3.Lerp(t.localPosition,p,_blend);
+                    r = Quaternion.Lerp(t.localRotation,r,_blend);
+                    s = Vector3.Lerp(t.localScale,s,_blend);
+                }
+                t.SetLocalPositionAndRotation(p,r);
+                t.localScale = s;
             }
         }
     }

@@ -45,7 +45,7 @@ if (-not (Test-Path $UnityPath)) { Stop-Check "Unity not found at $UnityPath" }
 
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 
-Write-Host "[1/2] Validating fighters, arenas, audio, shaders and scoring..." -ForegroundColor Cyan
+Write-Host "[1/2] Validating fighters, arenas, audio and shaders..." -ForegroundColor Cyan
 $unityArgs = @(
     "-batchmode", "-quit",
     "-projectPath", "`"$ProjectRoot`"",

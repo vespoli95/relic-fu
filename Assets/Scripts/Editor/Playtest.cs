@@ -211,7 +211,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>Builds every arena for four fighters and for eight, and checks that nothing is in the way.</summary>
-        internal static IEnumerator BothSizes(MatchManager match)
+        private static IEnumerator BothSizes(MatchManager match)
         {
             var cfg = ConfigManager.Current.arena;
             var arena = ArenaBuilder.Instance;
@@ -397,7 +397,7 @@ namespace RelicFu.EditorTools
             ArenaBuilder.Instance.GetComponentsInChildren<BreakableWall>().FirstOrDefault(wall => wall.name == "BreakableWall_2_0");
 
         /// <summary>A wall stops a fighter and shots. The third hit breaks it, and then the way is open.</summary>
-        internal static IEnumerator BreakWall(MatchManager match)
+        private static IEnumerator BreakWall(MatchManager match)
         {
             ConfigManager.Current.arena.arenaPreset = 1;
             // Small arenas don't have the free wall.
@@ -497,7 +497,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>The game hosts, and scripted guests join, get refused, drop out and come back.</summary>
-        internal static IEnumerator HostOnline(MatchManager match)
+        private static IEnumerator HostOnline(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -559,7 +559,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>The game joins a scripted host, copies its lobby, and goes back to its own when the host quits.</summary>
-        internal static IEnumerator JoinOnline(MatchManager match)
+        private static IEnumerator JoinOnline(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -618,7 +618,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>A guest steers their fighter, drops out so that a bot takes over, and comes back mid-match.</summary>
-        internal static IEnumerator DropOut(MatchManager match)
+        private static IEnumerator DropOut(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);

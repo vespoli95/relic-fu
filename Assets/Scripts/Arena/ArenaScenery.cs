@@ -49,13 +49,15 @@ namespace RelicFu.Arena
 #pragma warning restore CS0649
 
         private readonly List<(Transform pivot, Vector3 start, Quaternion rotation, float[] motion)> _moving = new();
-        private readonly List<Mesh> _meshes = new();
+        // Arenas come back round after round, so their models stay loaded. Each arena gets its own paints, because those change in a fight.
+        private static readonly Dictionary<int,(SceneData data, List<Mesh> meshes)> Scenes = new();
+        private readonly List<Mesh> _covers = new();
         private readonly List<Material> _paints = new();
 
         private static Vector3 V(float[] v, int i = 0) => new(v[i],v[i+1],v[i+2]);
         private static Color Tint(float[] v, float a = 1) => new(v[0],v[1],v[2],a);
 
-        internal static SceneData Read(string path, int id, List<Mesh> meshes, List<Material> paints)
+        internal static SceneData Read(string path, List<Mesh> meshes)
         {
             var asset = Resources.Load<TextAsset>("Scenery/" + path);
             using var input = new MemoryStream(asset.bytes);
@@ -63,18 +65,23 @@ namespace RelicFu.Arena
             if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "RF01") throw new InvalidDataException(path);
             var data = JsonUtility.FromJson<SceneData>(Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadInt32())));
             for (int i=0; i<data.meshes; i++) meshes.Add(ReadMesh(reader));
-            foreach (var paint in data.paints) paints.Add(CreatePaint(paint, id));
             return data;
         }
 
         public void Load(ArenaThemeBlueprint bp, float width, float depth, HashSet<string> leftOut)
         {
-            var data = Read(bp.Id.ToString(),bp.Id,_meshes,_paints);
+            if (!Scenes.TryGetValue(bp.Id,out var scene) || scene.meshes[0]==null)
+            {
+                scene.meshes = new List<Mesh>();
+                scene.data = Read(bp.Id.ToString(),scene.meshes);
+                Scenes[bp.Id] = scene;
+            }
+            var (data,meshes) = scene;
+            foreach (var paint in data.paints) _paints.Add(CreatePaint(paint,bp.Id));
             Shader.SetGlobalVector("_ArenaSun", V(data.lights));
             Shader.SetGlobalVector("_ArenaAmbient", V(data.lights, 3));
             Shader.SetGlobalVector("_ArenaSky", V(data.lights, 6));
             Shader.SetGlobalVector("_ArenaGround", V(data.lights, 9));
-
 
             var objects = new Transform[data.nodes.Length];
             float sx = width / data.width, sz = depth / data.depth;
@@ -123,7 +130,7 @@ namespace RelicFu.Arena
                 if (n.hidden) t.gameObject.SetActive(false);
                 if (n.anim != null && n.anim.Length > 0) _moving.Add((t,pos,t.localRotation,n.anim));
                 if (n.mesh < 0) continue;
-                t.gameObject.AddComponent<MeshFilter>().sharedMesh = _meshes[n.mesh];
+                t.gameObject.AddComponent<MeshFilter>().sharedMesh = meshes[n.mesh];
                 var renderer = t.gameObject.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = _paints[n.paint];
                 renderer.shadowCastingMode = n.cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -158,7 +165,7 @@ namespace RelicFu.Arena
                 uv = new Vector2[] { new(0,0), new(0,1), new(1,1), new(1,0) },
                 triangles = new[] { 0,1,2, 0,2,3 }
             };
-            _meshes.Add(mesh);
+            _covers.Add(mesh);
             var surface = CreatePaint(paint, id);
             surface.mainTexture = bare;
             surface.mainTextureScale = Vector2.one;
@@ -205,7 +212,8 @@ namespace RelicFu.Arena
             return mesh;
         }
 
-        private static Material CreatePaint(Paint paint, int id)
+        /// <param name="id">The arena whose floor to use. Fighters and effects have none.</param>
+        internal static Material CreatePaint(Paint paint, int id = 0)
         {
             var mat = new Material(Resources.Load<Shader>("Scenery/" + paint.kind)) {color=Tint(paint.color,paint.alpha)};
             if (paint.kind == "Water")
@@ -272,7 +280,7 @@ namespace RelicFu.Arena
 
         private void OnDestroy()
         {
-            foreach (var mesh in _meshes) Destroy(mesh);
+            foreach (var mesh in _covers) Destroy(mesh);
             foreach (var paint in _paints) Destroy(paint);
         }
     }

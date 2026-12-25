@@ -2,9 +2,7 @@ using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Net;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace RelicFu.UI
 {
@@ -117,7 +115,6 @@ namespace RelicFu.UI
 
         private static (int x, int y, bool confirm) ReadMenuInput()
         {
-#if ENABLE_INPUT_SYSTEM
             int x = 0, y = 0;
             bool confirm = false;
             var kb = Keyboard.current;
@@ -138,11 +135,6 @@ namespace RelicFu.UI
                 confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
             }
             return (x,y,confirm);
-#else
-            int Axis(KeyCode more, KeyCode less) => UnityEngine.Input.GetKeyDown(more) ? 1 : UnityEngine.Input.GetKeyDown(less) ? -1 : 0;
-            return (Axis(KeyCode.RightArrow,KeyCode.LeftArrow),Axis(KeyCode.UpArrow,KeyCode.DownArrow),
-                UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Space));
-#endif
         }
     }
 }

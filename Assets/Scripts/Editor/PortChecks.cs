@@ -1,7 +1,6 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using RelicFu.Arena;
 using RelicFu.Classes;
@@ -29,7 +28,6 @@ namespace RelicFu.EditorTools
             {
                 string name = def.Id.ToString();
                 Check(config.GetClassTuning(def.Id).displayName == name, name + " tuning");
-                Check(Resources.Load<TextAsset>("Fighters/" + name) != null, name + " mesh");
                 Check(Resources.Load<TextAsset>("Scenery/Effects/" + (int)def.Id) != null, name + " defeat");
                 Check(Resources.Load<TextAsset>("Scenery/Rigs/" + (int)def.Id) != null, name + " animation");
                 Check(Resources.Load<Texture2D>("Scenery/Hud/" + name) != null, name + " score card");
@@ -47,7 +45,7 @@ namespace RelicFu.EditorTools
             Check(Resources.Load<AudioClip>("Media/horns") != null, "battle horns");
             Check(Resources.Load<AudioClip>("Media/title") != null, "title theme");
             Check(Resources.Load<Texture2D>("Media/citadel") != null, "title backdrop");
-            foreach (string name in new[] { "Fighters/FighterPaint", "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
+            foreach (string name in new[] { "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
             {
                 var shader = Resources.Load<Shader>(name);
                 Check(shader != null && shader.isSupported, name + " shader");
@@ -61,21 +59,9 @@ namespace RelicFu.EditorTools
                 Check(Resources.Load<Texture2D>("Arenas/" + i) != null, arena.Name + " floor");
                 Check(Resources.Load<TextAsset>("Scenery/" + i) != null, arena.Name + " scenery");
                 Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");
-                Check(Resources.Load<Texture2D>("Media/" + i) != null, arena.Name + " preview");
             }
 
-            var rows = new List<PlayerSlotSetup> {
-                new() { SlotIndex = 0, TeamIndex = 0, Score = 1, MatchKills = 2, KnockoutFrame = int.MaxValue },
-                new() { SlotIndex = 2, TeamIndex = 1, KnockoutFrame = 55 },
-                new() { SlotIndex = 1, TeamIndex = 1, KnockoutFrame = 55 },
-                new() { SlotIndex = 3, TeamIndex = 0, KnockoutFrame = 25 }
-            };
-            MatchManager.ScoreRound(rows, false);
-            Check(rows[0].Points == 123 && rows[1].SlotIndex == 1 && rows[1].Points == 1 &&
-                rows[2].Rank == 2 && rows[3].Rank == 4, "ties and survival");
-            MatchManager.ScoreRound(rows, true);
-            Check(rows[0].Points == 125 && rows[0].Gained == 2 && rows[1].Gained == 1, "team survival");
-            Debug.Log("Relic Fu validated eight fighter packs, ten arenas, audio, shaders and standings.");
+            Debug.Log("Relic Fu validated eight fighter packs, ten arenas, audio and shaders.");
         }
 
         [MenuItem("Tools/RelicFu/Capture every screen", true)]

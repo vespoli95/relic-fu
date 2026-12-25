@@ -94,7 +94,6 @@ namespace RelicFu.Tests
         private IEnumerator Pads()
         {
             var pad = Plug<Gamepad>();
-            Assert.Greater(HumanInputSource.ConnectedGamepadCount, 0);
             int index = Gamepad.all.IndexOf(p => p == pad);
             var ears = Listen(new HumanInputSource(-1, index));
             yield return Frames(2);
@@ -107,9 +106,18 @@ namespace RelicFu.Tests
             yield return Press(pad, GamepadButton.East);
             yield return Press(pad, GamepadButton.North);
             Assert.IsTrue(ears.Heard.ThrowPressed && ears.Heard.JumpPressed && ears.Heard.DashPressed && ears.Heard.AbilityPressed);
-            SwitchPlatformConfig.Instance.PulseRumble(index, .2f, .4f, .05f);
+
+            bool Rumbling()
+            {
+                var motors = Get<object>(pad, "m_Rumble");
+                return (bool)motors.GetType().GetProperty("isRumbling").GetValue(motors);
+            }
+            Time.captureDeltaTime = 0; // Rumble stops in real time.
             SwitchPlatformConfig.Instance.PulseRumble(99);
-            for (float end = Time.realtimeSinceStartup + .2f; Time.realtimeSinceStartup < end;) yield return null;
+            Assert.IsFalse(Rumbling());
+            SwitchPlatformConfig.Instance.PulseRumble(index, .2f, .4f, .05f);
+            Assert.IsTrue(Rumbling());
+            yield return Until(() => !Rumbling(), "the gamepad never stopped rumbling", 2);
         }
     }
 }

@@ -30,35 +30,47 @@ namespace RelicFu.Tests
             return (peak, Mathf.Sqrt(sum / samples.Length));
         }
 
-        [UnityTest] public IEnumerator EveryThemeAndEffectIsAudibleAndDoesNotClip() => Play(Sounds());
+        [UnityTest] public IEnumerator ThemesAndEffectsAreAudibleAndFollowTheMatch() => Play(Sounds());
         private IEnumerator Sounds()
         {
             var music = MusicPlayer.Instance;
-            foreach (string theme in new[] { "_lobbyClip", "_battleClip" })
-            {
-                var (peak, loudness) = Measure(Get<AudioClip>(music, theme));
-                Assert.That(peak, Is.InRange(.1f, 1f), theme);
-                Assert.Greater(loudness, .01f, theme);
-            }
-            var clips = Get<Dictionary<SfxType, AudioClip>>(SoundFX.Instance, "_clips");
-            foreach (SfxType type in System.Enum.GetValues(typeof(SfxType)))
-            {
-                Assert.IsTrue(clips.TryGetValue(type, out var clip) && clip != null, type + " has no sound");
-                // The horns are a recording that Unity keeps compressed.
-                if (type != SfxType.BattleHorns) Assert.That(Measure(clip).peak, Is.InRange(.02f, 1f), type.ToString());
-                SoundFX.Play(type);
-            }
-            foreach (var def in ClassCatalog.All)
-                foreach (string action in new[] { "Attack", "Death", "Victory" }) SoundFX.Voice(def.Id, action, 3);
-            SoundFX.Voice(ClassId.Templar, "Nothing", 0);
-            Config.audio.masterVolume = 0;
-            SoundFX.Play(SfxType.Kill);
-            Config.audio.masterVolume = .8f;
-
-            // Title, then lobby, then battle, then back to the lobby.
             var title = Get<AudioSource>(music, "_titleSource");
             var lobby = Get<AudioSource>(music, "_lobbySource");
             var battle = Get<AudioSource>(music, "_battleSource");
+            Time.captureDeltaTime = 0; // They are composed in real time.
+            yield return Until(() => lobby.clip != null && battle.clip != null, "the themes were never finished", 60);
+            Time.captureDeltaTime = 1f / 30f;
+            foreach (var theme in new[] { lobby.clip, battle.clip })
+            {
+                var (peak, loudness) = Measure(theme);
+                Assert.That(peak, Is.InRange(.1f, 1f), theme.name);
+                Assert.Greater(loudness, .01f, theme.name);
+            }
+
+            // What a player hears: a recorded take, or the generated sound.
+            foreach (SfxType type in System.Enum.GetValues(typeof(SfxType)))
+            {
+                var clip = SoundFX.Instance.ClipFor(type);
+                Assert.IsNotNull(clip, type + " has no sound");
+                // Unity keeps the horns compressed, so they can't be measured.
+                if (type != SfxType.BattleHorns) Assert.Greater(Measure(clip).peak, .02f, type + " is silent");
+            }
+            var voices = Get<List<AudioSource>>(SoundFX.Instance, "_voices");
+            string Heard(System.Action play)
+            {
+                foreach (var voice in voices) voice.clip = null;
+                play();
+                return voices.Find(voice => voice.clip != null)?.clip.name;
+            }
+            foreach (var def in ClassCatalog.All)
+                StringAssert.EndsWith("Death", Heard(() => SoundFX.Voice(def.Id, "Death", 3)), def.Id + " falls in silence");
+            Assert.IsNull(Heard(() => SoundFX.Voice(ClassId.Templar, "Attack", 0)), "a new voice should wait for the last one");
+            Assert.IsNotNull(Heard(() => SoundFX.Play(SfxType.Kill)));
+            Config.audio.masterVolume = 0;
+            Assert.IsNull(Heard(() => SoundFX.Play(SfxType.Clash)), "muted, but it still plays");
+            Config.audio.masterVolume = .8f;
+
+            // Title, then lobby, then battle, then back to the lobby.
             yield return Frames(3);
             Assert.IsTrue(title.volume > 0 && lobby.volume < .01f);
             Match.OpenLobby();

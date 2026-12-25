@@ -26,11 +26,13 @@ namespace RelicFu.UI
 
         private readonly List<PopupEntry> _entries = new List<PopupEntry>();
         private GUIStyle _style;
+        private PartyHudUI _hud;
         private readonly List<Rect> _labels = new();
 
         private void Awake()
         {
             Instance = this;
+            useGUILayout = false;
         }
 
         public static void Spawn(Vector3 worldPos, string text, Color color, float duration = 0.95f)
@@ -64,13 +66,16 @@ namespace RelicFu.UI
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || _entries.Count == 0 || Camera.main == null) return;
+            if (Event.current.type != EventType.Repaint || _entries.Count == 0) return;
+            var cam = Camera.main;
+            if (cam == null) return;
             var match = MatchManager.Instance;
             if (match == null || match.IsFrozen ||
                 (match.State != MatchState.Playing && match.State != MatchState.RoundOver)) return;
 
             if (_style == null)
             {
+                _hud = GetComponent<PartyHudUI>();
                 Font font = Resources.Load<Font>("Scenery/Alegreya");
                 _style = new GUIStyle(GUI.skin.label)
                 {
@@ -82,11 +87,10 @@ namespace RelicFu.UI
                 _style.normal.textColor = Color.white;
             }
 
-            Camera cam = Camera.main;
             float scale = Screen.height / 720f;
             _style.fontSize = Mathf.Max(10, Mathf.RoundToInt(14 * scale));
             _labels.Clear();
-            GetComponent<PartyHudUI>()?.ReserveHealthLabels(_labels);
+            if (_hud != null) _hud.ReserveHealthLabels(_labels);
             // Keep the newest hit nearest the fighter. Stack older messages above it.
             for (int i = _entries.Count - 1; i >= 0; i--)
             {

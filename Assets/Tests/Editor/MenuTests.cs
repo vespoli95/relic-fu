@@ -193,6 +193,12 @@ namespace RelicFu.Tests
             Assert.IsTrue(Match.IsPaused);
             Click(Ui, 640, 353); // Resume
             Assert.IsFalse(Match.IsPaused);
+            var measured = Get<System.Collections.IDictionary>(Ui, "_measured");
+            Draw(Ui);
+            int texts = measured.Count;
+            Draw(Ui);
+            Assert.Greater(texts, 0);
+            Assert.AreEqual(texts, measured.Count, "drawing the same screen again should measure nothing new");
             Match.Pause(true);
             Click(Ui, 640, 406); // Tuning
             Assert.IsTrue(Drawer.IsOpen);

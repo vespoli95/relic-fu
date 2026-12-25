@@ -2,44 +2,12 @@ using UnityEngine;
 
 namespace RelicFu.Arena
 {
-    public enum SurroundStyle
-    {
-        Meadow = 0,
-        SeaCliffs = 1,
-        AstralVoid = 2,
-        OvergrownForest = 3
-    }
-
-    public enum WallStyle
-    {
-        CrenellatedCastle = 0,
-        FortressBastion = 1,
-        AstralColonnade = 2,
-        CrumbledRuin = 3
-    }
-
     public enum PillarStyle
     {
         SunstoneColumn = 0,
         SeaBastionPier = 1,
         CrystalObelisk = 2,
         MossyMonolith = 3
-    }
-
-    public enum BannerStyle
-    {
-        Heraldic = 0,
-        NauticalPennant = 1,
-        ArcaneTapestry = 2,
-        HangingVines = 3
-    }
-
-    public enum ElevatedStructureStyle
-    {
-        RoyalPavilion = 0,
-        HarborWatchhouse = 1,
-        AstralObservatory = 2,
-        RuinedChapel = 3
     }
 
     public enum StairSide
@@ -62,7 +30,6 @@ namespace RelicFu.Arena
     public struct ElevatedStructureSpec
     {
         public string Name;
-        public ElevatedStructureStyle Style;
         public float Nx;
         public float Nz;
         public float Width;
@@ -71,7 +38,6 @@ namespace RelicFu.Arena
         public StairSide StairsSide;
         public float StairsWidth;
         public float StairsLength;
-        public int StepCount;
     }
 
     [System.Serializable]
@@ -87,23 +53,6 @@ namespace RelicFu.Arena
     }
 
     [System.Serializable]
-    public struct ArenaPaletteSpec
-    {
-        public Color TileA;
-        public Color Wall;
-        public Color Terrace;
-        public Color Trim;
-        public Color AccentPrimary;
-        public Color AccentSecondary;
-        public Color AccentTertiary;
-        public Color Cornice;
-        public Color FlameOuter;
-        public Color FlameCore;
-        public Color MoteA;
-        public Color MoteB;
-    }
-
-    [System.Serializable]
     public struct MoatPlacement
     {
         public float Nx;
@@ -111,7 +60,6 @@ namespace RelicFu.Arena
         public float Width;
         public float DepthFrac;
         public string Name;
-        public MoatStyle Style;
     }
 
     [System.Serializable]
@@ -158,10 +106,7 @@ namespace RelicFu.Arena
     [System.Serializable]
     public struct FoliagePlacement
     {
-        public float Nx;
-        public float Nz;
         public Color PetalColor;
-        public FoliageStyle Style;
     }
 
     [System.Serializable]
@@ -169,20 +114,14 @@ namespace RelicFu.Arena
     {
         public int Id;
         public string Name;
-        public string Subtitle;
         public string Rune, Hint;
         public bool Hazard;
         public Color RuneColor;
         public Vector2[] Polygon, Pads, SpawnLayout;
-        public Vector2 UvScale;
         public int[] Triangles;
         public float[] PillarScale;
         public ArenaAtmosphereSpec Atmosphere;
-        public ArenaPaletteSpec Palette;
-        public SurroundStyle SurroundStyle;
-        public WallStyle WallStyle;
         public PillarStyle PillarStyle;
-        public BannerStyle BannerStyle;
         public Vector2[] PillarLayout;
         /// <summary>The pillars that stand, by their place in PillarLayout, best first. A small arena takes two. One that crosses the emblem stays out.</summary>
         public int[] KeepPillars;
@@ -192,8 +131,6 @@ namespace RelicFu.Arena
         public Vector2[] CrateLayout;
         public ElevatedStructureSpec[] ElevatedStructures;
         public CrateStyle CrateStyle;
-        public int MoteCount;
-        public float MoteScale;
 
         public bool HasCenterWell;
         public FountainStyle CenterWellStyle;

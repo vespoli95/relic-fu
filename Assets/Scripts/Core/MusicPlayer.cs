@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using RelicFu.Config;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace RelicFu.Core
     /// and Schroeder stone-hall reverberation across two seamlessly looping themes:
     /// 1. Menu / Lobby Theme ("Harp of the Golden Keep" in 6/8 D Dorian: Celtic harp, wooden flute, bowed cello, lute, bodhran, timbrel).
     /// 2. Battle Theme ("Knights of the Sunstone" in 4/4 D Minor: Celtic harp cascades, lute, medieval fiddle, hunting horns, cello, nakers, tabor, chapel bell).
-    /// The title theme ("The Gate Opens", also D Dorian) is a finished file, because composing it at launch took too long.
+    /// The title theme ("The Gate Opens", also D Dorian) is a finished file. The others are composed on other threads while it plays.
     /// Smoothly crossfades between themes as matches begin and end.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
@@ -24,8 +25,7 @@ namespace RelicFu.Core
         private AudioSource _lobbySource;
         private AudioSource _battleSource;
         private AudioClip _titleClip;
-        private AudioClip _lobbyClip;
-        private AudioClip _battleClip;
+        private Task<float[]> _lobbyMix, _battleMix; // Null once the source has its clip.
 
         private float _titleBlend = 1f; // 1 = title theme, 0 = the themes below
         private float _battleBlend; // 0 = lobby theme, 1 = battle theme
@@ -74,13 +74,11 @@ namespace RelicFu.Core
             _titleClip = Resources.Load<AudioClip>("Media/title");
             if (!Quiet)
             {
-                _lobbyClip = ComposeMedievalTavernLobbyTheme();
-                _battleClip = ComposeMedievalSiegeBattleTheme();
+                _lobbyMix = Task.Run(ComposeMedievalTavernLobbyTheme);
+                _battleMix = Task.Run(ComposeMedievalSiegeBattleTheme);
             }
 
             _titleSource.clip = _titleClip;
-            _lobbySource.clip = _lobbyClip;
-            _battleSource.clip = _battleClip;
 
             _titleSource.Play();
             _battleBlend = 0f;
@@ -93,6 +91,9 @@ namespace RelicFu.Core
                 (MatchManager.Instance.State == MatchState.Countdown ||
                  MatchManager.Instance.State == MatchState.Playing ||
                  MatchManager.Instance.State == MatchState.RoundOver);
+            bool onTitle = MatchManager.Instance == null || MatchManager.Instance.State == MatchState.Title;
+            TakeTheme(ref _lobbyMix, _lobbySource, "RelicFu_LobbyTheme_MedievalHarp", !onTitle);
+            TakeTheme(ref _battleMix, _battleSource, "RelicFu_BattleTheme_MedievalTourney", inBattle);
 
             if (inBattle && !_wasInBattle)
             {
@@ -141,6 +142,16 @@ namespace RelicFu.Core
             }
         }
 
+        /// <summary>Makes a clip of a theme that is finished, or waits for it if it has to play now.</summary>
+        private static void TakeTheme(ref Task<float[]> mix, AudioSource source, string name, bool now)
+        {
+            if (mix == null || (!now && !mix.IsCompleted)) return;
+            var samples = mix.Result;
+            mix = null;
+            source.clip = AudioClip.Create(name, samples.Length, 1, SampleRate, false);
+            source.clip.SetData(samples, 0);
+        }
+
         private static float MidiToFreq(int midi) => 440f * Mathf.Pow(2f, (midi - 69) / 12f);
 
         private static void AddSample(float[] mix, int rawIdx, float val)
@@ -154,7 +165,7 @@ namespace RelicFu.Core
         // TRACK 1: MENU / LOBBY THEME ("Harp of the Golden Keep")
         // Key: D Dorian | Meter: 6/8 Flowing Medieval Ballad (186 8ths/min) | 16 Bars (96 steps)
         // =========================================================================
-        private static AudioClip ComposeMedievalTavernLobbyTheme()
+        private static float[] ComposeMedievalTavernLobbyTheme()
         {
             const float stepsPerMin = 186f;
             const int totalSteps = 96;
@@ -341,16 +352,14 @@ namespace RelicFu.Core
             ApplyCathedralReverb(mix, 0.24f);
             NormalizeAndSoftLimit(mix, 0.76f);
 
-            var clip = AudioClip.Create("RelicFu_LobbyTheme_MedievalHarp", totalSamples, 1, SampleRate, false);
-            clip.SetData(mix, 0);
-            return clip;
+            return mix;
         }
 
         // =========================================================================
         // TRACK 2: IN-GAME BATTLE THEME ("Tourney of the Iron Crown")
         // Key: D Dorian | Meter: 4/4 Energetic Medieval Battle Dance | 138 BPM | 16 Bars (64 Beats)
         // =========================================================================
-        private static AudioClip ComposeMedievalSiegeBattleTheme()
+        private static float[] ComposeMedievalSiegeBattleTheme()
         {
             const float bpm = 138f;
             const int totalBeats = 64;
@@ -594,9 +603,7 @@ namespace RelicFu.Core
             ApplyCathedralReverb(mix, 0.22f);
             NormalizeAndSoftLimit(mix, 0.82f);
 
-            var clip = AudioClip.Create("RelicFu_BattleTheme_MedievalTourney", totalSamples, 1, SampleRate, false);
-            clip.SetData(mix, 0);
-            return clip;
+            return mix;
         }
 
         // =========================================================================

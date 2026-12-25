@@ -6,9 +6,7 @@ using RelicFu.Core;
 using RelicFu.Input;
 using RelicFu.Net;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 namespace RelicFu.UI
 {
@@ -33,6 +31,7 @@ namespace RelicFu.UI
 
         private void Awake()
         {
+            useGUILayout = false; // Everything has a fixed place, so Unity can skip a pass over the whole screen.
             _sliderDrawer = GetComponent<ConfigSliderDrawer>();
             _citadel = Resources.Load<Texture2D>("Media/citadel");
             foreach (var c in ClassCatalog.All)
@@ -79,7 +78,6 @@ namespace RelicFu.UI
             }
 
             var mm = MatchManager.Instance;
-#if ENABLE_INPUT_SYSTEM
             for (int i = 0; i < Gamepad.all.Count; i++)
             {
                 var pad = Gamepad.all[i];
@@ -100,7 +98,6 @@ namespace RelicFu.UI
                 if (pad.buttonEast.wasPressedThisFrame) mm.Remove(slot);
                 if (pad.startButton.wasPressedThisFrame) mm.StartFromLobby();
             }
-#endif
             if (mm.State == MatchState.Lobby)
             {
                 HandleLobbyShortcuts();
@@ -128,42 +125,26 @@ namespace RelicFu.UI
 
         private bool WasLeftPressed()
         {
-#if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame);
             return kb;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.A) || UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow);
-#endif
         }
 
         private bool WasRightPressed()
         {
-#if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame);
             return kb;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.D) || UnityEngine.Input.GetKeyDown(KeyCode.RightArrow);
-#endif
         }
 
         private bool WasConfirmPressed()
         {
-#if ENABLE_INPUT_SYSTEM
             bool kb = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame);
             bool pad = MatchManager.Instance.State == MatchState.MatchOver && Gamepad.all.Count > 0 && Gamepad.all[0].buttonSouth.wasPressedThisFrame;
             return kb || pad;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Space);
-#endif
         }
 
         private bool WasEscapePressed()
         {
-#if ENABLE_INPUT_SYSTEM
             return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.Escape);
-#endif
         }
 
 #if UNITY_STANDALONE
@@ -183,11 +164,7 @@ namespace RelicFu.UI
 
         private static bool WasFullscreenTogglePressed()
         {
-#if ENABLE_INPUT_SYSTEM
             return Keyboard.current != null && Keyboard.current.f11Key.wasPressedThisFrame;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.F11);
-#endif
         }
 #endif
 

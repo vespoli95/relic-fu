@@ -41,13 +41,7 @@ namespace RelicFu.UI
         internal void Backdrop(string name) =>
             GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),Art("Menus/"+name));
 
-        internal float Width(string text, int size, Font font = null)
-        {
-            _hudText.font = font != null ? font : _alegreya;
-            _hudText.fontSize = size;
-            _hudText.wordWrap = false;
-            return _hudText.CalcSize(new GUIContent(text)).x;
-        }
+        private float Width(string text, int size, Font font = null) => Measure(text,size,font).x;
 
         internal bool MenuButton(Rect r, string art, string label, int size, Color color, bool enabled = true)
         {
@@ -221,10 +215,7 @@ namespace RelicFu.UI
             // Redraw the initial in red, as in the manuscript heading.
             Text(new Rect(320,228,300,54),tuning.displayName.Substring(0,1),35,Wine,TextAnchor.MiddleLeft,_grenze);
             Text(new Rect(334+nameWidth,249,395-nameWidth,24),tuning.title.ToUpper(),14,new Color32(104,37,20,255),TextAnchor.MiddleLeft);
-            _hudText.font = _italic;
-            _hudText.fontSize = 15;
-            _hudText.wordWrap = true;
-            float lore = Mathf.Min(40,_hudText.CalcHeight(new GUIContent(hero.LoreBlurb),409));
+            float lore = Mathf.Min(40,Measure(hero.LoreBlurb,15,_italic,409).y);
             Text(new Rect(320,275,409,lore+1),hero.LoreBlurb,15,InkMid,TextAnchor.UpperLeft,_italic,true);
             float y = 278+lore;
             Piece("Flourish",new Rect(434.5f,y,180,12));

@@ -1,8 +1,6 @@
 using System;
 using System.Linq;
 using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Net;
 using UnityEngine;

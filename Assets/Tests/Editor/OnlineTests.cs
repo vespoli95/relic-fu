@@ -145,7 +145,7 @@ namespace RelicFu.Tests
         }
     }
 
-    /// <summary>A real host and guest on this PC. Playtest.cs has the steps, and also runs them after every build.</summary>
+    /// <summary>A real host and guest on this PC. Joining, refusals and dropping out are tested in Playtest.cs, which runs after every build.</summary>
     public class OnlineGameTests : DuelTest
     {
         [UnitySetUp]
@@ -154,16 +154,6 @@ namespace RelicFu.Tests
             // Connections need real time to answer.
             Time.captureDeltaTime = 0;
             yield return null;
-        }
-
-        [UnityTest] public IEnumerator EightPlayersJoinAndTheNinthIsRefused() => Play(Playtest.HostOnline(Match));
-        [UnityTest] public IEnumerator AGuestCopiesTheHostsLobby() => Play(Playtest.JoinOnline(Match));
-
-        [UnityTest] public IEnumerator ABotTakesOverForAGuestWhoDrops() => Play(DropOut());
-        private IEnumerator DropOut()
-        {
-            Config.match.roundTimeSeconds = 90;
-            yield return Playtest.DropOut(Match);
         }
 
         [UnityTest] public IEnumerator AGuestSeesTheSameFight() => Play(SameFight());

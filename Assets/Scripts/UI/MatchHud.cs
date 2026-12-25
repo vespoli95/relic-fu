@@ -68,17 +68,19 @@ namespace RelicFu.UI
             if (_whiteTex != null) Destroy(_whiteTex);
         }
 
-        private Texture2D Art(string path)
+        /// <summary>A picture in Scenery/Hud, or in another folder of Scenery if the name has one.</summary>
+        private Texture2D Art(string name)
         {
-            if (!_frames.TryGetValue(path,out var texture))
-                _frames[path] = texture = Resources.Load<Texture2D>("Scenery/"+path);
+            if (!_frames.TryGetValue(name,out var texture))
+                _frames[name] = texture = Resources.Load<Texture2D>("Scenery/"+(name.Contains("/") ? name : "Hud/"+name));
             return texture;
         }
 
         // CSS frames include a 16px transparent margin for their original shadows.
         private void Frame(string name, Rect r)
         {
-            var texture = Art(name.Contains("/") ? name : "Hud/"+name);
+            if (Event.current.type != EventType.Repaint) return;
+            var texture = Art(name);
             float dx = 16*r.width/(texture.width*.5f-32);
             float dy = 16*r.height/(texture.height*.5f-32);
             GUI.DrawTexture(new Rect(r.x-dx,r.y-dy,r.width+dx*2,r.height+dy*2),texture);
@@ -87,16 +89,40 @@ namespace RelicFu.UI
         internal void Text(Rect r, string value, int size, Color color, TextAnchor align=TextAnchor.MiddleCenter,
             Font font=null, bool wrap=false)
         {
-            var s = _hudText;
-            s.font = font != null ? font : _alegreya;
+            // Labels ignore every other event, so there is nothing to measure for them either.
+            if (Event.current.type != EventType.Repaint) return;
+            while (size > 9 && (wrap ? Measure(value,size,font,r.width).y>r.height : Measure(value,size,font).x>r.width)) size--;
+            var s = Style(size,font,wrap);
             s.alignment = align;
-            s.wordWrap = wrap;
-            s.fontSize = size;
             s.normal.textColor = color;
-            var content = new GUIContent(value);
-            while (s.fontSize > 9 && (wrap ? s.CalcHeight(content,r.width)>r.height : s.CalcSize(content).x>r.width))
-                s.fontSize--;
-            GUI.Label(r,content,s);
+            _content.text = value;
+            GUI.Label(r,_content,s);
+        }
+
+        private GUIStyle Style(int size, Font font, bool wrap)
+        {
+            _hudText.font = font != null ? font : _alegreya;
+            _hudText.fontSize = size;
+            _hudText.wordWrap = wrap;
+            return _hudText;
+        }
+
+        private readonly GUIContent _content = new();
+        // Measuring is slow, and most text stays the same from one frame to the next.
+        private readonly Dictionary<(string text, int size, Font font, float width),Vector2> _measured = new();
+        private int _measuredFor;
+
+        /// <summary>The size of a text on one line, or wrapped if it gets a width.</summary>
+        private Vector2 Measure(string text, int size, Font font=null, float width=0)
+        {
+            var key = (text,size,font,width);
+            // Clocks and cooldowns never stop making new texts.
+            if (_measured.Count >= 2000 || _measuredFor != Screen.height) _measured.Clear();
+            _measuredFor = Screen.height;
+            if (_measured.TryGetValue(key,out var result)) return result;
+            var s = Style(size,font,width > 0);
+            _content.text = text;
+            return _measured[key] = width > 0 ? new Vector2(width,s.CalcHeight(_content,width)) : s.CalcSize(_content);
         }
 
         private bool ActionButton(Rect r, string title, bool accent=false)
@@ -303,10 +329,7 @@ namespace RelicFu.UI
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
             string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for a one-hit KO!" : cls.AbilityShortHint;
-            _hudText.font = _alegreya;
-            _hudText.fontSize = 12;
-            _hudText.wordWrap = false;
-            float height = _hudText.CalcSize(new GUIContent(hint)).x>388 ? 95 : 79;
+            float height = Measure(hint,12).x>388 ? 95 : 79;
             float top = 708-height;
             Frame("Dock",new Rect(210,top,860,height));
             DrawRect(new Rect(211,top,858,3),cls.AccentColor);
