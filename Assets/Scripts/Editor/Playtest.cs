@@ -276,6 +276,11 @@ namespace RelicFu.EditorTools
             }
 
             CheckProps(arena, place);
+            // A pillar that doesn't fit takes the ring on the floor with it.
+            foreach (var t in arena.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf &&
+                    int.Parse(t.name.Substring(11)) < ConfigManager.Current.arena.pillarCount + bp.PillarDelta)
+                    Check(arena.GetComponentsInChildren<Transform>().Any(c => c.name == "BareFloor_" + t.name.Substring(11)), $"{place}{t.name} is gone but its ring is still on the floor");
 
             // Spread out from the first spawn over the open floor, half a metre at a time.
             const float step = .5f;

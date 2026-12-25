@@ -129,7 +129,48 @@ namespace RelicFu.Arena
                 renderer.shadowCastingMode = n.cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 renderer.receiveShadows = n.receive;
             }
+            foreach (string name in leftOut) CoverRing(data, bp.Id, name, stretched);
             ArenaProps.Apply(transform, bp.Id, _paints);
+        }
+
+        /// <summary>
+        /// The floor's picture has a ring under each pillar. Where a pillar is left out, this lays a piece of bare floor over
+        /// its ring: Resources/Arenas/Bare/(arena id)_(pillar), cut from the same picture pixel for pixel so that no edge shows.
+        /// </summary>
+        private void CoverRing(SceneData data, int id, string name, Transform stretched)
+        {
+            if (!name.StartsWith("RunePillar_")) return;
+            string pillar = name.Substring("RunePillar_".Length);
+            var bare = Resources.Load<Texture2D>($"Arenas/Bare/{id}_{pillar}");
+            if (bare == null) return; // Either it has no ring, or only a lower pillar count in the settings leaves it out.
+            var paint = data.paints[Array.Find(data.nodes, n => n.name == "CourtyardFloor").paint];
+            var floor = Resources.Load<Texture2D>("Arenas/" + id);
+            var at = V(Array.Find(data.nodes, n => n.name == name).p);
+            // The piece's middle and half its size, in metres. Its middle is on a whole pixel of the floor's picture.
+            float Middle(float metres, int axis, int pixels) =>
+                (Mathf.Round((metres * paint.repeat[axis] + paint.offset[axis]) * pixels) / pixels - paint.offset[axis]) / paint.repeat[axis];
+            float x = Middle(at.x, 0, floor.width), z = Middle(at.z, 1, floor.height);
+            float w = .5f * bare.width / floor.width / paint.repeat[0], d = .5f * bare.height / floor.height / paint.repeat[1];
+            var mesh = new Mesh
+            {
+                vertices = new Vector3[] { new(-w,0,-d), new(-w,0,d), new(w,0,d), new(w,0,-d) },
+                normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up },
+                uv = new Vector2[] { new(0,0), new(0,1), new(1,1), new(1,0) },
+                triangles = new[] { 0,1,2, 0,2,3 }
+            };
+            _meshes.Add(mesh);
+            var surface = CreatePaint(paint, id);
+            surface.mainTexture = bare;
+            surface.mainTextureScale = Vector2.one;
+            surface.mainTextureOffset = Vector2.zero;
+            _paints.Add(surface);
+            var cover = new GameObject("BareFloor_" + pillar);
+            cover.transform.SetParent(stretched, false);
+            cover.transform.localPosition = new Vector3(x, .01f, z);
+            cover.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = cover.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = surface;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         /// <summary>Props and platforms keep their physical footprints in an arena of another size.</summary>
