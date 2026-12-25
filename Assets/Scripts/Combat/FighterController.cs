@@ -606,6 +606,7 @@ namespace RelicFu.Combat
 
         public void SmashCratesInSphere(Vector3 center, float radius)
         {
+            BreakableWall.HitNear(center, radius);
             Collider[] hits = Physics.OverlapSphere(center, radius, 1 << 0);
             for (int i = 0; i < hits.Length; i++)
             {

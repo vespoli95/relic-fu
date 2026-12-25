@@ -438,6 +438,7 @@ namespace RelicFu.Combat
                     ExplodeFireball(wallHit);
                 else
                 {
+                    BreakableWall.HitNear(wallHit, castR * 1.5f);
                     VisualFactory.SpawnBurst(wallHit, _accentColor, 6, 5f, 0.20f, 0.12f);
                     SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
                 }
@@ -497,6 +498,7 @@ namespace RelicFu.Combat
             CameraRig.Instance?.AddShake(0.45f, 0.10f);
 
             // Smash crates & ignite barrels inside splash
+            BreakableWall.HitNear(center + Vector3.up * 0.5f, r * 0.85f);
             Collider[] cols = Physics.OverlapSphere(center + Vector3.up * 0.5f, r * 0.85f, 1 << 0);
             for (int i = 0; i < cols.Length; i++)
             {

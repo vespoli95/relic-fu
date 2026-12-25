@@ -134,7 +134,7 @@ namespace RelicFu.Arena
         }
 
         /// <summary>
-        /// The floor's picture has a ring under each pillar. Where a pillar is left out, this lays a piece of bare floor over
+        /// The floor's picture has a ring under each of the arena's KeepPillars. Where a small arena leaves one out, this lays a piece of bare floor over
         /// its ring: Resources/Arenas/Bare/(arena id)_(pillar), cut from the same picture pixel for pixel so that no edge shows.
         /// </summary>
         private void CoverRing(SceneData data, int id, string name, Transform stretched)

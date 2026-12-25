@@ -12,6 +12,10 @@ namespace RelicFu.Arena
     /// </summary>
     internal static class ArenaProps
     {
+        // What a breakable wall scatters, for each arena. The same as WALLS in make_props.py.
+        private static readonly Color[] WallInks =
+            { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal };
+
         private static Mesh Model(int arena, string name) =>
             Resources.Load<GameObject>($"Props/{arena}/{name}").GetComponentInChildren<MeshFilter>(true).sharedMesh;
 
@@ -38,6 +42,11 @@ namespace RelicFu.Arena
                     var plant = new GameObject("Plant").transform;
                     plant.SetParent(t.Find("Sway"), false);
                     Show(plant, Model(arena, "foliage" + Index(t) % 2), paint);
+                }
+                else if (t.TryGetComponent<BreakableWall>(out var wall))
+                    {
+                    string model = wall.Short ? "short" : "wall";
+                    wall.Dress(new[] { Model(arena, model + 0), Model(arena, model + 1), Model(arena, model + 2) }, paint, WallInks[arena - 1]);
                 }
                 else if (t.name.StartsWith("Spout_"))
                 {

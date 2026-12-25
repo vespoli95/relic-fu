@@ -320,13 +320,14 @@ namespace RelicFu.Config
     public class ArenaConfig
     {
         public int arenaPreset = 0;
-        public float arenaWidth = 41f;
-        public float arenaDepth = 26f;
+        public float arenaWidth = 47f;
+        public float arenaDepth = 30f;
         // Matches with this many fighters or fewer, bots included, use the small size. 0 turns it off.
         public int smallMaxFighters = 4;
-        public float smallArenaWidth = 30f;
-        public float smallArenaDepth = 19f;
-        public int pillarCount = 8;
+        public float smallArenaWidth = 34f;
+        public float smallArenaDepth = 22f;
+        public int pillarCount = 3; // One fewer in a small arena.
+        public int wallCount = 4; // Two at most in a small arena.
         public int destructibleCrateCount = 8;
         public float fighterScale = 0.86f;
         public float cameraTiltDegrees = 58f;

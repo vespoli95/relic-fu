@@ -48,6 +48,7 @@ namespace RelicFu.Net
         public byte Round;
         public bool Frozen;
         public uint Crates;
+        public uint Walls;
         public readonly List<FighterFrame> Fighters = new();
         public readonly List<ThingFrame> Shots = new(), Zones = new(), Shrines = new();
         public readonly List<BarrelFrame> Barrels = new();
@@ -58,7 +59,8 @@ namespace RelicFu.Net
             var frame = new OnlineFrame {
                 Time = UnityEngine.Time.realtimeSinceStartup, TimeScale = UnityEngine.Time.timeScale, Round = round,
                 Frozen = match.IsFrozen, RoundTimer = match.RoundTimerRemaining, Countdown = match.CountdownRemaining,
-                Title = match.TitleRemaining, DeathRadius = match.CurrentSuddenDeathRadius, Crates = DestructibleCrate.Standing()
+                Title = match.TitleRemaining, DeathRadius = match.CurrentSuddenDeathRadius, Crates = DestructibleCrate.Standing(),
+                Walls = BreakableWall.Capture()
             };
             foreach (var fighter in match.Fighters) if (fighter != null) frame.Fighters.Add(fighter.Capture());
             foreach (var shot in CombatProjectile.AllActive) if (shot != null) frame.Shots.Add(shot.Capture());
@@ -77,7 +79,7 @@ namespace RelicFu.Net
             to.Write((byte)OnlinePacket.Frame);
             to.Write(Time); to.Write(Round); to.Write(Frozen); to.Small(TimeScale, 100);
             to.Meters(RoundTimer); to.Small(Countdown, 25); to.Small(Title, 25); to.Meters(DeathRadius);
-            to.Small(FountainCharge, 200); to.Small(FountainCooldown, 25); to.Write(Crates);
+            to.Small(FountainCharge, 200); to.Small(FountainCooldown, 25); to.Write(Crates); to.Write(Walls);
             to.Write((byte)Fighters.Count);
             foreach (var f in Fighters)
             {
@@ -105,7 +107,8 @@ namespace RelicFu.Net
                 var frame = new OnlineFrame {
                     Time = from.ReadSingle(), Round = from.ReadByte(), Frozen = from.ReadBoolean(), TimeScale = from.Small(100),
                     RoundTimer = from.Meters(), Countdown = from.Small(25), Title = from.Small(25), DeathRadius = from.Meters(),
-                    FountainCharge = from.Small(200), FountainCooldown = from.Small(25), Crates = from.ReadUInt32()
+                    FountainCharge = from.Small(200), FountainCooldown = from.Small(25), Crates = from.ReadUInt32(),
+                    Walls = from.ReadUInt32()
                 };
                 for (int i = from.ReadByte(); i > 0; i--)
                     frame.Fighters.Add(new FighterFrame {

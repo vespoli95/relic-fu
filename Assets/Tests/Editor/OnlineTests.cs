@@ -37,7 +37,7 @@ namespace RelicFu.Tests
         [Test]
         public void FramesSurviveTheTripAndDamagedOnesAreDropped()
         {
-            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011 };
+            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011, Walls = 0x90000006 };
             sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Blessing = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
             sent.Shots.Add(new ThingFrame { Id = 900, Kind = 103, Owner = 5, Position = Vector3.one, Yaw = 90 });
             sent.Zones.Add(new ThingFrame { Id = 65535, Kind = 1, Owner = -1, Radius = 1.45f, Duration = 3, Elapsed = 1 });
@@ -46,7 +46,7 @@ namespace RelicFu.Tests
             sent.Runes.Add(5);
             var bytes = sent.Write();
             var got = OnlineFrame.Read(bytes);
-            Assert.AreEqual((12.5f, (byte)7, true, 0b1011u), (got.Time, got.Round, got.Frozen, got.Crates));
+            Assert.AreEqual((12.5f, (byte)7, true, 0b1011u, 0x90000006u), (got.Time, got.Round, got.Frozen, got.Crates, got.Walls));
             Assert.AreEqual(33.25f, got.RoundTimer, .01f);
             var fighter = got.Fighters.Single();
             Assert.AreEqual((5, 3, 2, 4), (fighter.Slot, fighter.Health, fighter.Blessing, fighter.Pose));

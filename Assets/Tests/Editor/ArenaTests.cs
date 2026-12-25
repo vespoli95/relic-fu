@@ -150,6 +150,97 @@ namespace RelicFu.Tests
             Assert.That(charge, Is.InRange(.1f, .69f), "the charge should drain while nobody stands there");
         }
 
+        [UnityTest] public IEnumerator ShotsBreakAWall() => Play(Playtest.BreakWall(Match));
+
+        [UnityTest] public IEnumerator FightersJumpOverAWallAndCutItDown() => Play(Wall());
+        private IEnumerator Wall()
+        {
+            Fight(ClassId.Warlord, walls: 4);
+            var arena = ArenaBuilder.Instance;
+            var wall = Playtest.FreeWall();
+            Vector3 at = wall.transform.position, across = -wall.transform.forward;
+            var way = new Vector2(across.x, across.z);
+            Rival.TeleportTo(new Vector3(15, 0, -10));
+            Hero.TeleportTo(at);
+            yield return Frames(3);
+            Assert.AreEqual(BreakableWall.Height, Hero.transform.position.y, .05f, "a fighter should stand on the wall");
+
+            Hero.TeleportTo(at - across * 1.2f);
+            Mine.Frame.Move = way;
+            Mine.Frame.JumpPressed = true;
+            yield return Until(() => Vector3.Dot(Hero.transform.position - at, across) > 1.2f, "could not jump over the wall", 2);
+            Mine.Frame.Move = default;
+            Assert.AreEqual(BreakableWall.Strength, wall.Left);
+
+            var whole = wall.GetComponent<MeshFilter>().sharedMesh;
+            Hero.TeleportTo(at - across * 1.2f);
+            Mine.Frame.Aim = way;
+            yield return Settle();
+            Mine.Frame.ThrowPressed = true;
+            yield return Until(() => wall.Left < BreakableWall.Strength, "a swing did not hurt the wall", 1);
+            Assert.AreEqual(BreakableWall.Strength - 1, wall.Left, "one swing is one hit");
+            Assert.AreNotEqual(whole, wall.GetComponent<MeshFilter>().sharedMesh, "a damaged wall should look damaged");
+            yield return Until(() => { Mine.Frame.ThrowPressed = true; return wall.Left == 0; }, "swings did not break the wall", 6);
+            Assert.IsFalse(wall.gameObject.activeSelf);
+            Assert.AreEqual(0, arena.SampleGroundElevation(at.x, at.z, 10), "the broken wall still blocks");
+            Assert.IsFalse(arena.SweepElevatedWalls(at - across * 2, at + across * 2, .2f, .85f, out _));
+
+            // The next round has it back.
+            Fight(ClassId.Warlord, walls: 4);
+            Assert.AreEqual(BreakableWall.Strength, Playtest.FreeWall().Left);
+        }
+
+        [UnityTest] public IEnumerator ABarrelStopsAtAWallAndBlowsItUp() => Play(BarrelAtWall());
+        private IEnumerator BarrelAtWall()
+        {
+            Fight(ClassId.Pyromancer, walls: 4);
+            var wall = Playtest.FreeWall();
+            Vector3 at = wall.transform.position, across = -wall.transform.forward;
+            yield return Settle();
+
+            // A fireball strikes and explodes at once, which is still one hit.
+            CombatProjectile.Spawn(Hero, ProjectileKind.Fireball, at - across * 1.8f + Vector3.up * .85f, across, 15, 12, 1, "test");
+            yield return Until(() => wall.Left < BreakableWall.Strength, "a fireball did not hurt the wall", 1);
+            yield return Wait(.5f);
+            Assert.AreEqual(BreakableWall.Strength - 1, wall.Left);
+
+            var barrel = ArenaBuilder.Instance.GetComponentInChildren<AlchemistBarrel>();
+            barrel.transform.position = at - across * 1.6f;
+            Physics.SyncTransforms();
+            barrel.Ignite(across, Hero, immediate: false);
+            yield return Until(() =>
+            {
+                Assert.Less(Vector3.Dot(barrel.transform.position - at, across), BreakableWall.Depth * -.5f, "the barrel slid through the wall");
+                return wall.Left == 0;
+            }, "the barrel did not blow up the wall", 3);
+        }
+
+        [UnityTest] public IEnumerator GuestsSeeTheHostsWalls() => Play(HostsWalls());
+        private IEnumerator HostsWalls()
+        {
+            Fight(ClassId.Ranger, walls: 4);
+            var walls = ArenaBuilder.Instance.GetComponentsInChildren<BreakableWall>();
+            Assert.AreEqual(9, walls.Length);
+            const uint whole = 0b11_11111111_11111111;
+            Assert.AreEqual(whole, BreakableWall.Capture());
+            BreakableWall.Follow(0b01_11111111_10110110);
+            Assert.AreEqual((2, 1, 3, 2, 1), (walls[0].Left, walls[1].Left, walls[2].Left, walls[3].Left, walls[8].Left));
+            BreakableWall.Follow(whole);
+            Assert.AreEqual(0b01_11111111_10110110u, BreakableWall.Capture(), "an old message mended a wall");
+            BreakableWall.Follow(0b01_11111111_10110100);
+            Assert.IsTrue(!walls[0].gameObject.activeSelf && walls[1].gameObject.activeSelf);
+            yield return null;
+        }
+
+        [Test] public void EveryArenaHasItsOwnWalls()
+        {
+            string Shape(WallPlacement wall) => string.Join(" ", wall.Sections.Select(s => $"{s.X:0.0},{s.Z:0.0},{s.AlongZ},{s.Short}"));
+            var layouts = Enumerable.Range(1, ArenaThemeBlueprints.Count).Select(ArenaThemeBlueprints.Get).ToArray();
+            Assert.AreEqual(layouts.Length, layouts.Select(bp => string.Join(" | ", bp.Walls.Select(Shape))).Distinct().Count());
+            // The host sends sixteen sections at most.
+            foreach (var bp in layouts) Assert.LessOrEqual(bp.Walls.Sum(wall => wall.Sections.Length), 16, bp.Name);
+        }
+
         [UnityTest] public IEnumerator PlatformsBlockAndCarry() => Play(Platforms());
         private IEnumerator Platforms()
         {

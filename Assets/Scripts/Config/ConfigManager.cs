@@ -282,7 +282,8 @@ namespace RelicFu.Config
             cfg.arena.smallMaxFighters = Mathf.Clamp(cfg.arena.smallMaxFighters, 0, 8);
             cfg.arena.smallArenaWidth = Mathf.Clamp(cfg.arena.smallArenaWidth, 14f, 52f);
             cfg.arena.smallArenaDepth = Mathf.Clamp(cfg.arena.smallArenaDepth, 10f, 36f);
-            cfg.arena.pillarCount = Mathf.Clamp(cfg.arena.pillarCount, 0, 14);
+            cfg.arena.pillarCount = Mathf.Clamp(cfg.arena.pillarCount, 0, 3);
+            cfg.arena.wallCount = Mathf.Clamp(cfg.arena.wallCount, 0, 4);
             cfg.arena.destructibleCrateCount = Mathf.Clamp(cfg.arena.destructibleCrateCount, 0, 14);
             cfg.arena.fighterScale = Mathf.Clamp(cfg.arena.fighterScale, 0.45f, 1.4f);
             cfg.arena.cameraTiltDegrees = Mathf.Clamp(cfg.arena.cameraTiltDegrees, 35f, 80f);
@@ -348,7 +349,8 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Arena", Label = "Fighter Scale", Min = 0.5f, Max = 1.25f, Getter = c => c.arena.fighterScale, Setter = (c, v) => c.arena.fighterScale = v },
                 new SliderDescriptor { Category = "Arena", Label = "Camera Zoom Padding", Min = 0f, Max = 16f, Getter = c => c.arena.cameraZoomPadding, Setter = (c, v) => c.arena.cameraZoomPadding = v },
                 new SliderDescriptor { Category = "Arena", Label = "Camera Tilt (deg)", Min = 40f, Max = 75f, WholeNumbers = true, Getter = c => c.arena.cameraTiltDegrees, Setter = (c, v) => c.arena.cameraTiltDegrees = v },
-                new SliderDescriptor { Category = "Arena", Label = "Pillar Count", Min = 0, Max = 12, WholeNumbers = true, Getter = c => c.arena.pillarCount, Setter = (c, v) => c.arena.pillarCount = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Arena", Label = "Pillar Count", Min = 0, Max = 3, WholeNumbers = true, Getter = c => c.arena.pillarCount, Setter = (c, v) => c.arena.pillarCount = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Arena", Label = "Breakable Walls", Min = 0, Max = 4, WholeNumbers = true, Getter = c => c.arena.wallCount, Setter = (c, v) => c.arena.wallCount = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Arena", Label = "Destructible Crates", Min = 0, Max = 12, WholeNumbers = true, Getter = c => c.arena.destructibleCrateCount, Setter = (c, v) => c.arena.destructibleCrateCount = Mathf.RoundToInt(v) },
             };
 

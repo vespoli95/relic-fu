@@ -133,6 +133,28 @@ namespace RelicFu.Arena
         public BarrelStyle Style;
     }
 
+    /// <summary>
+    /// A breakable wall, made of sections that break one by one. It comes out of the arena's border where its point is, or stands
+    /// free around its point. The first always comes out of the border. A small arena takes the first two.
+    /// </summary>
+    [System.Serializable]
+    public struct WallPlacement
+    {
+        public float Nx;
+        public float Nz;
+        public WallSection[] Sections;
+    }
+
+    /// <summary>X and Z are metres from the wall's point to the section's middle, along Unity's axes, so a wall keeps its shape in every size of arena.</summary>
+    [System.Serializable]
+    public struct WallSection
+    {
+        public float X;
+        public float Z;
+        public bool AlongZ;
+        public bool Short;
+    }
+
     [System.Serializable]
     public struct FoliagePlacement
     {
@@ -161,8 +183,12 @@ namespace RelicFu.Arena
         public WallStyle WallStyle;
         public PillarStyle PillarStyle;
         public BannerStyle BannerStyle;
-        public int PillarDelta;
         public Vector2[] PillarLayout;
+        /// <summary>The pillars that stand, by their place in PillarLayout, best first. A small arena takes two. One that crosses the emblem stays out.</summary>
+        public int[] KeepPillars;
+        public WallPlacement[] Walls;
+        /// <summary>Parts of the scenery file that this arena goes without.</summary>
+        public string[] LeftOut;
         public Vector2[] CrateLayout;
         public ElevatedStructureSpec[] ElevatedStructures;
         public CrateStyle CrateStyle;

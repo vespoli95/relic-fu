@@ -787,6 +787,13 @@ namespace RelicFu.Arena
                 _slideVel.z = -_slideVel.z * 0.8f;
             }
 
+            // Platforms and breakable walls have no collider.
+            if (ArenaBuilder.Instance.SweepElevatedWalls(transform.position, nextPos, .62f, .5f, out _))
+            {
+                nextPos = transform.position;
+                _slideVel *= -.8f;
+            }
+
             Collider[] obs = Physics.OverlapSphere(nextPos + Vector3.up * 0.68f, 0.62f, 1 << 0);
             if (obs.Length > 0)
             {
@@ -853,6 +860,7 @@ namespace RelicFu.Arena
             SoundFX.Play(SfxType.FireballExplode, 0.92f);
             CameraRig.Instance?.AddShake(0.65f, 0.14f);
 
+            BreakableWall.HitNear(transform.position + Vector3.up * 0.5f, r, BreakableWall.Strength);
             Collider[] cols = Physics.OverlapSphere(transform.position + Vector3.up * 0.5f, r, 1 << 0);
             for (int i = 0; i < cols.Length; i++)
             {

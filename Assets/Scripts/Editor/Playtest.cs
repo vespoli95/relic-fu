@@ -73,9 +73,9 @@ namespace RelicFu.EditorTools
             cfg.match.teamMode = false;
             cfg.arena.arenaPreset = 1;
 
-            int pillars = cfg.arena.pillarCount, crates = cfg.arena.destructibleCrateCount;
+            int pillars = cfg.arena.pillarCount, crates = cfg.arena.destructibleCrateCount, walls = cfg.arena.wallCount;
             bool shrines = cfg.match.enableRelicShrines;
-            cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = 0;
+            cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = cfg.arena.wallCount = 0;
             cfg.match.enableRelicShrines = false;
             // The duels use spots measured on the full-size arena.
             int small = cfg.arena.smallMaxFighters;
@@ -84,10 +84,12 @@ namespace RelicFu.EditorTools
                 yield return Attempt(match, def.Id.ToString(), Duel(match, def.Id));
 
             cfg.arena.pillarCount = pillars;
+            cfg.arena.wallCount = walls;
             cfg.arena.destructibleCrateCount = crates;
             cfg.match.enableRelicShrines = shrines;
             cfg.arena.smallMaxFighters = small;
             yield return Attempt(match, "Arena sizes", BothSizes(match));
+            yield return Attempt(match, "Breakable wall", BreakWall(match));
             yield return Attempt(match, "Four-bot round", Brawl(match, 4));
             yield return Attempt(match, "Eight-bot round", Brawl(match, 8));
 
@@ -276,10 +278,12 @@ namespace RelicFu.EditorTools
             }
 
             CheckProps(arena, place);
+            CheckWalls(arena, bp, place);
+            CheckEmblem(arena, bp, place);
             // A pillar that doesn't fit takes the ring on the floor with it. The arena before this one is switched off, but still there until the frame ends.
             foreach (var t in arena.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf && t.parent.gameObject.activeInHierarchy &&
-                    int.Parse(t.name.Substring(11)) < ConfigManager.Current.arena.pillarCount + bp.PillarDelta)
+                    bp.KeepPillars.Contains(int.Parse(t.name.Substring(11))))
                     Check(arena.GetComponentsInChildren<Transform>().Any(c => c.name == "BareFloor_" + t.name.Substring(11)), $"{place}{t.name} is gone but its ring is still on the floor");
 
             // Spread out from the first spawn over the open floor, half a metre at a time.
@@ -305,6 +309,119 @@ namespace RelicFu.EditorTools
             }
             foreach (var (name, at) in goals)
                 Check(reached.Any(cell => new Vector2(cell.x * step - at.x, cell.y * step - at.z).magnitude < .8f), $"{place}{name} can't be reached");
+        }
+
+        /// <summary>The right number of pillars and walls stand, and each wall is drawn where it blocks, clear of what it could spoil.</summary>
+        private static void CheckWalls(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
+        {
+            int pillars = arena.GetComponentsInChildren<BoxCollider>().Count(box => box.name.StartsWith("Pillar_"));
+            var walls = arena.GetComponentsInChildren<BreakableWall>();
+            bool Clear(int pillar) => !ArenaBuilder.OnEmblem(Around(new Vector3(bp.PillarLayout[pillar].x * ArenaBuilder.Width, 0, -bp.PillarLayout[pillar].y * ArenaBuilder.Depth),
+                ArenaBuilder.PillarWidth(bp, pillar)));
+            Check(pillars == bp.KeepPillars.Take(ArenaBuilder.IsSmall ? 2 : 3).Count(Clear), $"{place}{pillars} pillars stand");
+            // A small arena may lose a section that would cross the emblem.
+            int sections = bp.Walls.Take(ArenaBuilder.IsSmall ? 2 : 4).Sum(wall => wall.Sections.Length);
+            Check(ArenaBuilder.IsSmall ? walls.Length > 0 && walls.Length <= sections : walls.Length == sections, $"{place}{walls.Length} wall sections stand");
+            var joined = new HashSet<char>();
+            foreach (var wall in walls)
+            {
+                var at = wall.transform.position;
+                var seen = wall.GetComponent<MeshRenderer>().bounds;
+                bool alongZ = seen.size.z > seen.size.x;
+                Check(Mathf.Abs(arena.SampleGroundElevation(at.x, at.z, 10f) - BreakableWall.Height) < .01f, $"{place}{wall.name} can't be stood on");
+                // From end to end, but not past it.
+                foreach (float end in new[] { -1f, 1f })
+                {
+                    var along = (alongZ ? Vector3.forward : Vector3.right) * end;
+                    Check(wall.Distance(at + along * (wall.Length * .5f - .05f)) == 0 && wall.Distance(at + along * (wall.Length * .5f + .2f)) > 0,
+                        $"{place}{wall.name} is turned the wrong way");
+                    if (Physics.OverlapSphere(at + along * (wall.Length * .5f) + Vector3.up, .2f, 1 << 0).Any(c => c.name.StartsWith("Wall_")))
+                        joined.Add(wall.name["BreakableWall_".Length]);
+                }
+                Check(Mathf.Abs(Mathf.Max(seen.size.x, seen.size.z) - wall.Length) < .3f && Mathf.Abs(Mathf.Min(seen.size.x, seen.size.z) - BreakableWall.Depth) < .3f,
+                    $"{place}{wall.name} is drawn {seen.size.x:0.0} by {seen.size.z:0.0} m");
+                var rest = walls.Where(other => other != wall && other.name[14] == wall.name[14]).ToArray();
+                Check(rest.Length == 0 || rest.Any(other => Touch(wall, other)), $"{place}{wall.name} is apart from the rest of its wall");
+                for (int i = 0; i < 8; i++) Check(wall.Distance(arena.GetSpawnPoint(i)) > .9f, $"{place}{wall.name} stands at spawn {i + 1}");
+                foreach (var rune in arena.GetComponentsInChildren<ArenaRune>()) Check(wall.Distance(rune.transform.position) > .9f, $"{place}{wall.name} covers a seal");
+                foreach (var gate in arena.GetComponentsInChildren<RunicPortal>()) Check(wall.Distance(gate.transform.position) > 1.4f, $"{place}{wall.name} blocks {gate.name}");
+            }
+            Check(joined.Contains('0'), $"{place}the first wall does not touch the border");
+            foreach (string gone in bp.LeftOut ?? Array.Empty<string>())
+                Check(arena.GetComponentsInChildren<Transform>().All(t => t.name != gone), $"{place}{gone} should be gone");
+        }
+
+        private static Rect Around(Vector3 at, float size) => new(at.x - size * .5f, at.z - size * .5f, size, size);
+
+        /// <summary>Only a fountain stands on the emblem in the middle of the floor.</summary>
+        private static void CheckEmblem(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
+        {
+            float w = ArenaBuilder.Width, d = ArenaBuilder.Depth;
+            Check(ArenaBuilder.OnEmblem(Around(new Vector3(w * .1f, 0, 0), .1f)) && !ArenaBuilder.OnEmblem(Around(new Vector3(0, 0, d * .18f), .1f)), place + "the emblem is somewhere else");
+            var on = new List<(string name, Rect box)>();
+            foreach (var box in arena.GetComponentsInChildren<BoxCollider>())
+                if (box.name.StartsWith("Pillar_") || box.name.StartsWith("Crate_") || box.name.StartsWith("AlchemistBarrel_"))
+                    on.Add((box.name, Rect.MinMaxRect(box.bounds.min.x, box.bounds.min.z, box.bounds.max.x, box.bounds.max.z)));
+            foreach (var wall in arena.GetComponentsInChildren<BreakableWall>())
+            {
+                var seen = wall.GetComponent<MeshRenderer>().bounds;
+                on.Add((wall.name, new Rect(seen.center.x - seen.extents.x + .1f, seen.center.z - seen.extents.z + .1f, seen.size.x - .2f, seen.size.z - .2f)));
+            }
+            foreach (var rune in arena.GetComponentsInChildren<ArenaRune>()) on.Add(("a seal", Around(rune.transform.position, 1.5f)));
+            foreach (var gate in arena.GetComponentsInChildren<RunicPortal>()) on.Add((gate.name, Around(gate.transform.position, 1f)));
+            foreach (var pool in bp.Moats)
+            {
+                float x = pool.Width * Mathf.Min(1, w / 36), z = pool.DepthFrac * d;
+                on.Add((pool.Name, new Rect(pool.Nx * w - x * .5f, -pool.Nz * d - z * .5f, x, z)));
+            }
+            foreach (var (name, box) in on) Check(!ArenaBuilder.OnEmblem(box), $"{place}{name} crosses the emblem");
+        }
+
+        /// <summary>Do two sections meet? One of them ends at the other's side or end.</summary>
+        private static bool Touch(BreakableWall a, BreakableWall b)
+        {
+            bool Ends(BreakableWall one, BreakableWall other) =>
+                other.Distance(one.transform.position + one.transform.right * (one.Length * .5f)) < .05f ||
+                other.Distance(one.transform.position - one.transform.right * (one.Length * .5f)) < .05f;
+            return Ends(a, b) || Ends(b, a);
+        }
+
+        /// <summary>Sunstone's free wall has open floor on both sides.</summary>
+        internal static BreakableWall FreeWall() =>
+            ArenaBuilder.Instance.GetComponentsInChildren<BreakableWall>().FirstOrDefault(wall => wall.name == "BreakableWall_2_0");
+
+        /// <summary>A wall stops a fighter and shots. The third hit breaks it, and then the way is open.</summary>
+        internal static IEnumerator BreakWall(MatchManager match)
+        {
+            ConfigManager.Current.arena.arenaPreset = 1;
+            // Small arenas don't have the free wall.
+            int small = ConfigManager.Current.arena.smallMaxFighters;
+            ConfigManager.Current.arena.smallMaxFighters = 0;
+            StartMatch(match, ClassId.Ranger, ClassId.Templar);
+            ConfigManager.Current.arena.smallMaxFighters = small;
+            FighterController hero = match.Fighters[0], dummy = match.Fighters[1];
+            var input = new ScriptedInput { Target = dummy, Walk = true };
+            Control(hero, input);
+            Control(dummy, new ScriptedInput());
+            var wall = FreeWall();
+            Check(wall != null, "there is no wall");
+            Vector3 at = wall.transform.position, across = -wall.transform.forward;
+            float Past() => Vector3.Dot(hero.transform.position - at, across);
+            hero.TeleportTo(at - across * 1.8f);
+            dummy.TeleportTo(at + across * 4.2f);
+            yield return Wait(1f);
+            Check(Past() < BreakableWall.Depth * -.5f && Past() > -1.6f, "the wall did not stop a walking fighter");
+            for (int hit = 1; hit <= BreakableWall.Strength; hit++)
+            {
+                Check(wall.gameObject.activeInHierarchy, $"the wall broke after {hit - 1} hits");
+                CombatProjectile.Spawn(hero, ProjectileKind.Arrow, at - across * 1.4f + Vector3.up * .85f, across, 15f, 12f, 1, "test");
+                int left = BreakableWall.Strength - hit;
+                yield return Until(() => wall.Left == left, 1f, $"shot {hit} did not hurt the wall");
+                yield return Wait(.3f);
+            }
+            Check(!wall.gameObject.activeInHierarchy && dummy.CurrentHealth == dummy.MaxHealth, "the wall did not break, or let a shot through");
+            yield return Until(() => Past() > 0, 2f, "a fighter could not walk where the wall had been");
+            Results.Add("A wall broke after 3 hits");
         }
 
         /// <summary>Every bush and fountain can be seen and has the parts the game moves.</summary>

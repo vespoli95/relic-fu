@@ -518,6 +518,138 @@ def bolt():
     return p
 
 
+# ---- The breakable walls: 4.5 m long, 0.9 m deep and 1.3 m high, in five parts
+
+LEFT = [1.3, .9, .5]  # How high a part still stands: whole, chipped or low.
+# Whole, after one hit and after two. A wall is made of long and short sections.
+BROKEN = dict(wall=[[0, 0, 0, 0, 0], [0, 1, 0, 0, 1], [1, 2, 0, 2, 1]], short=[[0, 0, 0], [0, 1, 0], [1, 2, 0]])
+
+
+def wall(part, ink, stage, size='wall'):
+    p = Prop()
+    parts = BROKEN[size][stage]
+    for i, state in enumerate(parts):
+        x, h = (i-(len(parts)-1)/2)*.9, LEFT[state]
+        part(p, i, x, h, state)
+        if state:                               # A jagged top
+            for dx, dz, r, up in ((-.24, -.14, .19, .24), (.2, .12, .22, .16), (.02, -.26, .14, .13)):
+                p.drum((x+dx, h-.06, dz), [(r, 0), (0, up+.06)], 4, ink, (0, i*37, 0), line=.03)
+        elif stage:                             # Cracks down both sides and over the top
+            for s in (-1, 1):
+                for y, lean in ((1.08, 32), (.8, -38), (.54, 30)): p.box((x+.06*s, y, s*.47), (.07, .36, .05), 'line', (0, 0, lean*s), line=0)
+            for z, lean in ((-.24, 34), (.02, -36), (.26, 30)): p.box((x, 1.325, z), (.07, .05, .32), 'line', (0, lean, 0), line=0)
+    return p
+
+
+def tilt(p, i, x, h, state):
+    """Sunstone: the barrier between two jousting knights."""
+    p.box((x, .09, 0), (.9, .18, .84), 'oak', line=.03 if i % 2 else .035)
+    p.box((x, .18+(h-.32)/2, 0), (.86, h-.32, .6), 'ivory' if i % 2 else 'teal')
+    if state: return
+    p.box((x, 1.22, 0), (.92, .16, .76), 'oak')
+    p.box((x, 1.305, 0), (.5, .03, .3), 'gold', (0, 45, 0), line=0)
+
+
+def palisade(p, i, x, h, state):
+    """Moat: harbour piles tied with rope."""
+    for k, (dx, dz) in enumerate(((-.225, -.17), (.225, .17), (-.225, .24), (.225, -.24))):
+        top = h-.1-.07*((i+k) % 3)
+        p.drum((x+dx, 0, dz), [(.225, 0), (.225, top), (.1, top+.1)], 6, 'oak', line=.03)
+    if state < 2: p.box((x, .62, 0), (.9, .13, .93), 'gold', line=0)
+
+
+def bookcase(p, i, x, h, state):
+    """Portal: shelves of spell books."""
+    p.box((x, .08, 0), (.9, .16, .86), 'oak')
+    for k in range(3):
+        tall = h-.26-.09*((i*2+k) % 3)
+        ink = ('teal', 'ember', 'violet', 'gold')[(i*3+k) % 4]
+        p.box((x-.29+k*.29, .16+tall/2, 0), (.26, tall, .74), ink, line=.025)
+        p.box((x-.29+k*.29, .17+tall, 0), (.16, .05, .66), 'ivory', line=0)
+    if not state and abs(x) > .8 and i % 2 == 0: p.box((x+math.copysign(.42, x), .65, 0), (.1, 1.3, .86), 'oak', line=.03)
+
+
+def hedge(p, i, x, h, state):
+    """Bramble: a clipped hedge."""
+    p.box((x, .1, 0), (.6, .2, .4), 'oak', line=0)
+    p.box((x, .14+(h-.22)/2, 0), (.9, h-.22, .78), 'leaf')
+    for k in range(5):
+        dx, dz = ((-.25, -.2), (.2, -.26), (.02, .02), (-.22, .24), (.27, .2))[k]
+        p.fold((0, -.16, 0), (-.13, 0, .02), (0, .2, -.07), (.13, 0, .02), 'leaf', (x+dx, h-.02, dz), (62, k*73+i*40, 0))
+    for s in (-1, 1):
+        for dx, y in ((-.2, .36), (.22, .62), (-.1, .9)):
+            if y < h-.15: p.drum((x+dx+.05*i % .1, y, s*.4), [(0, -.07), (.07, 0), (0, .07)], 4, 'ember', line=.02)
+    if not state: p.drum((x+.1, 1.12, -.12), [(.09, 0), (0, .13)], 4, 'ember', line=.02)
+
+
+def barricade(p, i, x, h, state):
+    """Forge: iron blocks with the heat still in them."""
+    p.box((x, (h-.14)/2, 0), (.86, h-.14, .84), 'iron')
+    p.box((x, h*.42, 0), (.62, .1, .9), 'ember', line=0)
+    if state: return
+    p.box((x, h*.7, 0), (.62, .1, .9), 'ember', line=0)
+    p.box((x, 1.2, 0), (.62, .16, .44), 'ember' if i % 2 else 'gold', line=.03)
+
+
+def iceblocks(p, i, x, h, state):
+    """Fjord: blocks of cut ice."""
+    low = .56 if i % 2 else .7
+    p.box((x, min(low, h)/2, 0), (.88, min(low, h), .84), 'teal' if i % 2 else 'ice')
+    if h > low: p.box((x, (low+h-.1)/2, .02), (.82, h-.1-low, .76), 'ice' if i % 2 else 'teal')
+    if not state: p.box((x, 1.25, 0), (.9, .1, .86), 'ivory', line=.03)
+
+
+def tomb(p, i, x, h, state):
+    """Jackal: painted tomb stones."""
+    p.box((x, h/2-.05, 0), (.88, h-.1, .8), 'gold')
+    p.box((x, .3, 0), (.9, .14, .86), 'teal', line=0)
+    if state: return
+    p.box((x, 1.24, 0), (.92, .12, .9), 'teal' if i % 2 == 0 else 'ivory', line=.03)
+    for s in (-1, 1): p.plate([(0, .93), (.16, .72), (0, .51), (-.16, .72)], .04, 'line', (x, 0, s*.41), line=0)
+    p.box((x, 1.305, 0), (.34, .03, .34), 'gold', (0, 45, 0), line=0)
+
+
+def bamboo(p, i, x, h, state):
+    """Grove: a bamboo screen."""
+    for k in range(3):
+        for row, dz in enumerate((-.24, .24)):
+            top = h-.08*((i+k+row) % 3)
+            p.drum((x-.3+k*.3, 0, dz), [(.14, 0), (.14, top)], 6, 'leaf' if (i+k+row) % 2 else 'gold', line=.025)
+    for y in (.3, .95):
+        if y < h-.1: p.box((x, y, 0), (.92, .12, .82), 'oak', line=0)
+
+
+def gearworks(p, i, x, h, state):
+    """Brass: a rack of clockwork."""
+    p.box((x, h/2-.08, 0), (.88, h-.16, .74), 'iron')
+    turned = i*20
+    if state == 2: return
+    for s in (-1, 1):
+        y = min(.62, h-.38)
+        for k in range(3): p.box((x, y, s*.4), (.66, .15, .07), 'gold', (0, 0, turned+k*60), line=0)
+        p.drum((x, y, s*.36), [(.23, 0), (.23, .1)], 8, 'gold', (s*90, 0, 0), line=0)
+        p.drum((x, y, s*.42), [(.09, 0), (.09, .07)], 6, 'ember', (s*90, 0, 0), line=0)
+    if state: return
+    for k in range(3): p.box((x, 1.19, 0), (.8, .1, .16), 'gold', (0, turned+k*60, 0), line=.025)
+    p.drum((x, 1.14, 0), [(.27, 0), (.27, .15)], 8, 'gold', line=0)
+    p.flat((x, 1.295, 0), .14, 8, 'line')
+
+
+def rampart(p, i, x, h, state):
+    """Tempest: a castle wall that has caught the storm."""
+    p.box((x, h/2-.1, 0), (.88, h-.2, .8), 'iron')
+    if state: return
+    p.box((x, 1.14, 0), (.92, .12, .88), 'teal', line=.03)
+    for s in (-1, 1):
+        p.plate([(-.03, .98), (.14, .98), (.05, .7), (-.12, .7)], .05, 'gold', (x, 0, s*.41), line=0)
+        p.plate([(-.04, .76), (.15, .76), (-.1, .34)], .05, 'gold', (x, 0, s*.41), line=0)
+    if i % 2 == 0: p.box((x, 1.25, 0), (.6, .12, .8), 'iron', line=.03)
+    else: p.drum((x, 1.18, 0), [(.17, 0), (.2, .06), (0, .24)], 5, 'violet', line=.03)
+
+
+WALLS = {1: (tilt, 'oak'), 2: (palisade, 'oak'), 3: (bookcase, 'oak'), 4: (hedge, 'leaf'), 5: (barricade, 'ember'),
+         6: (iceblocks, 'ice'), 7: (tomb, 'gold'), 8: (bamboo, 'gold'), 9: (gearworks, 'iron'), 10: (rampart, 'teal')}
+
 ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=banner(),
                   foliage0=sunflowers([(-.2, .12, 1.15, .3, 6), (.24, -.02, .86, .26, -8), (-.04, -.28, .58, .22, 4)]),
                   foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)])),
@@ -540,6 +672,7 @@ ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=
                   foliage1=irises([(.16, .12, 1.08, .34, -6), (-.22, -.06, .72, .3, 9)])),
           9: dict(merlon=cog(), banner=hourglass()),
           10: dict(merlon=crown(), banner=bolt())}
+for arena, (part, ink) in WALLS.items(): ARENAS[arena].update({f'{size}{n}': wall(part, ink, n, size) for size in BROKEN for n in range(3)})
 
 if __name__ == '__main__':
     for arena, props in ARENAS.items():

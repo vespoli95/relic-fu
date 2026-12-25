@@ -34,10 +34,11 @@ namespace RelicFu.Tests
         protected FighterController Hero, Rival;
         protected Hands Mine, Theirs;
 
-        protected void Fight(ClassId hero, ClassId rival = ClassId.Templar, bool cover = false, int arena = 1)
+        protected void Fight(ClassId hero, ClassId rival = ClassId.Templar, bool cover = false, int arena = 1, int walls = 0)
         {
             Config.arena.arenaPreset = arena;
-            Config.arena.pillarCount = cover ? 6 : 0;
+            Config.arena.pillarCount = cover ? 3 : 0;
+            Config.arena.wallCount = cover ? 4 : walls;
             Config.arena.destructibleCrateCount = cover ? 8 : 0;
             Config.arena.smallMaxFighters = 0;
             Config.match.enableRelicShrines = false;
@@ -299,10 +300,12 @@ namespace RelicFu.Tests
         [UnityTest] public IEnumerator ShotsBreakCratesAndSetOffBarrels() => Play(Cover());
         private IEnumerator Cover()
         {
-            Fight(ClassId.Pyromancer, cover: true);
-            Rival.TeleportTo(new Vector3(-12, 0, -8));
+            // Sunken Moat Keep has the most crates and barrels.
+            Fight(ClassId.Pyromancer, cover: true, arena: 2);
+            var aside = new Vector3(2, 0, -11);
+            Rival.TeleportTo(aside);
             yield return Settle();
-            var crates = Object.FindObjectsByType<DestructibleCrate>();
+            var crates = Object.FindObjectsByType<DestructibleCrate>().OrderByDescending(c => c.transform.position.x).ToArray();
             Assert.Greater(crates.Length, 2);
             uint standing = DestructibleCrate.Standing();
             int i = 0;
@@ -318,9 +321,9 @@ namespace RelicFu.Tests
             }
             Assert.AreNotEqual(standing, DestructibleCrate.Standing());
 
-            var barrel = Object.FindAnyObjectByType<AlchemistBarrel>();
+            var barrel = Object.FindObjectsByType<AlchemistBarrel>().OrderByDescending(b => b.transform.position.x).First();
             var at = barrel.transform.position;
-            Rival.TeleportTo(at + Vector3.right * 2);
+            Rival.TeleportTo(at + Vector3.left * 2);
             yield return Settle();
             int before = Rival.CurrentHealth;
             CombatProjectile.Spawn(Hero, ProjectileKind.Fireball, at + new Vector3(0, .85f, -1.2f), Vector3.forward, 15, 12, 1, "test");
@@ -329,7 +332,7 @@ namespace RelicFu.Tests
             AlchemistBarrel.Capture(frames);
             Assert.IsTrue(frames.Any(b => !b.Alive));
             // Barrels come back when nobody stands in the way.
-            Rival.TeleportTo(new Vector3(-12, 0, -8));
+            Rival.TeleportTo(aside);
             Config.match.roundTimeSeconds = 180;
             yield return Until(() => { frames.Clear(); AlchemistBarrel.Capture(frames); return frames.All(b => b.Alive); }, "the barrel never came back", 30);
         }

@@ -94,6 +94,7 @@ namespace RelicFu.Net
             Sync(_zones, from.Zones, thing => HazardZone.SpawnPuppet(thing, Owner(thing.Owner)));
             Sync(_shrines, from.Shrines, thing => RelicShrine.Spawn(thing.Position, (RelicBlessingType)thing.Kind));
             DestructibleCrate.Follow(from.Crates);
+            BreakableWall.Follow(from.Walls);
             AlchemistBarrel.Follow(from.Barrels, to.Barrels, t);
             ArenaRune.Follow(from.Runes);
             SunstoneFountain.Follow(from.FountainCharge, from.FountainCooldown);

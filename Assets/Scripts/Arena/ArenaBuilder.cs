@@ -12,8 +12,9 @@ namespace RelicFu.Arena
         public string CurrentArenaName { get; private set; } = "Sunstone Courtyard";
         public int CurrentArenaThemeIndex { get; private set; } = 1;
         /// <summary>Size of the arena that is standing now. Small matches get a smaller one than the config's.</summary>
-        public static float Width { get; private set; } = 41f;
-        public static float Depth { get; private set; } = 26f;
+        public static float Width { get; private set; } = 47f;
+        public static float Depth { get; private set; } = 30f;
+        public static bool IsSmall { get; private set; }
 
         private GameObject _arenaRoot;
         private Mesh _floor;
@@ -39,6 +40,7 @@ namespace RelicFu.Arena
             public float MinZ;
             public float MaxZ;
             public float TopY;
+            public BreakableWall Wall; // Null for a real platform.
         }
 
         private struct ElevatedRamp
@@ -73,6 +75,7 @@ namespace RelicFu.Arena
             }
             RelicShrine.ClearAll();
             DestructibleCrate.Forget();
+            BreakableWall.Forget();
 
             _arenaRoot = new GameObject("MysticalArena");
             _arenaRoot.transform.SetParent(transform, false);
@@ -96,6 +99,7 @@ namespace RelicFu.Arena
             ApplyBlueprintAtmosphere(bp);
             BuildElevatedStructures(bp, w, d);
             var leftOut = LeaveOutProps(bp, w, d, cfg);
+            BuildWalls(bp, w, d, leftOut);
             _arenaRoot.AddComponent<ArenaScenery>().Load(bp, w, d, leftOut);
             BuildColliders(bp, w, d, leftOut);
             // Bake before adding breakable props. Bots can strike crates to open their path.
@@ -114,7 +118,8 @@ namespace RelicFu.Arena
             foreach (var spawn in bp.SpawnLayout)
                 _spawnPoints.Add(SafePoint(new Vector3(spawn.x * w, 0, -spawn.y * d), .65f, true));
 
-            float radius = (bp.Hazard ? 1.85f : 1.1f) * Mathf.Min(1f, w / 36f, d / 22f);
+            // As big as the seal in the floor's picture, which stretches with the arena.
+            float radius = (bp.Hazard ? 1.85f : 1.1f) * Mathf.Max(Mathf.Min(1f, w / 36f, d / 22f), w / 41f);
             for (int i = 0; i < bp.Pads.Length; i++)
             {
                 var p = bp.Pads[i];
@@ -128,44 +133,97 @@ namespace RelicFu.Arena
         private static void PickSize(ArenaConfig cfg)
         {
             int fighters = MatchManager.Instance != null ? MatchManager.Instance.Slots.FindAll(s => s.IsJoined).Count : 0;
-            bool small = fighters > 0 && fighters <= cfg.smallMaxFighters;
-            Width = small ? Mathf.Min(cfg.smallArenaWidth, cfg.arenaWidth) : cfg.arenaWidth;
-            Depth = small ? Mathf.Min(cfg.smallArenaDepth, cfg.arenaDepth) : cfg.arenaDepth;
+            IsSmall = fighters > 0 && fighters <= cfg.smallMaxFighters;
+            Width = IsSmall ? Mathf.Min(cfg.smallArenaWidth, cfg.arenaWidth) : cfg.arenaWidth;
+            Depth = IsSmall ? Mathf.Min(cfg.smallArenaDepth, cfg.arenaDepth) : cfg.arenaDepth;
         }
 
-        private static float PillarWidth(ArenaThemeBlueprint bp, int i) => Mathf.Max(1, bp.PillarScale[i]) *
+        internal static float PillarWidth(ArenaThemeBlueprint bp, int i) => Mathf.Max(1, bp.PillarScale[i]) *
             (bp.PillarStyle == PillarStyle.SeaBastionPier ? 1.65f : bp.PillarStyle == PillarStyle.CrystalObelisk ? 1.45f : 1.55f);
 
         /// <summary>
-        /// Names the pillars, barrels and crates that this match goes without: those over the configured count, and those that
-        /// would touch the fountain, a platform, its stairs or each other. Props keep their size, so that happens when the arena shrinks.
+        /// Names the walls, pillars, barrels and crates that this match goes without: those over the count, and those that
+        /// would cross the emblem or leave too narrow a gap beside a platform, its stairs or each other. Props keep their size,
+        /// so that happens when the arena shrinks.
         /// </summary>
         private HashSet<string> LeaveOutProps(ArenaThemeBlueprint bp, float w, float d, ArenaConfig cfg)
         {
-            const float gap = .3f, fountainRadius = 2.2f, propWidth = 1.25f;
+            const float gap = 1.1f, propWidth = 1.25f;
             var leftOut = new HashSet<string>();
+            if (bp.LeftOut != null) leftOut.UnionWith(bp.LeftOut);
             var taken = new List<Rect>();
             foreach (var p in _elevatedPlatforms) taken.Add(Rect.MinMaxRect(p.MinX, p.MinZ, p.MaxX, p.MaxZ));
             foreach (var r in _elevatedRamps) taken.Add(Rect.MinMaxRect(r.MinX, r.MinZ, r.MaxX, r.MaxZ));
 
+            bool Fits(Rect box) => !OnEmblem(box) && taken.TrueForAll(other => Distance(box, other) >= gap);
+
             void Place(string name, float nx, float nz, float size, bool wanted)
             {
+                if (leftOut.Contains(name)) return;
                 var box = new Rect(nx * w - size * .5f, -nz * d - size * .5f, size, size);
-                bool fits = wanted && (!bp.HasCenterWell || Distance(box, default) >= fountainRadius) &&
-                    taken.TrueForAll(other => Distance(box, other) >= gap);
-                if (fits) taken.Add(box);
+                if (wanted && Fits(box)) taken.Add(box);
                 else leftOut.Add(name);
             }
 
-            int pillars = cfg.pillarCount + bp.PillarDelta;
-            for (int i = 0; i < bp.PillarLayout.Length; i++)
-                Place($"RunePillar_{i}", bp.PillarLayout[i].x, bp.PillarLayout[i].y, PillarWidth(bp, i), i < pillars);
+            int walls = Mathf.Min(cfg.wallCount, IsSmall ? 2 : 4);
+            for (int i = 0; i < bp.Walls.Length; i++)
+            {
+                // A wall's own sections touch each other.
+                var parts = new List<Rect>();
+                foreach (var (ground, _) in WallGround(bp.Walls[i], w, d)) parts.Add(ground);
+                if (i < walls && parts.TrueForAll(Fits)) taken.AddRange(parts);
+                else leftOut.Add($"BreakableWall_{i}");
+            }
+            for (int i = 0; i < bp.PillarLayout.Length; i++) leftOut.Add($"RunePillar_{i}");
+            int pillars = Mathf.Min(cfg.pillarCount, IsSmall ? 2 : 3);
+            for (int i = 0; i < pillars && i < bp.KeepPillars.Length; i++)
+            {
+                int pillar = bp.KeepPillars[i];
+                leftOut.Remove($"RunePillar_{pillar}");
+                Place($"RunePillar_{pillar}", bp.PillarLayout[pillar].x, bp.PillarLayout[pillar].y, PillarWidth(bp, pillar), true);
+            }
             for (int i = 0; i < bp.Barrels.Length; i++)
                 Place($"AlchemistBarrel_{i}", bp.Barrels[i].Nx, bp.Barrels[i].Nz, propWidth, true);
             for (int i = 0; i < bp.CrateLayout.Length; i++)
                 Place($"Crate_{i}", bp.CrateLayout[i].x, bp.CrateLayout[i].y, propWidth, i < cfg.destructibleCrateCount);
             return leftOut;
         }
+
+        /// <summary>Does this cross the emblem in the middle of the floor? Only a fountain may stand there. The emblem stretches with the arena.</summary>
+        internal static bool OnEmblem(Rect box)
+        {
+            const float radius = 4.55f; // Just past its outer line, in the 41 by 26 m arena of the floor's picture.
+            float x = Mathf.Clamp(0, box.xMin, box.xMax) / Width * 41f, z = Mathf.Clamp(0, box.yMin, box.yMax) / Depth * 26f;
+            return x * x + z * z < radius * radius;
+        }
+
+        private static IEnumerable<(Rect ground, WallSection section)> WallGround(WallPlacement wall, float w, float d)
+        {
+            foreach (var s in wall.Sections)
+            {
+                float length = BreakableWall.LengthOf(s.Short);
+                float x = s.AlongZ ? BreakableWall.Depth : length, z = s.AlongZ ? length : BreakableWall.Depth;
+                var ground = new Rect(wall.Nx * w + s.X - x * .5f, -wall.Nz * d + s.Z - z * .5f, x, z);
+                if (!OnEmblem(ground)) yield return (ground, s);
+            }
+        }
+
+        // Platforms already block walking, shots, dashes and routes, and can be stood on.
+        private void BuildWalls(ArenaThemeBlueprint bp, float w, float d, HashSet<string> leftOut)
+        {
+            for (int i = 0; i < bp.Walls.Length; i++)
+            {
+                if (leftOut.Contains($"BreakableWall_{i}")) continue;
+                int part = 0;
+                foreach (var (ground, section) in WallGround(bp.Walls[i], w, d))
+                    _elevatedPlatforms.Add(new ElevatedPlatform {
+                        MinX = ground.xMin, MaxX = ground.xMax, MinZ = ground.yMin, MaxZ = ground.yMax, TopY = BreakableWall.Height,
+                        Wall = BreakableWall.Create(_arenaRoot.transform, $"BreakableWall_{i}_{part++}", ground, section)
+                    });
+            }
+        }
+
+        internal void RemoveWall(BreakableWall wall) => _elevatedPlatforms.RemoveAll(p => p.Wall == wall);
 
         private static float Distance(Rect a, Rect b) => new Vector2(
             Mathf.Max(0, a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(0, a.yMin - b.yMax, b.yMin - a.yMax)).magnitude;
@@ -513,7 +571,7 @@ namespace RelicFu.Arena
                     Random.Range(-Width * 0.28f, Width * 0.28f),
                     0f,
                     Random.Range(-Depth * 0.26f, Depth * 0.26f));
-                if (Inside(candidate, 1f) && !IsInMoat(candidate) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
+                if (Inside(candidate, 1f) && !IsInMoat(candidate) && !_elevatedPlatforms.Exists(p => p.Wall != null && p.Wall.Distance(candidate) < 1f) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
                 {
                     candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
                     return candidate;
