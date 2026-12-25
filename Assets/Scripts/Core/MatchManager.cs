@@ -97,6 +97,7 @@ namespace RelicFu.Core
             Instance = this;
             InitializeDefaultSlots();
             ConfigManager.OnConfigChanged += HandleConfigChanged;
+            Inks.Apply();
             RefreshTimeScale();
         }
 
@@ -108,6 +109,7 @@ namespace RelicFu.Core
 
         private void HandleConfigChanged(GameConfigData _)
         {
+            Inks.Apply();
             RefreshTimeScale();
         }
 

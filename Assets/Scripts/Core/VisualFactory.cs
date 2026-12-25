@@ -146,110 +146,65 @@ namespace RelicFu.Core
             var host = new GameObject("VFX_Burst");
             host.transform.position = position;
             var fx = host.AddComponent<TransientBurstEffect>();
-            fx.Init(color, count, speed, lifetime, scale);
+            fx.Init(Inks.Snap(color), count, speed, lifetime, scale);
         }
 
         public static void SpawnRingPulse(Vector3 position, Color color, float startRadius, float endRadius, float duration)
         {
             if (!OnlineFx.Ring(position, color, startRadius, endRadius, duration)) return;
-            var host = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            host.name = "VFX_Ring";
-            Object.Destroy(host.GetComponent<Collider>());
-            host.transform.position = new Vector3(position.x, 0.08f, position.z);
-            host.transform.localScale = new Vector3(startRadius * 2f, 0.04f, startRadius * 2f);
-
-            var renderer = host.GetComponent<Renderer>();
-            var mat = CreateTransparentMaterial(color);
-            renderer.material = mat;
-
-            var pulse = host.AddComponent<TransientRingPulse>();
-            pulse.Init(mat, color, startRadius, endRadius, duration);
+            TransientRingPulse.Spawn(new Vector3(position.x, 0.08f, position.z), Inks.Snap(color), startRadius, endRadius, duration);
         }
     }
 
+    /// <summary>Square sparks that fly out and fall, all in one mesh.</summary>
     public class TransientBurstEffect : MonoBehaviour
     {
-        private readonly List<Transform> _shards = new List<Transform>();
         private readonly List<Vector3> _velocities = new List<Vector3>();
-        private float _elapsed;
-        private float _lifetime;
-        private float _baseScale;
+        private readonly CombatShapes.TileMesh _tiles = new();
+        private Mesh _mesh;
+        private float _elapsed, _lifetime, _baseScale, _shown = -1f;
 
-        public void Init(Color color, int count, float speed, float lifetime, float scale)
+        public Color Color { get; private set; }
+
+        public void Init(Color ink, int count, float speed, float lifetime, float scale)
         {
+            Color = ink;
             _lifetime = Mathf.Max(0.08f, lifetime);
-            _baseScale = scale;
-            var mat = VisualFactory.CreateLitMaterial(color, 0.1f, 0.6f, color * 1.4f);
-
+            _baseScale = Mathf.Max(scale, 0.2f);
             for (int i = 0; i < count; i++)
             {
-                var shard = VisualFactory.CreatePrimitiveVisual(
-                    PrimitiveType.Cube, transform, "Shard", Vector3.zero, Vector3.one * scale, mat, false);
                 float angle = (i / (float)count) * Mathf.PI * 2f + Random.Range(-0.3f, 0.3f);
-                Vector3 vel = new Vector3(Mathf.Cos(angle), Random.Range(0.3f, 1.1f), Mathf.Sin(angle)) * (speed * Random.Range(0.65f, 1.25f));
-                _shards.Add(shard.transform);
-                _velocities.Add(vel);
+                _velocities.Add(new Vector3(Mathf.Cos(angle), Random.Range(0.3f, 1.1f), Mathf.Sin(angle)) * (speed * Random.Range(0.65f, 1.25f)));
             }
+            _mesh = new Mesh();
+            _mesh.MarkDynamic();
+            gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            var renderer = gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = Inks.Tiles;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            Draw();
+        }
+
+        private void Draw()
+        {
+            // The first step already shows them on their way.
+            float time = Mathf.Min(Inks.Step(_elapsed) + 0.03f, _lifetime);
+            if (time == _shown) return;
+            _shown = time;
+            float half = _baseScale * 0.5f * Mathf.Lerp(1f, 0.45f, time / _lifetime);
+            foreach (var velocity in _velocities)
+                _tiles.Add(velocity * time + Vector3.down * (7f * time * time), Vector2.zero, half, Color, false, Mathf.Max(0.5f, 1f - 0.035f / half));
+            _tiles.Build(_mesh);
         }
 
         private void Update()
         {
             _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / _lifetime);
-
-            for (int i = 0; i < _shards.Count; i++)
-            {
-                if (_shards[i] == null) continue;
-                _velocities[i] += Vector3.down * (14f * Time.deltaTime);
-                _shards[i].position += _velocities[i] * Time.deltaTime;
-                _shards[i].Rotate(320f * Time.deltaTime, 480f * Time.deltaTime, 0f);
-                float s = Mathf.Lerp(_baseScale, 0.01f, t);
-                _shards[i].localScale = Vector3.one * s;
-            }
-
-            if (_elapsed >= _lifetime)
-                Destroy(gameObject);
-        }
-    }
-
-    public class TransientRingPulse : MonoBehaviour
-    {
-        private Material _mat;
-        private Color _baseColor;
-        private float _startR;
-        private float _endR;
-        private float _duration;
-        private float _elapsed;
-
-        public void Init(Material mat, Color color, float startR, float endR, float duration)
-        {
-            _mat = mat;
-            _baseColor = color;
-            _startR = startR;
-            _endR = endR;
-            _duration = Mathf.Max(0.08f, duration);
+            if (_elapsed >= _lifetime) Destroy(gameObject);
+            else Draw();
         }
 
-        private void Update()
-        {
-            _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / _duration);
-            float r = Mathf.Lerp(_startR, _endR, 1f - (1f - t) * (1f - t));
-            transform.localScale = new Vector3(r * 2f, 0.04f, r * 2f);
-
-            if (_mat != null)
-            {
-                Color c = _baseColor;
-                c.a = Mathf.Lerp(_baseColor.a, 0f, t);
-                _mat.color = c;
-                if (_mat.HasProperty("_BaseColor")) _mat.SetColor("_BaseColor", c);
-            }
-
-            if (_elapsed >= _duration)
-            {
-                if (_mat != null) Destroy(_mat);
-                Destroy(gameObject);
-            }
-        }
+        private void OnDestroy() => Destroy(_mesh);
     }
 }

@@ -42,7 +42,7 @@ namespace RelicFu.UI
             {
                 Text = new GUIContent(text),
                 WorldPos = worldPos + Vector3.up * (1.9f * scale),
-                Color = color,
+                Color = Inks.Snap(color),
                 Elapsed = 0f,
                 Duration = Mathf.Max(0.3f, duration)
             });
@@ -112,7 +112,7 @@ namespace RelicFu.UI
                 Color prev = GUI.color;
                 GUI.color = new Color(.05f, .035f, .06f, alpha * .84f);
                 GUI.DrawTexture(box, Texture2D.whiteTexture);
-                Color ink = Color.Lerp(e.Color, Color.white, .24f);
+                Color ink = e.Color;
                 ink.a = alpha;
                 GUI.color = ink;
                 GUI.Label(box, e.Text, _style);

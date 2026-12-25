@@ -33,7 +33,7 @@
   - Four fighters feel close but not cramped, and a 1v1 isn't too empty.
   - Small arenas look tidy, especially Arcane Portal Sanctum, Sunken Moat Keep and Brass Meridian, which have the most narrow gaps.
   - Bow and spell fighters aren't too strong on small arenas.
-- **After building:** on `dev`. The scripts were checked against a stand-in for Unity's libraries, not compiled in Unity. The layout test's checks were repeated outside Unity and pass for all ten arenas at both sizes.
+- **After building:** on `dev`. GitHub's build, playtest and online match passed on 2026-12-24. The playtest took 2 min 40 s. Not yet seen in the running game.
   - A left-out pillar leaves its painted round mark on the floor, in six arenas.
   - Shown to Ant: before and after of all ten arenas and the portal, drawn outside Unity from the game's files (mockups). He gave the go-ahead ("Yea").
 - **Playtest verdict** (Ant, before merging to main):

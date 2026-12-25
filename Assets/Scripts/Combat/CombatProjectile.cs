@@ -47,7 +47,7 @@ namespace RelicFu.Combat
         private string _sourceLabel;
         private Color _accentColor;
         private Transform _visualRoot;
-        private Transform _spinPart;
+        private static readonly Dictionary<ProjectileKind, Mesh> Trails = new();
         private float _age;
         private bool _puppet; // Online: placed by the host's messages, with no rules of its own.
         private static int _spawned;
@@ -190,82 +190,79 @@ namespace RelicFu.Combat
 
             switch (Kind)
             {
-                case ProjectileKind.Arrow:
-                case ProjectileKind.ChargedArrow:
-                {
-                    bool charged = Kind == ProjectileKind.ChargedArrow;
-                    var woodMat = VisualFactory.CreateLitMaterial(new Color(0.48f, 0.30f, 0.15f), 0.1f, 0.3f);
-                    var tipMat = VisualFactory.CreateLitMaterial(_accentColor, 0.45f, 0.85f, _accentColor * (charged ? 1.8f : 1.1f));
-                    var fletchMat = VisualFactory.CreateLitMaterial(charged ? Color.white : _accentColor, 0.1f, 0.5f, _accentColor * 0.6f);
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Shaft", Vector3.zero, new Vector3(0.08f, 0.08f, 1.15f), woodMat);
-                    var head = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Arrowhead", new Vector3(0f, 0f, 0.62f), new Vector3(0.24f, 0.09f, 0.30f), tipMat);
-                    head.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchH", new Vector3(0f, 0f, -0.48f), new Vector3(0.26f, 0.05f, 0.24f), fletchMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchV", new Vector3(0f, 0f, -0.48f), new Vector3(0.05f, 0.22f, 0.24f), fletchMat);
-
-                    AddTrail(charged ? 0.28f : 0.16f, charged ? 0.24f : 0.16f, new Color(_accentColor.r, _accentColor.g, _accentColor.b, charged ? 0.80f : 0.55f), scale);
-                    break;
-                }
-
                 case ProjectileKind.Fireball:
-                {
                     FireVisual.Attach(_visualRoot, FireVisual.Kind.Fireball);
                     break;
-                }
-
+                case ProjectileKind.Arrow:
+                    CombatShapes.Symbol(_visualRoot, "Arrow", Arrow, .09f, true);
+                    AddTrail(Inks.Leaf, .7f, 3);
+                    break;
+                case ProjectileKind.ChargedArrow:
+                    CombatShapes.Symbol(_visualRoot, "Arrow", ChargedArrow, .1f, true);
+                    AddTrail(Inks.Gold, .8f, 5);
+                    break;
                 case ProjectileKind.Ice:
+                    CombatShapes.Symbol(_visualRoot, "Ice Lance", IceLance, .1f, true);
+                    AddTrail(Inks.Ice, .8f, 3);
+                    break;
                 case ProjectileKind.HolyBolt:
                 {
-                    bool ice = Kind == ProjectileKind.Ice;
+                    // Kept as a glowing bolt with smooth light, outside the ink theme, because Ant prefers it.
                     var mat = VisualFactory.CreateLitMaterial(_accentColor, .28f, .7f, _accentColor);
-                    if (ice)
+                    var core = VisualFactory.CreateLitMaterial(Color.white, .2f, .8f, _accentColor * 1.6f);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Holy Bolt",
+                        Vector3.zero, new Vector3(.39f, .39f, .73f), core);
+                    for (int sign = -1; sign <= 1; sign += 2)
                     {
-                        var shard = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ice Lance",
-                            Vector3.zero, new Vector3(.28f, .28f, 1.35f), mat);
-                        shard.transform.localRotation = Quaternion.Euler(0, 0, 45);
+                        var ray = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ray",
+                            Vector3.zero, new Vector3(.11f, .83f, .12f), mat);
+                        ray.transform.localRotation = Quaternion.Euler(0, 0, sign * 45);
                     }
-                    else
-                    {
-                        var core = VisualFactory.CreateLitMaterial(Color.white, .2f, .8f, _accentColor * 1.6f);
-                        VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Holy Bolt",
-                            Vector3.zero, new Vector3(.39f, .39f, .73f), core);
-                        for (int sign = -1; sign <= 1; sign += 2)
-                        {
-                            var ray = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ray",
-                                Vector3.zero, new Vector3(.11f, .83f, .12f), mat);
-                            ray.transform.localRotation = Quaternion.Euler(0, 0, sign * 45);
-                        }
-                    }
-                    AddTrail(ice ? .27f : .19f, .15f, _accentColor, scale);
+                    var trail = gameObject.AddComponent<TrailRenderer>();
+                    trail.time = .15f;
+                    trail.startWidth = .19f * scale;
+                    trail.endWidth = 0.02f;
+                    trail.sharedMaterial = VisualFactory.SharedTransparentMaterial(_accentColor);
                     break;
                 }
                 case ProjectileKind.SoulBolt:
-                {
-                    var coreMat = VisualFactory.CreateLitMaterial(new Color(0.90f, 0.76f, 1.0f), 0.2f, 0.9f, new Color(0.74f, 0.38f, 1.0f) * 1.8f);
-                    var auraMat = VisualFactory.SharedTransparentMaterial(new Color(0.55f, 0.22f, 0.95f, 0.62f));
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulCore", Vector3.zero, Vector3.one * 0.54f, coreMat);
-                    var ring = new GameObject("SoulRing").transform;
-                    ring.SetParent(_visualRoot, false);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbA", new Vector3(0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbB", new Vector3(-0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulTail", new Vector3(0f, 0f, -0.34f), new Vector3(0.38f, 0.38f, 0.62f), auraMat);
-                    _spinPart = ring;
-
-                    AddTrail(0.36f, 0.28f, new Color(0.68f, 0.34f, 1.0f, 0.68f), scale);
+                    CombatShapes.Symbol(_visualRoot, "Soul Skull", SoulSkull, .1f);
+                    AddTrail(Inks.Violet, .65f, 4);
                     break;
-                }
             }
         }
 
-        private void AddTrail(float width, float time, Color color, float scale)
+        // Seen from above with the point forward. See CombatShapes.Symbol for the letters.
+        private static readonly string[] Arrow = {
+            "..N..", ".NNN.", ".N.N.", "..O..", "..O..", "..O..", "..O..", "..O..", "..O..", "L.O.L", "LLOLL", "LL.LL", "L...L" };
+        private static readonly string[] ChargedArrow = {
+            "..W..", ".WGW.", "GGGGG", "G.G.G", "..O..", "..O..", "..O..", "..O..", "..O..", "G.O.G", "GGOGG", "GG.GG", "G...G" };
+        private static readonly string[] IceLance = {
+            "..W..", "..W..", ".WWI.", ".WII.", "WWIIT", "WIIIT", "WIITT", ".IIT.", ".IIT.", ".IT..", "..T..", "..T.." };
+        // This one faces the camera.
+        private static readonly string[] SoulSkull = {
+            ".VVVVV.", "VWWVVVV", "VWVVVVV", "V##V##V", "V##V##V", "VVV#VVV", ".VVVVV.", ".V#V#V." };
+
+        /// <summary>A short row of shrinking tiles behind the shot.</summary>
+        private void AddTrail(Color ink, float start, int count)
         {
-            var trail = gameObject.AddComponent<TrailRenderer>();
-            trail.time = time;
-            trail.startWidth = width * scale;
-            trail.endWidth = 0.02f;
-            trail.sharedMaterial = VisualFactory.SharedTransparentMaterial(color);
+            if (!Trails.TryGetValue(Kind, out var mesh) || mesh == null)
+            {
+                var tiles = new CombatShapes.TileMesh();
+                for (int i = 0; i < count; i++)
+                {
+                    float half = Mathf.Lerp(.12f, .06f, i / (count - 1f));
+                    tiles.Add(Vector3.back * (start + i * .36f), Vector2.zero, half, ink, false, Mathf.Max(.5f, 1 - .035f / half));
+                }
+                Trails[Kind] = mesh = tiles.Build();
+            }
+            var trail = new GameObject("Trail");
+            trail.transform.SetParent(_visualRoot, false);
+            trail.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = trail.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = Inks.Tiles;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         public void BoostSpeed(float multiplier)
@@ -306,10 +303,6 @@ namespace RelicFu.Combat
             float dt = Time.deltaTime;
             _age += dt;
 
-            if (_spinPart != null)
-            {
-                _spinPart.Rotate(240f * dt, 420f * dt, 180f * dt, Space.Self);
-            }
             if (_puppet) return;
 
             // Necromancer Soul Bolt gently curves toward the nearest enemy ahead

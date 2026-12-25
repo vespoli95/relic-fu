@@ -118,6 +118,8 @@ namespace RelicFu.Combat
         private GameObject _visualRoot;
         private GameObject _aimLine;
         private GameObject _chargeRing;
+        private InkRing _aimDashes, _chargeMark;
+        private Material[] _teamPaints;
         private GameObject _aegisVisual;
         private GameObject _shadowMistVisual;
         private GameObject _empoweredAura;
@@ -201,10 +203,12 @@ namespace RelicFu.Combat
             if (TeamIndex >= 0)
             {
                 Color teamCol = TeamIndex == 0 ? new Color(1f, 0.78f, 0.2f) : new Color(0.25f, 0.72f, 1f);
-                VisualFactory.CreatePrimitiveVisual(
-                    PrimitiveType.Cylinder, _rig.Ground, "TeamBannerRing",
-                    new Vector3(0f, 0.055f, 0f), new Vector3(1.46f, 0.025f, 1.46f),
-                    VisualFactory.CreateLitMaterial(teamCol, 0.2f, 0.7f, teamCol * 0.7f));
+                // Outside the class ring, so both can be seen.
+                var team = CombatShapes.Ink(teamCol.linear);
+                var edge = CombatShapes.Ink(Inks.Outline.linear);
+                _teamPaints = new[] { team, edge };
+                CombatShapes.Ring(_rig.Ground, "TeamRingEdge", .042f, .9f, 1.14f, edge);
+                CombatShapes.Ring(_rig.Ground, "TeamRing", .046f, .9f, 1.07f, team);
             }
 
             // Forward-facing ground chevron so aim direction is immediately clear
@@ -213,14 +217,12 @@ namespace RelicFu.Combat
             var chevR = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronR", new Vector3(0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat, false);
             chevR.transform.localRotation = Quaternion.Euler(0f, -35f, 0f);
 
-            _aimLine = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cube, transform, "BowAimLine", new Vector3(0f, 0.12f, 1.5f), new Vector3(0.12f, 0.04f, 2.5f),
-                VisualFactory.SharedTransparentMaterial(new Color(ClassDef.AccentColor.r, ClassDef.AccentColor.g, ClassDef.AccentColor.b, 0.65f)));
+            _aimDashes = InkRing.Create(transform, "BowAimLine", InkRing.Kind.Dashes, ClassDef.AccentColor, .12f, 1);
+            _aimLine = _aimDashes.gameObject;
             _aimLine.SetActive(false);
 
-            _chargeRing = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cylinder, transform, "BowChargeRing", new Vector3(0f, 0.07f, 0f), new Vector3(1.5f, 0.03f, 1.5f),
-                VisualFactory.SharedTransparentMaterial(new Color(1f, 0.92f, 0.45f, 0.45f)));
+            _chargeMark = InkRing.Create(transform, "BowChargeRing", InkRing.Kind.Ring, Inks.Gold, .07f, 1);
+            _chargeRing = _chargeMark.gameObject;
             _chargeRing.SetActive(false);
 
             _aegisVisual = AbilityVisuals.CreateAegisWardRig(transform);
@@ -229,9 +231,7 @@ namespace RelicFu.Combat
             _shadowMistVisual = AbilityVisuals.CreateShadowMistRig(transform);
             _shadowMistVisual.SetActive(false);
 
-            _empoweredAura = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cylinder, transform, "EmpoweredAura", new Vector3(0f, 0.09f, 0f), new Vector3(1.85f, 0.04f, 1.85f),
-                VisualFactory.SharedTransparentMaterial(new Color(0.32f, 0.95f, 1f, 0.45f)));
+            _empoweredAura = InkRing.Create(transform, "EmpoweredAura", InkRing.Kind.Ring, Inks.Teal, .09f, 1.1f * FighterScale).gameObject;
             _empoweredAura.SetActive(false);
 
             _groundShadow = VisualFactory.CreatePrimitiveVisual(
@@ -261,7 +261,7 @@ namespace RelicFu.Combat
             if (_visualRoot != null) _visualRoot.transform.localScale = Vector3.one * FighterScale;
             if (_aegisVisual != null) _aegisVisual.transform.localScale = Vector3.one * FighterScale;
             if (_shadowMistVisual != null) _shadowMistVisual.transform.localScale = Vector3.one * FighterScale;
-            if (_empoweredAura != null) _empoweredAura.transform.localScale = new Vector3(1.85f * FighterScale, 0.04f, 1.85f * FighterScale);
+            if (_empoweredAura != null) _empoweredAura.GetComponent<InkRing>().SetRadius(1.1f * FighterScale);
             if (_groundShadow != null) _groundShadow.transform.localScale = new Vector3(1.2f * FighterScale, 0.015f, 1.2f * FighterScale);
         }
 
@@ -778,8 +778,8 @@ namespace RelicFu.Combat
                 {
                     float len = Mathf.Lerp(2.2f, 7.0f, ChargeNormalized);
                     float floorOffsetY = _groundY - _posY;
-                    _aimLine.transform.localScale = new Vector3(0.11f * FighterScale, 0.04f, len);
-                    _aimLine.transform.localPosition = new Vector3(0f, floorOffsetY + 0.12f * FighterScale, len * 0.5f + 0.55f * FighterScale);
+                    _aimDashes.SetLength(len);
+                    _aimLine.transform.localPosition = new Vector3(0f, floorOffsetY + 0.12f * FighterScale, 0.55f * FighterScale);
                 }
             }
 
@@ -788,9 +788,8 @@ namespace RelicFu.Combat
                 _chargeRing.SetActive(_isDrawingBow && ClassDef.Archetype == AttackArchetype.RangedBow);
                 if (_isDrawingBow)
                 {
-                    float r = Mathf.Lerp(1.25f, 2.05f, ChargeNormalized) * FighterScale;
+                    _chargeMark.SetRadius(Mathf.Lerp(1.1f, 1.6f, ChargeNormalized) * FighterScale);
                     _chargeRing.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.07f, 0f);
-                    _chargeRing.transform.localScale = new Vector3(r, 0.03f, r);
                 }
             }
 
@@ -1040,6 +1039,7 @@ namespace RelicFu.Combat
         private void OnDestroy()
         {
             if (_mouseReticle != null) Destroy(_mouseReticle);
+            if (_teamPaints != null) foreach (var paint in _teamPaints) Destroy(paint);
             for (int i = 0; i < _instanceMaterials.Count; i++)
             {
                 if (_instanceMaterials[i] != null) Destroy(_instanceMaterials[i]);

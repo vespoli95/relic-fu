@@ -20,7 +20,7 @@ namespace RelicFu.Arena
         private Vector3[] _boundary;
         internal AI.ArenaRoutes Routes { get; private set; }
         public string RuneHint => ArenaThemeBlueprints.Get(CurrentArenaThemeIndex).Hint;
-        private Transform _suddenDeathRing;
+        private InkRing _suddenDeathRing;
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
 
         private readonly List<MoatWaterHazard> _moats = new List<MoatWaterHazard>();
@@ -106,11 +106,8 @@ namespace RelicFu.Arena
                 !Physics.CheckSphere(point + Vector3.up * .6f, clearance, 1 << 0, QueryTriggerInteraction.Ignore));
             BuildBlueprintInteractables(bp, w, d, leftOut);
 
-            var sdRing = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cylinder, _arenaRoot.transform, "SuddenDeathRing",
-                new Vector3(0f, 0.04f, 0f), new Vector3(w * 2f, 0.03f, w * 2f),
-                VisualFactory.SharedTransparentMaterial(new Color(0.95f, 0.18f, 0.22f, 0.24f)));
-            _suddenDeathRing = sdRing.transform;
+            // Marks the deadly outside, on the floor's own shape so it stays within the walls.
+            _suddenDeathRing = InkRing.Create(_arenaRoot.transform, "SuddenDeathRing", InkRing.Kind.Outside, Inks.Danger, .03f, w * 2f, _floor);
             _suddenDeathRing.gameObject.SetActive(false);
 
             Physics.SyncTransforms();
@@ -531,7 +528,7 @@ namespace RelicFu.Arena
             _suddenDeathRing.gameObject.SetActive(active);
             if (active)
             {
-                _suddenDeathRing.localScale = new Vector3(radius * 2f, 0.03f, radius * 2f);
+                _suddenDeathRing.SetRadius(radius);
             }
         }
 

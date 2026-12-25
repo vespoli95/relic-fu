@@ -50,6 +50,7 @@ namespace RelicFu.Config
         public AudioConfig audio = new AudioConfig();
         public TitleConfig title = new TitleConfig();
         public OnlineConfig online = new OnlineConfig();
+        public VisualsConfig visuals = new VisualsConfig();
         public ClassesConfig classes = new ClassesConfig();
 
         public ClassTuning GetClassTuning(ClassId id)
@@ -352,6 +353,13 @@ namespace RelicFu.Config
     {
         public int updatesPerSecond = 30;
         public int smoothingMs = 100; // Guests see the fight this much late, so uneven connections look smooth.
+    }
+
+    [Serializable]
+    public class VisualsConfig
+    {
+        public int effectStepsPerSecond = 12; // Effects are drawn in steps, like a flip book. 0 is smooth.
+        public float effectTileMeters = 0.15f;
     }
 
     [Serializable]

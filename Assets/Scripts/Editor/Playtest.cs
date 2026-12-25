@@ -131,6 +131,7 @@ namespace RelicFu.EditorTools
         private static IEnumerator Attempt(MatchManager match, string name, IEnumerator test)
         {
             _gameException = null;
+            _checkTheme = false;
             var steps = new Stack<IEnumerator>();
             steps.Push(test);
             while (steps.Count > 0)
@@ -166,6 +167,7 @@ namespace RelicFu.EditorTools
         private static IEnumerator Duel(MatchManager match, ClassId id)
         {
             StartMatch(match, id, ClassId.Templar);
+            _checkTheme = true;
             FighterController hero = match.Fighters[0], dummy = match.Fighters[1];
             var input = new ScriptedInput { Target = dummy };
             Control(hero, input);
@@ -202,6 +204,7 @@ namespace RelicFu.EditorTools
             var slot = match.Slots[0];
             Check(match.State == MatchState.RoundOver && slot.Score == 1 && slot.MatchKills == 1,
                 $"the win was not counted ({match.State}, score {slot.Score}, knockouts {slot.MatchKills})");
+            _checkTheme = false;
             Results.Add($"{id} attack {basic}, ability {ability}");
         }
 
@@ -297,13 +300,39 @@ namespace RelicFu.EditorTools
                 Check(reached.Any(cell => new Vector2(cell.x * step - at.x, cell.y * step - at.z).magnitude < .8f), $"{place}{name} can't be reached");
         }
 
+        private static bool _checkTheme;
+
+        /// <summary>Effects keep to the theme: its inks only, and no plain spheres or capsules. The Priest's bolt is the one exception.</summary>
+        private static void CheckTheme()
+        {
+            foreach (var shape in UnityEngine.Object.FindObjectsByType<MeshFilter>())
+                Check(shape.name == "Holy Bolt" || shape.sharedMesh == null || (shape.sharedMesh.name != "Sphere" && shape.sharedMesh.name != "Capsule"), $"{shape.name} is a plain {shape.sharedMesh?.name}");
+            foreach (var burst in UnityEngine.Object.FindObjectsByType<TransientBurstEffect>())
+                Check(Inks.All.Contains(burst.Color), "a burst is not in one of the theme's inks: " + burst.Color);
+            foreach (var ring in UnityEngine.Object.FindObjectsByType<InkRing>())
+                Check(ring.name == "BowAimLine" || ring.Color == Inks.Danger || Inks.All.Contains(ring.Color), $"{ring.name} is not in one of the theme's inks: {ring.Color}");
+        }
+
+        /// <summary>In sudden death, the edge you see is where it starts to kill.</summary>
+        private static void CheckSuddenDeath(float radius)
+        {
+            var edge = GameObject.Find("SuddenDeathRing");
+            Check(edge != null && edge.GetComponent<InkRing>().Radius == radius, "the sudden death edge is not where it kills");
+        }
+
         private static IEnumerator Brawl(MatchManager match, int fighters)
         {
             StartMatch(match, ClassCatalog.All.Take(fighters).Select(def => def.Id).ToArray());
             CheckSize(fighters);
             float start = Time.time;
             // Sudden death closes the arena, so every round has to end.
-            yield return Until(() => match.State != MatchState.Playing, 150f, "the round never ended");
+            yield return Until(() =>
+            {
+                if (match.IsSuddenDeath) CheckSuddenDeath(match.CurrentSuddenDeathRadius);
+                return match.State != MatchState.Playing;
+            }, 150f, "the round never ended");
+            ArenaBuilder.Instance.UpdateSuddenDeathVisual(true, 7.5f);
+            CheckSuddenDeath(7.5f);
             int alive = match.Fighters.Count(f => f.IsAlive), knockouts = match.Slots.Sum(s => s.MatchKills);
             Check(match.State == MatchState.RoundOver && alive <= 1, $"ended with {alive} fighters standing");
             Check(knockouts > 0, "no bot knocked out another");
@@ -596,7 +625,7 @@ namespace RelicFu.EditorTools
             int guest = 0;
             yield return Online(() => TryRead(ref guest, ref asked), 10f, "the game did not say hello");
 
-            int next = 0, shots = 0;
+            int next = 0, shots = 0, bursts = 0, rings = 0;
             float begin = Time.realtimeSinceStartup, first = Recording[0].at;
             yield return Online(() =>
             {
@@ -608,6 +637,10 @@ namespace RelicFu.EditorTools
                     else _host.Send(guest, bytes);
                 }
                 shots = Mathf.Max(shots, CombatProjectile.AllActive.Count);
+                if (UnityEngine.Object.FindAnyObjectByType<TransientBurstEffect>() != null) bursts++;
+                if (UnityEngine.Object.FindAnyObjectByType<TransientRingPulse>() != null) rings++;
+                if (Time.frameCount % 10 == 0) CheckTheme();
+                if (match.IsSuddenDeath) CheckSuddenDeath(match.CurrentSuddenDeathRadius);
                 Check(next == 0 || room.Status != OnlineStatus.Off, "the game left the fight: " + room.Notice);
                 return next == Recording.Count;
             }, 120f, "the recording did not finish");
@@ -621,6 +654,7 @@ namespace RelicFu.EditorTools
             }
             Check(match.Slots.Select(s => s.Points).SequenceEqual(_endingScores), "the scores were different on the guest's screen");
             Check(shots > 0, "the guest's screen never showed a shot");
+            Check(bursts > 0 && rings > 0, "the guest's screen never showed sparks or rings");
 
             _host.Dispose();
             yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
@@ -709,6 +743,7 @@ namespace RelicFu.EditorTools
             for (float end = Time.time + seconds; !done();)
             {
                 Check(Time.time < end, failure);
+                if (_checkTheme && Time.frameCount % 5 == 0) CheckTheme();
                 yield return null;
             }
         }

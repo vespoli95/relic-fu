@@ -294,6 +294,9 @@ namespace RelicFu.Config
             cfg.online.updatesPerSecond = Mathf.Clamp(cfg.online.updatesPerSecond, 10, 60);
             cfg.online.smoothingMs = Mathf.Clamp(cfg.online.smoothingMs, 0, 500);
 
+            cfg.visuals.effectStepsPerSecond = Mathf.Clamp(cfg.visuals.effectStepsPerSecond, 0, 60);
+            cfg.visuals.effectTileMeters = Mathf.Clamp(cfg.visuals.effectTileMeters, 0.05f, 0.5f);
+
             cfg.title.introSeconds = Mathf.Clamp(cfg.title.introSeconds, 0f, 10f);
             cfg.title.promptPulseSeconds = Mathf.Clamp(cfg.title.promptPulseSeconds, 0.5f, 5f);
             cfg.title.fadeSeconds = Mathf.Clamp(cfg.title.fadeSeconds, 0.1f, 3f);

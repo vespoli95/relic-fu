@@ -15,10 +15,31 @@ namespace RelicFu.Classes
             public readonly List<Mesh> Meshes = new();
             public readonly List<Material> Paints = new();
             public readonly ArenaScenery.Node[] Tracks;
+            public readonly bool[] Haze;
+            public readonly float Strength;
 
             public Clip(string name)
             {
-                Tracks = ArenaScenery.Read("Effects/"+name,0,Meshes,Paints).nodes;
+                var data = ArenaScenery.Read("Effects/"+name,0,Meshes,Paints);
+                Tracks = data.nodes;
+                Haze = System.Array.ConvertAll(data.paints, p => p.unlit);
+                // Blades are solid. Everything else shows one tile in four, so the fight behind it stays clear.
+                Strength = name == "Slash" || name == "Volley" ? 1 : .24f;
+                // Sparks, blades of light and trails take the theme's inks. Armor and props keep their paint.
+                for (int i=0;i<Paints.Count;i++)
+                {
+                    var paint = data.paints[i];
+                    bool shines = paint.emission != null && paint.emission.Length == 3 && Mathf.Max(paint.emission) > .1f;
+                    if (!paint.unlit && !shines) continue;
+                    var ink = Inks.Snap(Paints[i].color).linear;
+                    ink.a = Paints[i].color.a;
+                    Paints[i].color = ink;
+                    if (shines) Paints[i].SetColor("_EmissionColor",ink*.5f);
+                    if (!paint.unlit) continue;
+                    // Domes and pillars of light become a pattern of solid tiles instead of a see-through haze.
+                    Paints[i].SetFloat("_Fighter",1);
+                    Paints[i].SetFloat("_Cell",Mathf.Max(1,Mathf.Round(Screen.height/270f)));
+                }
             }
         }
 
@@ -59,7 +80,7 @@ namespace RelicFu.Classes
             foreach (var track in _clip.Tracks)
             {
                 var a = track.frames;
-                float frame = _frame - track.start;
+                float frame = Inks.Step(_frame/30)*30 - track.start;
                 int i = Mathf.FloorToInt(frame)*Stride;
                 if (i >= a.Length) continue;
                 live = true;
@@ -71,6 +92,12 @@ namespace RelicFu.Classes
                 var mat = _clip.Paints[track.paint];
                 var color = mat.color;
                 color.a = Mathf.Lerp(a[i+10],a[j+10],t);
+                if (_clip.Haze[track.paint])
+                {
+                    // Tiles can't fade away, so they go before the haze would have.
+                    if (color.a < .2f) continue;
+                    color.a *= _clip.Strength;
+                }
                 _props.SetColor("_Color",color);
                 Graphics.DrawMesh(_clip.Meshes[track.mesh],root*matrix,mat,0,cam,0,_props,ShadowCastingMode.Off,false);
             }

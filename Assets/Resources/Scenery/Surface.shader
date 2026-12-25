@@ -9,6 +9,7 @@ Shader "RelicFu/Surface"
         _VertexPaint ("Vertex paint", Float) = 0
         _Fighter ("Fighter paint", Float) = 0
         _Flash ("Flash", Float) = 0
+        _Cell ("Pixels in a tile of the see-through pattern", Float) = 1
         _Unlit ("Unlit", Float) = 0
         _Cull ("Cull", Float) = 2
         _ZWrite ("Depth", Float) = 1
@@ -30,7 +31,7 @@ Shader "RelicFu/Surface"
             #include "ArenaLight.cginc"
             sampler2D _MainTex;
             float4 _MainTex_ST, _Color, _EmissionColor;
-            float _Gloss, _Metal, _VertexPaint, _Unlit, _Fighter, _Flash;
+            float _Gloss, _Metal, _VertexPaint, _Unlit, _Fighter, _Flash, _Cell;
             struct app {
                 float4 vertex : POSITION;
                 float3 normal : NORMAL;
@@ -60,7 +61,7 @@ Shader "RelicFu/Surface"
             float4 frag(outputData i) : SV_Target {
                 float3 albedo = i.tint.rgb * fromTexture(tex2D(_MainTex,i.uv).rgb);
                 if (_Fighter && _Color.a < 1)
-                    clip(_Color.a - frac(dot(floor(i.pos.xy), float2(0.5,0.25))));
+                    clip(_Color.a - frac(dot(floor(i.pos.xy/_Cell), float2(0.5,0.25))));
                 float3 color = arenaLight(albedo,normalize(i.norm),i.world,_Metal,_Gloss,SHADOW_ATTENUATION(i));
                 color = lerp(color+_EmissionColor.rgb,albedo,_Unlit);
                 return float4(lerp(toScreen(color,i.tint.w),1,_Flash),lerp(_Color.a,1,_Fighter));

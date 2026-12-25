@@ -259,8 +259,7 @@ namespace RelicFu.Arena
     {
         private Transform _crystal;
         private Material _crystalMat;
-        private Transform _chargeRing;
-        private Material _chargeMat;
+        private InkRing _chargeRing;
         private Transform _waterRing;
         private FountainStyle _style;
         private float _charge;
@@ -288,8 +287,9 @@ namespace RelicFu.Arena
             var f = t.gameObject.AddComponent<SunstoneFountain>();
             f._crystal = t.Find("Crystal");
             f._waterRing = t.Find("Water");
-            f._chargeRing = t.Find("Charge");
-            f._chargeMat = f._chargeRing.GetComponent<Renderer>().sharedMaterial;
+            t.Find("Charge").gameObject.SetActive(false);
+            f._chargeRing = InkRing.Create(t, "ChargeRing", InkRing.Kind.Ring, Inks.Gold, .3f, .4f);
+            f._chargeRing.gameObject.SetActive(false);
             f._crystalMat = f._crystal.GetComponent<Renderer>().sharedMaterial;
             f._style = style;
         }
@@ -353,12 +353,7 @@ namespace RelicFu.Arena
                 if (_chargeRing != null)
                 {
                     _chargeRing.gameObject.SetActive(true);
-                    float ringSize = 0.8f + _charge * 3.5f;
-                    _chargeRing.localScale = new Vector3(ringSize, 0.025f, ringSize);
-                }
-                if (_chargeMat != null)
-                {
-                    _chargeMat.color = new Color(_style.ChargeColor.r, _style.ChargeColor.g, _style.ChargeColor.b, 0.35f + _charge * 0.45f);
+                    _chargeRing.SetRadius(0.4f + _charge * 1.75f);
                 }
                 if (_charge >= 1f)
                 {
@@ -382,8 +377,7 @@ namespace RelicFu.Arena
             bool vis = _charge > 0.02f;
             _chargeRing.gameObject.SetActive(vis);
             if (!vis) return;
-            float ringSize = 0.8f + _charge * 3.5f;
-            _chargeRing.localScale = new Vector3(ringSize, 0.025f, ringSize);
+            _chargeRing.SetRadius(0.4f + _charge * 1.75f);
         }
 
         private void Erupt(FighterController champion, IReadOnlyList<FighterController> fighters)
@@ -635,7 +629,7 @@ namespace RelicFu.Arena
         private Material _bodyMat;
         private Transform _fuseSpark;
         private GameObject _warningRing;
-        private Material _warningMat;
+        private InkRing _danger;
         private Vector3 _baseScale;
         private string _sourceLabel = "Alchemist Barrel";
         private readonly List<Renderer> _renderers = new List<Renderer>();
@@ -658,11 +652,13 @@ namespace RelicFu.Arena
             barrel._bodyMesh = t.Find("Body");
             barrel._bodyMat = barrel._bodyMesh.GetComponent<Renderer>().sharedMaterial;
             barrel._fuseSpark = t.Find("Body/Spark");
-            barrel._warningRing = t.Find("Warning").gameObject;
-            barrel._warningMat = barrel._warningRing.GetComponent<Renderer>().sharedMaterial;
+            t.Find("Warning").gameObject.SetActive(false);
             barrel._baseScale = barrel._bodyMesh.localScale;
             barrel._sourceLabel = style.SourceLabel;
             barrel._renderers.AddRange(t.GetComponentsInChildren<Renderer>(true));
+            barrel._danger = InkRing.Create(t, "DangerRing", InkRing.Kind.Danger, Inks.Danger, .06f, 2.3f);
+            barrel._warningRing = barrel._danger.gameObject;
+            barrel._warningRing.SetActive(false);
         }
 
         private void OnEnable()
@@ -839,15 +835,8 @@ namespace RelicFu.Arena
                 _bodyMat.EnableKeyword("_EMISSION");
                 _bodyMat.SetColor("_EmissionColor", new Color(1.0f, 0.36f, 0.05f) * (0.35f + pulse * 0.9f));
             }
-            if (_warningMat != null)
-            {
-                _warningMat.color = new Color(1.0f, 0.42f, 0.10f, 0.28f + pulse * 0.34f);
-            }
-            if (_warningRing != null)
-            {
-                float ringScale = 4.6f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 2.2f;
-                _warningRing.transform.localScale = new Vector3(ringScale, 0.02f, ringScale);
-            }
+            // Grows to the exact reach of the blast.
+            if (_danger != null) _danger.SetRadius(2.3f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 1.1f);
         }
 
         private void Detonate()
@@ -1054,6 +1043,16 @@ namespace RelicFu.Arena
     {
         private static readonly List<RelicShrine> _active = new List<RelicShrine>();
 
+        // One symbol for each blessing. See CombatShapes.Symbol for the letters.
+        private static readonly string[] Arrows = {
+            ".L...L...L.", "LWL.LWL.LWL", ".O...O...O.", ".O...O...O.", ".O...O...O.", ".O...O...O.", "LOL.LOL.LOL", "L.L.L.L.L.L" };
+        private static readonly string[] Dagger = {
+            "...W...", "..VWV..", "..VWV..", "..VWV..", "..VWV..", "..VWV..", "GGGGGGG", "...O...", "...O...", "..GGG.." };
+        private static readonly string[] Crown = {
+            "G...G...G", "GG.GGG.GG", "GGGGGGGGG", "GWGGEGGWG", "GGGGGGGGG", ".GGGGGGG." };
+        private static readonly string[] Wing = {
+            "TT.......", "TWTT.....", ".TWWTTT..", "TTWWWWWTT", ".TTWWWWWT", "..TTTWWT.", "....TTT.." };
+
         public RelicBlessingType Blessing { get; private set; }
         private Transform _orb;
         private Color _color;
@@ -1104,25 +1103,29 @@ namespace RelicFu.Arena
         {
             Color col = blessing switch
             {
-                RelicBlessingType.SplitRelic => new Color(1.0f, 0.78f, 0.18f),
-                RelicBlessingType.PhantomBlade => new Color(0.72f, 0.42f, 1.0f),
-                RelicBlessingType.GiantRelic => new Color(1.0f, 0.34f, 0.24f),
-                _ => new Color(0.24f, 0.96f, 0.76f)
+                RelicBlessingType.SplitRelic => Inks.Leaf,
+                RelicBlessingType.PhantomBlade => Inks.Violet,
+                RelicBlessingType.GiantRelic => Inks.Gold,
+                _ => Inks.Teal
             };
 
             var go = new GameObject($"RelicShrine_{blessing}");
             go.transform.position = new Vector3(pos.x, 0f, pos.z);
 
-            var stoneMat = VisualFactory.CreateLitMaterial(new Color(0.32f, 0.34f, 0.40f), 0.2f, 0.4f);
-            var orbMat = VisualFactory.CreateLitMaterial(col, 0.4f, 0.85f, col * 1.5f);
-
-            VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cylinder, go.transform, "Pedestal", new Vector3(0f, 0.25f, 0f), new Vector3(1.1f, 0.25f, 1.1f), stoneMat);
-            var orb = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, go.transform, "RelicCrystal", new Vector3(0f, 1.05f, 0f), Vector3.one * 0.52f, orbMat);
+            CombatShapes.Block(go.transform, "Base", new Vector3(0f, 0.14f, 0f), new Vector3(1.05f, 0.28f, 1.05f), Inks.Iron);
+            CombatShapes.Block(go.transform, "Plinth", new Vector3(0f, 0.4f, 0f), new Vector3(0.74f, 0.24f, 0.74f), Inks.Iron);
+            var symbol = CombatShapes.Symbol(go.transform, "RelicSymbol", blessing switch
+            {
+                RelicBlessingType.SplitRelic => Arrows,
+                RelicBlessingType.PhantomBlade => Dagger,
+                RelicBlessingType.GiantRelic => Crown,
+                _ => Wing
+            }, .13f);
             VisualFactory.SpawnRingPulse(pos, col, 0.2f, 2.0f, 0.4f);
 
             var shrine = go.AddComponent<RelicShrine>();
             shrine.Blessing = blessing;
-            shrine._orb = orb.transform;
+            shrine._orb = symbol;
             shrine._color = col;
             shrine._id = _spawned = (_spawned + 1) & 0xffff;
             _active.Add(shrine);
@@ -1133,8 +1136,7 @@ namespace RelicFu.Arena
         {
             if (_orb != null)
             {
-                _orb.Rotate(40f * Time.deltaTime, 110f * Time.deltaTime, 25f * Time.deltaTime);
-                _orb.localPosition = new Vector3(0f, 1.05f + Mathf.Sin(Time.time * 4f) * 0.16f, 0f);
+                _orb.localPosition = new Vector3(0f, 1.25f + Mathf.Sin(Inks.Step(Time.time) * 4f) * 0.12f, 0f);
             }
 
             if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive || Net.OnlineRoom.IsWatching) return;

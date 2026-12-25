@@ -75,6 +75,10 @@
         "updatesPerSecond": 30,
         "smoothingMs": 100
     },
+    "visuals": {
+        "effectStepsPerSecond": 12,
+        "effectTileMeters": 0.15
+    },
     "classes": {
         "templar": {
             "enabled": true,

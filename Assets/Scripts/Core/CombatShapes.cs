@@ -60,6 +60,94 @@ namespace RelicFu.Core
             return Attach(parent, "Crystal", _diamond, mat);
         }
 
+        private static readonly Dictionary<string,Mesh> Symbols = new();
+
+        /// <summary>
+        /// A symbol from a small text grid, one letter per tile, with a dark line around it. It faces the camera, or lies
+        /// flat with its top pointing forward. Capitals pick the ink (see <see cref="Letter"/>), # is dark and . is empty.
+        /// </summary>
+        public static Transform Symbol(Transform parent, string name, string[] rows, float tile, bool flat = false, Color? star = null)
+        {
+            string key = $"{string.Join("/",rows)} {tile} {flat} {star}";
+            if (!Symbols.TryGetValue(key, out var mesh) || mesh == null)
+            {
+                int height = rows.Length, width = rows[0].Length;
+                char At(int x, int y) => x < 0 || y < 0 || y >= height || x >= width ? '.' : rows[y][x];
+                var tiles = new TileMesh();
+                for (int y = -1; y <= height; y++)
+                for (int x = -1; x <= width; x++)
+                {
+                    char c = At(x,y);
+                    if (c == '.')
+                    {
+                        if (At(x-1,y) == '.' && At(x+1,y) == '.' && At(x,y-1) == '.' && At(x,y+1) == '.') continue;
+                        c = '#';
+                    }
+                    var place = new Vector2(x + .5f - width*.5f, height*.5f - y - .5f) * tile;
+                    tiles.Add(flat ? new Vector3(place.x,0,place.y) : Vector3.zero, flat ? Vector2.zero : place, tile*.5f, c == '*' ? star ?? Color.white : Letter(c), flat);
+                }
+                Symbols[key] = mesh = tiles.Build();
+            }
+            return Attach(parent, name, mesh, Inks.Tiles);
+        }
+
+        private static Color Letter(char c) => c switch
+        {
+            'G' => Inks.Gold, 'E' => Inks.Ember, 'W' => Inks.Ivory, 'L' => Inks.Leaf, 'T' => Inks.Teal, 'I' => Inks.Ice,
+            'V' => Inks.Violet, 'O' => Inks.Oak, 'N' => Inks.Iron, _ => Inks.Outline
+        };
+
+        /// <summary>A plain block in one ink, lit by the arena and outlined.</summary>
+        public static Transform Block(Transform parent, string name, Vector3 at, Vector3 size, Color ink)
+        {
+            var block = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, parent, name, at, size, VisualFactory.CreateLitMaterial(ink, 0, .1f)).transform;
+            const float line = .07f;
+            var hull = Attach(block, "Outline", block.GetComponent<MeshFilter>().sharedMesh, Inks.Hull);
+            hull.localScale = new Vector3(1 + line/size.x, 1 + line/size.y, 1 + line/size.z);
+            return block;
+        }
+
+        /// <summary>Tiles for the InkTiles shader.</summary>
+        internal sealed class TileMesh
+        {
+            private readonly List<Vector3> _points = new(), _corners = new();
+            private readonly List<Vector2> _places = new();
+            private readonly List<Color> _inks = new();
+            private readonly List<int> _triangles = new();
+
+            /// <param name="line">Where the dark line starts, from 0 in the middle to 1 at the edge. Above 1 there is none.</param>
+            public void Add(Vector3 point, Vector2 place, float half, Color ink, bool flat = false, float line = 2)
+            {
+                int j = _points.Count;
+                for (int i = 0; i < 4; i++)
+                {
+                    var corner = new Vector2(i == 0 || i == 3 ? -1 : 1, i < 2 ? -1 : 1);
+                    _points.Add(flat ? point + new Vector3(corner.x,0,corner.y)*half : point);
+                    _places.Add(flat ? Vector2.zero : place + corner*half);
+                    _corners.Add(new Vector3(corner.x,corner.y,line));
+                    _inks.Add(ink);
+                }
+                _triangles.AddRange(new[] { j,j+2,j+1, j,j+3,j+2 });
+            }
+
+            public Mesh Build(Mesh mesh = null)
+            {
+                mesh ??= new Mesh();
+                mesh.Clear();
+                mesh.SetVertices(_points);
+                mesh.SetUVs(0,_places);
+                mesh.SetUVs(1,_corners);
+                mesh.SetColors(_inks);
+                mesh.SetTriangles(_triangles,0);
+                // The shader spreads the corners, so the mesh alone looks smaller than it is.
+                var bounds = mesh.bounds;
+                bounds.Expand(4);
+                mesh.bounds = bounds;
+                _points.Clear(); _places.Clear(); _corners.Clear(); _inks.Clear(); _triangles.Clear();
+                return mesh;
+            }
+        }
+
         private static Transform Attach(Transform parent, string name, Mesh mesh, Material mat)
         {
             var t = new GameObject(name).transform;
