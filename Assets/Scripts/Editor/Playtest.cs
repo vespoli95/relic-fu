@@ -276,9 +276,9 @@ namespace RelicFu.EditorTools
             }
 
             CheckProps(arena, place);
-            // A pillar that doesn't fit takes the ring on the floor with it.
+            // A pillar that doesn't fit takes the ring on the floor with it. The arena before this one is switched off, but still there until the frame ends.
             foreach (var t in arena.GetComponentsInChildren<Transform>(true))
-                if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf &&
+                if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf && t.parent.gameObject.activeInHierarchy &&
                     int.Parse(t.name.Substring(11)) < ConfigManager.Current.arena.pillarCount + bp.PillarDelta)
                     Check(arena.GetComponentsInChildren<Transform>().Any(c => c.name == "BareFloor_" + t.name.Substring(11)), $"{place}{t.name} is gone but its ring is still on the floor");
 
