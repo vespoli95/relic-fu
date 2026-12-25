@@ -57,11 +57,10 @@ Images, fonts, shaders, C# and audio files can be edited or replaced directly. T
 
 ## What gets checked
 
-GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about a minute):
+GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about 2.5 minutes):
 
 - **Each of the eight characters** has to move, land a basic attack, use its ability and win a duel.
 - **All eight bots** fight one full round, which has to end with at least one knockout.
-
 - **Online play** is tested with scripted players: joining, dropping out, and full matches on a good and a bad connection.
 
 After the upload, two copies of the real `.exe` also play each other online on one computer. Once the game is linked to Unity Cloud, two computers do the same over the internet. The host and guest have to end with the same result.
