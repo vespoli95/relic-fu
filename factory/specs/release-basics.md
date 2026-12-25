@@ -23,7 +23,7 @@
   - **Three pushes:** settings, privacy notice and legal pages; then accessibility; then remapping.
   - **Own file:** personal settings save by themselves to `settings.json` in `persistentDataPath`, not `game_config.json`. Today an online host's screen shake replaces the guest's, and tuning presets and "Reset defaults" also reset volume. Volume and shake leave the tuning tab. F1 still opens it. Online guests don't get it.
   - **Settings:** master, music and effects volume (no effects slider exists today); fullscreen, resolution, V-Sync, frame limit, FPS counter; vibration; keys for both keyboard players and gamepad buttons, with clashes refused and a reset. HUD hints like `[LMB]` follow the new keys. All of it works by mouse, keyboard and gamepad.
-  - **Accessibility tab:** shake 100% down to 0; reduced flashing (white hit flash, title sparks, arena lightning); match text 100 to 130%; sun and moon marks over fighters in team games. Out of the box the game looks and plays exactly as it does now.
+  - **Accessibility tab:** shake 100% down to 0; reduced flashing (white hit flash, title sparks, arena lightning, blinking trap and powder barrel warnings); match text 100 to 130%; sun and moon marks over fighters in team games. Out of the box the game looks and plays exactly as it does now.
   - **Legal pages:** credits, privacy and licences, readable offline. Publisher and contact: Anthony Vespoli, antvespoli@gmail.com. The credits say the art was made with AI ("yet" in Anthony's reply was read as "yes"). The font licences (OFL) are already in `Resources/Scenery`. Add the horns (VSCO 2 CE, CC0), the CC0 sound packs, PeerJS and its parts inside the phone controller, and the Unity packages. Check every source before listing it. No separate licence agreement for players, no accounts, no analytics.
   - **Privacy text has to match the code:** Relay and its anonymous sign-in give Unity the IP address and a player ID. The player's name goes to the others in the game. The name and a random ID stay on the PC. The phone bridge contacts PeerJS. Check what `submitAnalytics: 1` in `ProjectSettings.asset` sends, and turn it off if the Unity licence allows.
 - **Tests:** unit tests only, because the factory no longer runs the same check twice.
@@ -40,8 +40,9 @@
   - Steam's content survey, including AI-made content, if the game goes on Steam: https://partner.steamgames.com/doc/gettingstarted/contentsurvey
   - Age ratings, and whether children's privacy laws apply. A lawyer should read the privacy text.
   - Quebec lets a game be English only while no French version exists. Once there is one, it has to be offered there on equal terms (Charter of the French Language, s. 52.1).
-- **After building:** the first push (settings, privacy notice, credits and legal) is on `dev`. Accessibility and remapping are still to come.
-  - Anthony saw mockups of every new and changed screen, drawn by the real menu code outside Unity, and gave the go-ahead ("Yes") on 2026-12-25. Not yet seen in the running game.
+- **After building:** the first push (settings, privacy notice, credits and legal) is on `dev`. Remapping is still to come.
+  - Anthony saw mockups of every new and changed screen, drawn by the real menu code outside Unity, and gave the go-ahead ("Yes") on 2026-12-25. GitHub's build, playtest, unit tests (91.4% coverage) and online match on one computer passed that day. Not yet seen in the running game.
+  - The second push (accessibility) is on `dev`. He saw mockups and a diagram clip of the flashing, and gave the go-ahead ("Yes") on 2026-12-25. With every option off, the match HUD draws exactly what it drew before, checked with 4 and 8 fighters.
   - Also added: the privacy page shows the player's Unity ID with a copy button, because Unity needs it to find someone's data. `submitAnalytics` is now 0. Select on a gamepad opens Settings. The phone room's WebRTC bridge shows the privacy notice first too.
-  - Volumes saved in an old `game_config.json` are not carried over. Screen shake stays on the Tuning page until the accessibility push.
+  - Volumes saved in an old `game_config.json` are not carried over. The cards at the top of a match can't grow, so larger text leaves out the class name there.
 - **Playtest verdict** (Anthony, before merging to main):

@@ -88,7 +88,7 @@ namespace RelicFu.UI
             }
 
             float scale = Screen.height / 720f;
-            _style.fontSize = Mathf.Max(10, Mathf.RoundToInt(14 * scale));
+            _style.fontSize = Mathf.Max(10, Mathf.RoundToInt(14 * scale * PersonalSettings.Current.textScale));
             _labels.Clear();
             if (_hud != null) _hud.ReserveHealthLabels(_labels);
             // Keep the newest hit nearest the fighter. Stack older messages above it.

@@ -1,3 +1,4 @@
+using RelicFu.Config;
 using System.Collections.Generic;
 using RelicFu.Classes;
 using RelicFu.Combat;
@@ -69,8 +70,9 @@ namespace RelicFu.Arena
                 for (int i=0; i<_shards.Length; i++) _shards[i] = CombatShapes.Diamond(transform, _crystalPaint);
             }
             foreach (var shard in _shards) shard.gameObject.SetActive(true);
-            float width = Mathf.Min(.26f,_radius*.2f);
-            for (float t=0; t<1; t+=Time.deltaTime*(bolt ? 3.6f : 2.3f))
+            bool calm = PersonalSettings.Current.reducedFlashing;
+            float width = Mathf.Min(.26f,_radius*.2f), boltWidth = calm ? .1f : .23f;
+            for (float t=0; t<1; t+=Time.deltaTime*(bolt && !calm ? 3.6f : 2.3f))
             {
                 float h = Mathf.Sin(Mathf.PI*t);
                 for (int i=0; i<_shards.Length; i++)
@@ -81,7 +83,7 @@ namespace RelicFu.Arena
                     {
                         shard.localPosition = new Vector3(.25f,i*1.28f+.64f,0);
                         shard.localRotation = Quaternion.Euler(0,0,(odd ? 1 : -1)*.39f*Mathf.Rad2Deg);
-                        shard.localScale = new Vector3(.23f*h,.97f,.24f*h);
+                        shard.localScale = new Vector3(boltWidth*h,.97f,(boltWidth+.01f)*h);
                     }
                     else
                     {
@@ -112,7 +114,7 @@ namespace RelicFu.Arena
             _gem.localPosition = Vector3.up * (.628f + Mathf.Sin(Time.time * 3 + transform.position.x) * .15f);
             _gem.localRotation = Quaternion.Euler(0, -Time.time * 2.4f * Mathf.Rad2Deg, 0);
             Color color = _arena.RuneColor;
-            _paint.color = warn ? ((Color)(Mathf.Sin(Time.time * 13) > 0 ? new Color32(255,56,34,255) : new Color32(255,246,206,255))).linear
+            _paint.color = warn ? ((Color)(PersonalSettings.Current.reducedFlashing || Mathf.Sin(Time.time * 13) > 0 ? new Color32(255,56,34,255) : new Color32(255,246,206,255))).linear
                 : _remaining > 0 ? ((Color)new Color32(37,32,56,255)).linear : color.linear;
             float span = _radius * (warn ? 1 - .65f * _remaining / 1.35f : 1);
             _disc.localScale = Vector3.one * span;

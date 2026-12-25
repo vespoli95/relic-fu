@@ -920,8 +920,10 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
-                mat.SetFloat("_Flash", 1f);
-                mat.color = Color.white;
+                // Reduced flashing only lightens the fighter a little.
+                bool calm = PersonalSettings.Current.reducedFlashing;
+                mat.SetFloat("_Flash", calm ? .25f : 1f);
+                if (!calm) mat.color = Color.white;
             }
         }
 

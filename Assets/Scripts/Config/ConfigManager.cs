@@ -314,7 +314,6 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Match", Label = "Shrine Spawn Interval (s)", Min = 4f, Max = 25f, Getter = c => c.match.shrineSpawnInterval, Setter = (c, v) => c.match.shrineSpawnInterval = v },
                 new SliderDescriptor { Category = "Match", Label = "Hit-Stop (s)", Min = 0f, Max = 0.15f, Getter = c => c.match.hitStopDuration, Setter = (c, v) => c.match.hitStopDuration = v },
                 new SliderDescriptor { Category = "Match", Label = "Final Kill Slow-Mo", Min = 0.15f, Max = 1.0f, Getter = c => c.match.finalKillSlowMoScale, Setter = (c, v) => c.match.finalKillSlowMoScale = v },
-                new SliderDescriptor { Category = "Match", Label = "Screen Shake", Min = 0f, Max = 1.2f, Getter = c => c.match.screenShakeIntensity, Setter = (c, v) => c.match.screenShakeIntensity = v },
 
                 // Movement
                 new SliderDescriptor { Category = "Movement", Label = "Base Move Speed", Min = 4f, Max = 14f, Getter = c => c.movement.baseMoveSpeed, Setter = (c, v) => c.movement.baseMoveSpeed = v },

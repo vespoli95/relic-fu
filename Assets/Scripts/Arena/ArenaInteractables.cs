@@ -1,3 +1,4 @@
+using RelicFu.Config;
 using System.Collections.Generic;
 using RelicFu.Combat;
 using RelicFu.Core;
@@ -607,7 +608,7 @@ namespace RelicFu.Arena
 
         private void ShowFuse()
         {
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 34f);
+            float pulse = PersonalSettings.Current.reducedFlashing ? 0.5f : 0.5f + 0.5f * Mathf.Sin(Time.time * 34f);
             float swell = 1.0f + (1f - Mathf.Max(0f, _fuseTimer) / 0.55f) * 0.22f;
             if (_bodyMesh != null) _bodyMesh.localScale = _baseScale * swell;
             if (_bodyMat != null && _bodyMat.HasProperty("_EmissionColor"))

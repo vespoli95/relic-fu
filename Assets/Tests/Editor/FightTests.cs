@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using RelicFu.Arena;
@@ -8,6 +9,7 @@ using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.EditorTools;
 using RelicFu.Input;
+using RelicFu.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -60,6 +62,58 @@ namespace RelicFu.Tests
     public class FightTests : DuelTest
     {
         private static ClassId[] Classes => ClassCatalog.All.Select(c => c.Id).ToArray();
+
+        [UnityTest] public IEnumerator ShakeAndFlashesCanBeTurnedDown() => Play(Calmer());
+        private IEnumerator Calmer()
+        {
+            var mine = PersonalSettings.Current;
+            Fight(ClassId.Templar);
+            yield return Settle();
+            float Shake(float share)
+            {
+                mine.shake = share;
+                Set(CameraRig.Instance, "_shakeMagnitude", 0f);
+                Set(CameraRig.Instance, "_shakeRemaining", 0f);
+                CameraRig.Instance.AddShake(1, .2f);
+                return Get<float>(CameraRig.Instance, "_shakeMagnitude");
+            }
+            float full = Shake(1);
+            Assert.AreEqual(Config.match.screenShakeIntensity, full, .0001f);
+            Assert.AreEqual(full / 2, Shake(.5f), .0001f);
+            Assert.AreEqual(0, Shake(0), "the camera still shakes");
+            Assert.AreEqual(0, Get<float>(CameraRig.Instance, "_shakeRemaining"));
+
+            var paint = Get<List<Material>>(Rival, "_instanceMaterials").FindAll(m => m != null && m.HasProperty("_Flash"));
+            Assert.IsNotEmpty(paint);
+            foreach (bool calm in new[] { false, true })
+            {
+                mine.reducedFlashing = calm;
+                int health = Rival.CurrentHealth;
+                Rival.ReceiveHit(Hero, Vector3.left, 1, "test");
+                Assert.Less(Rival.CurrentHealth, health);
+                foreach (var mat in paint)
+                    if (calm) Assert.Less(mat.GetFloat("_Flash"), .5f, "the fighter turned white");
+                    else Assert.AreEqual(1, mat.GetFloat("_Flash"));
+                yield return Settle();
+                foreach (var mat in paint) Assert.AreEqual(0, mat.GetFloat("_Flash"), "the flash never ended");
+            }
+
+            // The title fight's sparks lose their white centers.
+            var actors = new TitleFight.Actor[8];
+            var shards = new List<TitleFight.Shard>();
+            int Sparks(bool calm)
+            {
+                mine.reducedFlashing = calm;
+                int count = 0;
+                for (float t = 2; t < 8; t += .03f)
+                {
+                    TitleFight.Evaluate(t, actors, shards);
+                    count += shards.Count;
+                }
+                return count;
+            }
+            Assert.Less(Sparks(true), Sparks(false));
+        }
 
         [UnityTest] public IEnumerator EveryAbilityWorks([ValueSource(nameof(Classes))] ClassId id) => Play(Ability(id));
         private IEnumerator Ability(ClassId id)

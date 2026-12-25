@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RelicFu.Arena;
+using RelicFu.Classes;
 using RelicFu.Combat;
 using RelicFu.Config;
 using RelicFu.Core;
@@ -66,6 +67,8 @@ namespace RelicFu.UI
         {
             if (_shade != null) Destroy(_shade);
             if (_whiteTex != null) Destroy(_whiteTex);
+            if (_sun != null) Destroy(_sun);
+            if (_moon != null) Destroy(_moon);
         }
 
         /// <summary>A picture in Scenery/Hud, or in another folder of Scenery if the name has one.</summary>
@@ -125,6 +128,18 @@ namespace RelicFu.UI
             return _measured[key] = width > 0 ? new Vector2(width,s.CalcHeight(_content,width)) : s.CalcSize(_content);
         }
 
+        // ---- Larger match text, for people who asked for it ----
+
+        private static float TextScale => PersonalSettings.Current.textScale;
+        private static int Sized(int size) => Mathf.RoundToInt(size*TextScale);
+
+        /// <summary>Draws everything after it larger, away from this point. Put GUI.matrix back afterwards.</summary>
+        private static void Grow(float x, float y)
+        {
+            var from = new Vector3(x,y,0);
+            GUI.matrix *= Matrix4x4.TRS(from,Quaternion.identity,new Vector3(TextScale,TextScale,1))*Matrix4x4.Translate(-from);
+        }
+
         private bool ActionButton(Rect r, string title, bool accent=false)
         {
             Frame(accent ? "Accent" : "Button",r);
@@ -172,8 +187,9 @@ namespace RelicFu.UI
             Frame("Clock",new Rect(1042,12,222,48));
             if (mm.IsSuddenDeath) DrawRect(new Rect(1043,13,220,46),new Color(.5f,.08f,.02f,.62f));
             string timer = mm.IsSuddenDeath ? "SUDDEN DEATH!" : $"R{mm.RoundNumber} • {Mathf.CeilToInt(mm.RoundTimerRemaining)}s";
-            Text(new Rect(1042,16,222,21),timer,16,Cream);
-            Text(new Rect(1042,36,222,19),ArenaBuilder.Instance.CurrentArenaName,12,Muted,font:_italic);
+            float grow = TextScale-1;
+            Text(new Rect(1042,16-grow*12,222,21+grow*24),timer,Sized(16),Cream);
+            Text(new Rect(1042,36,222,19+grow*12),ArenaBuilder.Instance.CurrentArenaName,Sized(12),Muted,font:_italic);
             bool leave = false;
             GUI.enabled = !mm.IsPaused && !_leaving;
             if (IsOnlineGuest)
@@ -189,22 +205,31 @@ namespace RelicFu.UI
             if (leave) { mm.ReturnToLobby(); return; }
 
             DrawWorldHealthBars(mm);
+            var hud = GUI.matrix;
+            Grow(640,708);
             DrawPlayerActionDock(mm);
+            GUI.matrix = hud;
             if (mm.TitleRemaining>0) DrawBattleTitle(mm);
             else if (!string.IsNullOrEmpty(mm.StatusBanner))
             {
                 bool intro = mm.State==MatchState.Countdown;
                 float w = intro ? 540 : 690;
                 float y = compact ? 92 : 86;
+                Grow(640,y);
                 Frame("Scroll",new Rect(640-w/2,y,w,intro ? 78 : 64));
                 Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),mm.StatusBanner,28,Rubric,font:_grenze);
                 if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+                GUI.matrix = hud;
             }
             if (!string.IsNullOrEmpty(mm.KillFeedText))
             {
-                var r = new Rect(390,579,500,26);
+                // It sits right above the dock, which grows upward.
+                float foot = TextScale > 1 ? 702-95*TextScale : 605;
+                Grow(640,foot);
+                var r = new Rect(390,foot-26,500,26);
                 DrawRect(r,Track);
                 Text(r,mm.KillFeedText,15,Cream);
+                GUI.matrix = hud;
             }
             if (_lastFrame!=Time.frameCount)
             {
@@ -219,9 +244,9 @@ namespace RelicFu.UI
                 }
             }
             if (_fps <= 0 || !PersonalSettings.Current.showFps) return;
-            var fps = new Rect(10,691,58,21);
+            var fps = new Rect(10,712-21*TextScale,58*TextScale,21*TextScale);
             DrawRect(fps,Track);
-            Text(fps,$"{_fps}  FPS",11,_fps<30 ? new Color(1,.45f,.36f) : Cream);
+            Text(fps,$"{_fps}  FPS",Sized(11),_fps<30 ? new Color(1,.45f,.36f) : Cream);
         }
 
         private void DrawBattleTitle(MatchManager mm)
@@ -253,10 +278,33 @@ namespace RelicFu.UI
             DrawRect(new Rect(r.x,r.y,6,r.height),stripe);
             float x = r.x+13, w=r.width-21;
             string name = compact ? slot.Name : $"{slot.Name} ({cls.Tuning.displayName})";
-            Text(new Rect(x,compact ? 13 : 17,w-33,18),name,compact ? 13 : 14,Cream,TextAnchor.MiddleLeft);
-            if (compact) Text(new Rect(x,26,w,17),cls.Tuning.displayName,12,Muted,TextAnchor.MiddleLeft);
-            Text(new Rect(r.xMax-42,compact ? 16 : 18,35,17),f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO",
-                11,f.IsAlive ? new Color(.52f,.94f,.61f) : Gold,TextAnchor.MiddleRight);
+            string health = f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO";
+            Color healthInk = f.IsAlive ? new Color(.52f,.94f,.61f) : Gold;
+            bool marked = MarksShown;
+            if (marked)
+            {
+                DrawTeamMark(new Rect(x-2,compact ? 15 : 18,16,16),f.TeamIndex);
+                x += 17;
+                w -= 17;
+            }
+            if (TextScale > 1)
+            {
+                // The card can't grow, so larger text leaves out the class. The frame still shows it.
+                float half = compact ? w : w-48;
+                Text(new Rect(x,compact ? 9 : 14,half,24),slot.Name,Sized(compact ? 13 : 14),Cream,TextAnchor.MiddleLeft);
+                Text(compact ? new Rect(x,27,w,20) : new Rect(r.xMax-60,14,53,24),health,Sized(12),healthInk,compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            }
+            else
+            {
+                Text(new Rect(x,compact ? 13 : 17,w-33,18),name,compact ? 13 : 14,Cream,TextAnchor.MiddleLeft);
+                if (compact) Text(new Rect(x,26,w,17),cls.Tuning.displayName,12,Muted,TextAnchor.MiddleLeft);
+                Text(new Rect(r.xMax-42,compact ? 16 : 18,35,17),health,11,healthInk,TextAnchor.MiddleRight);
+            }
+            if (marked)
+            {
+                x -= 17;
+                w += 17;
+            }
             int goal = ConfigManager.Current.match.pointsToWin;
             float step = Mathf.Min(13,w/goal);
             for (int j=0;j<goal;j++)
@@ -292,12 +340,13 @@ namespace RelicFu.UI
                 if (f==null || !f.IsAlive || (f.IsStealthed && f.IsBot)) continue;
                 var p = cam.WorldToViewportPoint(f.transform.position+Vector3.up*2.25f*f.FighterScale);
                 if (p.z<=0) continue;
-                var r = new Rect(Mathf.Clamp(p.x*RefWidth-50,2,1178), Mathf.Clamp((1-p.y)*RefHeight-38,99,581),100,29);
+                float wide = TagWidth(MarksShown), high = 29*TextScale;
+                var r = new Rect(Mathf.Clamp(p.x*RefWidth-wide/2,2,1278-wide), Mathf.Clamp((1-p.y)*RefHeight-9-high,99,610-high),wide,high);
                 float y = r.y;
                 for (int j=0;j<used;j++)
                 {
                     if (!r.Overlaps(_healthLabels[j])) continue;
-                    r.y = _healthLabels[j].y-31;
+                    r.y = _healthLabels[j].y-high-2;
                     j = -1;
                 }
                 if (r.y<98)
@@ -312,13 +361,110 @@ namespace RelicFu.UI
                 }
                 _healthLabels[used++] = r;
                 _labelCount = used;
-                DrawRect(r,f.IsBot ? Brass : f.ClassDef.AccentColor);
-                DrawRect(new Rect(r.x+1,r.y+1,98,27),new Color(.09f,.047f,.025f,.96f));
-                Text(new Rect(r.x,r.y,100,18),f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) :
-                    f.SlotIndex==Online.OwnSeat ? "YOU" : mm.Slots[f.SlotIndex].Name,14,f.ClassDef.AccentColor);
-                float step = 90f/Mathf.Max(1,f.MaxHealth);
-                for (int h=0;h<f.MaxHealth;h++)
-                    DrawRect(new Rect(r.x+6+h*step,r.y+19,step-3,5),h<f.CurrentHealth ? new Color(.25f,.93f,.4f) : new Color(.3f,.14f,.1f));
+                DrawTag(r,f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) : f.SlotIndex==Online.OwnSeat ? "YOU" : mm.Slots[f.SlotIndex].Name,
+                    f.ClassDef.AccentColor,f.IsBot ? Brass : f.ClassDef.AccentColor,f.CurrentHealth,f.MaxHealth,f.TeamIndex);
+            }
+        }
+
+        private static bool MarksShown => PersonalSettings.Current.teamMarks && ConfigManager.Current.match.teamMode;
+        private static float TagWidth(bool marked) => (marked ? 128 : 100)*TextScale;
+
+        /// <summary>The name and health over a fighter, with a sun or a moon in front if there is room for one.</summary>
+        private void DrawTag(Rect r, string name, Color ink, Color edge, int health, int most, int team)
+        {
+            float s = TextScale;
+            if (r.width > 101*s)
+            {
+                DrawTeamMark(new Rect(r.x,r.y+1.5f*s,26*s,26*s),team);
+                r.x += 28*s;
+                r.width -= 28*s;
+            }
+            DrawRect(r,edge);
+            DrawRect(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color(.09f,.047f,.025f,.96f));
+            Text(new Rect(r.x,r.y,r.width,18*s),name,Sized(14),ink);
+            float step = 90*s/Mathf.Max(1,most);
+            for (int h=0;h<most;h++)
+                DrawRect(new Rect(r.x+6*s+h*step,r.y+19*s,step-3*s,5*s),h<health ? new Color(.25f,.93f,.4f) : new Color(.3f,.14f,.1f));
+        }
+
+        // Told apart by shape, not only by color.
+        private static readonly string[] SunTiles =
+        {
+            "......##......",
+            ".##...##...##.",
+            ".###......###.",
+            "..#..####..#..",
+            "....######....",
+            "...########...",
+            "##.########.##",
+            "##.########.##",
+            "...########...",
+            "....######....",
+            "..#..####..#..",
+            ".###......###.",
+            ".##...##...##.",
+            "......##......"
+        };
+        private static readonly string[] MoonTiles =
+        {
+            ".....####.....",
+            "...####.......",
+            "..####........",
+            ".####.........",
+            ".####.........",
+            "####..........",
+            "####..........",
+            "####..........",
+            "#####.........",
+            ".#####......#.",
+            ".############.",
+            "..##########..",
+            "...########...",
+            ".....####....."
+        };
+        private Texture2D _sun, _moon;
+
+        private void DrawTeamMark(Rect r, int team)
+        {
+            if (team < 0) return;
+            if (_sun == null)
+            {
+                _sun = TileMark(SunTiles,new Color32(242,194,61,255));
+                _moon = TileMark(MoonTiles,new Color32(191,234,242,255));
+            }
+            GUI.DrawTexture(r,team == 0 ? _sun : _moon);
+        }
+
+        /// <summary>A symbol made of square tiles, with a dark tile around every edge.</summary>
+        private static Texture2D TileMark(string[] tiles, Color ink)
+        {
+            int n = tiles.Length;
+            bool Filled(int x, int y) => x >= 0 && y >= 0 && x < n && y < n && tiles[y][x] == '#';
+            var mark = new Texture2D(n+2,n+2,TextureFormat.RGBA32,false) {filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp};
+            for (int y=-1;y<=n;y++)
+            for (int x=-1;x<=n;x++)
+            {
+                bool near = false;
+                for (int i=0;i<9;i++) near |= Filled(x+i%3-1,y+i/3-1);
+                mark.SetPixel(x+1,n-y,Filled(x,y) ? ink : new Color(.035f,.043f,.07f,near ? 1 : 0));
+            }
+            mark.Apply(false,true);
+            return mark;
+        }
+
+        /// <summary>For the Accessibility page: what the name tags look like now.</summary>
+        internal void DrawTagExample(Rect area)
+        {
+            DrawRect(area,new Color(.13f,.1f,.09f,.92f));
+            Outline(area,Brass);
+            Text(new Rect(area.x+16,area.y+8,300,24),"How it looks in a match",15,Muted,TextAnchor.MiddleLeft,_italic);
+            bool marked = PersonalSettings.Current.teamMarks;
+            float wide = TagWidth(marked), high = 29*TextScale;
+            for (int i=0;i<4;i++)
+            {
+                var hero = ClassCatalog.GetByIndex(i*2);
+                var at = new Rect(area.x+area.width*(i+.5f)/4-wide/2,area.center.y-high/2+10,wide,high);
+                DrawTag(at,i == 0 ? "P1" : "BOT",hero.AccentColor,i == 0 ? hero.AccentColor : Brass,5-i,5,i%2);
             }
         }
 
@@ -388,7 +534,7 @@ namespace RelicFu.UI
                 int x = 229;
                 for (int i=0;i<cells.Length;i++)
                 {
-                    Text(new Rect(x,y,widths[i]-5,33),cells[i],16,color);
+                    Text(new Rect(x,y,widths[i]-5,33),cells[i],Sized(16),color);
                     x+=widths[i];
                 }
             }

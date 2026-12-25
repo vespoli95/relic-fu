@@ -45,7 +45,8 @@ namespace RelicFu.Core
         public void AddShake(float intensityMultiplier = 1f, float duration = 0.16f)
         {
             if (!OnlineFx.Shake(intensityMultiplier, duration)) return;
-            float baseIntensity = ConfigManager.Current.match.screenShakeIntensity;
+            float baseIntensity = ConfigManager.Current.match.screenShakeIntensity * PersonalSettings.Current.shake;
+            if (baseIntensity <= 0) return;
             _shakeMagnitude = Mathf.Max(_shakeMagnitude, baseIntensity * intensityMultiplier);
             _shakeRemaining = Mathf.Max(_shakeRemaining, duration);
         }

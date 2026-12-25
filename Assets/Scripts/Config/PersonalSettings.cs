@@ -14,6 +14,7 @@ namespace RelicFu.Config
         public const string FileName = "settings.json";
         /// <summary>Raise it when the privacy text changes in a way players should see again.</summary>
         public const int PrivacyVersion = 1;
+        public const float MaxTextScale = 1.3f;
         public static readonly int[] FrameLimits = { 30, 60, 90, 120, 144, 165, 240, 0 }; // 0 is no limit.
 
         public float masterVolume = .65f;
@@ -27,6 +28,12 @@ namespace RelicFu.Config
         public bool showFps = true;
 
         public bool vibration = true;
+
+        // Accessibility. Nothing here changes the game until someone asks for it.
+        public float shake = 1f;
+        public bool reducedFlashing;
+        public float textScale = 1f; // Match text only. Menus have fixed places.
+        public bool teamMarks;
 
         public int privacySeen;
         public string onlineId = ""; // Unity's ID for this player, so they can ask about their data.
@@ -76,6 +83,8 @@ namespace RelicFu.Config
             masterVolume = Mathf.Clamp01(masterVolume);
             musicVolume = Mathf.Clamp01(musicVolume);
             effectsVolume = Mathf.Clamp01(effectsVolume);
+            shake = Mathf.Clamp01(shake);
+            textScale = Mathf.Clamp(textScale, 1f, MaxTextScale);
             if (width < 640 || height < 360) width = height = 0;
             if (Array.IndexOf(FrameLimits, frameLimit) < 0) frameLimit = 60;
             onlineId ??= "";

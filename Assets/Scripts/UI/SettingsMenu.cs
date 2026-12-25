@@ -15,7 +15,7 @@ namespace RelicFu.UI
     /// </summary>
     public class SettingsMenu : MonoBehaviour
     {
-        public enum Page { Sound, Screen, Controls, Tuning }
+        public enum Page { Sound, Screen, Controls, Accessibility, Tuning }
 
         /// <summary>One setting. With options it is a choice between them, otherwise a slider.</summary>
         private sealed class Row
@@ -38,6 +38,7 @@ namespace RelicFu.UI
             "How loud the game is on this PC.",
             "How the game is shown on this PC.",
             "The buttons for everyone playing at this PC.",
+            "All of this is off until you change it. It only changes what you see on this PC.",
             ""
         };
         private static readonly Color Cream = new Color32(247, 228, 191, 255);
@@ -78,7 +79,7 @@ namespace RelicFu.UI
 
         private static PersonalSettings Mine => PersonalSettings.Current;
         // An online host's rules apply to every guest, so guests have nothing to tune.
-        private static int PageCount => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest ? 3 : 4;
+        private static int PageCount => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest ? 4 : 5;
         private bool Tuning => Current == Page.Tuning;
 
         // ---- What can be set ----
@@ -116,6 +117,16 @@ namespace RelicFu.UI
             _rows[Page.Controls] = new List<Row>
             {
                 OnOff("Gamepad vibration", "Your gamepad shakes at your knockouts.", () => Mine.vibration, on => Mine.vibration = on)
+            };
+            var letters = Volume("Match text size", "Names, health and cooldowns during a match.", () => Mine.textScale, v => Mine.textScale = v);
+            letters.Min = 1;
+            letters.Max = PersonalSettings.MaxTextScale;
+            _rows[Page.Accessibility] = new List<Row>
+            {
+                Volume("Screen shake", "How hard heavy hits shake the picture.", () => Mine.shake, v => Mine.shake = v),
+                OnOff("Reduced flashing", "Hits, sparks, lightning and warnings flash less.", () => Mine.reducedFlashing, on => Mine.reducedFlashing = on),
+                letters,
+                OnOff("Team marks", "A sun or a moon beside every fighter in team games.", () => Mine.teamMarks, on => Mine.teamMarks = on)
             };
             _rows[Page.Tuning] = ConfigManager.BuildSliderDescriptors().Select(s => new Row
             {
@@ -181,6 +192,13 @@ namespace RelicFu.UI
                 Mine.ApplyFrameRate();
                 if (resize) Mine.ApplyScreen();
             }
+            else if (Current == Page.Accessibility)
+            {
+                Mine.shake = fresh.shake;
+                Mine.reducedFlashing = fresh.reducedFlashing;
+                Mine.textScale = fresh.textScale;
+                Mine.teamMarks = fresh.teamMarks;
+            }
             else Mine.vibration = fresh.vibration;
             Touched();
             ShowToast("Back to the defaults.");
@@ -224,7 +242,7 @@ namespace RelicFu.UI
             else if (_saveIn >= 0) SaveMine();
             IsOpen = open;
             // A guest's fight goes on.
-            MatchManager.Instance?.SetTuningMenuOpen(open && PageCount == 4);
+            MatchManager.Instance?.SetTuningMenuOpen(open && PageCount == 5);
         }
 
         private void ShowPage(Page page)
@@ -387,6 +405,7 @@ namespace RelicFu.UI
             else _ui.Text(new Rect(159, 110, Width, 28), About[(int)Current], 16, PartyHudUI.InkMid, TextAnchor.MiddleLeft, _ui.Italic);
             DrawRows(rows);
             if (Current == Page.Controls) DrawButtonTable();
+            if (Current == Page.Accessibility) _ui.DrawTagExample(new Rect(159, 410, Width, 170));
 
             var buttons = BottomButtons();
             for (int i = 0; i < buttons.Length; i++)

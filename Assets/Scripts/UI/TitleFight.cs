@@ -240,7 +240,7 @@ namespace RelicFu.UI
             if (age < 0 || age >= length) return;
             float t = age/length, spread = 1-(1-t)*(1-t);
             float flash = 1-age/.13f;
-            if (flash > 0)
+            if (flash > 0 && !PersonalSettings.Current.reducedFlashing)
             {
                 Add(shards,at,Vector3.up,.75f*flash+.1f,.17f*flash,Color.white,flash);
                 Add(shards,at,Vector3.right,.75f*flash+.1f,.17f*flash,Color.white,flash);

@@ -202,6 +202,18 @@ namespace RelicFu.Tests
             Click(Drawer, 240, 630);
             Assert.IsTrue(PersonalSettings.Current.vibration);
             yield return Frames(20);
+
+            Assert.IsTrue(mine.shake == 1 && !mine.reducedFlashing && mine.textScale == 1 && !mine.teamMarks, "accessibility should start off");
+            Click(Drawer, 810, 72); // Accessibility
+            Click(Drawer, 159 + 503, SettingY(0));
+            Assert.Less(mine.shake, .05f);
+            Click(Drawer, 159 + 540, SettingY(1));
+            Click(Drawer, 159 + 850, SettingY(2));
+            Assert.Greater(mine.textScale, 1.2f);
+            Click(Drawer, 159 + 540, SettingY(3));
+            Assert.IsTrue(mine.reducedFlashing && mine.teamMarks);
+            Click(Drawer, 240, 630);
+            Assert.IsTrue(mine.shake == 1 && !mine.reducedFlashing && mine.textScale == 1 && !mine.teamMarks, "RESET THIS PAGE missed one");
             Drawer.SetOpen(false);
             Assert.AreEqual(rules, JsonUtility.ToJson(Config), "personal settings changed the rules");
         }
@@ -363,6 +375,37 @@ namespace RelicFu.Tests
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
             Click(Ui, 1210, 80); // Lobby
             Assert.AreEqual(MatchState.Lobby, Match.State);
+        }
+
+        [UnityTest] public IEnumerator LargerTextAndTeamMarksFitTheMatch() => Play(LargeText());
+        private IEnumerator LargeText()
+        {
+            var mine = PersonalSettings.Current;
+            Config.match.teamMode = true;
+            foreach (int fighters in new[] { 4, 8 })
+            {
+                Playtest.StartMatch(Match, ClassCatalog.All.Take(fighters).Select(c => c.Id).ToArray());
+                yield return Until(() => Match.IsGameplayActive, "the match did not start");
+                Draw(Ui);
+                var tags = Get<Rect[]>(Ui, "_healthLabels");
+                Assert.AreEqual(100, tags[0].width, "the tags should not change by themselves");
+                mine.textScale = PersonalSettings.MaxTextScale;
+                mine.teamMarks = true;
+                Draw(Ui);
+                int shown = Get<int>(Ui, "_labelCount");
+                Assert.AreEqual(fighters, shown);
+                for (int i = 0; i < shown; i++)
+                {
+                    Assert.AreEqual(128 * 1.3f, tags[i].width, .01f);
+                    Assert.IsTrue(tags[i].xMin >= 0 && tags[i].xMax <= 1280 && tags[i].yMax <= 720, "a tag is off the screen");
+                    for (int j = 0; j < i; j++) Assert.IsFalse(tags[i].Overlaps(tags[j]), "two tags cover each other");
+                }
+                Assert.IsTrue(Get<Texture2D>(Ui, "_sun") != null && Get<Texture2D>(Ui, "_moon") != null, "no team marks");
+                mine.textScale = 1;
+                mine.teamMarks = false;
+                Match.ReturnToLobby();
+                yield return null;
+            }
         }
 
         [UnityTest] public IEnumerator TheLeaderboardOffersARematch() => Play(Leaderboard());
