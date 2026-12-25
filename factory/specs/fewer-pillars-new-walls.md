@@ -64,5 +64,5 @@ Tempest is not the densest by count, but it has the most seals (5) and portals (
   - Arenas feel open, but bow and spell fighters aren't too strong with less cover.
   - You can tell how close a wall is to breaking, and three hits feels right.
   - Fighters don't get lost behind a wall.
-- **After building:** Ant saw mockups of all ten arenas at both sizes, drawn outside Unity, and gave the go-ahead ("Yes") on 2026-12-25.
+- **After building:** Ant saw mockups of all ten arenas at both sizes, drawn outside Unity, and gave the go-ahead ("Yes") on 2026-12-25. GitHub's build, playtest, unit tests (93.5% coverage) and online match on one computer passed that day. Not yet seen in the running game.
 - **Playtest verdict** (Anthony, before merging to main):
