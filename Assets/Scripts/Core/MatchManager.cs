@@ -57,6 +57,7 @@ namespace RelicFu.Core
 
         public MatchState State { get; private set; } = MatchState.Title;
         public bool IsPaused { get; private set; }
+        public bool IsTuningMenuOpen => _isTuningMenuOpen;
         public bool IsFrozen => IsPaused || _isTuningMenuOpen;
         public bool IsGameplayActive => State == MatchState.Playing && !IsFrozen;
         public float AutoStart { get; private set; }

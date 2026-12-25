@@ -20,7 +20,7 @@ namespace RelicFu.Tests
     public class MenuTests : GameTest
     {
         private static PartyHudUI Ui => Object.FindAnyObjectByType<PartyHudUI>();
-        private static ConfigSliderDrawer Drawer => Object.FindAnyObjectByType<ConfigSliderDrawer>();
+        private static SettingsMenu Drawer => Object.FindAnyObjectByType<SettingsMenu>();
 
         private static void EmptySeats()
         {
@@ -110,7 +110,7 @@ namespace RelicFu.Tests
             Assert.AreEqual(volume > 0 ? 0 : 1, AudioListener.volume);
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 45, 46);
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 48, 46);
-            Assert.IsTrue(Drawer.IsOpen, "CONFIG did not open the settings");
+            Assert.IsTrue(Drawer.IsOpen, "SETTINGS did not open the settings");
             Drawer.SetOpen(false);
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 96 - 8 - 144 - 8 - 49, 46);
             Assert.AreEqual(MatchState.Title, Match.State);
@@ -124,6 +124,7 @@ namespace RelicFu.Tests
             var keyboard = Plug<Keyboard>();
             yield return Press(keyboard, Key.F1);
             Assert.IsTrue(Drawer.IsOpen);
+            Assert.AreEqual(SettingsMenu.Page.Tuning, Drawer.Current);
             Assert.IsTrue(Match.IsFrozen);
             Draw(Ui); // Hidden behind the drawer
             for (int tab = 5; tab >= 0; tab--) Click(Drawer, 159 + tab * 161.35f + 70, 124);
@@ -138,9 +139,9 @@ namespace RelicFu.Tests
             Assert.AreNotEqual(goal, Config.match.pointsToWin, "a slider did not move");
             Assert.AreNotEqual(teams, Config.match.teamMode, "a switch did not switch");
 
-            Click(Drawer, 860, 72); // Hyper Chaos
+            Click(Drawer, 967, 630); // Hyper Chaos
             string chaos = JsonUtility.ToJson(Config);
-            Click(Drawer, 960, 72); // Tactical Duel
+            Click(Drawer, 1070, 630); // Tactical Duel
             Assert.AreNotEqual(chaos, JsonUtility.ToJson(Config));
             Config.match.pointsToWin = 8;
             Click(Drawer, 220, 630); // SAVE CONFIG
@@ -156,6 +157,160 @@ namespace RelicFu.Tests
             Click(Drawer, 1070, 72); // CLOSE
             Assert.IsFalse(Drawer.IsOpen);
             yield return Until(() => Get<string>(Drawer, "_toastMessage") == "", "the message in the drawer never went away", 5);
+        }
+
+        /// <summary>The middle of a row on the Sound, Screen and Controls pages.</summary>
+        private static float SettingY(int row) => 147 + row * 58 + 28;
+
+        [UnityTest] public IEnumerator PersonalSettingsWorkWithTheMouse() => Play(PersonalPages());
+        private IEnumerator PersonalPages()
+        {
+            var mine = PersonalSettings.Current;
+            string rules = JsonUtility.ToJson(Config);
+            Drawer.SetOpen(true);
+            Click(Drawer, 159 + 700, SettingY(0));
+            Assert.AreNotEqual(new PersonalSettings().masterVolume, mine.masterVolume, "the volume slider did not move");
+            Click(Drawer, 159 + 600, SettingY(2));
+            Assert.Less(mine.effectsVolume, 1);
+            Click(Drawer, 240, 630); // RESET THIS PAGE
+            Assert.AreEqual((.65f, 1f), (mine.masterVolume, mine.effectsVolume));
+
+            Click(Drawer, 534, 72); // Screen
+            Assert.AreEqual(SettingsMenu.Page.Screen, Drawer.Current);
+            Click(Drawer, 159 + 540, SettingY(0));
+            Assert.IsTrue(mine.fullscreen);
+            Click(Drawer, 159 + 733, SettingY(1)); // The next resolution
+            Assert.AreEqual((1280, 720), (mine.width, mine.height));
+            Click(Drawer, 159 + 733, SettingY(3));
+            Assert.AreEqual(60, mine.frameLimit, "V-Sync should lock the frame limit");
+            Click(Drawer, 159 + 540, SettingY(2));
+            Click(Drawer, 159 + 733, SettingY(3));
+            Assert.AreEqual((0, 90), (QualitySettings.vSyncCount, Application.targetFrameRate));
+            Click(Drawer, 159 + 517, SettingY(3));
+            Assert.AreEqual(60, mine.frameLimit);
+            Click(Drawer, 159 + 540, SettingY(4));
+            Assert.IsFalse(mine.showFps);
+            Click(Drawer, 240, 630);
+            Assert.IsTrue(mine.vSync && mine.showFps && !mine.fullscreen && mine.width == 0);
+
+            Click(Drawer, 672, 72); // Controls
+            Click(Drawer, 159 + 540, SettingY(0));
+            Assert.IsFalse(mine.vibration);
+            Drawer.SetOpen(false);
+            Assert.IsFalse(PersonalSettings.Load().vibration, "closing did not save");
+            Drawer.SetOpen(true, SettingsMenu.Page.Controls);
+            Click(Drawer, 240, 630);
+            Assert.IsTrue(PersonalSettings.Current.vibration);
+            yield return Frames(20);
+            Drawer.SetOpen(false);
+            Assert.AreEqual(rules, JsonUtility.ToJson(Config), "personal settings changed the rules");
+        }
+
+        [UnityTest] public IEnumerator SettingsWorkWithOnlyAGamepad() => Play(SettingsByPad());
+        private IEnumerator SettingsByPad()
+        {
+            var pad = Plug<Gamepad>();
+            var mine = PersonalSettings.Current;
+            yield return Press(pad, GamepadButton.Select);
+            Assert.IsTrue(Drawer.IsOpen);
+            yield return Press(pad, GamepadButton.DpadRight);
+            Assert.AreEqual(.7f, mine.masterVolume, .001f);
+            yield return Press(pad, GamepadButton.RightShoulder);
+            yield return Press(pad, GamepadButton.DpadDown);
+            yield return Press(pad, GamepadButton.DpadDown);
+            yield return Press(pad, GamepadButton.South);
+            Assert.IsFalse(mine.vSync, "A did not switch V-Sync");
+            yield return Press(pad, GamepadButton.DpadDown);
+            yield return Press(pad, GamepadButton.South);
+            Assert.AreEqual(90, mine.frameLimit);
+            for (int i = 0; i < 3; i++) yield return Press(pad, GamepadButton.DpadDown);
+            yield return Press(pad, GamepadButton.South); // RESET THIS PAGE
+            Assert.IsTrue(mine.vSync);
+
+            yield return Press(pad, GamepadButton.LeftShoulder);
+            yield return Press(pad, GamepadButton.LeftShoulder);
+            Assert.AreEqual(SettingsMenu.Page.Tuning, Drawer.Current);
+            yield return Press(pad, GamepadButton.DpadUp);
+            yield return Press(pad, GamepadButton.DpadRight); // The Match group
+            yield return Press(pad, GamepadButton.DpadDown);
+            yield return Press(pad, GamepadButton.DpadDown);
+            int goal = Config.match.pointsToWin;
+            yield return Press(pad, GamepadButton.DpadLeft);
+            Assert.AreEqual(goal - 1, Config.match.pointsToWin);
+            for (int i = 0; i < 12; i++) yield return Press(pad, GamepadButton.DpadDown);
+            Draw(Drawer);
+            for (int i = 0; i < 6; i++) yield return Press(pad, GamepadButton.DpadRight);
+            float volume = mine.masterVolume;
+            yield return Press(pad, GamepadButton.South); // Tactical Duel
+            var duel = GameConfigData.CreateTacticalDuelPreset();
+            ConfigManager.Sanitize(duel);
+            Assert.AreEqual(JsonUtility.ToJson(duel), JsonUtility.ToJson(Config));
+            Assert.AreEqual(volume, mine.masterVolume, "a preset changed the volume");
+            yield return Press(pad, GamepadButton.East);
+            Assert.IsFalse(Drawer.IsOpen);
+            Assert.AreEqual(MatchState.Lobby, Match.State);
+        }
+
+        [UnityTest] public IEnumerator ThePrivacyNoticeComesBeforeAnythingOnline() => Play(Notice());
+        private IEnumerator Notice()
+        {
+            var keyboard = Plug<Keyboard>();
+            PersonalSettings.Current.privacySeen = 0;
+            int opened = 0;
+            Ui.AfterNotice(() => opened++);
+            Draw(Ui);
+            yield return Press(keyboard, Key.RightArrow);
+            yield return Press(keyboard, Key.Enter); // Privacy page
+            Assert.IsTrue(Get<bool>(Ui, "_legalOpen"));
+            Draw(Ui);
+            yield return Press(keyboard, Key.Escape);
+            Assert.IsFalse(Get<bool>(Ui, "_legalOpen"));
+            Click(Ui, 850, 522); // Back
+            Assert.AreEqual((0, 0, MatchState.Title), (opened, PersonalSettings.Current.privacySeen, Match.State));
+
+            // From the phone room, Back returns to the phone room.
+            Match.OpenLobby();
+            PhoneRoom.Instance.Visible = true;
+            Ui.AfterNotice(() => opened++);
+            yield return Frames(2);
+            yield return Press(keyboard, Key.Escape);
+            Assert.AreEqual((0, MatchState.Lobby), (opened, Match.State));
+            PhoneRoom.Instance.Visible = false;
+
+            Ui.AfterNotice(() => opened++);
+            Click(Ui, 428, 522); // Continue
+            Assert.AreEqual(1, opened);
+            Assert.AreEqual(PersonalSettings.PrivacyVersion, PersonalSettings.Load().privacySeen);
+            Ui.AfterNotice(() => opened++);
+            Assert.AreEqual(2, opened, "the notice should show once");
+        }
+
+        [UnityTest] public IEnumerator CreditsPrivacyAndLicencesCanBeRead() => Play(Legal());
+        private IEnumerator Legal()
+        {
+            var keyboard = Plug<Keyboard>();
+            PersonalSettings.Current.onlineId = "test-id";
+            foreach (var page in new[] { PartyHudUI.LegalPage.Credits, PartyHudUI.LegalPage.Privacy, PartyHudUI.LegalPage.Licences })
+            {
+                string text = Resources.Load<TextAsset>("Legal/" + page).text;
+                Assert.Greater(text.Length, 200, page.ToString());
+                if (page != PartyHudUI.LegalPage.Licences) StringAssert.Contains("antvespoli@gmail.com", text);
+                Ui.OpenLegal(page);
+                Draw(Ui);
+                yield return Frames(2);
+                yield return Hold(keyboard, Key.DownArrow);
+                yield return Frames(20);
+                yield return Press(keyboard);
+                Draw(Ui);
+                Assert.Greater(Get<float>(Ui, "_legalScroll"), 0, page + " did not scroll");
+            }
+            yield return Press(keyboard, Key.E);
+            Assert.AreEqual(PartyHudUI.LegalPage.Credits, Get<PartyHudUI.LegalPage>(Ui, "_legalPage"));
+            Click(Ui, 624, 72); // Privacy
+            Click(Ui, 1070, 634); // COPY ID
+            Assert.AreEqual("test-id", GUIUtility.systemCopyBuffer);
+            Click(Ui, 1070, 72); // CLOSE
+            Assert.IsFalse(Get<bool>(Ui, "_legalOpen"));
         }
 
         [UnityTest] public IEnumerator TheMatchScreensShowEveryClassAndCanPause() => Play(MatchScreens());
@@ -200,7 +355,7 @@ namespace RelicFu.Tests
             Assert.Greater(texts, 0);
             Assert.AreEqual(texts, measured.Count, "drawing the same screen again should measure nothing new");
             Match.Pause(true);
-            Click(Ui, 640, 406); // Tuning
+            Click(Ui, 640, 406); // Settings
             Assert.IsTrue(Drawer.IsOpen);
             Drawer.SetOpen(false);
             Click(Ui, 640, 459); // Return to party
@@ -372,6 +527,16 @@ namespace RelicFu.Tests
             yield return Press(keyboard, Key.UpArrow);
             yield return Press(keyboard, Key.LeftArrow);
             Assert.AreEqual(0, Get<int>(Ui, "_menuPick"));
+            yield return Press(keyboard, Key.DownArrow);
+            yield return Press(keyboard, Key.Enter);
+            var settings = Object.FindAnyObjectByType<SettingsMenu>();
+            Assert.IsTrue(settings.IsOpen, "Settings did not open from the main menu");
+            yield return Press(keyboard, Key.Escape);
+            Assert.IsTrue(!settings.IsOpen && Get<bool>(Ui, "_menuOpen"));
+            Click(Ui, 640, 660); // Credits & legal
+            Assert.IsTrue(Get<bool>(Ui, "_legalOpen"));
+            yield return Frames(2);
+            yield return Press(keyboard, Key.Escape);
             Draw(Ui, 850, 320);
             Assert.AreEqual(1, Get<int>(Ui, "_menuPick"), "the mouse should pick what it is over");
             Click(Ui, 400, 320); // Local game

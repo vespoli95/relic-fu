@@ -131,7 +131,8 @@ Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
 
 ### Windows Shortcuts
 - Use **F11** or the lobby button to switch between fullscreen and a 1280×720 window.
-- Use **F1** or **Tab** to open the live settings.
+- Open **Settings** from the main menu, the lobby or the pause menu for sound, screen and controls. They save by themselves to `settings.json` in `Application.persistentDataPath`.
+- Use **F1** or **Tab** to go straight to the live tuning sliders.
 - Select **Quit** in the standalone lobby to exit.
 
 ### Web Export Tests (50% Coverage Enforced)
@@ -203,7 +204,7 @@ For remote phones, **Online play (WebRTC bridge)** opens a tab in the host's bro
 
 ### Tuning and port checks
 
-Use **F1** or **Tab** for live sliders and presets, or **Tools → RelicFu → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
+Use **F1** or **Tab** for live sliders and presets (the **Tuning** page of Settings), or **Tools → RelicFu → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
 
 - Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio and shaders.
 - Enter Play Mode with an empty lobby, choose **Tools → RelicFu → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.

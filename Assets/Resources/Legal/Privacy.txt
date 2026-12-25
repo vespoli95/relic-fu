@@ -1,0 +1,37 @@
+# In short
+
+Relic Fu has no account, no ads and no analytics of its own. Local games stay on this PC and your own network. Online games need Unity's servers, which see your IP address.
+
+This page was last changed on 25 December 2026. Anthony Vespoli is responsible for the game and for what is written here. Write to antvespoli@gmail.com with any question about your data.
+
+# What stays on this PC
+
+Your settings, your match rules, the name you use online, and random IDs that let you rejoin a game.
+
+# When you play online
+
+Unity Relay carries the messages between players. To do that, Unity gets your IP address and gives you a random player ID. It keeps Relay data for 30 days, and the player ID until it is deleted. Unity works for us here and has to follow our instructions. Its servers may be in another country than yours.
+
+The other players in your game get your name, the fighter you pick and what you do in the match. They don't get your IP address from the game.
+
+We use this only to run the game you asked for. We don't sell it, and we don't use it for ads.
+
+# When you use phones as controllers
+
+On your own network, phones talk straight to this PC. Nothing goes over the internet.
+
+If you choose "Online play (WebRTC bridge)", the bridge opens in your web browser. The PeerJS service and a Google server then see the IP addresses of your PC and the phones, so that they can find each other. The phones and the PC may also connect directly and see each other's IP address.
+
+# The game engine
+
+The game is built with Unity. We have switched off Unity's analytics and hardware statistics in this game. Depending on the Unity licence, the engine may still send Unity basic details about the PC's hardware when the game first starts.
+
+# Children
+
+If you're under 14, ask a parent or guardian before you play online. Parents can write to us to have a child's data deleted.
+
+# Your choices
+
+You can ask what is stored about you, have it corrected or have it deleted. Write to antvespoli@gmail.com and add the online player ID shown at the bottom of this page, because we have no other way to find your data. We answer within 30 days. If you're not happy with the answer, you can complain to the privacy authority where you live.
+
+If you never play online and never open the WebRTC bridge, there is nothing for us to look up.

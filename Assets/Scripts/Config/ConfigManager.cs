@@ -104,7 +104,7 @@ namespace RelicFu.Config
             return _current;
         }
 
-        /// <summary>Plays by an online host's settings. Sound and title settings stay this player's own, and nothing is saved.</summary>
+        /// <summary>Plays by an online host's rules. The title stays this player's own, and nothing is saved.</summary>
         public static void Borrow(string json)
         {
             GameConfigData host = null;
@@ -113,7 +113,6 @@ namespace RelicFu.Config
             if (host == null) return;
             Sanitize(host);
             _own ??= Current;
-            host.audio = _own.audio;
             host.title = _own.title;
             _current = host;
             OnConfigChanged?.Invoke(_current);
@@ -212,7 +211,6 @@ namespace RelicFu.Config
             if (cfg.movement == null) cfg.movement = new MovementConfig();
             if (cfg.combat == null) cfg.combat = new CombatConfig();
             if (cfg.arena == null) cfg.arena = new ArenaConfig();
-            if (cfg.audio == null) cfg.audio = new AudioConfig();
             if (cfg.title == null) cfg.title = new TitleConfig();
             if (cfg.online == null) cfg.online = new OnlineConfig();
             if (cfg.classes == null) cfg.classes = GameConfigData.CreateDefault().classes;
@@ -289,9 +287,6 @@ namespace RelicFu.Config
             cfg.arena.cameraTiltDegrees = Mathf.Clamp(cfg.arena.cameraTiltDegrees, 35f, 80f);
             cfg.arena.cameraZoomPadding = Mathf.Clamp(cfg.arena.cameraZoomPadding, 0f, 20f);
 
-            cfg.audio.masterVolume = Mathf.Clamp01(cfg.audio.masterVolume);
-            cfg.audio.musicVolume = Mathf.Clamp01(cfg.audio.musicVolume);
-
             cfg.online.updatesPerSecond = Mathf.Clamp(cfg.online.updatesPerSecond, 10, 60);
             cfg.online.smoothingMs = Mathf.Clamp(cfg.online.smoothingMs, 0, 500);
 
@@ -320,8 +315,6 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Match", Label = "Hit-Stop (s)", Min = 0f, Max = 0.15f, Getter = c => c.match.hitStopDuration, Setter = (c, v) => c.match.hitStopDuration = v },
                 new SliderDescriptor { Category = "Match", Label = "Final Kill Slow-Mo", Min = 0.15f, Max = 1.0f, Getter = c => c.match.finalKillSlowMoScale, Setter = (c, v) => c.match.finalKillSlowMoScale = v },
                 new SliderDescriptor { Category = "Match", Label = "Screen Shake", Min = 0f, Max = 1.2f, Getter = c => c.match.screenShakeIntensity, Setter = (c, v) => c.match.screenShakeIntensity = v },
-                new SliderDescriptor { Category = "Match", Label = "Master Audio Volume", Min = 0f, Max = 1.0f, Getter = c => c.audio.masterVolume, Setter = (c, v) => c.audio.masterVolume = v },
-                new SliderDescriptor { Category = "Match", Label = "Music Volume", Min = 0f, Max = 1.0f, Getter = c => c.audio.musicVolume, Setter = (c, v) => c.audio.musicVolume = v },
 
                 // Movement
                 new SliderDescriptor { Category = "Movement", Label = "Base Move Speed", Min = 4f, Max = 14f, Getter = c => c.movement.baseMoveSpeed, Setter = (c, v) => c.movement.baseMoveSpeed = v },

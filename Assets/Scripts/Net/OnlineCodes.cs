@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using RelicFu.Config;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Relay;
@@ -33,6 +34,10 @@ namespace RelicFu.Net
                 throw new OnlineException("Online play isn't set up in this build yet.");
             if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            // The privacy page shows it, because Unity needs it to find someone's data.
+            if (PersonalSettings.Current.onlineId == AuthenticationService.Instance.PlayerId) return;
+            PersonalSettings.Current.onlineId = AuthenticationService.Instance.PlayerId;
+            PersonalSettings.Save();
         }
 
         public async Task<OnlineRoute> Create(int guests)

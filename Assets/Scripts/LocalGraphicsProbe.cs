@@ -42,9 +42,12 @@ public class LocalGraphicsProbe : MonoBehaviour
         PhoneRoom.Instance.Visible=true;
         yield return Shot("phones");
         PhoneRoom.Instance.Visible=false;
-        var drawer = FindAnyObjectByType<ConfigSliderDrawer>();
-        drawer.SetOpen(true);
-        yield return Shot("settings");
+        var drawer = FindAnyObjectByType<SettingsMenu>();
+        foreach(SettingsMenu.Page page in System.Enum.GetValues(typeof(SettingsMenu.Page)))
+        {
+            drawer.SetOpen(true,page);
+            yield return Shot("settings-"+page.ToString().ToLower());
+        }
         drawer.SetOpen(false);
         cfg.match.teamMode=false;
         foreach(var slot in mm.Slots) mm.Remove(slot);

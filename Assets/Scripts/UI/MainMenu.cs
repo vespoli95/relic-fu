@@ -2,7 +2,6 @@ using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Net;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace RelicFu.UI
 {
@@ -10,7 +9,12 @@ namespace RelicFu.UI
     // and again when players leave the lobby or an online game.
     public partial class PartyHudUI
     {
-        private const int PickLocal = 0, PickOnline = 1, PickQuit = 2;
+        private const int PickLocal = 0, PickOnline = 1, PickSettings = 2, PickLegal = 3, PickQuit = 4;
+#if UNITY_STANDALONE
+        private const int LastPick = PickQuit;
+#else
+        private const int LastPick = PickLegal;
+#endif
         private const float MenuFade = .25f;
 
         private bool _menuOpen, _menuReturning, _wantsOnline;
@@ -42,17 +46,21 @@ namespace RelicFu.UI
             _menuTime += dt;
             // The press that opened the menu must not also choose something.
             if (_menuTime < MenuFade) return;
-            var (x,y,confirm) = ReadMenuInput();
-            if (y < 0) _menuPick = PickQuit;
-            else if (y > 0 && _menuPick == PickQuit) _menuPick = PickLocal;
-            if (x != 0) _menuPick = x < 0 ? PickLocal : PickOnline;
-            if (confirm) ChooseFromMenu(_menuPick);
+            var input = MenuInput.Read();
+            bool bottom = _menuPick >= PickSettings;
+            if (input.Y < 0 && !bottom) _menuPick = PickSettings;
+            else if (input.Y > 0 && bottom) _menuPick = PickLocal;
+            else if (input.X != 0 && bottom) _menuPick = Mathf.Clamp(_menuPick+input.X,PickSettings,LastPick);
+            else if (input.X != 0) _menuPick = input.X < 0 ? PickLocal : PickOnline;
+            if (input.Confirm) ChooseFromMenu(_menuPick);
         }
 
         private void ChooseFromMenu(int pick)
         {
             if (_titleFade >= 0) return;
             if (pick == PickQuit) { Application.Quit(); return; }
+            if (pick == PickSettings) { OpenSettings(); return; }
+            if (pick == PickLegal) { OpenLegal(LegalPage.Credits); return; }
             _wantsOnline = pick == PickOnline;
             _titleFade = 0;
         }
@@ -75,17 +83,24 @@ namespace RelicFu.UI
             GUI.enabled = shown >= 1 && _titleFade < 0;
             MenuCard(PickLocal,new Rect(226,244,400,172),"Local game","Everyone on this PC, with keyboards, gamepads, phones and bots.");
             MenuCard(PickOnline,new Rect(654,244,400,172),"Play online","Each friend on their own PC. Create a private game or enter a code.");
+            MenuLink(PickSettings,386,"Settings");
+            MenuLink(PickLegal,560,"Credits & legal");
 #if UNITY_STANDALONE
-            var quit = new Rect(560,640,160,40);
-            Hover(PickQuit,quit);
-            if (ActionButton(quit,"Quit")) ChooseFromMenu(PickQuit);
-            if (_menuPick == PickQuit) Outline(quit,Gold,2);
+            MenuLink(PickQuit,734,"Quit");
 #endif
             GUI.enabled = active;
             GUI.color = tint;
             // Covers the jump from the lobby back to the title.
             if (_menuReturning && shown < 1) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,1-shown));
             else _menuReturning = false;
+        }
+
+        private void MenuLink(int pick, float x, string label)
+        {
+            var r = new Rect(x,640,160,40);
+            Hover(pick,r);
+            if (ActionButton(r,label)) ChooseFromMenu(pick);
+            if (_menuPick == pick) Outline(r,Gold,2);
         }
 
         private void MenuCard(int pick, Rect r, string title, string what)
@@ -111,30 +126,6 @@ namespace RelicFu.UI
             if (!GUI.enabled || !r.Contains(mouse) || (mouse-_menuMouse).magnitude < .5f) return;
             _menuPick = pick;
             _menuMouse = mouse;
-        }
-
-        private static (int x, int y, bool confirm) ReadMenuInput()
-        {
-            int x = 0, y = 0;
-            bool confirm = false;
-            var kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) x = -1;
-                if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) x = 1;
-                if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) y = -1;
-                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) y = 1;
-                confirm = kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
-            }
-            foreach (var pad in Gamepad.all)
-            {
-                if (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame) x = -1;
-                if (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame) x = 1;
-                if (pad.dpad.down.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame) y = -1;
-                if (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame) y = 1;
-                confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
-            }
-            return (x,y,confirm);
         }
     }
 }

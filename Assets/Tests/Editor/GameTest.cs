@@ -66,6 +66,9 @@ namespace RelicFu.Tests
             MusicPlayer.Quiet = !WithMusic;
             EditorSceneManager.OpenScene("Assets/Scenes/Arena.unity");
             UnityEngine.Random.InitState(1);
+            UseTestSettings();
+            PersonalSettings.Current.privacySeen = PersonalSettings.PrivacyVersion;
+            PersonalSettings.Save();
             yield return new EnterPlayMode(false);
             while (MatchManager.Instance == null) yield return null;
             Time.captureDeltaTime = 1f / 30f;
@@ -91,7 +94,16 @@ namespace RelicFu.Tests
             foreach (var device in Devices) InputSystem.RemoveDevice(device);
             Devices.Clear();
             File.WriteAllBytes(ConfigManager.StreamingConfigPath, _savedConfig);
+            PersonalSettings.Folder = null;
             yield return null;
+        }
+
+        /// <summary>Starts with fresh personal settings in a folder of their own, so tests never touch the real ones.</summary>
+        internal static void UseTestSettings()
+        {
+            PersonalSettings.Folder = Path.Combine(Application.temporaryCachePath, "settings-test");
+            if (File.Exists(PersonalSettings.FilePath)) File.Delete(PersonalSettings.FilePath);
+            PersonalSettings.Load();
         }
 
         protected virtual bool StartsOnTitle => false;

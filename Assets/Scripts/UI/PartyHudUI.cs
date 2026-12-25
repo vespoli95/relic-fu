@@ -21,7 +21,7 @@ namespace RelicFu.UI
         private const float RefWidth = 1280f;
         private const float RefHeight = 720f;
 
-        private ConfigSliderDrawer _sliderDrawer;
+        private SettingsMenu _settings;
         private Texture2D _whiteTex;
         private int _focusedSlotIndex;
         private readonly Texture2D[] _cards = new Texture2D[8];
@@ -32,7 +32,7 @@ namespace RelicFu.UI
         private void Awake()
         {
             useGUILayout = false; // Everything has a fixed place, so Unity can skip a pass over the whole screen.
-            _sliderDrawer = GetComponent<ConfigSliderDrawer>();
+            _settings = GetComponent<SettingsMenu>();
             _citadel = Resources.Load<Texture2D>("Media/citadel");
             foreach (var c in ClassCatalog.All)
                 _cards[(int)c.Id] = Resources.Load<Texture2D>("Media/" + c.Id.ToString().ToLowerInvariant());
@@ -47,6 +47,15 @@ namespace RelicFu.UI
             }
 #endif
             if (MatchManager.Instance == null) return;
+            if (_legalOpen) { UpdateLegal(); return; }
+            if (_settings != null && _settings.IsOpen)
+            {
+                if (IsOnlineGuest) OnlineWatch.HandsOff = true;
+                if (HumanInputSource.WasMenuTogglePressed() || WasPadSelectPressed()) _settings.SetOpen(false);
+                else _settings.ReadKeys();
+                return;
+            }
+            if (_noticeThen != null) { UpdateNotice(); return; }
             if (MatchManager.Instance.State == MatchState.Title)
             {
                 UpdateTitle();
@@ -54,7 +63,10 @@ namespace RelicFu.UI
             }
             if (_battle != null) Destroy(_battle.gameObject);
 
-            if (UpdateOnline() || UpdateOnlineFight()) return;
+            if (UpdateOnline()) return;
+            // Guests keep their own settings but can't tune the host's rules.
+            if (IsOnlineGuest && (HumanInputSource.WasMenuTogglePressed() || WasPadSelectPressed())) { OpenSettings(); return; }
+            if (UpdateOnlineFight()) return;
             if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
             if (_pickingArena)
             {
@@ -66,16 +78,8 @@ namespace RelicFu.UI
                 if (WasEscapePressed()) PhoneRoom.Instance.Visible = false;
                 return;
             }
-            if (HumanInputSource.WasMenuTogglePressed() && !IsOnlineGuest)
-            {
-                if (_sliderDrawer != null) _sliderDrawer.Toggle();
-            }
-
-            if (_sliderDrawer != null && _sliderDrawer.IsOpen)
-            {
-                if (WasEscapePressed()) _sliderDrawer.SetOpen(false);
-                return;
-            }
+            if (HumanInputSource.WasMenuTogglePressed()) { OpenSettings(SettingsMenu.Page.Tuning); return; }
+            if (WasPadSelectPressed()) { OpenSettings(); return; }
 
             var mm = MatchManager.Instance;
             for (int i = 0; i < Gamepad.all.Count; i++)
@@ -111,6 +115,15 @@ namespace RelicFu.UI
             {
                 if (WasEscapePressed()) mm.Pause(!mm.IsPaused);
             }
+        }
+
+        private void OpenSettings(SettingsMenu.Page page = SettingsMenu.Page.Sound) => _settings?.SetOpen(true, page);
+
+        private static bool WasPadSelectPressed()
+        {
+            foreach (var pad in Gamepad.all)
+                if (pad.selectButton.wasPressedThisFrame) return true;
+            return false;
         }
 
         private void HandleLobbyShortcuts()
@@ -150,16 +163,10 @@ namespace RelicFu.UI
 #if UNITY_STANDALONE
         private static void ToggleFullscreen()
         {
-            if (Screen.fullScreen)
-            {
-                Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
-            }
-            else
-            {
-                int w = Display.main != null ? Display.main.systemWidth : Screen.currentResolution.width;
-                int h = Display.main != null ? Display.main.systemHeight : Screen.currentResolution.height;
-                Screen.SetResolution(Mathf.Max(1280, w), Mathf.Max(720, h), FullScreenMode.FullScreenWindow);
-            }
+            var mine = PersonalSettings.Current;
+            mine.fullscreen = !Screen.fullScreen;
+            mine.ApplyScreen();
+            PersonalSettings.Save();
         }
 
         private static bool WasFullscreenTogglePressed()
@@ -170,11 +177,20 @@ namespace RelicFu.UI
 
         private void OnGUI()
         {
-            if (MatchManager.Instance == null || (_sliderDrawer != null && _sliderDrawer.IsOpen)) return;
+            if (MatchManager.Instance == null || (_settings != null && _settings.IsOpen)) return;
             PrepareHud();
 
             Matrix4x4 prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));
+
+            if (_legalOpen || _noticeThen != null)
+            {
+                if (_legalOpen) DrawLegal();
+                else DrawNotice();
+                DrawTitleFade();
+                GUI.matrix = prevMatrix;
+                return;
+            }
 
             switch (MatchManager.Instance.State)
             {

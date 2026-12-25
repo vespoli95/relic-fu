@@ -114,8 +114,7 @@ namespace RelicFu.UI
 #endif
             bool muted = AudioListener.volume <= 0;
             if (Action(muted ? "AUDIO: OFF" : "AUDIO: ON",90)) AudioListener.volume = muted ? 1 : 0;
-            // An online host's settings apply to every guest.
-            if (!IsOnlineGuest && Action("CONFIG (F1)",96)) _sliderDrawer?.Toggle();
+            if (Action("SETTINGS",96)) OpenSettings();
             if (IsOnline)
             {
                 int players = MatchManager.Instance.Slots.FindAll(s => s.IsJoined && !s.IsBot).Count;
@@ -515,7 +514,7 @@ namespace RelicFu.UI
                 foreach (var slot in mm.Slots)
                     if (slot.IsJoined && slot.Phone == null) mm.Remove(slot);
             if (MenuButton(new Rect(525,478,271,28),"Wood","SWITCH NETWORK",13,Cream,ok)) room.NextAddress();
-            if (MenuButton(new Rect(804,478,271,28),"Wood","ONLINE PLAY (WEBRTC BRIDGE)",13,Cream,ok)) room.Online();
+            if (MenuButton(new Rect(804,478,271,28),"Wood","ONLINE PLAY (WEBRTC BRIDGE)",13,Cream,ok)) AfterNotice(room.Online);
             if (MenuButton(new Rect(525,514,271,28),"Wood","CLOSE ROOM",13,Cream)) { room.CloseRoom(); return; }
             int joined = mm.Slots.FindAll(s => s.IsJoined).Count;
             int seconds = Mathf.CeilToInt(mm.AutoStart);

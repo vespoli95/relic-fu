@@ -31,7 +31,6 @@ namespace RelicFu.Config
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
         public ArenaConfig arena = new ArenaConfig();
-        public AudioConfig audio = new AudioConfig();
         public TitleConfig title = new TitleConfig();
         public OnlineConfig online = new OnlineConfig();
         public VisualsConfig visuals = new VisualsConfig();
@@ -308,13 +307,6 @@ namespace RelicFu.Config
         public float fighterScale = 0.86f;
         public float cameraTiltDegrees = 58f;
         public float cameraZoomPadding = 6f;
-    }
-
-    [Serializable]
-    public class AudioConfig
-    {
-        public float masterVolume = 0.65f;
-        public float musicVolume = 0.3f;
     }
 
     [Serializable]

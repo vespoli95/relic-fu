@@ -93,6 +93,21 @@ namespace RelicFu.Core
         private AudioClip Pick(string key) => key != null && _samples.TryGetValue(key, out var clips)
             ? clips[Random.Range(0, clips.Count)] : null;
 
+        private static float Loudness => PersonalSettings.Current.masterVolume * PersonalSettings.Current.effectsVolume;
+
+        /// <summary>One blade, so people can hear how loud effects are. Online guests don't get it.</summary>
+        public static void Sample()
+        {
+            var clip = Instance != null ? Instance.Pick("blade") : null;
+            if (clip == null) return;
+            var voice = Instance.AcquireVoice();
+            voice.panStereo = 0f;
+            voice.pitch = 1f;
+            voice.volume = Loudness;
+            voice.clip = clip;
+            voice.Play();
+        }
+
         public static void Voice(ClassId id, string action, float x)
         {
             if (!Net.OnlineFx.Voice(id, action, x)) return;
@@ -110,7 +125,7 @@ namespace RelicFu.Core
             var source = Instance.AcquireVoice();
             source.pitch = id == ClassId.Warlord ? .84f : id == ClassId.Priest ? 1.12f : 1f;
             source.panStereo = Mathf.Clamp(1.5f * x / ArenaBuilder.Width, -.8f, .8f);
-            source.volume = ConfigManager.Current.audio.masterVolume * .74f;
+            source.volume = Loudness * .74f;
             source.clip = clip;
             source.Play();
             Instance._nextVoice = Time.unscaledTime + Mathf.Min(.95f, clip.length + .1f);
@@ -120,7 +135,7 @@ namespace RelicFu.Core
         {
             if (!Net.OnlineFx.Sound(type, volumeScale, pitchJitter)) return;
             if (Instance == null || Instance._voices.Count == 0) return;
-            float master = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.masterVolume : 0.65f;
+            float master = Loudness;
             if (master <= 0.001f) return;
 
             // Gentle anti-spam guard so identical clips never stack on the same millisecond

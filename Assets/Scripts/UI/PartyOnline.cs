@@ -60,6 +60,7 @@ namespace RelicFu.UI
             Text(new Rect(392,279,496,28),$"A bot will fight for you. Code {Online.Code} lets you back in.",17,Dark,font:_italic);
             if (ActionButton(new Rect(424,351,208,44),"Keep playing",true)) _leaving = false;
             if (ActionButton(new Rect(648,351,208,44),"Leave game")) LeaveFight();
+            if (ActionButton(new Rect(536,404,208,44),"Settings")) OpenSettings();
         }
 
         private void LeaveFight()
@@ -69,11 +70,11 @@ namespace RelicFu.UI
             ReturnToMainMenu();
         }
 
-        private void OpenOnlinePanel()
+        private void OpenOnlinePanel() => AfterNotice(() =>
         {
             _onlineOpen = true;
             _onlineName ??= Online.PlayerName;
-        }
+        });
 
         private void CloseOnlinePanel()
         {

@@ -148,7 +148,7 @@ namespace RelicFu.UI
             Text(new Rect(392,259,496,28),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
             if (IsOnlineGuest) return;
             if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
-            if (ActionButton(new Rect(536,384,208,44),"Tuning [F1]")) _sliderDrawer?.Toggle();
+            if (ActionButton(new Rect(536,384,208,44),"Settings")) OpenSettings();
             if (ActionButton(new Rect(536,437,208,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
         }
 
@@ -218,7 +218,7 @@ namespace RelicFu.UI
                     _sampleStart = now;
                 }
             }
-            if (_fps <= 0) return;
+            if (_fps <= 0 || !PersonalSettings.Current.showFps) return;
             var fps = new Rect(10,691,58,21);
             DrawRect(fps,Track);
             Text(fps,$"{_fps}  FPS",11,_fps<30 ? new Color(1,.45f,.36f) : Cream);

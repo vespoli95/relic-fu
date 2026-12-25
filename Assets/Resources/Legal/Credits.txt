@@ -1,0 +1,28 @@
+# Relic Fu
+
+Published by Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Art
+
+The paintings and other artwork in this game were made with AI tools.
+
+# Sound
+
+The battle horns are recordings from VSCO 2 Community Edition by Versilian Studios, released under CC0.
+
+Many of the combat sounds come from packs released under CC0, among them 100 CC0 SFX by rubberduck.
+
+# Letters
+
+Alegreya, by The Alegreya Project Authors.
+
+Grenze Gotisch, by The Grenze Gotisch Project Authors.
+
+# Technology
+
+Made with Unity. Unity is a trademark of Unity Technologies.
+
+Phone controllers use PeerJS and other open-source software. The full list and every licence are on the Licences page.

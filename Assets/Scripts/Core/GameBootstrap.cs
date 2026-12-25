@@ -9,7 +9,7 @@ namespace RelicFu.Core
     /// <summary>
     /// Zero-setup entry point for Relic Fu.
     /// Automatically initializes lighting, arena, dynamic camera, procedural SoundFX,
-    /// Switch platform defaults, MatchManager, FloatingTextOverlay, PartyHudUI, and ConfigSliderDrawer.
+    /// Switch platform defaults, MatchManager, FloatingTextOverlay, PartyHudUI, and SettingsMenu.
     /// </summary>
     public class GameBootstrap : MonoBehaviour
     {
@@ -37,6 +37,7 @@ namespace RelicFu.Core
             _bootstrapped = true;
 
             ConfigManager.Load();
+            PersonalSettings.Load().ApplyAtLaunch();
 
             if (FindAnyObjectByType<SwitchPlatformConfig>() == null)
                 gameObject.AddComponent<SwitchPlatformConfig>();
@@ -81,8 +82,8 @@ namespace RelicFu.Core
             if (GetComponent<FloatingTextOverlay>() == null)
                 gameObject.AddComponent<FloatingTextOverlay>();
 
-            if (GetComponent<ConfigSliderDrawer>() == null)
-                gameObject.AddComponent<ConfigSliderDrawer>();
+            if (GetComponent<SettingsMenu>() == null)
+                gameObject.AddComponent<SettingsMenu>();
 
             if (GetComponent<PartyHudUI>() == null)
                 gameObject.AddComponent<PartyHudUI>();

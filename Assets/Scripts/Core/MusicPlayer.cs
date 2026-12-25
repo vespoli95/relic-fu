@@ -115,11 +115,10 @@ namespace RelicFu.Core
             float targetBlend = inBattle ? 1f : 0f;
             _battleBlend = Mathf.MoveTowards(_battleBlend, targetBlend, Time.unscaledDeltaTime * 1.15f);
 
-            float master = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.masterVolume : 0.65f;
-            float musicVol = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.musicVolume : 0.42f;
-            float baseGain = Mathf.Clamp01(master * musicVol);
+            float baseGain = Mathf.Clamp01(PersonalSettings.Current.masterVolume * PersonalSettings.Current.musicVolume);
 
-            if (Time.timeScale <= 0.001f) baseGain *= 0.55f;
+            // Quieter while paused, but not on the Settings screen, where people set the volume by ear.
+            if (Time.timeScale <= 0.001f && !(MatchManager.Instance != null && MatchManager.Instance.IsTuningMenuOpen)) baseGain *= 0.55f;
 
             float titleGain = Mathf.Sin(_titleBlend * Mathf.PI * 0.5f) * baseGain;
             baseGain *= Mathf.Cos(_titleBlend * Mathf.PI * 0.5f);

@@ -63,10 +63,6 @@
         "cameraTiltDegrees": 58.0,
         "cameraZoomPadding": 6.0
     },
-    "audio": {
-        "masterVolume": 0.6499999761581421,
-        "musicVolume": 0.3
-    },
     "title": {
         "introSeconds": 2.5,
         "promptPulseSeconds": 1.6,

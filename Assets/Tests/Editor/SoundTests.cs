@@ -66,13 +66,18 @@ namespace RelicFu.Tests
                 StringAssert.EndsWith("Death", Heard(() => SoundFX.Voice(def.Id, "Death", 3)), def.Id + " falls in silence");
             Assert.IsNull(Heard(() => SoundFX.Voice(ClassId.Templar, "Attack", 0)), "a new voice should wait for the last one");
             Assert.IsNotNull(Heard(() => SoundFX.Play(SfxType.Kill)));
-            Config.audio.masterVolume = 0;
+            PersonalSettings.Current.effectsVolume = 0;
             Assert.IsNull(Heard(() => SoundFX.Play(SfxType.Clash)), "muted, but it still plays");
-            Config.audio.masterVolume = .8f;
+            PersonalSettings.Current.effectsVolume = 1;
+            Assert.IsNotNull(Heard(SoundFX.Sample), "the effects slider plays no example");
 
             // Title, then lobby, then battle, then back to the lobby.
             yield return Frames(3);
             Assert.IsTrue(title.volume > 0 && lobby.volume < .01f);
+            float loud = title.volume;
+            PersonalSettings.Current.musicVolume /= 2;
+            yield return Frames(2);
+            Assert.AreEqual(loud / 2, title.volume, .02f, "the music slider did not halve the music");
             Match.OpenLobby();
             yield return Until(() => lobby.volume > 0 && title.clip == null, "the lobby theme did not take over", 8);
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);

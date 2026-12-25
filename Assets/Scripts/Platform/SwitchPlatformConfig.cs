@@ -1,3 +1,4 @@
+using RelicFu.Config;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,8 +20,7 @@ namespace RelicFu.Platform
 
         public static void ApplyPlatformDefaults()
         {
-            QualitySettings.vSyncCount = 1;
-            Application.targetFrameRate = 60;
+            PersonalSettings.Current.ApplyFrameRate();
             Time.fixedDeltaTime = 1f / 60f;
 
 #if UNITY_STANDALONE
@@ -41,7 +41,7 @@ namespace RelicFu.Platform
         /// </summary>
         public void PulseRumble(int slotIndex, float lowFreq = 0.25f, float highFreq = 0.5f, float duration = 0.1f)
         {
-            if (slotIndex >= 0 && slotIndex < Gamepad.all.Count)
+            if (PersonalSettings.Current.vibration && slotIndex >= 0 && slotIndex < Gamepad.all.Count)
             {
                 var pad = Gamepad.all[slotIndex];
                 if (pad != null)

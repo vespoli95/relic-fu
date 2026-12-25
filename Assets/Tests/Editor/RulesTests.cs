@@ -17,7 +17,12 @@ namespace RelicFu.Tests
     {
         private byte[] _saved;
 
-        [SetUp] public void Keep() => _saved = File.ReadAllBytes(ConfigManager.StreamingConfigPath);
+        [SetUp]
+        public void Keep()
+        {
+            _saved = File.ReadAllBytes(ConfigManager.StreamingConfigPath);
+            GameTest.UseTestSettings();
+        }
 
         [TearDown]
         public void Restore()
@@ -25,6 +30,8 @@ namespace RelicFu.Tests
             ConfigManager.Return();
             File.WriteAllBytes(ConfigManager.StreamingConfigPath, _saved);
             ConfigManager.Load();
+            PersonalSettings.Folder = null;
+            PersonalSettings.Load();
         }
 
         // ---- Arenas ----
@@ -59,20 +66,18 @@ namespace RelicFu.Tests
             cfg.combat.arrowMinSpeed = 30;
             cfg.combat.arrowMaxSpeed = 10;
             cfg.arena.arenaPreset = 11;
-            cfg.audio.masterVolume = -1;
             ConfigManager.Sanitize(cfg);
             Assert.AreEqual(15, cfg.match.pointsToWin);
             Assert.AreEqual(15f, cfg.match.roundTimeSeconds);
             Assert.AreEqual(1, cfg.combat.fighterMaxHealth);
             Assert.AreEqual(30f, cfg.combat.arrowMaxSpeed, "arrows can't have a top speed below their lowest");
             Assert.AreEqual(10, cfg.arena.arenaPreset);
-            Assert.AreEqual(0f, cfg.audio.masterVolume);
         }
 
         [Test]
         public void MissingSectionsAreFilledIn()
         {
-            var cfg = new GameConfigData { match = null, movement = null, combat = null, arena = null, audio = null, title = null, online = null, classes = null };
+            var cfg = new GameConfigData { match = null, movement = null, combat = null, arena = null, title = null, online = null, classes = null };
             ConfigManager.Sanitize(cfg);
             Assert.IsNotNull(cfg.match);
             Assert.IsNotNull(cfg.online);
@@ -109,6 +114,57 @@ namespace RelicFu.Tests
 
             ConfigManager.ResetToDefaults();
             Assert.AreEqual(GameConfigData.CreateDefault().match.pointsToWin, ConfigManager.Load().match.pointsToWin);
+        }
+
+        [Test]
+        public void PersonalSettingsAreKeptAndNothingElseChangesThem()
+        {
+            var mine = PersonalSettings.Current;
+            Assert.AreEqual(0, mine.privacySeen, "a new player has not read the notice");
+            mine.masterVolume = .41f;
+            mine.musicVolume = 3;
+            mine.vibration = mine.showFps = false;
+            mine.frameLimit = 77;
+            mine.width = 1600;
+            mine.height = 900;
+            mine.onlineId = "abc";
+            PersonalSettings.Save();
+            mine = PersonalSettings.Load();
+            Assert.AreEqual(.41f, mine.masterVolume, .0001f);
+            Assert.AreEqual(1f, mine.musicVolume);
+            Assert.IsFalse(mine.vibration || mine.showFps);
+            Assert.AreEqual(60, mine.frameLimit, "a limit that isn't on the list");
+            Assert.AreEqual((1600, "abc"), (mine.width, mine.onlineId));
+
+            string before = JsonUtility.ToJson(mine);
+            ConfigManager.ApplyPreset("HyperChaos");
+            ConfigManager.ResetToDefaults(false);
+            ConfigManager.Borrow(JsonUtility.ToJson(GameConfigData.CreateDefault()));
+            Assert.AreEqual(before, JsonUtility.ToJson(PersonalSettings.Current));
+        }
+
+        [Test]
+        public void ADamagedSettingsFileStartsOver()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PersonalSettings.FilePath));
+            File.WriteAllText(PersonalSettings.FilePath, "{ not json");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("can't be read"));
+            Assert.AreEqual(new PersonalSettings().masterVolume, PersonalSettings.Load().masterVolume);
+        }
+
+        [Test]
+        public void ThePictureFitsTheDisplay()
+        {
+            var s = new PersonalSettings();
+            Assert.AreEqual(new Vector2Int(1280, 720), s.PictureSize(2560, 1440));
+            s.fullscreen = true;
+            Assert.AreEqual(new Vector2Int(2560, 1440), s.PictureSize(2560, 1440));
+            s.width = 3840;
+            s.height = 2160;
+            Assert.AreEqual(new Vector2Int(1920, 1080), s.PictureSize(1920, 1080), "a size kept from a larger display");
+            s.width = 1600;
+            s.height = 900;
+            Assert.AreEqual(new Vector2Int(1600, 900), s.PictureSize(1920, 1080));
         }
 
         [Test]
@@ -150,19 +206,16 @@ namespace RelicFu.Tests
         }
 
         [Test]
-        public void AGuestBorrowsTheHostsRulesButKeepsTheirOwnSound()
+        public void AGuestBorrowsTheHostsRules()
         {
             ConfigManager.Load();
-            ConfigManager.Current.audio.musicVolume = .33f;
             int own = ConfigManager.Current.match.pointsToWin;
             var host = GameConfigData.CreateDefault();
             host.match.pointsToWin = own == 7 ? 3 : 7;
-            host.audio.musicVolume = .9f;
             ConfigManager.Borrow("not json");
             Assert.AreEqual(own, ConfigManager.Current.match.pointsToWin);
             ConfigManager.Borrow(JsonUtility.ToJson(host));
             Assert.AreEqual(host.match.pointsToWin, ConfigManager.Current.match.pointsToWin);
-            Assert.AreEqual(.33f, ConfigManager.Current.audio.musicVolume);
 
             // Nothing a guest does may touch their own file.
             ConfigManager.ApplyPreset("HyperChaos", true);
