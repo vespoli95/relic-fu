@@ -232,15 +232,6 @@ namespace RelicFu.Tests
             yield return null;
         }
 
-        [Test] public void EveryArenaHasItsOwnWalls()
-        {
-            string Shape(WallPlacement wall) => string.Join(" ", wall.Sections.Select(s => $"{s.X:0.0},{s.Z:0.0},{s.AlongZ},{s.Short}"));
-            var layouts = Enumerable.Range(1, ArenaThemeBlueprints.Count).Select(ArenaThemeBlueprints.Get).ToArray();
-            Assert.AreEqual(layouts.Length, layouts.Select(bp => string.Join(" | ", bp.Walls.Select(Shape))).Distinct().Count());
-            // The host sends sixteen sections at most.
-            foreach (var bp in layouts) Assert.LessOrEqual(bp.Walls.Sum(wall => wall.Sections.Length), 16, bp.Name);
-        }
-
         [UnityTest] public IEnumerator PlatformsBlockAndCarry() => Play(Platforms());
         private IEnumerator Platforms()
         {

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using RelicFu.AI;
+using RelicFu.Arena;
 using RelicFu.Classes;
 using RelicFu.Config;
 using RelicFu.Core;
@@ -24,6 +25,18 @@ namespace RelicFu.Tests
             ConfigManager.Return();
             File.WriteAllBytes(ConfigManager.StreamingConfigPath, _saved);
             ConfigManager.Load();
+        }
+
+        // ---- Arenas ----
+
+        [Test]
+        public void EveryArenaHasItsOwnWalls()
+        {
+            string Shape(WallPlacement wall) => string.Join(" ", wall.Sections.Select(s => $"{s.X:0.0},{s.Z:0.0},{s.AlongZ},{s.Short}"));
+            var layouts = Enumerable.Range(1, ArenaThemeBlueprints.Count).Select(ArenaThemeBlueprints.Get).ToArray();
+            Assert.AreEqual(layouts.Length, layouts.Select(bp => string.Join(" | ", bp.Walls.Select(Shape))).Distinct().Count());
+            // The host sends sixteen sections at most.
+            foreach (var bp in layouts) Assert.LessOrEqual(bp.Walls.Sum(wall => wall.Sections.Length), 16, bp.Name);
         }
 
         // ---- Settings ----
