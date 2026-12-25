@@ -109,6 +109,42 @@ namespace RelicFu.Tests
         }
     }
 
+    /// <summary>Connections on this PC, without a game.</summary>
+    public class OnlineLinkTests
+    {
+        [TearDown] public void GoodLine() => OnlineLink.TestLine = null;
+
+        [Test]
+        public void EveryGuestGetsInOnABadConnection()
+        {
+            // One message in five gets lost, so many first answers from the hosts do too.
+            OnlineLink.TestLine = (20f, 20, 5);
+            var links = new List<OnlineLink>();
+            var heard = new HashSet<string>();
+            try
+            {
+                var hosts = Enumerable.Range(0, 3).Select(i => new OnlineLink(new OnlineRoute { Port = (ushort)(47830 + i) }, true)).ToArray();
+                links.AddRange(hosts);
+                for (int i = 0; i < 36; i++)
+                {
+                    var guest = new OnlineLink(new OnlineRoute { Port = (ushort)(47830 + i % 3) }, false);
+                    links.Add(guest);
+                    guest.Send(OnlineLink.HostPeer, "{guest " + i + "}");
+                }
+                for (float end = Time.realtimeSinceStartup + 25; heard.Count < 36 && Time.realtimeSinceStartup < end;)
+                {
+                    foreach (var link in links) link.Update();
+                    foreach (var host in hosts)
+                        while (host.Inbox.Count > 0)
+                            if (host.Inbox.Dequeue().text is { } text) heard.Add(text);
+                    System.Threading.Thread.Sleep(5);
+                }
+            }
+            finally { foreach (var link in links) link.Dispose(); }
+            Assert.AreEqual(36, heard.Count, "some guests never got through");
+        }
+    }
+
     /// <summary>A real host and guest on this PC. Playtest.cs has the steps, and also runs them after every build.</summary>
     public class OnlineGameTests : DuelTest
     {

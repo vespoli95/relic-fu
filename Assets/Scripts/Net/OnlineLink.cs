@@ -51,6 +51,7 @@ namespace RelicFu.Net
         private readonly bool _relay, _hosting;
         private NetworkDriver _driver;
         private readonly NetworkPipeline _reliable, _fast;
+        private readonly NetworkEndpoint _host;
         private int _nextPeer = HostPeer;
 
         public OnlineLink(OnlineRoute route, bool hosting)
@@ -72,8 +73,8 @@ namespace RelicFu.Net
             var here = NetworkEndpoint.LoopbackIpv4.WithPort(route.Port);
             if (!hosting)
             {
-                var connection = _driver.Connect(_relay ? server.Endpoint : here);
-                _peers.Add(_nextPeer++, new Peer { Connection = connection });
+                _host = _relay ? server.Endpoint : here;
+                _peers.Add(_nextPeer++, new Peer { Connection = _driver.Connect(_host) });
             }
             else if (_driver.Bind(_relay ? NetworkEndpoint.AnyIpv4 : here) != 0 || _driver.Listen() != 0)
             {
@@ -119,6 +120,9 @@ namespace RelicFu.Net
             {
                 var peer = _peers[id];
                 Receive(id, peer);
+                // When the host's first answer gets lost, Unity Transport can drop a new connection without any event. Knock again.
+                if (!_hosting && !peer.Open && _peers.ContainsKey(id) && _driver.GetConnectionState(peer.Connection) == NetworkConnection.State.Disconnected)
+                    peer.Connection = _driver.Connect(_host);
                 while (peer.Open && peer.Outbox.Count > 0 && Transmit(peer, _reliable, peer.Outbox.Peek())) peer.Outbox.Dequeue();
                 if (peer.Open && peer.Fast != null) Transmit(peer, _fast, peer.Fast);
                 peer.Fast = null;

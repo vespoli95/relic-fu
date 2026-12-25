@@ -28,6 +28,7 @@
   - The same over Unity Relay between two GitHub computers.
 - **Playtest:** nothing new. Feel and home routers still need a real game with a friend.
 - **After building:** on `dev`, and the first two checks pass. Their first run found a real bug: rejoining mid-match showed an empty arena. It's fixed.
+  - The playtest's "could not join" on a bad connection, now and then, was a real bug too. If the host's first answer got lost, Unity Transport could drop the guest without telling the game, and they waited forever. `OnlineLink` now connects again, and a unit test sends 36 guests over a bad line.
   - Not run yet: the two-computer check, which waits for the Unity Cloud link. It may need fixes on its first run.
   - On one computer, a press took about 0.19 s to show on the guest's screen, including the 0.1 s from `online.smoothingMs`.
   - The playtest's online rounds are shorter now, to stay inside its 4-minute limit.
