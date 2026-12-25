@@ -55,3 +55,4 @@ web/coverage/
 docs/
 
 /screenshots/
+__pycache__/

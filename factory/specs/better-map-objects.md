@@ -43,5 +43,5 @@ Pillars, towers, portals and pools already vary or move. Platforms are plain but
   - The new props look right beside the old pillars and walls, which keep their stone texture.
   - Moving banners and water don't distract from the fighters.
 - **Later,** one push per arena or two. Crates and powder barrels keep their shared look. Then platforms and towers.
-- **After building:** Sunstone Courtyard only. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed and still do.
+- **After building:** Sunstone Courtyard only. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed and still do. GitHub's build, playtest and online match passed; the internet match was skipped, because Unity Cloud isn't linked.
 - **Playtest verdict** (Anthony, before merging to main):
