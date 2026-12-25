@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using RelicFu.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace RelicFu.Arena
+{
+    /// <summary>
+    /// Puts an arena's own models in place of some of the props every arena shares. They are ordinary .obj files with one small
+    /// color image, in Resources/Props/(arena id), made by factory/props/make_props.py. An arena without that folder
+    /// keeps the shared props. Colliders and gameplay stay the same.
+    /// </summary>
+    internal static class ArenaProps
+    {
+        private static Mesh Model(int arena, string name) =>
+            Resources.Load<GameObject>($"Props/{arena}/{name}").GetComponentInChildren<MeshFilter>(true).sharedMesh;
+
+        private static bool Has(int arena, out Texture2D inks) => (inks = Resources.Load<Texture2D>($"Props/{arena}/inks")) != null;
+
+        private static Material Paint(Texture2D inks, List<Material> paints)
+        {
+            var paint = new Material(Resources.Load<Shader>("Scenery/Surface")) { mainTexture = inks, enableInstancing = true };
+            paints.Add(paint);
+            return paint;
+        }
+
+        /// <param name="paints">The arena destroys these with itself.</param>
+        public static void Apply(Transform root, int arena, List<Material> paints)
+        {
+            if (!Has(arena, out var inks)) return;
+            var paint = Paint(inks, paints);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == null) continue;
+                if (t.name.StartsWith("ArenaFoliage_"))
+                {
+                    Clear(t);
+                    var plant = new GameObject("Plant").transform;
+                    plant.SetParent(t.Find("Sway"), false);
+                    Show(plant, Model(arena, "foliage" + Index(t) % 2), paint);
+                }
+                else if (t.name.StartsWith("Spout_"))
+                {
+                    t.localScale = Vector3.one;
+                    t.localRotation = Quaternion.LookRotation(-new Vector3(t.localPosition.x, 0, t.localPosition.z));
+                    Show(t, Model(arena, "spout"), paint);
+                }
+                else if (t.name == "SunstoneFountain")
+                {
+                    // The crystal keeps its material, which shows whether the fountain is ready.
+                    var sun = t.Find("Crystal");
+                    sun.localRotation = Quaternion.identity;
+                    sun.localScale = Vector3.one;
+                    sun.GetComponent<MeshFilter>().sharedMesh = Model(arena, "sun");
+                    FountainJets.Create(t);
+                }
+                else if (t.name == "Battlements")
+                {
+                    // The shields' points face the camera where they can.
+                    if (t.forward.z < -.3f) t.localRotation *= Quaternion.Euler(0, 180, 0);
+                    Show(t, Model(arena, "merlon"), paint);
+                }
+                else if (t.name == "BannerCloth")
+                {
+                    var hanger = t.parent;
+                    Clear(hanger);
+                    Show(hanger, Model(arena, "banner"), paint);
+                }
+            }
+        }
+
+        private static int Index(Transform t) => int.Parse(t.name.Substring(t.name.IndexOf('_') + 1));
+
+        private static void Clear(Transform t)
+        {
+            foreach (var renderer in t.GetComponentsInChildren<MeshRenderer>(true)) Object.DestroyImmediate(renderer);
+            foreach (var filter in t.GetComponentsInChildren<MeshFilter>(true)) Object.DestroyImmediate(filter);
+        }
+
+        private static void Show(Transform t, Mesh mesh, Material paint)
+        {
+            if (!t.TryGetComponent<MeshFilter>(out var filter)) filter = t.gameObject.AddComponent<MeshFilter>();
+            if (!t.TryGetComponent<MeshRenderer>(out var renderer)) renderer = t.gameObject.AddComponent<MeshRenderer>();
+            filter.sharedMesh = mesh;
+            renderer.sharedMaterial = paint;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            renderer.receiveShadows = true;
+        }
+    }
+
+    /// <summary>Four arcs of water, from the lions' mouths to the middle of the fountain.</summary>
+    internal sealed class FountainJets : MonoBehaviour
+    {
+        private const int Drops = 7;
+        private readonly CombatShapes.TileMesh _tiles = new();
+        private Mesh _mesh;
+        private float _shown = -1;
+
+        public static void Create(Transform fountain)
+        {
+            var go = new GameObject("Jets");
+            go.transform.SetParent(fountain, false);
+            var jets = go.AddComponent<FountainJets>();
+            jets._mesh = new Mesh();
+            jets._mesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = jets._mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = Inks.Tiles;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        private void Update()
+        {
+            float time = Inks.Step(Time.time);
+            if (time == _shown) return;
+            _shown = time;
+            float flow = Mathf.Repeat(time * 3.2f, Drops);
+            for (int jet = 0; jet < 4; jet++)
+            {
+                float turn = jet * Mathf.PI * .5f;
+                var side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn));
+                for (int i = 0; i < Drops; i++)
+                {
+                    float t = Mathf.Repeat(i + flow, Drops) / Drops, half = .1f - .035f * t;
+                    _tiles.Add(side * (1.5f - 1.25f * t) + Vector3.up * (.16f + 2.2f * t * (1 - t)), Vector2.zero, half,
+                        i % 2 == 0 ? Inks.Teal : Inks.Ice, false, Mathf.Max(.5f, 1 - .035f / half));
+                }
+            }
+            _tiles.Build(_mesh);
+        }
+
+        private void OnDestroy() => Destroy(_mesh);
+    }
+}

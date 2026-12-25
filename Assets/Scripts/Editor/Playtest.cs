@@ -275,6 +275,8 @@ namespace RelicFu.EditorTools
                         $"{place}{box.name} touches a platform");
             }
 
+            CheckProps(arena, place);
+
             // Spread out from the first spawn over the open floor, half a metre at a time.
             const float step = .5f;
             var reached = new HashSet<Vector2Int>();
@@ -298,6 +300,19 @@ namespace RelicFu.EditorTools
             }
             foreach (var (name, at) in goals)
                 Check(reached.Any(cell => new Vector2(cell.x * step - at.x, cell.y * step - at.z).magnitude < .8f), $"{place}{name} can't be reached");
+        }
+
+        /// <summary>Every bush and fountain can be seen and has the parts the game moves.</summary>
+        private static void CheckProps(ArenaBuilder arena, string place)
+        {
+            foreach (var t in arena.GetComponentsInChildren<Transform>())
+            {
+                string[] parts = t.name.StartsWith("ArenaFoliage_") ? new[] { "Sway" } : t.name == "SunstoneFountain" ? new[] { "Crystal", "Water" } : null;
+                if (parts == null) continue;
+                foreach (string part in parts) Check(t.Find(part) != null, $"{place}{t.name} has no {part}");
+                var shapes = t.GetComponentsInChildren<MeshRenderer>();
+                Check(shapes.Any(s => s.enabled && s.sharedMaterial != null && s.GetComponent<MeshFilter>().sharedMesh != null), $"{place}{t.name} can't be seen");
+            }
         }
 
         private static bool _checkTheme;

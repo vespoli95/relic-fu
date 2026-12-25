@@ -43,7 +43,7 @@
   - The steps look deliberate, not like lag.
   - Fire, ice, holy and soul attacks are easy to tell apart on a light floor (Sunstone Courtyard) and a dark one (Cinder Forge).
 - **Left out:** the title screen fight, which Anthony approved; modern wording such as "CRIT" and "1-SHOT KO!"; and class colours that nearly match (Templar and Priest, Pyromancer and Warlord).
-- **After building:** on `dev`. Scripts checked against a stand-in for Unity's libraries and shaders with an HLSL compiler, not in Unity.
+- **After building:** on `dev`. GitHub's build, playtest and online match passed on 2026-12-24. Its new test also found an old bug, now fixed: a guest briefly saw "SUDDEN DEATH!" when a round started. Not yet seen in the running game.
   - Two new shaders instead of one: `InkTiles` (sparks, symbols) and `InkGround` (rings, danger edges). Symbols are text grids next to the code that uses them.
   - Domes and pillars of light in slams and knockouts became a pattern of tiles. Only a lone fireball has a dark rim, because many flames side by side turned black.
   - Relic colours changed with their symbols: arrows leaf, dagger violet, crown gold (was close to danger red), wing teal.

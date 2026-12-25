@@ -129,6 +129,7 @@ namespace RelicFu.Arena
                 renderer.shadowCastingMode = n.cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 renderer.receiveShadows = n.receive;
             }
+            ArenaProps.Apply(transform, bp.Id, _paints);
         }
 
         /// <summary>Props and platforms keep their physical footprints in an arena of another size.</summary>
