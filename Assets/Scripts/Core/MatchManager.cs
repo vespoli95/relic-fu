@@ -329,6 +329,7 @@ namespace RelicFu.Core
             _hitStopTimer = 0f;
             RefreshTimeScale();
             ClearRoundEntities();
+            ForgetHost();
             State = MatchState.Lobby;
             if (PhoneRoom.Instance != null) PhoneRoom.Instance.Visible = false;
             StatusBanner = "CHOOSE YOUR MYSTICAL CLASS";

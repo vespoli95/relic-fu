@@ -35,8 +35,7 @@ namespace RelicFu.Core
             var state = Enum.IsDefined(typeof(MatchState), info.state) ? (MatchState)info.state : MatchState.Lobby;
             if (state == MatchState.Lobby || state == MatchState.Title)
             {
-                _shownRound = -1;
-                _hostTimeScale = 1f;
+                ForgetHost();
                 if (State != MatchState.Lobby) ReturnToLobby();
                 return;
             }
@@ -67,6 +66,13 @@ namespace RelicFu.Core
             if (State == state) return;
             State = state;
             OnStateChanged?.Invoke();
+        }
+
+        // The next round to arrive needs its arena and fighters, even if it is the round this guest just left.
+        private void ForgetHost()
+        {
+            _shownRound = -1;
+            _hostTimeScale = 1f;
         }
 
         /// <summary>Copies the clocks of one moment.</summary>

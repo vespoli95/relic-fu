@@ -97,8 +97,8 @@ namespace RelicFu.EditorTools
             CloseOnline();
             // A short round, one win. Sudden death makes sure it ends.
             cfg.match.pointsToWin = 1;
-            cfg.match.roundTimeSeconds = 15f;
-            cfg.match.suddenDeathShrinkSpeed = 4f;
+            cfg.match.roundTimeSeconds = 8f;
+            cfg.match.suddenDeathShrinkSpeed = 8f;
             yield return Attempt(match, "Hosting an online fight", HostFight(match));
             CloseOnline();
             yield return Attempt(match, "Watching an online fight", WatchFight(match));
