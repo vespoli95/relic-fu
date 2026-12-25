@@ -360,8 +360,13 @@ namespace RelicFu.EditorTools
             Check(ArenaBuilder.OnEmblem(Around(new Vector3(w * .1f, 0, 0), .1f)) && !ArenaBuilder.OnEmblem(Around(new Vector3(0, 0, d * .18f), .1f)), place + "the emblem is somewhere else");
             var on = new List<(string name, Rect box)>();
             foreach (var box in arena.GetComponentsInChildren<BoxCollider>())
-                if (box.name.StartsWith("Pillar_") || box.name.StartsWith("Crate_") || box.name.StartsWith("AlchemistBarrel_"))
-                    on.Add((box.name, Rect.MinMaxRect(box.bounds.min.x, box.bounds.min.z, box.bounds.max.x, box.bounds.max.z)));
+            {
+                if (!box.name.StartsWith("Pillar_") && !box.name.StartsWith("Crate_") && !box.name.StartsWith("AlchemistBarrel_")) continue;
+                // Crates stand a little turned, so follow their own outline. The upright box around one is bigger than the crate.
+                for (int x = -4; x <= 4; x++)
+                for (int z = -4; z <= 4; z++)
+                    on.Add((box.name, Around(box.transform.TransformPoint(box.center + Vector3.Scale(box.size, new Vector3(x, 0, z) * .125f)), 0)));
+            }
             foreach (var wall in arena.GetComponentsInChildren<BreakableWall>())
             {
                 var seen = wall.GetComponent<MeshRenderer>().bounds;
