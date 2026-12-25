@@ -59,6 +59,8 @@ namespace RelicFu.Core
                 CountRound = (byte)info.countRound;
                 ClearRoundEntities();
                 ArenaBuilder.Instance?.BuildArena(RoundNumber);
+                // Until the host's first frame of this round arrives. The last round's clock may have run out.
+                RoundTimerRemaining = ConfigManager.Current.match.roundTimeSeconds;
                 ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, 99f);
                 SpawnFighters();
                 foreach (var fighter in Fighters) fighter.BecomePuppet();

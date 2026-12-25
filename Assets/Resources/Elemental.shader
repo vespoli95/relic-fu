@@ -75,7 +75,7 @@ Shader "RelicFu/Elemental"
               float2 flow = float2(coord.x * 2.5 + seed * 7.0, h * 3.5 - time * 4.8);
               float n = flameNoise(flow) * 0.52 + flameNoise(flow * 2.3) * 0.3 + flameNoise(flow * 4.7) * 0.18;
               float x = coord.x + (flameNoise(flow * 0.52) - 0.5) * h * 0.85;
-              float heat, alpha;
+              float heat, alpha = 1;
               if (_Mode == 1 && seed < 0.5) {
                 float r = length(float2(coord.x, h * 2.0 - 1.0));
                 // The red and ivory checks end at the exact edge of the pool, like every danger edge.
