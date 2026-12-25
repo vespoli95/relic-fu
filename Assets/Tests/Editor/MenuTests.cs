@@ -197,7 +197,8 @@ namespace RelicFu.Tests
             Click(Drawer, 159 + 540, SettingY(0));
             Assert.IsFalse(mine.vibration);
             Drawer.SetOpen(false);
-            Assert.IsFalse(PersonalSettings.Load().vibration, "closing did not save");
+            mine = PersonalSettings.Load();
+            Assert.IsFalse(mine.vibration, "closing did not save");
             Drawer.SetOpen(true, SettingsMenu.Page.Controls);
             Click(Drawer, 240, 630);
             Assert.IsTrue(PersonalSettings.Current.vibration);
