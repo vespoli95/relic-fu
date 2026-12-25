@@ -27,5 +27,8 @@
   - Two copies of the `.exe` finish a match with the same result. The guest leaves and rejoins on the way.
   - The same over Unity Relay between two GitHub computers.
 - **Playtest:** nothing new. Feel and home routers still need a real game with a friend.
-- **After building:**
+- **After building:** on `dev`, and the first two checks pass. Their first run found a real bug: rejoining mid-match showed an empty arena. It's fixed.
+  - Not run yet: the two-computer check, which waits for the Unity Cloud link. It may need fixes on its first run.
+  - On one computer, a press took about 0.19 s to show on the guest's screen, including the 0.1 s from `online.smoothingMs`.
+  - The playtest's online rounds are shorter now, to stay inside its 4-minute limit.
 - **Playtest verdict** (Anthony, before merging to main): nothing for players to judge

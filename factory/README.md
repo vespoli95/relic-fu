@@ -62,6 +62,10 @@ GitHub's build on `dev` proves that the C# compiles and the Windows game builds.
 - **Each of the eight characters** has to move, land a basic attack, use its ability and win a duel.
 - **All eight bots** fight one full round, which has to end with at least one knockout.
 
+- **Online play** is tested with scripted players: joining, dropping out, and full matches on a good and a bad connection.
+
+After the upload, two copies of the real `.exe` also play each other online on one computer. Once the game is linked to Unity Cloud, two computers do the same over the internet. The host and guest have to end with the same result.
+
 It checks that combat works, not that it looks right, feels good or is balanced. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
 
 Each feature adds the tests in its spec to the same playtest, in the same push as the feature. Together they have to fit in the step's 4-minute limit.
