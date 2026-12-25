@@ -1,0 +1,394 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using RelicFu.Arena;
+using RelicFu.Classes;
+using RelicFu.Combat;
+using RelicFu.Config;
+using RelicFu.Core;
+using RelicFu.EditorTools;
+using RelicFu.Net;
+using RelicFu.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+namespace RelicFu.Tests
+{
+    /// <summary>Clicks through the real menus. Positions are the ones in the menu code, at 1280 by 720.</summary>
+    public class MenuTests : GameTest
+    {
+        private static PartyHudUI Ui => Object.FindAnyObjectByType<PartyHudUI>();
+        private static ConfigSliderDrawer Drawer => Object.FindAnyObjectByType<ConfigSliderDrawer>();
+
+        private static void EmptySeats()
+        {
+            foreach (var slot in Match.Slots) Match.Remove(slot);
+        }
+
+        /// <summary>The middle of a seat's row in the lobby.</summary>
+        private static float RowY(int seat) => 247 + seat * 46.9f + 22;
+
+        [UnityTest] public IEnumerator TheLobbyFillsSeatsAndStartsAMatch() => Play(Lobby());
+        private IEnumerator Lobby()
+        {
+            EmptySeats();
+            Click(Ui, 1100, 174); // + ADD BOT
+            Assert.IsTrue(Match.Slots[1].IsJoined && Match.Slots[1].IsBot, "+ ADD BOT did nothing");
+            Click(Ui, 900, RowY(0));
+            Assert.IsTrue(Match.Slots[0].IsJoined && !Match.Slots[0].IsBot, "the first seat did not open");
+
+            // The first seat has the spotlight. Pick a class from the crests, then step on with the arrow.
+            var second = ClassCatalog.GetByIndex(1).Id;
+            Click(Ui, 42 + 174.5f + 20, 170);
+            Assert.AreEqual(second, Match.Slots[0].SelectedClass);
+            Click(Ui, 1158, 247 + 23 + 9);
+            Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[0].SelectedClass);
+            Click(Ui, 865, 247 + 23 + 9);
+            Assert.AreEqual(second, Match.Slots[0].SelectedClass);
+
+            Click(Ui, 900, RowY(2)); // An open seat
+            Assert.IsTrue(Match.Slots[2].IsJoined);
+            Click(Ui, 1218, 247 + 2 * 46.9f + 12); // Its ×
+            Assert.IsFalse(Match.Slots[2].IsJoined, "× did not empty the seat");
+            Click(Ui, 1120, 678); // START MATCH
+            yield return Until(() => Match.IsGameplayActive, "the match did not start");
+        }
+
+        [UnityTest] public IEnumerator TheRulesCanBeChanged() => Play(Rules());
+        private IEnumerator Rules()
+        {
+            var cfg = Config;
+            cfg.match.teamMode = false;
+            // The rule buttons are centered, so find each one by trying along the row.
+            bool shrines = cfg.match.enableRelicShrines, sawTeams = false, sawShrines = false, sawGoal = false, sawArenas = false;
+            int goal = cfg.match.pointsToWin;
+            for (float x = 300; x < 1000; x += 24)
+            {
+                Click(Ui, x, 109);
+                sawTeams |= cfg.match.teamMode;
+                sawShrines |= cfg.match.enableRelicShrines != shrines;
+                sawGoal |= cfg.match.pointsToWin != goal;
+                if (!Ui.PickingArena) continue;
+                sawArenas = true;
+                Draw(Ui, 170, 280);
+                Click(Ui, 1202, 126); // ×
+                Assert.IsFalse(Ui.PickingArena);
+            }
+            Assert.IsTrue(sawTeams && sawShrines && sawGoal && sawArenas, $"teams {sawTeams}, shrines {sawShrines}, goal {sawGoal}, arenas {sawArenas}");
+
+            Ui.PickingArena = true;
+            Click(Ui, 170, 280); // The first arena
+            Assert.AreEqual(1, cfg.arena.arenaPreset);
+            Ui.PickingArena = true;
+            Click(Ui, 1115, 126); // Rotate all
+            Assert.AreEqual(0, cfg.arena.arenaPreset);
+            Ui.PickingArena = true;
+            yield return Press(Plug<Keyboard>(), Key.Escape);
+            Assert.IsFalse(Ui.PickingArena);
+
+            // Team seats show a Sun or Moon badge that switches sides.
+            cfg.match.teamMode = true;
+            EmptySeats();
+            Match.ToggleSlotMode(0);
+            Match.ToggleSlotMode(1);
+            int team = Match.Slots[0].TeamIndex;
+            Click(Ui, 1229 - 21 - 5 - 22, 247 + 12);
+            Assert.AreEqual(1 - team, Match.Slots[0].TeamIndex);
+            Match.Slots[1].Pad = 0;
+            Match.Slots[1].IsBot = false;
+            Draw(Ui);
+        }
+
+        [UnityTest] public IEnumerator TheTopButtonsWork() => Play(TopButtons());
+        private IEnumerator TopButtons()
+        {
+            float volume = AudioListener.volume;
+            // From the right: quit, fullscreen, audio, config, phones, main menu.
+            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 45, 46);
+            Assert.AreEqual(volume > 0 ? 0 : 1, AudioListener.volume);
+            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 45, 46);
+            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 48, 46);
+            Assert.IsTrue(Drawer.IsOpen, "CONFIG did not open the settings");
+            Drawer.SetOpen(false);
+            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 96 - 8 - 144 - 8 - 49, 46);
+            Assert.AreEqual(MatchState.Title, Match.State);
+            yield return Frames(3);
+            Draw(Ui);
+        }
+
+        [UnityTest] public IEnumerator TheSettingsDrawerEditsTheRules() => Play(Settings());
+        private IEnumerator Settings()
+        {
+            var keyboard = Plug<Keyboard>();
+            yield return Press(keyboard, Key.F1);
+            Assert.IsTrue(Drawer.IsOpen);
+            Assert.IsTrue(Match.IsFrozen);
+            Draw(Ui); // Hidden behind the drawer
+            for (int tab = 5; tab >= 0; tab--) Click(Drawer, 159 + tab * 161.35f + 70, 124);
+            Click(Drawer, 159 + 161.35f + 70, 124); // Match
+            int goal = Config.match.pointsToWin;
+            bool teams = Config.match.teamMode;
+            for (float y = 200; y < 590; y += 33)
+            {
+                Click(Drawer, 700, y); // The sliders
+                Click(Drawer, 490, y); // The switches
+            }
+            Assert.AreNotEqual(goal, Config.match.pointsToWin, "a slider did not move");
+            Assert.AreNotEqual(teams, Config.match.teamMode, "a switch did not switch");
+
+            Click(Drawer, 860, 72); // Hyper Chaos
+            string chaos = JsonUtility.ToJson(Config);
+            Click(Drawer, 960, 72); // Tactical Duel
+            Assert.AreNotEqual(chaos, JsonUtility.ToJson(Config));
+            Config.match.pointsToWin = 8;
+            Click(Drawer, 220, 630); // SAVE CONFIG
+            Config.match.pointsToWin = 2;
+            Click(Drawer, 380, 630); // RELOAD FROM DISK
+            Assert.AreEqual(8, Config.match.pointsToWin);
+            Click(Drawer, 540, 630); // REBUILD ARENA
+            Click(Drawer, 680, 630); // RESET DEFAULTS
+            Assert.AreEqual(GameConfigData.CreateDefault().match.pointsToWin, Config.match.pointsToWin);
+            yield return Press(keyboard, Key.Escape);
+            Assert.IsFalse(Drawer.IsOpen);
+            Drawer.SetOpen(true);
+            Click(Drawer, 1070, 72); // CLOSE
+            Assert.IsFalse(Drawer.IsOpen);
+            yield return Until(() => Get<string>(Drawer, "_toastMessage") == "", "the message in the drawer never went away", 5);
+        }
+
+        [UnityTest] public IEnumerator TheMatchScreensShowEveryClassAndCanPause() => Play(MatchScreens());
+        private IEnumerator MatchScreens()
+        {
+            Config.match.battleTitleSeconds = .5f;
+            Config.match.roundStartCountdown = .5f;
+            foreach (var def in ClassCatalog.All)
+            {
+                // The person at this PC has the first seat.
+                Playtest.Seat(Match, def.Id, ClassId.Templar);
+                Match.Slots[0].IsBot = false;
+                Match.StartNewMatch();
+                yield return Frames(4);
+                Draw(Ui);
+                yield return Until(() => Match.TitleRemaining <= 0, "the title never went");
+                Draw(Ui);
+                yield return Until(() => Match.IsGameplayActive, "the match did not start");
+                Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
+                if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
+                yield return Frames(2);
+                Draw(Ui);
+                Draw(Object.FindAnyObjectByType<FloatingTextOverlay>());
+                Match.ReturnToLobby();
+                yield return null;
+            }
+
+            Config.match.battleTitleSeconds = Config.match.roundStartCountdown = 0;
+            Playtest.StartMatch(Match, ClassCatalog.All.Select(c => c.Id).ToArray());
+            yield return Wait(1);
+            Match.Fighters[7].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
+            yield return Frames(2);
+            Draw(Ui);
+            Click(Ui, 1096, 80); // Pause
+            Assert.IsTrue(Match.IsPaused);
+            Click(Ui, 640, 353); // Resume
+            Assert.IsFalse(Match.IsPaused);
+            Match.Pause(true);
+            Click(Ui, 640, 406); // Tuning
+            Assert.IsTrue(Drawer.IsOpen);
+            Drawer.SetOpen(false);
+            Click(Ui, 640, 459); // Return to party
+            Assert.AreEqual(MatchState.Lobby, Match.State);
+            Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
+            Click(Ui, 1210, 80); // Lobby
+            Assert.AreEqual(MatchState.Lobby, Match.State);
+        }
+
+        [UnityTest] public IEnumerator TheLeaderboardOffersARematch() => Play(Leaderboard());
+        private IEnumerator Leaderboard()
+        {
+            var keyboard = Plug<Keyboard>();
+            Config.match.pointsToWin = 2;
+            Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
+            yield return Wait(.5f);
+            for (int round = 1; round <= 2; round++)
+            {
+                yield return Until(() => Match.IsGameplayActive, "the round did not start");
+                yield return Wait(.5f);
+                Match.Fighters[1].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
+                yield return Until(() => Match.State == MatchState.Standings || Match.State == MatchState.MatchOver, "no scores", 15);
+                Draw(Ui);
+            }
+            Click(Ui, 522, 596); // Rematch
+            Assert.AreEqual(1, Match.RoundNumber);
+            Set(Match.Slots[0], "Score", 1);
+            yield return Until(() => Match.IsGameplayActive, "the rematch did not start");
+            yield return Wait(.5f);
+            Match.Fighters[1].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.MatchOver, "the match did not end", 15);
+            yield return Press(keyboard, Key.Escape);
+            Assert.AreEqual(MatchState.Lobby, Match.State);
+        }
+
+        [UnityTest] public IEnumerator KeysAndGamepadsWorkInTheLobby() => Play(LobbyInput());
+        private IEnumerator LobbyInput()
+        {
+            EmptySeats();
+            Match.ToggleSlotMode(0);
+            Match.SetSlotClass(0, ClassCatalog.GetByIndex(3).Id);
+            Draw(Ui);
+            var keyboard = Plug<Keyboard>();
+            yield return Press(keyboard, Key.D);
+            Assert.AreEqual(ClassCatalog.GetByIndex(4).Id, Match.Slots[0].SelectedClass);
+            yield return Press(keyboard, Key.A);
+            Assert.AreEqual(ClassCatalog.GetByIndex(3).Id, Match.Slots[0].SelectedClass);
+
+            var pad = Plug<Gamepad>();
+            yield return Press(pad, GamepadButton.South);
+            var seat = Match.Slots.Find(s => s.Pad >= 0);
+            Assert.IsNotNull(seat, "the gamepad did not join");
+            var picked = seat.SelectedClass;
+            yield return Press(pad, GamepadButton.DpadRight);
+            Assert.AreNotEqual(picked, seat.SelectedClass);
+            yield return Press(pad, GamepadButton.DpadLeft);
+            Assert.AreEqual(picked, seat.SelectedClass);
+            int team = seat.TeamIndex;
+            yield return Press(pad, GamepadButton.West);
+            Assert.AreEqual(1 - team, seat.TeamIndex);
+            yield return Press(pad, GamepadButton.East);
+            Assert.IsFalse(seat.IsJoined);
+            yield return Press(pad, GamepadButton.South);
+            yield return Press(pad, GamepadButton.Start);
+            Assert.AreNotEqual(MatchState.Lobby, Match.State, "Start did not start");
+            yield return Until(() => Match.IsGameplayActive, "the match did not start");
+            yield return Press(pad, GamepadButton.Start);
+            Assert.IsTrue(Match.IsPaused);
+            yield return Press(keyboard, Key.Escape);
+            Assert.IsFalse(Match.IsPaused);
+        }
+
+        [UnityTest] public IEnumerator ThePhoneRoomOpensAndCloses() => Play(PhoneScreen());
+        private IEnumerator PhoneScreen()
+        {
+            var room = PhoneRoom.Instance;
+            Click(Ui, 1200, 174); // PHONE QR
+            Assert.IsTrue(room.Visible && room.Room.Length == 4, room.Error);
+            Draw(Ui);
+            string url = room.Url;
+            Click(Ui, 278, 593); // COPY LINK
+            Assert.AreEqual(url, GUIUtility.systemCopyBuffer);
+            Click(Ui, 660, 492); // SWITCH NETWORK
+            StringAssert.Contains(room.Room, room.Url);
+            Match.ToggleSlotMode(0);
+            Click(Ui, 800, 456); // Clear bots and free all seats
+            Assert.IsTrue(Match.Slots.All(s => !s.IsJoined));
+            Click(Ui, 1025, 127); // CLOSE (ESC)
+            Assert.IsFalse(room.Visible);
+            Draw(Ui);
+            room.Open();
+            yield return Press(Plug<Keyboard>(), Key.Escape);
+            Assert.IsFalse(room.Visible);
+            room.Open();
+            Match.ToggleSlotMode(0);
+            Match.ToggleSlotMode(1);
+            Click(Ui, 940, 528); // START BRAWL
+            Assert.AreNotEqual(MatchState.Lobby, Match.State);
+            Match.ReturnToLobby();
+            room.Open();
+            Click(Ui, 660, 528); // CLOSE ROOM
+            Assert.IsNull(room.Room);
+        }
+
+        [UnityTest] public IEnumerator PlayOnlineShowsTheCode() => Play(OnlinePanel());
+        private IEnumerator OnlinePanel()
+        {
+            var room = OnlineRoom.Instance;
+            string name = room.PlayerName;
+            Set(Ui, "_onlineOpen", true);
+            Set(Ui, "_onlineCode", "NOPE22");
+            Draw(Ui);
+            Click(Ui, 810, 456); // Join game
+            yield return Until(() => room.Notice != null, "a wrong code gave no message", 5);
+            yield return Frames(2);
+            Draw(Ui);
+            Assert.AreEqual(OnlineRoom.NoSuchGame, room.Notice);
+            Set(Ui, "_onlineCode", "AB");
+            Click(Ui, 810, 456);
+            Assert.AreEqual(OnlineStatus.Off, room.Status, "a short code should not even try");
+            Click(Ui, 470, 456); // Create private game
+            yield return Until(() => room.IsHost, "could not host", 5);
+            yield return Frames(2);
+            Set(Ui, "_onlineOpen", true);
+            Click(Ui, 640, 409); // COPY CODE
+            Assert.AreEqual(room.Code, GUIUtility.systemCopyBuffer);
+            Click(Ui, 524, 510); // Back to the lobby
+            Draw(Ui);
+            Click(Ui, 1187, 223); // COPY, in the lobby
+            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 96 - 8 - 88, 46); // ONLINE 1/8
+            Assert.IsTrue(Get<bool>(Ui, "_onlineOpen"));
+            Click(Ui, 756, 510); // Close game
+            Assert.AreEqual(OnlineStatus.Off, room.Status);
+            Assert.AreEqual(MatchState.Title, Match.State);
+
+            Match.OpenLobby();
+            Set(Ui, "_onlineOpen", true);
+            Click(Ui, 900, 190); // BACK
+            Assert.AreEqual(MatchState.Title, Match.State);
+            room.PlayerName = name;
+        }
+    }
+
+    /// <summary>The opening, the title fight and the main menu.</summary>
+    public class TitleTests : GameTest
+    {
+        protected override bool StartsOnTitle => true;
+        private static PartyHudUI Ui => Object.FindAnyObjectByType<PartyHudUI>();
+
+        [UnityTest] public IEnumerator TheTitleLeadsToALocalGame() => Play(Local());
+        private IEnumerator Local()
+        {
+            Config.title.introSeconds = 1;
+            Draw(Ui);
+            yield return Frames(3);
+            Set(Ui, "_titleTime", 6f);
+            yield return Frames(3);
+            Draw(Ui);
+            var battle = Object.FindAnyObjectByType<TitleBattle>();
+            Assert.IsTrue(battle != null && battle.Picture != null, "nobody fights on the title");
+            var keyboard = Plug<Keyboard>();
+            yield return Press(keyboard, Key.Space);
+            Assert.IsTrue(Get<bool>(Ui, "_menuOpen"));
+            Set(Ui, "_menuTime", 1f);
+            yield return Press(keyboard, Key.RightArrow);
+            Assert.AreEqual(1, Get<int>(Ui, "_menuPick"));
+            yield return Press(keyboard, Key.DownArrow);
+            Assert.AreEqual(2, Get<int>(Ui, "_menuPick"));
+            yield return Press(keyboard, Key.UpArrow);
+            yield return Press(keyboard, Key.LeftArrow);
+            Assert.AreEqual(0, Get<int>(Ui, "_menuPick"));
+            Draw(Ui, 850, 320);
+            Assert.AreEqual(1, Get<int>(Ui, "_menuPick"), "the mouse should pick what it is over");
+            Click(Ui, 400, 320); // Local game
+            Draw(Ui);
+            yield return Until(() => Match.State == MatchState.Lobby, "the lobby did not open", 5);
+            yield return Frames(2);
+            Assert.IsNull(Object.FindAnyObjectByType<TitleBattle>(), "the title fight should be gone");
+            for (int i = 0; i < 40; i++) { Draw(Ui); yield return null; }
+            Assert.Less(Get<float>(Ui, "_titleFade"), 0, "the lobby stayed dark");
+        }
+
+        [UnityTest] public IEnumerator TheMenuOpensOnlinePlayWithAGamepad() => Play(OnlineByPad());
+        private IEnumerator OnlineByPad()
+        {
+            var pad = Plug<Gamepad>();
+            yield return Frames(3);
+            yield return Press(pad, GamepadButton.South);
+            Assert.IsTrue(Get<bool>(Ui, "_menuOpen"));
+            Set(Ui, "_menuTime", 1f);
+            yield return Press(pad, GamepadButton.DpadRight);
+            yield return Press(pad, GamepadButton.South);
+            yield return Until(() => Match.State == MatchState.Lobby, "the lobby did not open", 5);
+            Assert.IsTrue(Get<bool>(Ui, "_onlineOpen"));
+        }
+    }
+}

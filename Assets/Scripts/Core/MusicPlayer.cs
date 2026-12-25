@@ -17,6 +17,8 @@ namespace RelicFu.Core
         private const int SampleRate = 44100;
 
         public static MusicPlayer Instance { get; private set; }
+        /// <summary>For tests: starts without composing the lobby and battle themes, which takes seconds.</summary>
+        internal static bool Quiet;
 
         private AudioSource _titleSource;
         private AudioSource _lobbySource;
@@ -70,8 +72,11 @@ namespace RelicFu.Core
             _battleSource.volume = 0f;
 
             _titleClip = Resources.Load<AudioClip>("Media/title");
-            _lobbyClip = ComposeMedievalTavernLobbyTheme();
-            _battleClip = ComposeMedievalSiegeBattleTheme();
+            if (!Quiet)
+            {
+                _lobbyClip = ComposeMedievalTavernLobbyTheme();
+                _battleClip = ComposeMedievalSiegeBattleTheme();
+            }
 
             _titleSource.clip = _titleClip;
             _lobbySource.clip = _lobbyClip;

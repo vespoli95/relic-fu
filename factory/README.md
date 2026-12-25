@@ -72,6 +72,8 @@ Each feature adds the tests in its spec to the same playtest, in the same push a
 
 Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
+**Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
+
 Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load and that scoring works. For combat or arena changes, run **Tools > RelicFu > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
 
 ## Next steps
@@ -81,7 +83,7 @@ Move up only when the trigger is true.
 | Version | Add | Trigger |
 | --- | --- | --- |
 | **v0** | This folder | Now |
-| **v1: automatic checks** | Combat playtest on GitHub (done early, 2026-12-24). Still to add: validation in the dev track, tests for scoring and exact damage, and a playtest of all ten arenas. | 3 features shipped through v0 |
+| **v1: automatic checks** | Combat playtest on GitHub (done early, 2026-12-24). Unit tests, also for scoring and exact damage (done early, 2026-12-25). Still to add: validation in the dev track, and a bot fight in all ten arenas. | 3 features shipped through v0 |
 | **v2: assembly line** | A script that runs spec, build and check, and stops at every gate. A second agent that reviews the change against the spec. | v1 has caught real bugs |
 | **v3: lights-out** | GitHub issues start agents that open pull requests. Separate worktrees allow parallel work. | Agent changes rarely need fixing at review |
 
@@ -111,3 +113,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | Specs are 80 words at most, with agent notes below a line | "Shorter specs" wasn't enough: Anthony still found them too long to read |
 | 2026-12-24 | Every spec lists its automated tests, built with the feature | Anthony asked for tests. A feature that breaks later fails on GitHub before he plays it |
 | 2026-12-24 | Playtest combat on GitHub after each `dev` build | Catches broken characters early. It reuses the build's Unity image to stay fast, and covers one arena for now |
+| 2026-12-25 | Unit tests have to run at least 90% of the game's code | Anthony asked for it. All game code counts, except two test tools that only run inside the `.exe` |

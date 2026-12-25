@@ -6,6 +6,7 @@
     "com.unity.inputsystem": "6.7.0",
     "com.unity.multiplayer.center": "3.0.0",
     "com.unity.services.multiplayer": "2.4.1",
+    "com.unity.testtools.codecoverage": "1.3.0",
     "com.unity.transport": "6.7.0",
     "com.unity.ugui": "2.7.0",
     "com.unity.modules.accessibility": "1.0.0",

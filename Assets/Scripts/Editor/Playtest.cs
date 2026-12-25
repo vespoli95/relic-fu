@@ -209,7 +209,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>Builds every arena for four fighters and for eight, and checks that nothing is in the way.</summary>
-        private static IEnumerator BothSizes(MatchManager match)
+        internal static IEnumerator BothSizes(MatchManager match)
         {
             var cfg = ConfigManager.Current.arena;
             var arena = ArenaBuilder.Instance;
@@ -365,7 +365,7 @@ namespace RelicFu.EditorTools
         private static readonly List<OnlineGuest> Guests = new();
         private static OnlineLink _host;
 
-        private class LocalCodes : IOnlineCodes
+        internal class LocalCodes : IOnlineCodes
         {
             public static readonly OnlineRoute Route = new() { Code = Code, Port = 47822 };
             public Task<OnlineRoute> Create(int guests) => Task.FromResult(Route);
@@ -374,7 +374,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>The game hosts, and scripted guests join, get refused, drop out and come back.</summary>
-        private static IEnumerator HostOnline(MatchManager match)
+        internal static IEnumerator HostOnline(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -436,7 +436,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>The game joins a scripted host, copies its lobby, and goes back to its own when the host quits.</summary>
-        private static IEnumerator JoinOnline(MatchManager match)
+        internal static IEnumerator JoinOnline(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -495,7 +495,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>A guest steers their fighter, drops out so that a bot takes over, and comes back mid-match.</summary>
-        private static IEnumerator DropOut(MatchManager match)
+        internal static IEnumerator DropOut(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -592,7 +592,7 @@ namespace RelicFu.EditorTools
         private static int[] _endingScores;
 
         /// <summary>Eight fighters finish a match, and what a guest received matches the host's.</summary>
-        private static IEnumerator HostFight(MatchManager match)
+        internal static IEnumerator HostFight(MatchManager match)
         {
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
@@ -638,7 +638,7 @@ namespace RelicFu.EditorTools
         }
 
         /// <summary>Plays that recording to this game as a guest. Its own fighters must end up where the host's did.</summary>
-        private static IEnumerator WatchFight(MatchManager match)
+        internal static IEnumerator WatchFight(MatchManager match)
         {
             Check(Recording.Count > 0 && Ending.Count == 8, "there was no recorded fight to watch");
             var room = OnlineRoom.Instance;
@@ -723,7 +723,7 @@ namespace RelicFu.EditorTools
             }
         }
 
-        private static void CloseOnline()
+        internal static void CloseOnline()
         {
             OnlineRoom.Instance.Leave();
             if (MatchManager.Instance.State != MatchState.Lobby) MatchManager.Instance.ReturnToLobby();
@@ -733,7 +733,7 @@ namespace RelicFu.EditorTools
             _host = null;
         }
 
-        private static void Seat(MatchManager match, params ClassId[] classes)
+        internal static void Seat(MatchManager match, params ClassId[] classes)
         {
             for (int i = 0; i < match.Slots.Count; i++)
                 match.Slots[i] = new PlayerSlotSetup {
@@ -742,7 +742,7 @@ namespace RelicFu.EditorTools
                 };
         }
 
-        private static void StartMatch(MatchManager match, params ClassId[] classes)
+        internal static void StartMatch(MatchManager match, params ClassId[] classes)
         {
             Seat(match, classes);
             match.StartNewMatch();
@@ -751,7 +751,7 @@ namespace RelicFu.EditorTools
 
         private static readonly FieldInfo InputOf = typeof(FighterController).GetField("_input", BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private static void Control(FighterController fighter, IInputSource input)
+        internal static void Control(FighterController fighter, IInputSource input)
         {
             Check(InputOf != null, "FighterController._input was renamed, so update Playtest.cs");
             InputOf.SetValue(fighter, input);

@@ -136,6 +136,55 @@ jobs:
           versioning: None
           allowDirtyBuild: true
 
+  # Runs beside the build, so it adds little waiting. A failure here turns the run red but still leaves a .exe to try.
+  unit-tests:
+    name: Unit tests (90% coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: dev-unit-tests-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      # The lowest share of the game's code that the tests have to run, in percent. Raise it, never lower it.
+      LOWEST_COVERAGE: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-UnitTests-
+            Library-StandaloneWindows64-
+
+      - name: Run the unit tests
+        uses: game-ci/unity-builder@v6
+        timeout-minutes: 20
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version || 'auto' }}
+          buildMethod: RelicFu.Tests.UnitTestRun.RunFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true
+          # Counts all game code. The two files left out are test tools that only run inside the built .exe.
+          customParameters: >-
+            -enableCodeCoverage -debugCodeOptimization -coverageResultsPath coverage
+            -coverageOptions "generateAdditionalReports;assemblyFilters:+Assembly-CSharp;pathFilters:-**/OnlineProbe.cs,-**/LocalGraphicsProbe.cs"
+
+      - name: Check the coverage
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/coverage.py coverage "$LOWEST_COVERAGE"
+
   # These jobs run the uploaded game itself, so a failure here still leaves a .exe to try.
   online-one-computer:
     name: Online match on one computer

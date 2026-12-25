@@ -9,6 +9,10 @@
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 
+# Unit test coverage
+/coverage/
+/CodeCoverage/
+
 # IDE and project files
 .vs/
 .vscode/

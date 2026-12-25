@@ -1,0 +1,212 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using RelicFu.Classes;
+using RelicFu.Combat;
+using RelicFu.Config;
+using RelicFu.Core;
+using RelicFu.EditorTools;
+using RelicFu.Input;
+using RelicFu.Net;
+using RelicFu.UI;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace RelicFu.Tests
+{
+    /// <summary>What travels between players, without a connection.</summary>
+    public class OnlineMessageTests
+    {
+        [Test]
+        public void ControlsSurviveTheTrip()
+        {
+            var sent = new ControlsFrame { Round = 3 };
+            sent.Add(new FighterInputFrame { ThrowPressed = true, ThrowHeld = true, DashPressed = true });
+            sent.Add(new FighterInputFrame { Move = new Vector2(.6f, -.8f), Aim = Vector2.up, ThrowReleased = true, JumpPressed = true, AbilityPressed = true,
+                HasCursorWorldPos = true, CursorWorldPos = new Vector3(4.5f, 0, -7.25f) });
+            Assert.IsTrue(ControlsFrame.TryRead(sent.Write(), out var got));
+            Assert.AreEqual((3, 1, 1, 1, 1, 1), ((int)got.Round, (int)got.Press, (int)got.Release, (int)got.Dash, (int)got.Jump, (int)got.Ability));
+            Assert.IsTrue(got.HasCursor && !got.Held);
+            Assert.Less((got.Move - new Vector2(.6f, -.8f)).magnitude, .02f);
+            Assert.Less((got.Cursor - new Vector3(4.5f, 0, -7.25f)).magnitude, .02f);
+            Assert.IsFalse(ControlsFrame.TryRead(new byte[7], out _));
+        }
+
+        [Test]
+        public void FramesSurviveTheTripAndDamagedOnesAreDropped()
+        {
+            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011 };
+            sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Blessing = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
+            sent.Shots.Add(new ThingFrame { Id = 900, Kind = 103, Owner = 5, Position = Vector3.one, Yaw = 90 });
+            sent.Zones.Add(new ThingFrame { Id = 65535, Kind = 1, Owner = -1, Radius = 1.45f, Duration = 3, Elapsed = 1 });
+            sent.Shrines.Add(new ThingFrame { Id = 1, Kind = 4, Owner = -1 });
+            sent.Barrels.Add(new BarrelFrame { Alive = true, Ignited = true, Position = new Vector3(3, 0, 4), Fuse = .4f });
+            sent.Runes.Add(5);
+            var bytes = sent.Write();
+            var got = OnlineFrame.Read(bytes);
+            Assert.AreEqual((12.5f, (byte)7, true, 0b1011u), (got.Time, got.Round, got.Frozen, got.Crates));
+            Assert.AreEqual(33.25f, got.RoundTimer, .01f);
+            var fighter = got.Fighters.Single();
+            Assert.AreEqual((5, 3, 2, 4), (fighter.Slot, fighter.Health, fighter.Blessing, fighter.Pose));
+            Assert.IsTrue(fighter.Has(FighterFlags.Ward) && !fighter.Has(FighterFlags.Stealth));
+            Assert.AreEqual(270, fighter.Yaw, .1f);
+            Assert.Less((fighter.Position - new Vector3(1.5f, .25f, -8)).magnitude, .01f);
+            Assert.AreEqual((900, 103, 5), (got.Shots[0].Id, got.Shots[0].Kind, got.Shots[0].Owner));
+            Assert.AreEqual(1.45f, got.Zones[0].Radius, .03f);
+            Assert.AreEqual(-1, got.Shrines[0].Owner);
+            Assert.IsTrue(got.Barrels[0].Alive && got.Barrels[0].Ignited);
+            Assert.AreEqual(5, got.Runes[0], .1f);
+            for (int length = 1; length < bytes.Length; length += 5) Assert.IsNull(OnlineFrame.Read(bytes.Take(length).ToArray()), $"cut off at {length}");
+        }
+
+        [Test]
+        public void WordsSurviveTheTrip()
+        {
+            var got = OnlineMessage.Parse(new OnlineMessage { type = "hello", name = "Zoé", value = 4 }.Json());
+            Assert.AreEqual(("hello", "Zoé", 4), (got.type, got.name, got.value));
+            Assert.IsNull(OnlineMessage.Parse("{ broken"));
+        }
+
+        [Test]
+        public void PressesReachTheHostOnceEach()
+        {
+            var seat = new OnlineSeat { Peer = 2 };
+            var controls = new ControlsFrame();
+            seat.Input.Apply(controls);
+            controls.Add(new FighterInputFrame { ThrowPressed = true, DashPressed = true });
+            controls.Add(new FighterInputFrame { ThrowReleased = true });
+            seat.Input.Apply(controls);
+            seat.Input.Apply(controls); // The same message twice
+            var first = seat.Input.PollInput(null);
+            Assert.IsTrue(first.ThrowPressed && first.ThrowHeld && first.ThrowReleased && first.DashPressed && !first.JumpPressed);
+            var second = seat.Input.PollInput(null);
+            Assert.IsFalse(second.ThrowPressed || second.DashPressed);
+            seat.Input.Reset();
+            controls.Add(new FighterInputFrame { JumpPressed = true });
+            seat.Input.Apply(controls);
+            Assert.IsFalse(seat.Input.PollInput(null).JumpPressed, "presses from before a new round should be forgotten");
+        }
+
+        [Test]
+        public void OldAndRepeatedPhoneControlsAreIgnored()
+        {
+            var phone = new PhoneInput();
+            var field = typeof(PhoneInput).GetField("_frame", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            FighterInputFrame Held() => (FighterInputFrame)field.GetValue(phone);
+            phone.Apply(new PhonePacket { seq = 5, moveX = 1, attackHeld = true });
+            phone.Apply(new PhonePacket { seq = 5, moveX = -1 });
+            phone.Apply(new PhonePacket { seq = 4, moveX = -1 });
+            phone.Apply(new PhonePacket { seq = -1, moveX = -1 });
+            var frame = Held();
+            Assert.AreEqual(1, frame.Move.x);
+            Assert.IsTrue(frame.ThrowPressed && frame.ThrowHeld);
+            phone.Apply(new PhonePacket { seq = 6, moveX = float.NaN, moveZ = 1 });
+            frame = Held();
+            Assert.AreEqual(new Vector2(0, -1), frame.Move);
+            Assert.IsTrue(frame.ThrowReleased);
+        }
+    }
+
+    /// <summary>A real host and guest on this PC. Playtest.cs has the steps, and also runs them after every build.</summary>
+    public class OnlineGameTests : DuelTest
+    {
+        [UnitySetUp]
+        public IEnumerator UseRealTime()
+        {
+            // Connections need real time to answer.
+            Time.captureDeltaTime = 0;
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator EightPlayersJoinAndTheNinthIsRefused() => Play(Playtest.HostOnline(Match));
+        [UnityTest] public IEnumerator AGuestCopiesTheHostsLobby() => Play(Playtest.JoinOnline(Match));
+
+        [UnityTest] public IEnumerator ABotTakesOverForAGuestWhoDrops() => Play(DropOut());
+        private IEnumerator DropOut()
+        {
+            Config.match.roundTimeSeconds = 90;
+            yield return Playtest.DropOut(Match);
+        }
+
+        [UnityTest] public IEnumerator AGuestSeesTheSameFight() => Play(SameFight());
+        private IEnumerator SameFight()
+        {
+            // One of each class, keen bots and little health, so there are always shots and knockouts to compare.
+            for (int i = 0; i < 8; i++) Match.Slots[i].SelectedClass = ClassCatalog.GetByIndex(i).Id;
+            Config.match.botDifficulty = 1;
+            Config.combat.fighterMaxHealth = 2;
+            Config.match.pointsToWin = 1;
+            Config.match.roundTimeSeconds = 12;
+            Config.match.suddenDeathShrinkSpeed = 8;
+            yield return Playtest.HostFight(Match);
+            Playtest.CloseOnline();
+            yield return Playtest.WatchFight(Match);
+        }
+
+        [UnityTest] public IEnumerator AGuestCanLeaveTheFight() => Play(LeaveFight());
+        private IEnumerator LeaveFight()
+        {
+            var ui = Object.FindAnyObjectByType<PartyHudUI>();
+            using var host = new OnlineLink(new Playtest.LocalCodes().Join("PLAY22").Result, true);
+            var seats = Enumerable.Range(0, 8).Select(i => new OnlineSeatInfo { joined = i < 3, bot = i == 1, online = i == 2, connected = true, name = "Seat " + i, classId = i, team = i % 2 }).ToArray();
+            OnlineRoom.Instance.Join("PLAY22");
+            yield return Until(() => { host.Update(); return host.Inbox.Count > 0; }, "the game did not say hello");
+            int guest = host.Inbox.Dequeue().peer;
+            host.Send(guest, new OnlineMessage { type = "seat", value = 2 }.Json());
+            host.Send(guest, new OnlineMessage { type = "config", config = JsonUtility.ToJson(Config) }.Json());
+            host.Send(guest, new OnlineMessage { type = "lobby", seats = seats }.Json());
+            yield return Until(() => { host.Update(); return OnlineRoom.Instance.IsGuest; }, "the game did not join");
+            Draw(ui); // The lobby, as a guest
+            Assert.IsFalse(Match.CanStart(), "only the host can start");
+            var info = new OnlineMatchInfo { state = (int)MatchState.Playing, roundNumber = 1, countRound = 1, banner = "Fight", scores = new OnlineScore[0], standings = new[] { 0, 1, 2 } };
+            host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
+            yield return Until(() => { host.Update(); return Match.Fighters.Count == 3; }, "the fight did not start");
+            Draw(ui);
+            Click(ui, 1210, 80); // Leave
+            Assert.IsTrue(Get<bool>(ui, "_leaving"));
+            Click(ui, 528, 373); // Keep playing
+            Assert.IsFalse(Get<bool>(ui, "_leaving"));
+            info.state = (int)MatchState.MatchOver;
+            host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
+            yield return Until(() => { host.Update(); return Match.State == MatchState.MatchOver; }, "the match did not end");
+            Click(ui, 783, 596); // Leave game
+            Assert.AreEqual(OnlineStatus.Off, OnlineRoom.Instance.Status);
+            Assert.AreEqual(MatchState.Title, Match.State);
+        }
+
+        [UnityTest] public IEnumerator RecordedEffectsPlayBack() => Play(Effects());
+        private IEnumerator Effects()
+        {
+            Fight(ClassId.Pyromancer);
+            yield return Frames(2);
+            OnlineFx.Set(OnlineFx.Mode.Record);
+            Assert.IsNull(OnlineFx.Take());
+            Assert.IsTrue(OnlineFx.Burst(Here, Color.red, 9, 5, .3f, .2f));
+            OnlineFx.Ring(Here, Color.white, .2f, 3, .4f);
+            OnlineFx.Sound(SfxType.Clash, .5f, 0);
+            OnlineFx.Voice(ClassId.Witch, "Attack", 2);
+            OnlineFx.Clip("Slam", Hero.transform, Here, Vector3.left, Vector3.one);
+            OnlineFx.Text(Here, new string('x', 60), Color.green, 1);
+            OnlineFx.Shake(.5f, .2f);
+            OnlineFx.Tether(Here, There, 1);
+            OnlineFx.Nova(Here, 4);
+            var bytes = OnlineFx.Take();
+            Assert.IsNotNull(bytes);
+
+            // A guest shows none of its own effects, only the host's.
+            OnlineFx.Set(OnlineFx.Mode.Mute);
+            Assert.IsFalse(OnlineFx.Burst(Here, Color.red, 9, 5, .3f, .2f));
+            foreach (var burst in Object.FindObjectsByType<TransientBurstEffect>()) Object.Destroy(burst.gameObject);
+            yield return null;
+            OnlineFx.Replay(bytes, Match.Fighters);
+            Assert.IsNotEmpty(Object.FindObjectsByType<TransientBurstEffect>());
+            Assert.IsNotEmpty(Object.FindObjectsByType<TransientRingPulse>());
+            OnlineFx.Replay(bytes.Take(5).ToArray(), Match.Fighters); // Cut off
+            OnlineFx.Replay(new byte[] { 200 }, Match.Fighters); // Nonsense
+            OnlineFx.Set(OnlineFx.Mode.Normal);
+            yield return Wait(.5f);
+        }
+    }
+}

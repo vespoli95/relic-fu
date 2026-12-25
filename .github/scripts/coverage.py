@@ -1,0 +1,65 @@
+"""Checks that the unit tests run enough of the game's code. Used by dev-track.yml.
+
+python3 coverage.py <report folder> <lowest percentage>
+"""
+import collections
+import os
+import pathlib
+import sys
+import xml.etree.ElementTree as ET
+
+folder, goal = pathlib.Path(sys.argv[1]), float(sys.argv[2])
+reports = list(folder.rglob("Cobertura.xml"))
+if not reports:
+    sys.exit("::error title=No coverage report::The unit tests stopped before Unity could write one.")
+
+# One file can hold several classes, and a line can be listed under more than one of them.
+files = collections.defaultdict(dict)
+for part in ET.parse(reports[0]).iter("class"):
+    lines = files[part.get("filename").replace("\\", "/").split("Assets/Scripts/")[-1]]
+    for line in part.iter("line"):
+        number = int(line.get("number"))
+        lines[number] = max(lines.get(number, 0), int(line.get("hits")))
+
+
+def ranges(numbers):
+    """1, 2, 3, 7 becomes 1-3, 7."""
+    out = []
+    for n in sorted(numbers):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+rows, ran, total = [], 0, 0
+for name, lines in files.items():
+    missed = [n for n, hits in lines.items() if hits == 0]
+    rows.append((len(missed), name, len(lines), missed))
+    ran += len(lines) - len(missed)
+    total += len(lines)
+if total == 0:
+    sys.exit("::error title=Empty coverage report::It lists none of the game's code.")
+rows.sort(reverse=True)
+percent = 100 * ran / total
+
+print("::group::Lines that no unit test runs")
+for count, name, size, missed in rows:
+    if count:
+        print(f"{100 * (size - count) / size:5.1f}%  {name}: {ranges(missed)}")
+print("::endgroup::")
+
+summary = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary:
+    with open(summary, "a", encoding="utf-8") as out:
+        out.write(f"## Unit tests run {percent:.1f}% of the game's code\n\n{ran} of {total} lines. At least {goal:g}% is required.\n\n")
+        out.write("| File | Covered | Lines missed |\n| --- | ---: | ---: |\n")
+        for count, name, size, _ in rows:
+            out.write(f"| {name} | {100 * (size - count) / size:.1f}% | {count} |\n")
+
+result = f"{percent:.1f}% of {total} lines"
+# Compare before rounding, so 89.96% doesn't pass as 90.0%.
+if percent < goal:
+    sys.exit(f"::error title=Unit test coverage is too low::{result}, but {goal:g}% is required. The lines without a test are listed above.")
+print(f"::notice title=Unit test coverage::{result}")
