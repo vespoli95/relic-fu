@@ -48,23 +48,28 @@ namespace RelicFu.Arena
                 else if (t.name == "SunstoneFountain")
                 {
                     // The crystal keeps its material, which shows whether the fountain is ready.
-                    var sun = t.Find("Crystal");
-                    sun.localRotation = Quaternion.identity;
-                    sun.localScale = Vector3.one;
-                    sun.GetComponent<MeshFilter>().sharedMesh = Model(arena, "sun");
-                    FountainJets.Create(t);
+                    var middle = t.Find("Crystal");
+                    middle.localRotation = Quaternion.identity;
+                    middle.localScale = Vector3.one;
+                    middle.GetComponent<MeshFilter>().sharedMesh = Model(arena, "centerpiece");
+                    // Teal would be lost in the Portal arena's bright blue water.
+                    FountainJets.Create(t, arena == 3 ? Inks.Violet : Inks.Teal);
                 }
                 else if (t.name == "Battlements")
                 {
-                    // The shields' points face the camera where they can.
+                    // The front faces the camera where it can.
                     if (t.forward.z < -.3f) t.localRotation *= Quaternion.Euler(0, 180, 0);
                     Show(t, Model(arena, "merlon"), paint);
                 }
                 else if (t.name == "BannerCloth")
                 {
+                    // The hanger sways a little into the wall, so the cloth leans out by more than that.
                     var hanger = t.parent;
                     Clear(hanger);
-                    Show(hanger, Model(arena, "banner"), paint);
+                    var cloth = new GameObject("Cloth").transform;
+                    cloth.SetParent(hanger, false);
+                    cloth.localRotation = Quaternion.Euler(11.5f, 0, 0);
+                    Show(cloth, Model(arena, "banner"), paint);
                 }
             }
         }
@@ -88,19 +93,21 @@ namespace RelicFu.Arena
         }
     }
 
-    /// <summary>Four arcs of water, from the lions' mouths to the middle of the fountain.</summary>
+    /// <summary>Four arcs of water, from the spouts to the middle of the fountain.</summary>
     internal sealed class FountainJets : MonoBehaviour
     {
         private const int Drops = 7;
         private readonly CombatShapes.TileMesh _tiles = new();
         private Mesh _mesh;
+        private Color _ink;
         private float _shown = -1;
 
-        public static void Create(Transform fountain)
+        public static void Create(Transform fountain, Color ink)
         {
             var go = new GameObject("Jets");
             go.transform.SetParent(fountain, false);
             var jets = go.AddComponent<FountainJets>();
+            jets._ink = ink;
             jets._mesh = new Mesh();
             jets._mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = jets._mesh;
@@ -124,7 +131,7 @@ namespace RelicFu.Arena
                 {
                     float t = Mathf.Repeat(i + flow, Drops) / Drops, half = .1f - .035f * t;
                     _tiles.Add(side * (1.5f - 1.25f * t) + Vector3.up * (.16f + 2.2f * t * (1 - t)), Vector2.zero, half,
-                        i % 2 == 0 ? Inks.Teal : Inks.Ice, false, Mathf.Max(.5f, 1 - .035f / half));
+                        i % 2 == 0 ? _ink : Inks.Ice, false, Mathf.Max(.5f, 1 - .035f / half));
                 }
             }
             _tiles.Build(_mesh);

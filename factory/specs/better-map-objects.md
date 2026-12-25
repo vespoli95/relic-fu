@@ -4,10 +4,11 @@
 
 > Make map objects look more interesting
 
-- Sunstone Courtyard comes first. The others follow, each with its own designs.
-- Blob bushes become sunflowers.
-- The fountain spouts water from four lions' heads, with a gold sun in the middle.
-- Wall banners turn orange with forked ends, and wall-top blocks become carved shields.
+- Each arena gets its own plants, wall-top blocks, forked banners and fountain, if it has one.
+- Sunstone Courtyard: sunflowers, shields, lion fountain.
+- Sunken Moat Keep: cattails, scallop shells, anchor banners.
+- Arcane Portal Sanctum: moonflowers, spell books, owl fountain.
+- Seven arenas are still to come.
 - Crates, powder barrels, pillars, portals, pools and platforms stay. Nothing plays differently.
 
 **Questions:** none. Ant chose one arena first, and kept the old crates and barrels after seeing new ones.
@@ -31,8 +32,9 @@ Pillars, towers, portals and pools already vary or move. Platforms are plain but
 
 - **Lane:** art and audio
 - **Details:**
-  - **Designs:** sunflowers are angular heads on stems that still bend when touched. Four low spouts arc water into the fountain, and a sun disc replaces the cube. Banners have forked ends. Put the detail on top: the camera looks down at 58 degrees and a crate is about 40 pixels wide.
-  - **Build:** ordinary `.obj` models that share one small colour image, in `Assets/Resources/Props/1/`. A new `ArenaProps.cs`, called at the end of `ArenaScenery.Load`, swaps them in by node name. Arenas without new models keep the old ones, so the `.bytes` files don't change.
+  - **Designs, Sunstone:** sunflowers are angular heads on stems that still bend when touched. Four low spouts arc water into the fountain, and a sun disc replaces the cube. Banners have forked ends. Put the detail on top: the camera looks down at 58 degrees and a crate is about 40 pixels wide.
+  - **Designs, Moat and Portal:** a harbour and a wizards' library. The Portal fountain has violet and ice jets, because teal is lost in its bright water, and a moon in the middle.
+  - **Build:** ordinary `.obj` models that share one small colour image, in `Assets/Resources/Props/(arena id)/`. A new `ArenaProps.cs`, called at the end of `ArenaScenery.Load`, swaps them in by node name. Arenas without new models keep the old ones, so the `.bytes` files don't change.
   - **Keep working:** keep the nodes the code looks up (`Sway`, `Crystal`, `Water`, `Charge`). The sun keeps the crystal's material, which shows whether the fountain is ready.
   - **Colliders:** none on any of these, so the fountain stays low enough to stand in.
 - **Depends on:** "General theme" for its colours, straight-cut shapes, dark outlines and 12 steps a second. "Two map sizes" for smaller arenas: platforms are drawn at fixed positions while their walkable tops move with arena size, so that build has to move the drawn platforms too.
@@ -43,5 +45,5 @@ Pillars, towers, portals and pools already vary or move. Platforms are plain but
   - The new props look right beside the old pillars and walls, which keep their stone texture.
   - Moving banners and water don't distract from the fighters.
 - **Later,** one push per arena or two. Crates and powder barrels keep their shared look. Then platforms and towers.
-- **After building:** Sunstone Courtyard only. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed and still do. GitHub's build, playtest and online match passed; the internet match was skipped, because Unity Cloud isn't linked.
+- **After building:** Sunstone Courtyard, then Moat and Portal together. New trunks, bales, casks and powder kegs were made and shown, and Ant kept the old ones. Models come from `factory/props/make_props.py`, so edit props there. The look was approved from mockups drawn outside Unity. Banners already swayed, but into the wall, which hid their ends. New ones lean 11.5 degrees out. GitHub's build, playtest and online match passed; the internet match was skipped, because Unity Cloud isn't linked.
 - **Playtest verdict** (Anthony, before merging to main):

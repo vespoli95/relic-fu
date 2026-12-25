@@ -80,6 +80,13 @@ class Prop:
         f = [[q+a for q, a in zip(turn((x, y, 0), *rot), at)] for x, y in outline]
         self.faces += [(f, ink), (f[::-1], ink)]
 
+    def fold(self, base, left, tip, right, ink, at=(0, 0, 0), rot=(0, 0, 0), both=False):
+        """Two triangles creased from base to tip, such as a petal. The outside is where local -Z ends up."""
+        a, b, c, d = ([q+m for q, m in zip(turn(p, *rot), at)] for p in (base, left, tip, right))
+        for f in ([a, b, c], [a, c, d]):
+            if dot(cross(sub(f[1], f[0]), sub(f[2], f[0])), turn((0, 0, -1), *rot)) < 0: f = f[::-1]
+            self.faces += [(f, ink)]+([(f[::-1], ink)] if both else [])
+
     def triangles(self): return sum(len(f)-2 for f, _ in self.faces)
 
     def save(self, folder, name):
@@ -166,21 +173,147 @@ def merlon():
     return p
 
 
-def banner():
-    """Hangs from its top edge, with forked ends."""
+def cloth(ink, trim):
+    """A wall banner without its emblem. It hangs from its top edge, with forked ends."""
     p = Prop()
-    p.plate([(-.4, 0), (.4, 0), (.4, -.98), (-.4, -.98)], .04, 'ember', line=0)
-    for s in (-1, 1): p.plate([(s*.4, -.98), (0, -.98), (s*.4, -1.28)], .04, 'ember', line=0)
-    for s in (-1, 1): p.box((s*.37, -.56, 0), (.06, 1.12, .055), 'gold', line=0)
-    p.box((0, -.1, 0), (.8, .1, .055), 'gold', line=0)
+    p.plate([(-.4, 0), (.4, 0), (.4, -.98), (-.4, -.98)], .04, ink, line=0)
+    for s in (-1, 1): p.plate([(s*.4, -.98), (0, -.98), (s*.4, -1.28)], .04, ink, line=0)
+    for s in (-1, 1): p.box((s*.37, -.56, 0), (.06, 1.12, .055), trim, line=0)
+    p.box((0, -.1, 0), (.8, .1, .055), trim, line=0)
+    return p
+
+
+def banner():
+    p = cloth('ember', 'gold')
     p.plate([(0, -.28), (.22, -.55), (0, -.82), (-.22, -.55)], .06, 'gold', line=0)
     p.plate([(0, -.42), (.1, -.55), (0, -.68), (-.1, -.55)], .075, 'ivory', line=0)
     return p
 
 
-ARENAS = {1: dict(spout=spout(), sun=sundisc(), merlon=merlon(), banner=banner(),
+def arc(r, wide, start, end, count):
+    """The parts of a crescent: thick in the middle and pointed at both ends."""
+    edge = []
+    for i in range(count+1):
+        a, w = math.radians(start+(end-start)*i/count), wide*math.sin(math.pi*i/count)
+        edge.append(((r*math.cos(a), r*math.sin(a)), ((r-w)*math.cos(a), (r-w)*math.sin(a))))
+    return [[a[0], b[0], b[1]] if i == 0 else [a[0], b[0], a[1]] if i == count-1 else [a[0], b[0], b[1], a[1]] for i, (a, b) in enumerate(zip(edge, edge[1:]))]
+
+
+# ---- Arena 2, Sunken Moat Keep: a harbour
+
+def shell():
+    """A scallop on a wooden block, its hinge toward -Z. The block is wider than it is deep."""
+    p = Prop(); lie = (98, 0, 0)
+    p.box((0, -.02, 0), (1.08, .96, 1.12), 'oak', line=0)
+    fan = lambda r, a: (r*.7*math.sin(math.radians(a)), r*math.cos(math.radians(a))-.46)
+    p.plate([(-.2, -.58), (.2, -.58), *(fan(1.04, a) for a in (84, 50, 17, -17, -50, -84))], .2, 'line', (0, .54, 0), lie, line=0)
+    p.box((0, .66, -.48), (.34, .12, .16), 'gold', line=0)
+    for i in range(5):
+        a = (i-2)*32
+        p.fold((*fan(.1, a), -.14), (*fan(.84, a-13.5), -.12), (*fan(.98, a), -.3), (*fan(.84, a+13.5), -.12), 'ivory', (0, .54, 0), lie)
+    return p
+
+
+def anchor():
+    p = cloth('teal', 'ivory')
+    p.box((0, -.56, 0), (.07, .46, .07), 'ivory', line=0)
+    p.box((0, -.42, 0), (.28, .06, .07), 'ivory', line=0)
+    p.plate([(0, -.22), (.07, -.29), (0, -.36), (-.07, -.29)], .07, 'gold', line=0)
+    for s in (-1, 1): p.plate([(0, -.86), (0, -.77), (s*.24, -.58), (s*.25, -.72)], .07, 'ivory', line=0)
+    return p
+
+
+def reeds(blades, tails, lily):
+    p = Prop()
+    for a, h, lean in blades:
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); x, z = c*.16, s*.16
+        mid = (x+c*lean*.35, h*.62, z+s*lean*.35); tip = (x+c*lean, h, z+s*lean)
+        w = lambda q, k: ([q[0]-s*k, q[1], q[2]+c*k], [q[0]+s*k, q[1], q[2]-c*k])
+        (b0, b1), (m0, m1) = w((x, 0, z), .06), w(mid, .05)
+        for f in ([b0, b1, m1, m0], [m0, m1, list(tip)]): p.faces += [(f, 'leaf'), (f[::-1], 'leaf')]
+    for x, z, h, lean in tails:
+        p.box((x, h/2, z), (.05, h, .05), 'leaf', (0, 0, lean), line=0)
+        top = turn((0, h/2, 0), 0, 0, lean)
+        p.drum((x+top[0], h/2+top[1], z), [(.085, -.2), (.085, .2)], 6, 'oak', (0, 0, lean), line=.03)
+        p.drum((x+top[0], h/2+top[1], z), [(.03, .22), (0, .42)], 4, 'gold', (0, 0, lean), line=0)
+    x, z = lily
+    p.drum((x, .03, z), [(.3, 0), (.3, .05)], 7, 'teal', line=.03)
+    for i in range(6):
+        p.fold((0, 0, 0), (-.08, .13, -.02), (0, .24, -.1), (.08, .13, -.02), 'ivory', (x, .12, z), (62, i*60, 0), both=True)
+    p.box((x, .16, z), (.09, .09, .09), 'gold', line=0)
+    return p
+
+
+# ---- Arena 3, Arcane Portal Sanctum: a wizards' library
+
+def book():
+    """A spell book lying on a block, with its lower edge toward -Z. The block is deeper than it is wide."""
+    p = Prop()
+    p.box((0, -.1, 0), (1.04, .8, 1.04), 'iron', line=0)
+    p.box((.02, .53, 0), (1.12, .3, 1.02), 'ivory', line=0)
+    p.box((0, .36, 0), (1.3, .08, 1.14), 'teal', line=0)
+    p.box((0, .72, 0), (1.3, .1, 1.14), 'teal', line=.05)
+    p.box((-.52, .73, 0), (.2, .1, 1.15), 'violet', line=0)
+    for i in range(5):                          # The star is stretched, because the arena squeezes the block.
+        a = i*72; q = lambda r, d, z: (r*1.5*math.sin(math.radians(a+d)), r*math.cos(math.radians(a+d)), z)
+        p.fold((0, 0, -.06), q(.13, -36, 0), q(.34, 0, 0), q(.13, 36, 0), 'gold', (.1, .79, 0), (90, 0, 0))
+    return p
+
+
+def moon():
+    p = cloth('violet', 'gold')
+    for f in arc(.27, .15, 60, 300, 6): p.plate([(x+.03, y-.56) for x, y in f], .07, 'ivory', line=0)
+    return p
+
+
+def moonflowers(stems):
+    p = Prop()
+    for x, z, h, s, lean in stems:
+        p.box((x, h/2, z), (.06, h, .06), 'violet', (0, 0, lean), line=.025)
+        top = turn((0, h/2, 0), 0, 0, lean); at = (x+top[0], h/2+top[1], z-.04)
+        for i in range(5):
+            p.fold((0, 0, 0), (-s*.3, s*.5, .02), (0, s, -s*.25), (s*.3, s*.5, .02), 'ice', at, (50, 0, i*72+lean), both=True)
+        p.drum(at, [(s*.3, -.03), (0, s*.42)], 5, 'gold', (-40, 0, -lean), line=.02)
+    for i in range(7):
+        a = i*360/7+10; c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.fold((0, 0, 0), (-.12, .22, 0), (0, .52, -.1), (.12, .22, 0), 'violet' if i % 2 else 'teal', (c*.08, .02, s_*.08), (58, 90-a, 0), both=True)
+    return p
+
+
+def owl():
+    """An owl's head on the rim, looking up. Its beak faces +Z, toward the middle."""
+    p = Prop()
+    p.box((0, .1, -.03), (.44, .2, .26), 'oak')
+    p.solid([[(-.25, .1, -.2), (.25, .1, -.2), (.25, .1, .2), (-.25, .1, .2)], [(-.25, .42, -.2), (.25, .42, -.2), (.25, .42, -.06), (-.25, .42, -.06)],
+             [(-.25, .42, -.06), (.25, .42, -.06), (.25, .16, .2), (-.25, .16, .2)], [(-.25, .1, .2), (.25, .1, .2), (.25, .16, .2), (-.25, .16, .2)],
+             [(-.25, .1, -.2), (.25, .1, -.2), (.25, .42, -.2), (-.25, .42, -.2)],
+             *([(s*.25, .1, -.2), (s*.25, .42, -.2), (s*.25, .42, -.06), (s*.25, .16, .2), (s*.25, .1, .2)] for s in (-1, 1))], 'gold')
+    for s in (-1, 1):
+        p.drum((s*.12, .3, .07), [(.115, 0), (.115, .03)], 6, 'ivory', (45, 0, 0), line=.02)
+        p.box((s*.11, .33, .095), (.08, .03, .08), 'line', (45, 0, 0), line=0)
+        p.drum((s*.2, .4, -.13), [(.07, 0), (0, .16)], 4, 'oak', (0, 0, -s*20), line=.02)
+    p.drum((0, .22, .15), [(.06, 0), (0, .17)], 4, 'ember', (80, 0, 0), line=.02)
+    return p
+
+
+def crescent():
+    """A moon that lies flat. It is one color, so it needs no outline."""
+    p = Prop()
+    for f in arc(.55, .3, 50, 310, 8): p.plate(f, .14, 'gold', (.06, 0, 0), (90, 0, 0), line=0)
+    return p
+
+
+ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=banner(),
                   foliage0=sunflowers([(-.2, .12, 1.15, .3, 6), (.24, -.02, .86, .26, -8), (-.04, -.28, .58, .22, 4)]),
-                  foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)]))}
+                  foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)])),
+          2: dict(merlon=shell(), banner=anchor(),
+                  foliage0=reeds([(20, 1.0, .3), (75, .8, .34), (130, 1.05, .26), (185, .85, .36), (240, .7, .3), (300, .95, .34)],
+                                 [(-.12, .06, 1.2, 7), (.16, .1, 1.0, -8), (.02, -.14, .78, -2)], (.3, -.34)),
+                  foliage1=reeds([(0, .9, .34), (60, 1.05, .28), (115, .8, .34), (170, 1.0, .3), (230, .75, .34), (290, .85, .3)],
+                                 [(.12, .08, 1.28, -6), (-.16, .02, .9, 9)], (-.34, -.3))),
+          3: dict(spout=owl(), centerpiece=crescent(), merlon=book(), banner=moon(),
+                  foliage0=moonflowers([(-.18, .12, 1.0, .34, 8), (.22, 0, .74, .3, -9), (-.02, -.28, .46, .25, 3)]),
+                  foliage1=moonflowers([(.16, .12, 1.1, .34, -6), (-.24, -.08, .66, .3, 10)]))}
 
 if __name__ == '__main__':
     for arena, props in ARENAS.items():
