@@ -33,5 +33,5 @@
   - The footsteps sound cute, not noisy, with eight fighters.
   - 10 seconds doesn't feel long by the third match.
   - "BATTLE!" doesn't hide the first moves.
-- **After building:** Ant was shown mockups on 2026-12-25, drawn outside Unity from the game's own models, lighting and sound code: a clip of the entrance, all ten drawbridges at both sizes, and the countdown. The code and tests compile against the game's engine libraries. He gave the go-ahead ("Push it"). Not yet seen in the running game.
+- **After building:** Ant was shown mockups on 2026-12-25, drawn outside Unity from the game's own models, lighting and sound code: a clip of the entrance, all ten drawbridges at both sizes, and the countdown. The code and tests compile against the game's engine libraries. He gave the go-ahead ("Push it"). GitHub built the game, and the unit tests (96.9% coverage) and the entrance's own playtest passed that day. Not yet seen in the running game.
 - **Playtest verdict** (Ant, before merging to main):

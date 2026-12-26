@@ -896,7 +896,8 @@ namespace RelicFu.EditorTools
                 Check(next == 0 || room.Status != OnlineStatus.Off, "the game left the fight: " + room.Notice);
                 return next == Recording.Count;
             }, 120f, "the recording did not finish");
-            yield return Online(() => match.State == MatchState.MatchOver, 5f, "the game did not see the match end");
+            yield return Online(() => match.State == MatchState.MatchOver, 5f, "the game did not see the match end",
+                () => $"it was {room.Status} in {match.State} of round {match.RoundNumber}, with {match.RoundTimerRemaining:0.0} s on the clock");
             yield return Online(() => Ending.All(e => match.Fighters.Any(f => f.SlotIndex == e.slot && f.CurrentHealth == e.health && f.IsAlive == e.alive)), 5f,
                 "health looked different on the guest's screen", () => string.Join(", ", match.Fighters.Select(f => $"{f.SlotIndex}:{f.CurrentHealth}")));
             foreach (var e in Ending)
