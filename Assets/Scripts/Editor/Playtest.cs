@@ -110,6 +110,7 @@ namespace RelicFu.EditorTools
             cfg.match.pointsToWin = 1;
             cfg.match.roundTimeSeconds = 8f;
             cfg.match.suddenDeathShrinkSpeed = 8f;
+            cfg.combat.fighterMaxHealth = 5; // With the usual health, 8 seconds can pass without a knockout.
             yield return Attempt(match, "Hosting an online fight", HostFight(match));
             CloseOnline();
             yield return Attempt(match, "Watching an online fight", WatchFight(match));
