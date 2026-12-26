@@ -112,11 +112,14 @@ namespace RelicFu.Tests
             cfg.classes.bandit.displayName = "Shadowblade";
             cfg.classes.bandit.abilityCooldown = 7.5f;
             cfg.classes.ranger.abilityName = "Old name";
+            cfg.classes.bandit.abilityDescription = cfg.classes.witch.abilityDescription = "Old text";
             (cfg.match.battleTitleSeconds, cfg.match.roundStartCountdown) = (3.2f, 4);
             ConfigManager.Sanitize(cfg);
             Assert.AreEqual("Bandit", cfg.classes.bandit.displayName);
             Assert.AreEqual(7.5f, cfg.classes.bandit.abilityCooldown);
             Assert.AreEqual("Hunter's Volley", cfg.classes.ranger.abilityName);
+            StringAssert.Contains("5 damage", cfg.classes.bandit.abilityDescription);
+            StringAssert.Contains("2 damage", cfg.classes.witch.abilityDescription);
             Assert.AreEqual((1.2f, 4f), (cfg.match.battleTitleSeconds, cfg.match.roundStartCountdown), "only the old standard should change");
             Assert.AreEqual(GameConfigData.CreateDefault().configVersion, cfg.configVersion);
         }

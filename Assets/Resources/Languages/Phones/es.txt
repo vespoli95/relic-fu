@@ -175,8 +175,8 @@ TAJO • 2
 SWEEP • 2 DMG
 BARRIDO • 2
 
-1-SHOT SLASH
-TAJO MORTAL
+AMBUSH • 5 DMG
+EMBOSCADA • 5
 
 Disconnected
 Desconectado

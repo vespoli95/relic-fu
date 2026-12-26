@@ -150,11 +150,12 @@ namespace RelicFu.Classes
             Vector3 origin = _fighter.MuzzleWorldPosition;
             Vector3 fwd = _fighter.FacingDirection;
 
-            float[] spreadAngles = { -24f, -12f, 0f, 12f, 24f };
+            // The strong center arrow goes first. Up close they all land at once, and only the first one counts.
+            float[] spreadAngles = { 0f, -12f, 12f, -24f, 24f };
             for (int i = 0; i < spreadAngles.Length; i++)
             {
                 Vector3 dir = Quaternion.Euler(0f, spreadAngles[i], 0f) * fwd;
-                bool center = i == 2;
+                bool center = i == 0;
                 CombatProjectile.Spawn(_fighter, center ? ProjectileKind.ChargedArrow : ProjectileKind.Arrow,
                     origin, dir, center ? speed * 1.08f : speed, range, center ? 2 : 1, tuning.abilityName, true);
             }
@@ -294,7 +295,7 @@ namespace RelicFu.Classes
 
                 int health = other.CurrentHealth;
                 Vector3 direction = offset.normalized;
-                other.ReceiveHit(_fighter, direction, 1, tuning.abilityName);
+                other.ReceiveHit(_fighter, direction, 2, tuning.abilityName);
                 if (!other.IsAlive || other.CurrentHealth == health) continue;
                 // Stop at the hex center, accounting for the impulse already applied on hit.
                 float speed = Mathf.Sqrt(2f * FighterController.KnockbackDeceleration * distance) * tuning.abilityPower;

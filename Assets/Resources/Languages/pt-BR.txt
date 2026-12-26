@@ -16,12 +16,6 @@
 1 WIN
 1 VITÓRIA
 
-1-SHOT KO!
-NOCAUTE COM UM GOLPE!
-
-1-SHOT MELEE KO!
-Nocaute com um golpe!
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 pontos por vitória   •   10 por nocaute   •   1 por rival que cair antes de você
 
@@ -94,11 +88,14 @@ CELULARES PRONTOS — COMEÇA EM {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 SÓ CELULARES NA TV (SEM BOTS, 8 VAGAS LIVRES)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-EMBOSCADA PRONTA — ataque das sombras: nocaute com um golpe!
+AMBUSH READY — strike from stealth for 5 damage!
+EMBOSCADA PRONTA — ataque das sombras: 5 de dano!
 
 AMBUSH!
 EMBOSCADA!
+
+Ambush (5 dmg)
+Emboscada (5 de dano)
 
 ARENA
 ARENA
@@ -300,9 +297,6 @@ COPIAR ID
 
 COPY LINK
 COPIAR LINK
-
-CRIT -{0}!
-CRÍTICO -{0}!
 
 Camera Tilt (deg)
 Inclinação da câmera (°)
@@ -754,8 +748,8 @@ CORPO
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 CORPO A CORPO: um golpe amplo causa 2 de dano a cada inimigo à sua frente.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-CORPO A CORPO: duas adagas causam 2 de dano. Das sombras, nocaute com um golpe.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+CORPO A CORPO: duas adagas causam 2 de dano. Das sombras, 5 de dano.
 
 MODE
 MODO
@@ -952,8 +946,8 @@ Privacidade
 Private games for up to 8 players. Only people with the code can join.
 Partidas privadas para até 8 jogadores. Só entra quem tem o código.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Junta os rivais próximos à sua frente, causa 1 de dano e os deixa lentos.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Junta os rivais próximos à sua frente, causa 2 de dano e os deixa lentos.
 
 Pyromancer
 Piromante
@@ -1357,8 +1351,8 @@ Vale quando o V-Sync está desligado.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Suma, deixe lentos os inimigos próximos e corra 48% mais. Das sombras, nocaute com um golpe.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Suma, deixe lentos os inimigos próximos e corra 48% mais. Das sombras, 5 de dano.
 
 Violet seals instantly recharge your special ability.
 Os selos violeta recarregam sua habilidade na hora.

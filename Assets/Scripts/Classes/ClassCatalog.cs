@@ -80,9 +80,9 @@ namespace RelicFu.Classes
                 AccentColor = new Color(.3f, .96f, 1f),
                 LoreBlurb = "A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.",
                 BasicAttackName = "Twin Dagger Slash",
-                BasicAttackSummary = "MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.",
+                BasicAttackSummary = "MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.",
                 AbilityRoleTag = "STEALTH • AMBUSH",
-                AbilityShortHint = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO."
+                AbilityShortHint = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage."
             },
             new ClassDefinition
             {
@@ -106,7 +106,7 @@ namespace RelicFu.Classes
                 BasicAttackName = "Ice Lance",
                 BasicAttackSummary = "Fire a fast, straight shard that pierces crates and deals 1 damage.",
                 AbilityRoleTag = "PULL • SLOW",
-                AbilityShortHint = "Pull nearby rivals together ahead of you for 1 damage and slow them."
+                AbilityShortHint = "Pull nearby rivals together ahead of you for 2 damage and slow them."
             },
             new ClassDefinition
             {

@@ -450,6 +450,23 @@ namespace RelicFu.Tests
             Assert.AreEqual(MatchState.Lobby, Match.State);
         }
 
+        [UnityTest] public IEnumerator MashingJumpDoesNotSkipTheResults() => Play(ResultsStay());
+        private IEnumerator ResultsStay()
+        {
+            var keyboard = Plug<Keyboard>();
+            Config.match.pointsToWin = 1;
+            Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
+            yield return Wait(.5f);
+            Match.Fighters[1].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.MatchOver, "the match did not end", 15);
+            for (int i = 0; i < 4; i++) yield return Press(keyboard, Key.Space);
+            Assert.AreEqual(MatchState.MatchOver, Match.State, "the results were skipped at once");
+            float shown = Time.unscaledTime;
+            yield return Until(() => Time.unscaledTime - shown > 1.6f, "time stood still", 5);
+            yield return Press(keyboard, Key.Space);
+            Assert.AreNotEqual(MatchState.MatchOver, Match.State, "Space should start a rematch after a moment");
+        }
+
         [UnityTest] public IEnumerator KeysAndGamepadsWorkInTheLobby() => Play(LobbyInput());
         private IEnumerator LobbyInput()
         {

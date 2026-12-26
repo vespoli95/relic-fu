@@ -175,8 +175,8 @@ SLASH • 2 DMG
 SWEEP • 2 DMG
 ВЗМАХ • УРОН 2
 
-1-SHOT SLASH
-КО-УДАР
+AMBUSH • 5 DMG
+ЗАСАДА • УРОН 5
 
 Disconnected
 Отключено

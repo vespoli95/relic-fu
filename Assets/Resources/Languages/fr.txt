@@ -16,12 +16,6 @@
 1 WIN
 1 VICTOIRE
 
-1-SHOT KO!
-K.-O. EN UN COUP !
-
-1-SHOT MELEE KO!
-K.-O. en un coup !
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 points par victoire   •   10 par K.-O.   •   1 par rival éliminé avant toi
 
@@ -94,11 +88,14 @@ TÉLÉPHONES PRÊTS — DÉBUT DANS {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 TOUT AU TÉLÉPHONE SUR LA TÉLÉ (SANS BOTS, 8 PLACES LIBRES)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-EMBUSCADE PRÊTE — frappe depuis l’ombre : K.-O. en un coup !
+AMBUSH READY — strike from stealth for 5 damage!
+EMBUSCADE PRÊTE — frappe depuis l’ombre : 5 dégâts !
 
 AMBUSH!
 EMBUSCADE !
+
+Ambush (5 dmg)
+Embuscade (5 dégâts)
 
 ARENA
 ARÈNE
@@ -300,9 +297,6 @@ COPIER L’ID
 
 COPY LINK
 COPIER LE LIEN
-
-CRIT -{0}!
-CRITIQUE -{0} !
 
 Camera Tilt (deg)
 Inclinaison caméra (°)
@@ -754,8 +748,8 @@ MÊLÉE
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MÊLÉE : un large coup d’épée inflige 2 dégâts à chaque ennemi devant toi.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-MÊLÉE : deux dagues infligent 2 dégâts. Depuis l’ombre, K.-O. en un coup.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+MÊLÉE : deux dagues infligent 2 dégâts. Depuis l’ombre, 5 dégâts.
 
 MODE
 MODE
@@ -952,8 +946,8 @@ Confidentialité
 Private games for up to 8 players. Only people with the code can join.
 Parties privées jusqu’à 8 joueurs. Il faut le code pour entrer.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Rassemble les rivaux proches devant toi, inflige 1 dégât et les ralentit.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Rassemble les rivaux proches devant toi, inflige 2 dégâts et les ralentit.
 
 Pyromancer
 Pyromancien
@@ -1357,8 +1351,8 @@ Sert quand la V-Sync est désactivée.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’ombre : K.-O. en un coup.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’ombre : 5 dégâts.
 
 Violet seals instantly recharge your special ability.
 Les sceaux violets rechargent aussitôt ton pouvoir.

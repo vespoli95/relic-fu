@@ -26,7 +26,7 @@ namespace RelicFu.Config
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 7;
+        public int configVersion = 8;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -64,8 +64,8 @@ namespace RelicFu.Config
                 abilityName = "Aegis Slam",
                 abilityDescription = "4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.",
                 moveSpeedMultiplier = 0.9f,
-                attackSpeedMultiplier = 0.88f,
-                abilityCooldown = 5.5f,
+                attackSpeedMultiplier = 0.8f,
+                abilityCooldown = 7,
                 abilityDuration = 3.2f,
                 abilityRadius = 4.0f,
                 abilityPower = 1.4f,
@@ -79,9 +79,9 @@ namespace RelicFu.Config
                 weaponName = "Recurve Longbow",
                 abilityName = "Hunter's Volley",
                 abilityDescription = "Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.",
-                moveSpeedMultiplier = 1.03f,
-                attackSpeedMultiplier = 1.05f,
-                abilityCooldown = 4.2f,
+                moveSpeedMultiplier = 1.14f,
+                attackSpeedMultiplier = 1.4f,
+                abilityCooldown = 3.0f,
                 abilityDuration = 1.0f,
                 abilityRadius = 18.0f,
                 abilityPower = 1.0f,
@@ -126,11 +126,11 @@ namespace RelicFu.Config
                 title = "Highwayman",
                 weaponName = "Twin Steel Daggers",
                 abilityName = "Smoke Bomb",
-                abilityDescription = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.",
-                moveSpeedMultiplier = 1.1f,
-                attackSpeedMultiplier = 1.18f,
-                abilityCooldown = 4.8f,
-                abilityDuration = 3.0f,
+                abilityDescription = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.",
+                moveSpeedMultiplier = 1.0f,
+                attackSpeedMultiplier = 0.85f,
+                abilityCooldown = 8.0f,
+                abilityDuration = 2.0f,
                 abilityRadius = 2.8f,
                 abilityPower = 1,
                 startingShieldCharges = 0
@@ -158,10 +158,10 @@ namespace RelicFu.Config
                 title = "Frostweaver",
                 weaponName = "Crescent Staff",
                 abilityName = "Winter Hex",
-                abilityDescription = "Pull nearby rivals together ahead of you for 1 damage and slow them.",
-                moveSpeedMultiplier = 1.0f,
-                attackSpeedMultiplier = 1.06f,
-                abilityCooldown = 5,
+                abilityDescription = "Pull nearby rivals together ahead of you for 2 damage and slow them.",
+                moveSpeedMultiplier = 1.1f,
+                attackSpeedMultiplier = 1.3f,
+                abilityCooldown = 3.6f,
                 abilityDuration = 1.55f,
                 abilityRadius = 4,
                 abilityPower = 1.1f,
@@ -175,10 +175,10 @@ namespace RelicFu.Config
                 weaponName = "Sunburst Mace",
                 abilityName = "Holy Volley",
                 abilityDescription = "Cast seven bolts of light for 1 damage each and gain a burst of speed.",
-                moveSpeedMultiplier = 1.08f,
-                attackSpeedMultiplier = 1.13f,
-                abilityCooldown = 4.6f,
-                abilityDuration = 1.65f,
+                moveSpeedMultiplier = 1.03f,
+                attackSpeedMultiplier = 0.97f,
+                abilityCooldown = 5.2f,
+                abilityDuration = 1.45f,
                 abilityRadius = 8,
                 abilityPower = 1,
                 startingShieldCharges = 0
@@ -191,7 +191,7 @@ namespace RelicFu.Config
         {
             var cfg = CreateDefault();
             cfg.match.pointsToWin = 7;
-            cfg.match.roundTimeSeconds = 50f;
+            cfg.match.roundTimeSeconds = 25f;
             cfg.match.gamePaceScale = 0.95f;
             cfg.match.enableRelicShrines = true;
             cfg.match.shrineSpawnInterval = 6.5f;
@@ -201,14 +201,14 @@ namespace RelicFu.Config
             cfg.combat.arrowMaxSpeed = 30f;
             cfg.combat.fireballSpeed = 18f;
             cfg.combat.soulBoltSpeed = 16f;
-            cfg.classes.templar.abilityCooldown = 3.8f;
-            cfg.classes.ranger.abilityCooldown = 2.6f;
+            cfg.classes.templar.abilityCooldown = 4.8f;
+            cfg.classes.ranger.abilityCooldown = 2.1f;
             cfg.classes.necromancer.abilityCooldown = 2.5f;
             cfg.classes.pyromancer.abilityCooldown = 3.0f;
-            cfg.classes.bandit.abilityCooldown = 3.0f;
-            cfg.classes.witch.abilityCooldown = 3.0f;
+            cfg.classes.bandit.abilityCooldown = 4.4f;
+            cfg.classes.witch.abilityCooldown = 2.2f;
             cfg.classes.warlord.abilityCooldown = 3.5f;
-            cfg.classes.priest.abilityCooldown = 2.8f;
+            cfg.classes.priest.abilityCooldown = 3.2f;
             return cfg;
         }
 
@@ -228,7 +228,7 @@ namespace RelicFu.Config
     public class MatchConfig
     {
         public int pointsToWin = 5;
-        public float roundTimeSeconds = 75f;
+        public float roundTimeSeconds = 30f;
         public float suddenDeathShrinkSpeed = 1f;
         public float entranceSeconds = 7f; // The walk over the drawbridge before round 1. 0 turns it off.
         public float roundStartCountdown = 3f;
@@ -241,7 +241,7 @@ namespace RelicFu.Config
         public bool teamMode = false;
         public bool friendlyFire = false;
         public bool enableRelicShrines = true;
-        public float shrineSpawnInterval = 11f;
+        public float shrineSpawnInterval = 10f;
         public float finalKillSlowMoScale = 0.25f;
         public float finalKillSlowMoDuration = 0.55f;
         public float gamePaceScale = 0.72f;
@@ -263,7 +263,7 @@ namespace RelicFu.Config
     [Serializable]
     public class CombatConfig
     {
-        public int fighterMaxHealth = 5;
+        public int fighterMaxHealth = 10;
         public float hitInvulnDuration = 0.42f;
 
         // Melee strike tuning
@@ -275,7 +275,7 @@ namespace RelicFu.Config
         // Ranger Longbow Arrow tuning
         public float arrowMinSpeed = 16f;
         public float arrowMaxSpeed = 26f;
-        public float arrowMaxChargeTime = 0.65f;
+        public float arrowMaxChargeTime = 0.5f;
         public float arrowCooldown = 0.45f;
         public float arrowRange = 22f;
 

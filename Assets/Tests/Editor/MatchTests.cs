@@ -200,6 +200,17 @@ namespace RelicFu.Tests
             yield return Until(() => Match.KillFeedText == "", "the message stayed", 5);
         }
 
+        [UnityTest] public IEnumerator TheFirstRelicComesEarly() => Play(FirstRelic());
+        private IEnumerator FirstRelic()
+        {
+            Config.match.enableRelicShrines = true;
+            Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
+            foreach (var fighter in Match.Fighters) Playtest.Control(fighter, new RelicFu.Input.HumanInputSource(-1));
+            float start = Match.RoundTimerRemaining;
+            yield return Until(() => Object.FindAnyObjectByType<RelicShrine>() != null, "no relic appeared", 30);
+            Assert.Less(start - Match.RoundTimerRemaining, 5, "the first relic came too late to matter");
+        }
+
         [UnityTest] public IEnumerator BotsFinishARoundInTeams() => Play(Bots());
         private IEnumerator Bots()
         {

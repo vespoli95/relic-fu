@@ -16,12 +16,6 @@
 1 WIN
 1胜
 
-1-SHOT KO!
-一击必杀！
-
-1-SHOT MELEE KO!
-一击必杀！
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 每胜100分   •   每次击倒10分   •   每比一名对手活得更久1分
 
@@ -94,11 +88,14 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 电视全手机模式（清除电脑，腾出8个位置）
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-伏击就绪 — 从暗影中出手，一击必杀！
+AMBUSH READY — strike from stealth for 5 damage!
+伏击就绪 — 从暗影中出手，造成5点伤害！
 
 AMBUSH!
 伏击！
+
+Ambush (5 dmg)
+伏击（5点伤害）
 
 ARENA
 竞技场
@@ -300,9 +297,6 @@ COPY ID
 
 COPY LINK
 复制链接
-
-CRIT -{0}!
-暴击 -{0}！
 
 Camera Tilt (deg)
 镜头倾角（度）
@@ -754,8 +748,8 @@ MELEE
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 近战：巨剑横扫，对前方每名敌人造成2点伤害。
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-近战：双匕首造成2点伤害。从暗影中出手可一击必杀。
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+近战：双匕首造成2点伤害。从暗影中出手造成5点伤害。
 
 MODE
 模式
@@ -952,8 +946,8 @@ Privacy page
 Private games for up to 8 players. Only people with the code can join.
 最多8人的私人游戏，只有知道代码的人才能加入。
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-把附近的对手拉到你面前，造成1点伤害并减速。
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+把附近的对手拉到你面前，造成2点伤害并减速。
 
 Pyromancer
 炎术士
@@ -1357,8 +1351,8 @@ Used when V-Sync is off.
 V-Sync
 垂直同步
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-隐身并减慢附近敌人，速度提升48%。从暗影中出手可一击必杀。
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+隐身并减慢附近敌人，速度提升48%。从暗影中出手造成5点伤害。
 
 Violet seals instantly recharge your special ability.
 紫色符印会立即恢复你的特殊技能。

@@ -49,6 +49,8 @@ namespace RelicFu.Combat
         private Transform _visualRoot;
         private static readonly Dictionary<ProjectileKind, Mesh> Trails = new();
         private float _age;
+        // The tip of a weapon can already be past a rival who stands close, so the first check starts at the shooter.
+        private Vector3? _shooter;
         private bool _puppet; // Online: placed by the host's messages, with no rules of its own.
         private static int _spawned;
         private int _id;
@@ -144,6 +146,12 @@ namespace RelicFu.Combat
 
             transform.position = new Vector3(origin.x, FlightHeight, origin.z);
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            if (owner != null)
+            {
+                var from = owner.transform.position;
+                from.y = FlightHeight;
+                if ((from - transform.position).magnitude < 2f) _shooter = from;
+            }
             _initialSpeed = Mathf.Max(0.1f, speed);
             _velocity = direction * speed;
 
@@ -285,6 +293,7 @@ namespace RelicFu.Combat
             _velocity = reflectDir * newSpeed;
             LethalAttacker = deflector;
             Owner = deflector;
+            _shooter = null;
             _remainingDistance = Mathf.Max(_remainingDistance, 14f);
             transform.rotation = Quaternion.LookRotation(reflectDir, Vector3.up);
 
@@ -311,6 +320,8 @@ namespace RelicFu.Combat
                 ApplySoftHoming(dt);
             }
 
+            Vector3 from = _shooter ?? transform.position;
+            _shooter = null;
             Vector3 step = _velocity * dt;
             float stepDist = step.magnitude;
             if (stepDist > 0.0001f)
@@ -325,7 +336,7 @@ namespace RelicFu.Combat
                 _remainingDistance -= stepDist;
             }
 
-            if (CheckFighterHits())
+            if (CheckFighterHits(from))
                 return;
 
             if (_remainingDistance <= 0f)
@@ -448,7 +459,8 @@ namespace RelicFu.Combat
             return false;
         }
 
-        private bool CheckFighterHits()
+        /// <summary>Hits a fighter anywhere on the way from the last position to this one.</summary>
+        private bool CheckFighterHits(Vector3 from)
         {
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return false;
@@ -464,8 +476,9 @@ namespace RelicFu.Combat
 
                 float height = transform.position.y - target.transform.position.y;
                 if (height < -.35f || height > 2.4f) continue;
-                Vector3 diff = target.transform.position - transform.position;
-                diff.y = 0f;
+                Vector3 path = transform.position - from, diff = target.transform.position - from;
+                path.y = diff.y = 0f;
+                if (path.sqrMagnitude > 0.0001f) diff -= path * Mathf.Clamp01(Vector3.Dot(diff, path) / path.sqrMagnitude);
                 if (diff.magnitude <= radius)
                 {
                     if (target.TryDeflectProjectile(this))

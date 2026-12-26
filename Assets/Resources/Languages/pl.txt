@@ -16,12 +16,6 @@
 1 WIN
 1 WYGRANA
 
-1-SHOT KO!
-KO JEDNYM CIOSEM!
-
-1-SHOT MELEE KO!
-KO jednym ciosem!
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 punktów za wygraną   •   10 za KO   •   1 za każdego rywala, którego przetrwasz
 
@@ -94,11 +88,14 @@ TELEFONY GOTOWE — START ZA {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 TYLKO TELEFONY NA TV (BEZ BOTÓW, 8 WOLNYCH MIEJSC)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-ZASADZKA GOTOWA — uderz z ukrycia: KO jednym ciosem!
+AMBUSH READY — strike from stealth for 5 damage!
+ZASADZKA GOTOWA — uderz z ukrycia: 5 obrażeń!
 
 AMBUSH!
 ZASADZKA!
+
+Ambush (5 dmg)
+Zasadzka (5 obr.)
 
 ARENA
 ARENA
@@ -300,9 +297,6 @@ KOPIUJ ID
 
 COPY LINK
 KOPIUJ LINK
-
-CRIT -{0}!
-KRYTYK -{0}!
 
 Camera Tilt (deg)
 Nachylenie kamery (°)
@@ -754,8 +748,8 @@ WRĘCZ
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 WRĘCZ: szeroki zamach mieczem zadaje 2 obrażenia każdemu przed tobą.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-WRĘCZ: dwa sztylety zadają 2 obrażenia. Z ukrycia KO jednym ciosem.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+WRĘCZ: dwa sztylety zadają 2 obrażenia. Z ukrycia 5 obrażeń.
 
 MODE
 TRYB
@@ -952,8 +946,8 @@ Prywatność
 Private games for up to 8 players. Only people with the code can join.
 Prywatne gry do 8 osób. Dołączą tylko ci, którzy mają kod.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Ściąga pobliskich rywali przed ciebie, zadaje 1 obrażenie i spowalnia.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Ściąga pobliskich rywali przed ciebie, zadaje 2 obrażenia i spowalnia.
 
 Pyromancer
 Piromanta
@@ -1357,8 +1351,8 @@ Działa, gdy V-Sync jest wyłączony.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Znikasz, spowalniasz pobliskich wrogów i biegniesz o 48% szybciej. Z ukrycia: KO jednym ciosem.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Znikasz, spowalniasz pobliskich wrogów i biegniesz o 48% szybciej. Z ukrycia: 5 obrażeń.
 
 Violet seals instantly recharge your special ability.
 Fioletowe pieczęcie od razu odnawiają twoją moc.

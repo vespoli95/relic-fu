@@ -16,12 +16,6 @@
 1 WIN
 1 ПОБЕДА
 
-1-SHOT KO!
-КО С ОДНОГО УДАРА!
-
-1-SHOT MELEE KO!
-КО с одного удара!
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 очков за победу   •   10 за КО   •   1 за каждого, кого ты пережил
 
@@ -94,11 +88,14 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 ТОЛЬКО ТЕЛЕФОНЫ У ТЕЛЕВИЗОРА (БЕЗ БОТОВ, 8 МЕСТ)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-ЗАСАДА ГОТОВА — ударь из тени: КО с одного удара!
+AMBUSH READY — strike from stealth for 5 damage!
+ЗАСАДА ГОТОВА — ударь из тени: урон 5!
 
 AMBUSH!
 ЗАСАДА!
+
+Ambush (5 dmg)
+Засада (урон 5)
 
 ARENA
 АРЕНА
@@ -300,9 +297,6 @@ COPY ID
 
 COPY LINK
 КОПИРОВАТЬ ССЫЛКУ
-
-CRIT -{0}!
-КРИТ -{0}!
 
 Camera Tilt (deg)
 Наклон камеры (°)
@@ -754,8 +748,8 @@ MELEE
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 БЛИЖНИЙ БОЙ: широкий взмах мечом, 2 урона каждому врагу перед тобой.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-БЛИЖНИЙ БОЙ: два кинжала, урон 2. Удар из тени — КО сразу.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+БЛИЖНИЙ БОЙ: два кинжала, урон 2. Удар из тени — урон 5.
 
 MODE
 РЕЖИМ
@@ -952,8 +946,8 @@ Privacy page
 Private games for up to 8 players. Only people with the code can join.
 Закрытые игры до 8 игроков. Войти можно только по коду.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Стягивает врагов перед тобой: урон 1 и замедление.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Стягивает врагов перед тобой: урон 2 и замедление.
 
 Pyromancer
 Пиромант
@@ -1357,8 +1351,8 @@ Used when V-Sync is off.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Исчезни, замедли врагов рядом и беги на 48 % быстрее. Удар из тени — КО сразу.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Исчезни, замедли врагов рядом и беги на 48 % быстрее. Удар из тени — урон 5.
 
 Violet seals instantly recharge your special ability.
 Фиолетовые печати сразу перезаряжают умение.

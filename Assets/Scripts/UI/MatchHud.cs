@@ -509,7 +509,7 @@ namespace RelicFu.UI
             var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicFu.Net.OnlineRoom.LocalSeat);
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
-            string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for a one-hit KO!" : cls.AbilityShortHint;
+            string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for 5 damage!" : cls.AbilityShortHint;
             float height = Measure(Words.Show(hint),12).x>388 ? 95 : 79;
             float top = 708-height;
             Frame("Dock",new Rect(210,top,860,height));
@@ -527,7 +527,7 @@ namespace RelicFu.UI
             float priReady = 1f - p1.PrimaryCooldownNormalized;
             string atkTitle = Words.Pack("[LMB] {0}",Words.Upper(cls.BasicAttackName));
             string atkSub;
-            if (p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
+            if (p1.IsAmbushReady) atkSub = "Ambush (5 dmg)";
             else if (cls.IsMelee) atkSub = Words.Pack("{0} (2 dmg)",cls.BasicAttackName);
             else if (cls.Archetype == AttackArchetype.RangedIce) atkSub = "Piercing ice (1 dmg)";
             else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? Words.Pack("Drawing {0}% (2 dmg!)",(int)(p1.ChargeNormalized * 100)) : "Hold to draw bow";

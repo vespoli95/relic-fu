@@ -175,8 +175,8 @@ CORTE • 2
 SWEEP • 2 DMG
 VARREDURA • 2
 
-1-SHOT SLASH
-GOLPE FATAL
+AMBUSH • 5 DMG
+EMBOSCADA • 5
 
 Disconnected
 Desconectado

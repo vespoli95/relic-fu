@@ -175,8 +175,8 @@ SLASH • 2 DMG
 SWEEP • 2 DMG
 휘두르기 • 피해 2
 
-1-SHOT SLASH
-한 방 KO
+AMBUSH • 5 DMG
+기습 • 피해 5
 
 Disconnected
 연결 끊김

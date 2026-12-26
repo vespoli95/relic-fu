@@ -27,6 +27,9 @@ namespace RelicFu.UI
         private readonly Texture2D[] _cards = new Texture2D[8];
         private Texture2D _citadel;
         private bool _pickingArena;
+        // Space and A are also jump and attack, so the results ignore them for a moment.
+        private const float ResultsPause = 1.5f;
+        private float _resultsSince;
         private static readonly Color Gold = new(.93f, .73f, .35f);
 
         private void Awake()
@@ -47,6 +50,7 @@ namespace RelicFu.UI
             }
 #endif
             if (MatchManager.Instance == null) return;
+            if (MatchManager.Instance.State != MatchState.MatchOver) _resultsSince = Time.unscaledTime;
             if (_legalOpen) { UpdateLegal(); return; }
             if (_settings != null && _settings.IsOpen)
             {
@@ -109,7 +113,7 @@ namespace RelicFu.UI
             else if (MatchManager.Instance.State == MatchState.MatchOver)
             {
                 if (WasEscapePressed()) mm.ReturnToLobby();
-                else if (WasConfirmPressed()) mm.StartNewMatch();
+                else if (Time.unscaledTime - _resultsSince > ResultsPause && WasConfirmPressed()) mm.StartNewMatch();
             }
             else
             {

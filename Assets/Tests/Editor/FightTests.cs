@@ -256,7 +256,7 @@ namespace RelicFu.Tests
             Assert.AreEqual(1, CombatProjectile.AllActive.Count, "a Templar with a Multishot Rune should send a wave");
         }
 
-        [UnityTest] public IEnumerator AnAmbushKnocksOutInOneHit() => Play(Ambush());
+        [UnityTest] public IEnumerator AnAmbushHitsHardAndEndsStealth() => Play(Ambush());
         private IEnumerator Ambush()
         {
             Fight(ClassId.Bandit);
@@ -265,8 +265,11 @@ namespace RelicFu.Tests
             Mine.Frame.AbilityPressed = true;
             yield return Until(() => Hero.IsStealthed, "did not vanish", 1);
             Mine.Frame.ThrowPressed = true;
-            yield return Until(() => !Rival.IsAlive, "the ambush did not knock out", 1);
+            yield return Until(() => Rival.CurrentHealth < Rival.MaxHealth, "the ambush missed", 1);
+            Assert.AreEqual(Rival.MaxHealth - FighterController.AmbushDamage, Rival.CurrentHealth);
             Assert.IsFalse(Hero.IsStealthed, "attacking should end stealth");
+            yield return Settle();
+            Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
             yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 1);
             Assert.AreEqual(1, Match.Slots[0].MatchKills);
             StringAssert.Contains("felled", Match.KillFeedText);
@@ -291,6 +294,82 @@ namespace RelicFu.Tests
             Hero.LaunchFromRune();
             yield return Frames(2);
             Assert.IsTrue(Hero.IsAirborne);
+        }
+
+        [UnityTest] public IEnumerator TheStrongestSlowCounts() => Play(Slows());
+        private IEnumerator Slows()
+        {
+            Fight(ClassId.Bandit);
+            yield return Settle();
+            Hero.ApplySlow(.4f, .5f);
+            Hero.ApplySlow(.7f, 1.2f);
+            Assert.AreEqual(.4f, Get<float>(Hero, "_slowFactor"), "a weak slow replaced a strong one");
+            yield return Wait(.7f);
+            Assert.AreEqual(.7f, Get<float>(Hero, "_slowFactor"), "the weak slow should go on after the strong one");
+            yield return Wait(.7f);
+            Assert.AreEqual(1f, Get<float>(Hero, "_slowFactor"), "the slows never wore off");
+        }
+
+        [UnityTest] public IEnumerator AVolleyUpCloseLandsItsStrongArrow() => Play(VolleyUpClose());
+        private IEnumerator VolleyUpClose()
+        {
+            Fight(ClassId.Ranger);
+            Hero.TeleportTo(There + Vector3.right * 1.2f);
+            yield return Settle();
+            Mine.Frame.AbilityPressed = true;
+            yield return Until(() => Rival.CurrentHealth < Rival.MaxHealth, "the volley missed", 1);
+            Assert.AreEqual(Rival.MaxHealth - 2, Rival.CurrentHealth);
+        }
+
+        private static ClassId[] Shooters => ClassCatalog.All.Where(c => !c.IsMelee).Select(c => c.Id).ToArray();
+
+        [UnityTest] public IEnumerator ShotsHitARivalWhoStandsClose([ValueSource(nameof(Shooters))] ClassId id) => Play(PointBlank(id));
+        private IEnumerator PointBlank(ClassId id)
+        {
+            Fight(id);
+            // As close as two fighters can stand.
+            Hero.TeleportTo(There + Vector3.right * .95f);
+            yield return Settle();
+            Mine.Frame.ThrowPressed = Mine.Frame.ThrowHeld = true;
+            yield return Frames(2);
+            Mine.Frame.ThrowHeld = false;
+            yield return Until(() => Rival.CurrentHealth < Rival.MaxHealth, "the shot went past a rival at arm's length", 1);
+        }
+
+        [UnityTest] public IEnumerator RangerBotsFirePowerArrows() => Play(BotBow());
+        private IEnumerator BotBow()
+        {
+            Assert.AreEqual(.55f, Config.match.botDifficulty, "this is about the difficulty players start with");
+            Fight(ClassId.Ranger);
+            Playtest.Control(Hero, new RelicFu.AI.BotInputSource());
+            yield return Until(() =>
+            {
+                while (Rival.CurrentHealth < Rival.MaxHealth) Rival.Heal();
+                return CombatProjectile.AllActive.Any(shot => Get<string>(shot, "_sourceLabel") == "Power Arrow");
+            }, "a Ranger bot never drew its bow fully", 30);
+        }
+
+        [UnityTest] public IEnumerator SpectralStrikeReachesThroughCover() => Play(Spectral());
+        private IEnumerator Spectral()
+        {
+            Fight(ClassId.Templar, walls: 4);
+            var wall = Playtest.FreeWall();
+            Assert.IsNotNull(wall);
+            Vector3 at = wall.transform.position, across = wall.transform.forward;
+            Hero.TeleportTo(at - across * 1.1f);
+            Rival.TeleportTo(at + across * 1.1f);
+            Mine.Frame.Aim = new Vector2(across.x, across.z);
+            yield return Settle();
+            Mine.Frame.ThrowPressed = true;
+            yield return Frames(3);
+            Assert.AreEqual(Rival.MaxHealth, Rival.CurrentHealth, "a swing went through a wall");
+            yield return Wait(1.2f);
+            Hero.GrantRoundBlessing(RelicBlessingType.PhantomBlade);
+            Hero.TeleportTo(at - across * 1.1f);
+            yield return Settle();
+            Mine.Frame.ThrowPressed = true;
+            yield return Frames(3);
+            Assert.AreEqual(Rival.MaxHealth - 2, Rival.CurrentHealth, "Spectral Strike did nothing for a melee fighter");
         }
 
         [UnityTest] public IEnumerator TeammatesCantHurtEachOther() => Play(Teammates());

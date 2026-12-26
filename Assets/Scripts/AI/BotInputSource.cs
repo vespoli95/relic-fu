@@ -186,7 +186,7 @@ namespace RelicFu.AI
                                     frame.ThrowPressed = true;
                                     frame.ThrowHeld = true;
                                 }
-                                _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                                _attackThinkCooldown = AttackPause(self, diff);
                             }
                         }
                     }
@@ -207,12 +207,13 @@ namespace RelicFu.AI
                         {
                             _chargingBow = true;
                             _chargeElapsed = 0f;
-                            float maxG = cCfg.arrowMaxChargeTime * (0.55f + diff * 0.35f);
-                            _chargeGoal = Random.Range(0.15f, Mathf.Max(0.20f, maxG));
+                            // Three quarters of a full draw makes a Power Arrow. Better bots wait for it more often.
+                            _chargeGoal = cCfg.arrowMaxChargeTime * (Random.value < 0.2f + diff * 0.5f
+                                ? 0.8f : Random.Range(0.25f, 0.6f));
                         }
                         else
                         {
-                            _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                            _attackThinkCooldown = AttackPause(self, diff);
                         }
                     }
                 }
@@ -227,7 +228,8 @@ namespace RelicFu.AI
                     {
                         _chargingBow = false;
                         frame.ThrowReleased = true;
-                        _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                        // Drawing already took part of the wait.
+                        _attackThinkCooldown = AttackPause(self, diff) * 0.6f;
                     }
                 }
             }
@@ -241,7 +243,7 @@ namespace RelicFu.AI
                         frame.ThrowPressed = true;
                         frame.ThrowHeld = true;
                     }
-                    _attackThinkCooldown = (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f);
+                    _attackThinkCooldown = AttackPause(self, diff);
                 }
             }
 
@@ -294,6 +296,10 @@ namespace RelicFu.AI
 
             return frame;
         }
+
+        /// <summary>The wait before the next attack. Quick classes attack more often, like they do for players.</summary>
+        private static float AttackPause(FighterController self, float diff) =>
+            (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f) / Mathf.Max(0.4f, self.Tuning.attackSpeedMultiplier);
 
         private FighterController FindTarget(FighterController self)
         {

@@ -16,12 +16,6 @@
 1 WIN
 1 SIEG
 
-1-SHOT KO!
-K. O. MIT EINEM HIEB!
-
-1-SHOT MELEE KO!
-K. O. mit einem Hieb!
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 Punkte pro Sieg   •   10 pro K. o.   •   1 pro überlebtem Rivalen
 
@@ -94,11 +88,14 @@ ALLE HANDYS BEREIT — START IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 NUR HANDYS AM FERNSEHER (BOTS WEG, ALLE 8 PLÄTZE FREI)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-HINTERHALT BEREIT — Schlag aus dem Schatten zu: K. o. mit einem Hieb!
+AMBUSH READY — strike from stealth for 5 damage!
+HINTERHALT BEREIT — Schlag aus dem Schatten zu: 5 Schaden!
 
 AMBUSH!
 HINTERHALT!
+
+Ambush (5 dmg)
+Hinterhalt (5 Schaden)
 
 ARENA
 ARENA
@@ -300,9 +297,6 @@ ID KOPIEREN
 
 COPY LINK
 LINK KOPIEREN
-
-CRIT -{0}!
-KRITISCH -{0}!
 
 Camera Tilt (deg)
 Kameraneigung (Grad)
@@ -754,8 +748,8 @@ NAH
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 NAHKAMPF: Ein weiter Schwung macht 2 Schaden bei allen direkt vor dir.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-NAHKAMPF: Zwei Dolche machen 2 Schaden. Aus dem Schatten reicht ein Hieb zum K. o.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+NAHKAMPF: Zwei Dolche machen 2 Schaden. Aus dem Schatten macht ein Hieb 5 Schaden.
 
 MODE
 MODUS
@@ -952,8 +946,8 @@ Datenschutz
 Private games for up to 8 players. Only people with the code can join.
 Private Spiele für bis zu 8 Personen. Nur wer den Code hat, kann beitreten.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Zieht nahe Rivalen vor dir zusammen, macht 1 Schaden und bremst sie.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Zieht nahe Rivalen vor dir zusammen, macht 2 Schaden und bremst sie.
 
 Pyromancer
 Pyromant
@@ -1357,8 +1351,8 @@ Gilt, wenn V-Sync aus ist.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Verschwinde, bremse nahe Gegner und werde 48 % schneller. Aus dem Schatten: K. o. mit einem Hieb.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Verschwinde, bremse nahe Gegner und werde 48 % schneller. Aus dem Schatten: 5 Schaden.
 
 Violet seals instantly recharge your special ability.
 Violette Siegel laden deine Spezialfähigkeit sofort auf.

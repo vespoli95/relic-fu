@@ -16,12 +16,6 @@
 1 WIN
 1勝
 
-1-SHOT KO!
-一撃KO！
-
-1-SHOT MELEE KO!
-一撃KO！
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 1勝100点   •   KO 10点   •   先に倒れた相手1人につき1点
 
@@ -94,11 +88,14 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 テレビ＋スマホ専用（ボットを外し8枠を空ける）
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-奇襲準備完了 — 影から斬れば一撃KO！
+AMBUSH READY — strike from stealth for 5 damage!
+奇襲準備完了 — 影から斬れば5ダメージ！
 
 AMBUSH!
 奇襲！
+
+Ambush (5 dmg)
+奇襲（5ダメージ）
 
 ARENA
 アリーナ
@@ -300,9 +297,6 @@ IDをコピー
 
 COPY LINK
 リンクをコピー
-
-CRIT -{0}!
-会心 -{0}！
 
 Camera Tilt (deg)
 カメラの傾き（度）
@@ -754,8 +748,8 @@ MELEE
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 近接：大剣を大きく振り、前方の敵それぞれに2ダメージ。
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-近接：二本の短剣で2ダメージ。影からの一撃はKO。
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+近接：二本の短剣で2ダメージ。影からの一撃は5ダメージ。
 
 MODE
 モード
@@ -952,8 +946,8 @@ Privacy page
 Private games for up to 8 players. Only people with the code can join.
 最大8人のプライベートゲーム。コードを知っている人だけが参加できます。
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-近くの敵を目の前に引き寄せ、1ダメージを与えて遅くする。
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+近くの敵を目の前に引き寄せ、2ダメージを与えて遅くする。
 
 Pyromancer
 炎術師
@@ -1357,8 +1351,8 @@ Used when V-Sync is off.
 V-Sync
 垂直同期
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-姿を消し、近くの敵を遅くし、48%速くなる。影からの一撃はKO。
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+姿を消し、近くの敵を遅くし、48%速くなる。影からの一撃は5ダメージ。
 
 Violet seals instantly recharge your special ability.
 紫の紋章はアビリティをすぐに回復する。

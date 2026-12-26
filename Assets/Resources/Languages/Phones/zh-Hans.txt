@@ -175,8 +175,8 @@ SLASH • 2 DMG
 SWEEP • 2 DMG
 横扫 • 2伤害
 
-1-SHOT SLASH
-一击必杀
+AMBUSH • 5 DMG
+伏击 • 5伤害
 
 Disconnected
 已断开

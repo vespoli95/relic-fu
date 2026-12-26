@@ -175,8 +175,8 @@ HIEB • 2 SCH.
 SWEEP • 2 DMG
 HIEB • 2 SCH.
 
-1-SHOT SLASH
-K. O.-HIEB
+AMBUSH • 5 DMG
+HINTERHALT • 5
 
 Disconnected
 Getrennt

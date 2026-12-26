@@ -175,8 +175,8 @@ CIĘCIE • 2
 SWEEP • 2 DMG
 ZAMACH • 2
 
-1-SHOT SLASH
-CIOS NA KO
+AMBUSH • 5 DMG
+ZASADZKA • 5
 
 Disconnected
 Rozłączono

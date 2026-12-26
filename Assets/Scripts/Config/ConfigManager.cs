@@ -259,6 +259,14 @@ namespace RelicFu.Config
                 if (Mathf.Approximately(cfg.match.roundStartCountdown, 2f)) cfg.match.roundStartCountdown = defaults.roundStartCountdown;
                 cfg.configVersion = 7;
             }
+            if (cfg.configVersion < 8)
+            {
+                // Smoke Bomb no longer knocks out in one hit, and Winter Hex hits harder.
+                var defaults = GameConfigData.CreateDefault().classes;
+                cfg.classes.bandit.abilityDescription = defaults.bandit.abilityDescription;
+                cfg.classes.witch.abilityDescription = defaults.witch.abilityDescription;
+                cfg.configVersion = 8;
+            }
 
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
@@ -275,7 +283,7 @@ namespace RelicFu.Config
             cfg.movement.dashSpeed = Mathf.Clamp(cfg.movement.dashSpeed, 6f, 40f);
             cfg.movement.dashRecoveryDelay = Mathf.Clamp(cfg.movement.dashRecoveryDelay, 0f, 3f);
 
-            cfg.combat.fighterMaxHealth = Mathf.Clamp(cfg.combat.fighterMaxHealth, 1, 6);
+            cfg.combat.fighterMaxHealth = Mathf.Clamp(cfg.combat.fighterMaxHealth, 1, 12);
             cfg.combat.meleeRange = Mathf.Clamp(cfg.combat.meleeRange, 1.5f, 4.5f);
             cfg.combat.meleeCooldown = Mathf.Clamp(cfg.combat.meleeCooldown, 0.2f, 1.4f);
             cfg.combat.arrowMinSpeed = Mathf.Clamp(cfg.combat.arrowMinSpeed, 8f, 36f);
@@ -331,7 +339,7 @@ namespace RelicFu.Config
                 new SliderDescriptor { Category = "Movement", Label = "Dash Recovery (s)", Min = 0f, Max = 3f, Getter = c => c.movement.dashRecoveryDelay, Setter = (c, v) => c.movement.dashRecoveryDelay = v },
 
                 // Combat
-                new SliderDescriptor { Category = "Combat", Label = "Fighter Max HP", Min = 1, Max = 6, WholeNumbers = true, Getter = c => c.combat.fighterMaxHealth, Setter = (c, v) => c.combat.fighterMaxHealth = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Combat", Label = "Fighter Max HP", Min = 1, Max = 12, WholeNumbers = true, Getter = c => c.combat.fighterMaxHealth, Setter = (c, v) => c.combat.fighterMaxHealth = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Combat", Label = "Melee Reach", Min = 1.6f, Max = 4.0f, Getter = c => c.combat.meleeRange, Setter = (c, v) => c.combat.meleeRange = v },
                 new SliderDescriptor { Category = "Combat", Label = "Melee Cooldown (s)", Min = 0.25f, Max = 1.2f, Getter = c => c.combat.meleeCooldown, Setter = (c, v) => c.combat.meleeCooldown = v },
                 new SliderDescriptor { Category = "Combat", Label = "Arrow Max Speed", Min = 14f, Max = 40f, Getter = c => c.combat.arrowMaxSpeed, Setter = (c, v) => c.combat.arrowMaxSpeed = v },

@@ -109,8 +109,10 @@ namespace RelicFu.Combat
         private float _hasteTimer, _hasteMultiplier;
         private float _castTimer;
         private const float CastDuration = 0.4f;
+        public const int AmbushDamage = 5;
         public const float KnockbackDeceleration = 28f;
-        private float _slowTimer;
+        // Every slow that is still running: its strength and the seconds left. The strongest one counts.
+        private readonly List<Vector2> _slows = new();
         private float _slowFactor = 1f;
         private float _snarePopupCooldown;
 
@@ -138,7 +140,7 @@ namespace RelicFu.Combat
             _input = inputSource;
             IsBot = isBot;
 
-            MaxHealth = Mathf.Clamp(ConfigManager.Current.combat.fighterMaxHealth, 1, 6);
+            MaxHealth = Mathf.Clamp(ConfigManager.Current.combat.fighterMaxHealth, 1, 12);
             CurrentHealth = MaxHealth;
 
             gameObject.layer = 2; // IgnoreRaycast so arena obstacles stay cleanly on layer 0
@@ -338,10 +340,14 @@ namespace RelicFu.Combat
                 if (_stealthTimer <= 0f) SetStealthVisual(false);
             }
 
-            if (_slowTimer > 0f)
+            if (_slows.Count > 0)
             {
-                _slowTimer -= dt;
-                if (_slowTimer <= 0f) _slowFactor = 1f;
+                for (int i = _slows.Count - 1; i >= 0; i--)
+                {
+                    _slows[i] -= new Vector2(0f, dt);
+                    if (_slows[i].y <= 0f) _slows.RemoveAt(i);
+                }
+                UseStrongestSlow();
             }
         }
 
@@ -479,6 +485,8 @@ namespace RelicFu.Combat
 
             float halfArc = cCfg.meleeArcDegrees * (isTemplar ? 0.95f : isPriest ? 1.18f : 0.78f) * 0.5f;
             bool split = ActiveBlessing == RelicBlessingType.SplitRelic;
+            // Spectral Strike reaches through cover, like the shots of ranged fighters.
+            bool spectral = ActiveBlessing == RelicBlessingType.PhantomBlade;
             if (split && !isTemplar) halfArc += 10f;
 
             SoundFX.Voice(ClassDef.Id, "Attack", transform.position.x);
@@ -517,8 +525,8 @@ namespace RelicFu.Combat
                 {
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
                     if (angle > halfArc) continue;
-                    if (ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
-                    other.ReceiveHit(this, _facing, 2, attackLabel, isLethalOneShot: empoweredLunge);
+                    if (!spectral && ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
+                    other.ReceiveHit(this, _facing, empoweredLunge ? AmbushDamage : 2, attackLabel);
                 }
             }
         }
@@ -638,7 +646,7 @@ namespace RelicFu.Combat
                 float speed = moveCfg.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
                 if (ActiveBlessing == RelicBlessingType.HasteRune) speed *= 1.3f;
                 if (IsSwimming) speed *= 0.5f;
-                if (_isDrawingBow) speed *= 0.65f;
+                if (_isDrawingBow) speed *= 0.85f;
                 if (IsStealthed) speed *= 1.48f;
                 if (_hasteTimer > 0f) speed *= _hasteMultiplier;
 
@@ -872,7 +880,7 @@ namespace RelicFu.Combat
                 ApplyKnockback(hitDir.normalized * (ConfigManager.Current.movement.knockbackForce * 0.75f));
                 TriggerHitFlash();
 
-                string dmgText = appliedDmg >= 2 ? Words.Pack("CRIT -{0}!", appliedDmg) : $"-{appliedDmg}";
+                string dmgText = $"-{appliedDmg}";
                 Color dmgCol = appliedDmg >= 2 ? new Color(1f, 0.88f, 0.25f) : new Color(1f, 0.42f, 0.35f);
                 FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
                 VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.85f * FighterScale), ClassDef.AccentColor, 10, 7f, 0.28f, 0.16f);
@@ -886,11 +894,6 @@ namespace RelicFu.Combat
             IsAlive = false;
             _isDrawingBow = false;
             HideBody();
-
-            if (isLethalOneShot && attacker != null && attacker.ClassDef.IsMelee)
-            {
-                FloatingTextOverlay.Spawn(transform.position, "1-SHOT KO!", new Color(1f, 0.85f, 0.25f), 1.05f);
-            }
 
             SoundFX.Play(SfxType.Kill, 1.0f);
             CameraRig.Instance?.AddShake(1.05f, 0.2f);
@@ -1007,9 +1010,12 @@ namespace RelicFu.Combat
         public void ApplySlow(float factor, float duration)
         {
             if (_puppet) return;
-            bool wasSlowed = _slowTimer > 0f;
-            _slowFactor = Mathf.Clamp(factor, 0.15f, 1f);
-            _slowTimer = Mathf.Max(_slowTimer, duration);
+            bool wasSlowed = _slows.Count > 0;
+            factor = Mathf.Clamp(factor, 0.15f, 1f);
+            int same = _slows.FindIndex(slow => slow.x == factor);
+            if (same < 0) _slows.Add(new Vector2(factor, duration));
+            else _slows[same] = new Vector2(factor, Mathf.Max(_slows[same].y, duration));
+            UseStrongestSlow();
 
             if (!wasSlowed && _snarePopupCooldown <= 0f)
             {
@@ -1017,6 +1023,12 @@ namespace RelicFu.Combat
                 FloatingTextOverlay.Spawn(transform.position, "SNARED!", new Color(0.42f, 0.95f, 0.45f), 0.75f);
                 VisualFactory.SpawnRingPulse(transform.position, new Color(0.32f, 0.92f, 0.38f, 0.7f), 0.25f * FighterScale, 1.15f * FighterScale, 0.28f);
             }
+        }
+
+        private void UseStrongestSlow()
+        {
+            _slowFactor = 1f;
+            foreach (var slow in _slows) _slowFactor = Mathf.Min(_slowFactor, slow.x);
         }
 
         public void TeleportTo(Vector3 targetPos)

@@ -365,7 +365,8 @@ namespace RelicFu.Core
 
             var matchCfg = ConfigManager.Current.match;
             RoundTimerRemaining = matchCfg.roundTimeSeconds;
-            _shrineSpawnTimer = matchCfg.shrineSpawnInterval * 0.65f;
+            // The first relic comes early enough to matter in a short round.
+            _shrineSpawnTimer = matchCfg.shrineSpawnInterval * 0.35f;
             CurrentSuddenDeathRadius = Mathf.Max(ArenaBuilder.Width, ArenaBuilder.Depth) * 0.65f;
             ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, CurrentSuddenDeathRadius);
 

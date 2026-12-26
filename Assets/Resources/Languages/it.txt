@@ -16,12 +16,6 @@
 1 WIN
 1 VITTORIA
 
-1-SHOT KO!
-KO IN UN COLPO!
-
-1-SHOT MELEE KO!
-KO in un colpo!
-
 100 points per win   •   10 per KO   •   1 per rival outlasted
 100 punti a vittoria   •   10 a KO   •   1 per ogni rivale caduto prima di te
 
@@ -94,11 +88,14 @@ TELEFONI PRONTI — INIZIO TRA {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 SOLO TELEFONI SULLA TV (VIA I BOT, 8 POSTI LIBERI)
 
-AMBUSH READY — strike from stealth for a one-hit KO!
-IMBOSCATA PRONTA — colpisci dall’ombra: KO in un colpo!
+AMBUSH READY — strike from stealth for 5 damage!
+IMBOSCATA PRONTA — colpisci dall’ombra: 5 danni!
 
 AMBUSH!
 IMBOSCATA!
+
+Ambush (5 dmg)
+Imboscata (5 danni)
 
 ARENA
 ARENA
@@ -300,9 +297,6 @@ COPIA ID
 
 COPY LINK
 COPIA LINK
-
-CRIT -{0}!
-CRITICO -{0}!
 
 Camera Tilt (deg)
 Inclinazione camera (°)
@@ -754,8 +748,8 @@ MISCHIA
 MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MISCHIA: un ampio fendente infligge 2 danni a ogni nemico davanti a te.
 
-MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
-MISCHIA: due pugnali infliggono 2 danni. Dall’ombra, KO in un colpo.
+MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
+MISCHIA: due pugnali infliggono 2 danni. Dall’ombra, 5 danni.
 
 MODE
 MODALITÀ
@@ -952,8 +946,8 @@ Privacy
 Private games for up to 8 players. Only people with the code can join.
 Partite private fino a 8 giocatori. Si entra solo con il codice.
 
-Pull nearby rivals together ahead of you for 1 damage and slow them.
-Raduna i rivali vicini davanti a te, infligge 1 danno e li rallenta.
+Pull nearby rivals together ahead of you for 2 damage and slow them.
+Raduna i rivali vicini davanti a te, infligge 2 danni e li rallenta.
 
 Pyromancer
 Piromante
@@ -1357,8 +1351,8 @@ Vale quando il V-Sync è disattivato.
 V-Sync
 V-Sync
 
-Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
-Svanisci, rallenti i nemici vicini e corri il 48% più veloce. Dall’ombra, KO in un colpo.
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
+Svanisci, rallenti i nemici vicini e corri il 48% più veloce. Dall’ombra, 5 danni.
 
 Violet seals instantly recharge your special ability.
 I sigilli viola ricaricano subito la tua abilità speciale.
