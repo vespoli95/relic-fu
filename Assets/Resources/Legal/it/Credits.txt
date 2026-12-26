@@ -1,0 +1,32 @@
+# Relic Fu
+
+Pubblicato da Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Arte
+
+I dipinti e le altre immagini di questo gioco sono stati creati con strumenti di IA.
+
+# Audio
+
+I corni di battaglia sono registrazioni di VSCO 2 Community Edition, di Versilian Studios, pubblicate con licenza CC0.
+
+Molti suoni di combattimento provengono da raccolte pubblicate con licenza CC0, tra cui 100 CC0 SFX, di rubberduck.
+
+# Caratteri
+
+Alegreya, di The Alegreya Project Authors.
+
+Grenze Gotisch, di The Grenze Gotisch Project Authors.
+
+# Tecnologia
+
+Realizzato con Unity. Unity è un marchio di Unity Technologies.
+
+I gamepad sul telefono usano PeerJS e altro software open source. L’elenco completo e tutte le licenze sono nella pagina Licenze.
+
+# Traduzione
+
+I testi sono stati tradotti dall’inglese con strumenti di IA.

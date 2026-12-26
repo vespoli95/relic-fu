@@ -177,20 +177,24 @@ namespace RelicFu.Tests
 
             Click(Drawer, 534, 72); // Screen
             Assert.AreEqual(SettingsMenu.Page.Screen, Drawer.Current);
-            Click(Drawer, 159 + 540, SettingY(0));
+            Click(Drawer, 159 + 733, SettingY(0)); // The next language
+            Assert.AreEqual(Words.Languages[1].Code, mine.language);
+            Click(Drawer, 159 + 540, SettingY(1));
             Assert.IsTrue(mine.fullscreen);
-            Click(Drawer, 159 + 733, SettingY(1)); // The next resolution
+            Click(Drawer, 159 + 733, SettingY(2)); // The next resolution
             Assert.AreEqual((1280, 720), (mine.width, mine.height));
-            Click(Drawer, 159 + 733, SettingY(3));
+            Click(Drawer, 159 + 733, SettingY(4));
             Assert.AreEqual(60, mine.frameLimit, "V-Sync should lock the frame limit");
-            Click(Drawer, 159 + 540, SettingY(2));
-            Click(Drawer, 159 + 733, SettingY(3));
+            Click(Drawer, 159 + 540, SettingY(3));
+            Click(Drawer, 159 + 733, SettingY(4));
             Assert.AreEqual((0, 90), (QualitySettings.vSyncCount, Application.targetFrameRate));
-            Click(Drawer, 159 + 517, SettingY(3));
+            Click(Drawer, 159 + 517, SettingY(4));
             Assert.AreEqual(60, mine.frameLimit);
-            Click(Drawer, 159 + 540, SettingY(4));
+            Click(Drawer, 159 + 540, SettingY(5));
             Assert.IsFalse(mine.showFps);
             Click(Drawer, 240, 630);
+            Assert.AreEqual(Words.Languages[1].Code, mine.language, "RESET THIS PAGE should leave the language alone");
+            mine.language = "en";
             Assert.IsTrue(mine.vSync && mine.showFps && !mine.fullscreen && mine.width == 0);
 
             Click(Drawer, 672, 72); // Controls
@@ -229,8 +233,7 @@ namespace RelicFu.Tests
             yield return Press(pad, GamepadButton.DpadRight);
             Assert.AreEqual(.7f, mine.masterVolume, .001f);
             yield return Press(pad, GamepadButton.RightShoulder);
-            yield return Press(pad, GamepadButton.DpadDown);
-            yield return Press(pad, GamepadButton.DpadDown);
+            for (int i = 0; i < 3; i++) yield return Press(pad, GamepadButton.DpadDown);
             yield return Press(pad, GamepadButton.South);
             Assert.IsFalse(mine.vSync, "A did not switch V-Sync");
             yield return Press(pad, GamepadButton.DpadDown);
@@ -580,6 +583,11 @@ namespace RelicFu.Tests
             Click(Ui, 640, 660); // Credits & legal
             Assert.IsTrue(Get<bool>(Ui, "_legalOpen"));
             yield return Frames(2);
+            yield return Press(keyboard, Key.Escape);
+            yield return Press(keyboard, Key.DownArrow);
+            for (int i = 0; i < 4; i++) yield return Press(keyboard, Key.RightArrow); // Past Quit, to the language
+            yield return Press(keyboard, Key.Enter);
+            Assert.IsTrue(settings.IsOpen && settings.Current == SettingsMenu.Page.Screen, "the language button did not open its setting");
             yield return Press(keyboard, Key.Escape);
             Draw(Ui, 850, 320);
             Assert.AreEqual(1, Get<int>(Ui, "_menuPick"), "the mouse should pick what it is over");

@@ -807,7 +807,7 @@ namespace RelicFu.Combat
         {
             if (_puppet) return;
             ActiveBlessing = blessing;
-            FloatingTextOverlay.Spawn(transform.position, RelicShrine.GetBlessingDisplayName(blessing) + "!", Color.yellow, 1.25f);
+            FloatingTextOverlay.Spawn(transform.position, Words.Pack("{0}!", RelicShrine.GetBlessingDisplayName(blessing)), Color.yellow, 1.25f);
         }
 
         public void RecordDeflect()
@@ -872,7 +872,7 @@ namespace RelicFu.Combat
                 ApplyKnockback(hitDir.normalized * (ConfigManager.Current.movement.knockbackForce * 0.75f));
                 TriggerHitFlash();
 
-                string dmgText = appliedDmg >= 2 ? $"CRIT -{appliedDmg}!" : $"-{appliedDmg}";
+                string dmgText = appliedDmg >= 2 ? Words.Pack("CRIT -{0}!", appliedDmg) : $"-{appliedDmg}";
                 Color dmgCol = appliedDmg >= 2 ? new Color(1f, 0.88f, 0.25f) : new Color(1f, 0.42f, 0.35f);
                 FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
                 VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.85f * FighterScale), ClassDef.AccentColor, 10, 7f, 0.28f, 0.16f);

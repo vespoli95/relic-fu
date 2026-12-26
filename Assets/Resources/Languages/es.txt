@@ -1,0 +1,1493 @@
++ ADD BOT
++ BOT
+
++ Slot {0} — Add Bot
++ Puesto {0} — Añadir bot
+
++ Slot {0} — Add Host KB
++ Puesto {0} — Teclado (anfitrión)
+
++1 HEART
++1 CORAZÓN
+
+1 DAMAGE
+1 DE DAÑO
+
+1 WIN
+1 VICTORIA
+
+1-SHOT KO!
+¡KO DE UN GOLPE!
+
+1-SHOT MELEE KO!
+¡KO de un golpe!
+
+100 points per win   •   10 per KO   •   1 per rival outlasted
+100 puntos por victoria   •   10 por KO   •   1 por rival superado
+
+1–2 DAMAGE
+1–2 DE DAÑO
+
+2 DAMAGE
+2 DE DAÑO
+
+4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+Una onda dorada de 4 m golpea a los rivales (1 de daño), refleja proyectiles y da 3,2 s de escudo y prisa.
+
+4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+Golpe dorado de 4 m: 1 de daño, refleja proyectiles y da 3,2 s de escudo y prisa.
+
+4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+Un infierno de 4,8 m hace 2 de daño, empuja con fuerza y deja 6 charcos de fuego.
+
+4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+Anillo de fuego de 4,8 m: 2 de daño, gran empujón y 6 charcos de fuego.
+
+5-ARROW BARRAGE
+5 FLECHAS
+
+A Mystical Relic Shrine has manifested!
+¡Ha aparecido un santuario místico de reliquias!
+
+A bot will fight for you. Code {0} lets you back in.
+Un bot luchará por ti. Con el código {0} puedes volver.
+
+A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
+Ladrón de los tejados que se esfuma en una nube de humo y ataca con dos dagas.
+
+A slow, long-reaching hammer swing deals 2 damage.
+Un martillazo lento y de largo alcance hace 2 de daño.
+
+A sun or a moon beside every fighter in team games.
+Un sol o una luna junto a cada luchador en las partidas por equipos.
+
+A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
+Bruja del invierno del Fiordo de Escarcha. Atrapa a sus rivales en un remolino de hielo.
+
+ABILITY CD
+RECARGA
+
+ABILITY READY
+HABILIDAD LISTA
+
+ACTIVE {0}s
+ACTIVA {0} s
+
+AEGIS BLOCK!
+¡ÉGIDA BLOQUEA!
+
+AEGIS REFLECT!
+¡ÉGIDA REFLEJA!
+
+AEGIS SLAM!
+¡GOLPE DE ÉGIDA!
+
+AI BOT
+BOT
+
+AIRBORNE!
+¡En el aire!
+
+ALL PHONES READY — STARTING IN {0}...
+MÓVILES LISTOS — EMPIEZA EN {0}...
+
+ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
+SOLO MÓVILES EN LA TELE (SIN BOTS, 8 PUESTOS LIBRES)
+
+AMBUSH READY — strike from stealth for a one-hit KO!
+EMBOSCADA LISTA — ataca desde las sombras: ¡KO de un golpe!
+
+AMBUSH!
+¡EMBOSCADA!
+
+ARENA
+ARENA
+
+ASTRAL WARD!
+¡GUARDA ASTRAL!
+
+ATTACK
+ATAQUE
+
+AUDIO: OFF
+SONIDO: NO
+
+AUDIO: ON
+SONIDO: SÍ
+
+Ability
+Habilidad
+
+Ability Cooldown (s)
+Recarga de habilidad (s)
+
+Ability Duration (s)
+Duración de habilidad (s)
+
+Ability Power
+Potencia de habilidad
+
+Ability Radius / Range
+Radio / alcance de habilidad
+
+Accessibility
+Accesibilidad
+
+Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
+Acólito de la Aguja Cenicienta. Lanza bolas de fuego explosivas y abrasa el patio.
+
+Active Config: {0}
+Archivo activo: {0}
+
+Aegis Slam
+Golpe de Égida
+
+Aim
+Apuntar
+
+Alchemist Barrel
+Barril de alquimista
+
+All
+Todo
+
+All of this is off until you change it. It only changes what you see on this PC.
+Todo esto está desactivado hasta que lo cambies. Solo afecta a lo que ves en este PC.
+
+Applied {0} preset!
+¡Ajuste «{0}» aplicado!
+
+Arcane Portal Sanctum
+Santuario de los Portales
+
+Arena
+Arena
+
+Arena Depth
+Fondo de la arena
+
+Arena Map (0=Rot,1-10)
+Arena (0 = rotar, 1-10)
+
+Arena Width
+Ancho de la arena
+
+Arrow Max Speed
+Velocidad máx. de flecha
+
+Arrow keys
+Flechas
+
+Attack
+Atacar
+
+Attack Speed Mult
+Velocidad de ataque (x)
+
+Automatic
+Automática
+
+Automatic fills the screen, or opens a 1280 x 720 window.
+Automática llena la pantalla o abre una ventana de 1280 x 720.
+
+BACK (ESC)
+ATRÁS (ESC)
+
+BATTLE!
+¡A LUCHAR!
+
+BLINK • WRAITH BOMB
+SALTO • ESPECTRO
+
+BOT
+BOT
+
+BRAMBLE SNARE
+TRAMPA DE ZARZAS
+
+Back
+Atrás
+
+Back to the defaults.
+Valores iniciales restablecidos.
+
+Back to the lobby
+Volver a la sala
+
+Balanced
+Estándar
+
+Bandit
+Bandido
+
+Basalt Maul
+Mazo de basalto
+
+Base Move Speed
+Velocidad base
+
+Before you play online
+Antes de jugar en línea
+
+Blades, spells, voices and horns.
+Espadas, hechizos, voces y cuernos.
+
+Bluetooth gamepad
+Mando Bluetooth
+
+Bone Reaper Scythe
+Guadaña de hueso
+
+Bot Difficulty
+Dificultad de los bots
+
+Bot {0}
+Bot {0}
+
+Bots on startup
+Bots al empezar
+
+Bottom button
+Botón inferior
+
+Bramble Ruin
+Ruina de Zarzas
+
+Brass Meridian
+Meridiano de Latón
+
+Breakable Walls
+Muros rompibles
+
+Breaker of the Forge
+Rompeforjas
+
+CHECK TEAMS
+REVISA LOS EQUIPOS
+
+CHECK TEAMS OR PHONES
+REVISA EQUIPOS O MÓVILES
+
+CHOOSE YOUR MYSTICAL CLASS
+ELIGE TU CLASE
+
+CINDER NOVA!
+¡NOVA DE CENIZAS!
+
+CLOSE (ESC)
+CERRAR (ESC)
+
+CLOSE ROOM
+CERRAR LA SALA
+
+CLOSE [ESC]
+CERRAR [ESC]
+
+CONNECTED PHONES ({0} / {1})
+MÓVILES CONECTADOS ({0} / {1})
+
+COPIED!
+¡COPIADO!
+
+COPY
+COPIAR
+
+COPY CODE
+COPIAR CÓDIGO
+
+COPY ID
+COPIAR ID
+
+COPY LINK
+COPIAR ENLACE
+
+CRIT -{0}!
+¡CRÍTICO -{0}!
+
+Camera Tilt (deg)
+Inclinación de cámara (°)
+
+Camera Zoom Padding
+Margen de la cámara
+
+Cancel
+Cancelar
+
+Cast seven bolts of light for 1 damage each and gain a burst of speed.
+Lanza siete rayos de luz con 1 de daño cada uno y gana un impulso de velocidad.
+
+Changes save by themselves.
+Los cambios se guardan solos.
+
+Choose an arena
+Elige una arena
+
+Cinder Ember
+Ascua
+
+Cinder Forge
+Forja de Cenizas
+
+Cinder Nova
+Nova de Cenizas
+
+Class
+Clase
+
+Class: {0}
+Clase: {0}
+
+Classes
+Clases
+
+Clock seals halve ability time remaining and slow passing shots.
+Los sellos de reloj reducen a la mitad la recarga y frenan los disparos.
+
+Close game
+Cerrar partida
+
+Collect a blossom to recover one heart.
+Recoge una flor para recuperar un corazón.
+
+Combat
+Combate
+
+Continue
+Continuar
+
+Controls
+Controles
+
+Couldn't reach the online service. Check your connection and try again.
+No se pudo conectar con el servicio en línea. Revisa tu conexión e inténtalo de nuevo.
+
+Crack the ground ahead for 2 damage and knock rivals back.
+Agrieta el suelo frente a ti: 2 de daño y empuja a los rivales.
+
+Create a game
+Crear una partida
+
+Create private game
+Crear partida privada
+
+Credits
+Créditos
+
+Credits & legal
+Créditos y legal
+
+Crescent Staff
+Bastón creciente
+
+D-pad
+Cruceta
+
+DEFLECTED!
+¡DESVIADO!
+
+DISABLED
+NO
+
+DOUBLE KO! DRAW ROUND
+¡DOBLE KO! EMPATE
+
+Dash
+Embestida
+
+Dash Duration (s)
+Duración de embestida (s)
+
+Dash Recovery (s)
+Recarga de embestida (s)
+
+Dash Speed
+Velocidad de embestida
+
+Dawnkeeper
+Guardián del Alba
+
+Deflect Master: {0} ({1} deflects)
+Maestro del desvío: {0} (desvíos: {1})
+
+Destructible Crates
+Cajas rompibles
+
+Dodge / Moats
+Esquivar
+
+Drawing {0}% (2 dmg!)
+Tensando {0} % (¡2 de daño!)
+
+EDITING
+EDITANDO
+
+ENABLED
+SÍ
+
+Each friend on their own PC. Create a private game or enter a code.
+Cada amigo en su PC. Crea una partida privada o introduce un código.
+
+Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.
+Guardián del Bosque Anciano con ojos de águila. Dispara flechas mortales desde lejos.
+
+Ember Witch
+Bruja de Ascuas
+
+Empty Slot
+Puesto libre
+
+Enter code
+Escribe el código
+
+Enter or Num 0
+Intro o Num 0
+
+Esc
+Esc
+
+Everyone in the game sees the name you choose. Please don't use your real name.
+Todos en la partida ven el nombre que elijas. No uses tu nombre real, por favor.
+
+Everyone on this PC, with keyboards, gamepads, phones and bots.
+Todos en este PC, con teclados, mandos, móviles y bots.
+
+Everything you hear.
+Todo lo que oyes.
+
+Explosive splash (1 dmg)
+Explosión (1 de daño)
+
+F1 or Tab
+F1 o Tab
+
+F11 switches it too.
+F11 también lo cambia.
+
+FAULT LINE!
+¡FALLA!
+
+FIGHT!
+¡A LUCHAR!
+
+FIRST TO
+META
+
+FPS counter
+Contador de FPS
+
+FREE-FOR-ALL
+TODOS CONTRA TODOS
+
+FULLSCREEN
+COMPLETA
+
+Fault Line
+Falla
+
+Fighter
+Luchador
+
+Fighter Max HP
+Vida máxima
+
+Fighter Scale
+Tamaño de luchadores
+
+Fighters
+Luchadores
+
+Final Kill Slow-Mo
+Cámara lenta final
+
+Final leaderboard
+Clasificación final
+
+Fire a fast, straight shard that pierces crates and deals 1 damage.
+Una esquirla rápida y recta que atraviesa cajas y hace 1 de daño.
+
+Fireball
+Bola de fuego
+
+Fireball Speed
+Velocidad de bola de fuego
+
+Fireball Splash Radius
+Radio de bola de fuego
+
+Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
+5 flechas perforantes (centro 2 de daño, lados 1) y un salto hacia atrás.
+
+Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
+Dispara un abanico de 5 flechas perforantes (centro 2 de daño, lados 1) y salta hacia atrás.
+
+Flashing ice slows fighters. Dash or jump over the freeze.
+El hielo que parpadea ralentiza. Embiste o salta sobre la escarcha.
+
+Flashing sand traps pull grounded fighters toward the center.
+Las trampas de arena que parpadean arrastran al centro.
+
+Flip / Hop
+Voltereta
+
+Follows your monitor, so the picture never tears.
+Sigue a tu monitor para que la imagen nunca se corte.
+
+For everything you read. Online, everyone sees their own.
+Para todo lo que lees. En línea, cada uno ve la suya.
+
+Frame limit
+Límite de FPS
+
+Friendly Fire (Teams)
+Fuego amigo (equipos)
+
+Frostglass Fjord
+Fiordo de Escarcha
+
+Frostweaver
+Tejedora de Escarcha
+
+Fullscreen
+Pantalla completa
+
+Furnace vent
+Respiradero del horno
+
+GAMEPAD
+MANDO
+
+Game Pace Scale
+Ritmo del juego
+
+Gamepad
+Mando
+
+Gamepad vibration
+Vibración del mando
+
+Gamepad {0}
+Mando {0}
+
+Gravelord
+Señor de las Tumbas
+
+HALF TIME
+MITAD DE TIEMPO
+
+HASTE RUNE
+RUNA DE PRISA
+
+HIGH TIDE
+MAREA ALTA
+
+HOLY BOLTS • HASTE
+LUZ • PRISA
+
+HOST
+ANFITRIÓN
+
+HOST KB
+TECLAS 1
+
+HUNTER'S VOLLEY!
+¡SALVA DEL CAZADOR!
+
+Highwayman
+Salteador
+
+Hit-Stop (s)
+Pausa al golpear (s)
+
+Hits, sparks, lightning and warnings flash less.
+Golpes, chispas, rayos y avisos parpadean menos.
+
+Hold to draw bow
+Mantén para tensar
+
+Holy Volley
+Salva Sagrada
+
+Homing bolt (1 dmg)
+Rayo guiado (1 de daño)
+
+Hot-reloaded game_config.json!
+¡game_config.json recargado!
+
+How hard heavy hits shake the picture.
+Cuánto sacuden la imagen los golpes fuertes.
+
+How it looks in a match
+Así se ve en un combate
+
+How loud the game is on this PC.
+El volumen del juego en este PC.
+
+How the game is shown on this PC.
+Cómo se muestra el juego en este PC.
+
+Hunter's Volley
+Salva del Cazador
+
+Hyper Chaos
+Caos total
+
+Ice Lance
+Lanza de hielo
+
+Invite code
+Código de invitación
+
+Jackal Vault
+Cripta del Chacal
+
+Join a friend
+Unirse a un amigo
+
+Join game
+Unirse
+
+Joining the game...
+Entrando en la partida...
+
+Jump
+Saltar
+
+Jump clear when the furnace vents flash red.
+Salta cuando los respiraderos del horno parpadeen en rojo.
+
+KEYS 2
+TECLAS 2
+
+KO
+KO
+
+KOs
+KO
+
+Keep playing
+Seguir jugando
+
+Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
+Guardián del rito del alba en la Arboleda de los Faroles. Sus plegarias traen la luz del día.
+
+Keyboard 1
+Teclado 1
+
+Keyboard 2
+Teclado 2
+
+LINE BREAK • PUSH
+GRIETA • EMPUJE
+
+LMB
+CLIC IZQ.
+
+LOBBY (ESC)
+SALA (ESC)
+
+Language
+Idioma
+
+Lantern Grove
+Arboleda de los Faroles
+
+Leaderboard
+Clasificación
+
+Leave / Dash
+Salir / Embestida
+
+Leave [Esc]
+Salir [Esc]
+
+Leave game
+Salir de la partida
+
+Leave the game?
+¿Salir de la partida?
+
+Left Shift or L
+Mayús izq. o L
+
+Left button
+Botón izquierdo
+
+Left click or J
+Clic izquierdo o J
+
+Left stick or D-pad
+Palanca izquierda o cruceta
+
+Licences
+Licencias
+
+Lightning
+Rayo
+
+Lightning strikes flashing seals. Jump clear or dash through.
+Caen rayos en los sellos que parpadean. Salta o embiste.
+
+Lobby
+Sala
+
+Local Wi-Fi room is open. Phones need the same network.
+La sala wifi está abierta. Los móviles deben usar la misma red.
+
+Local game
+Partida local
+
+Local games stay on this PC and your own network.
+Las partidas locales se quedan en este PC y en tu propia red.
+
+Longbow Arrow
+Flecha de arco largo
+
+MAIN MENU
+MENÚ
+
+MATCH RULES
+REGLAS
+
+MEGA BLAST • FIRE
+EXPLOSIÓN • FUEGO
+
+MELEE
+MELÉ
+
+MELEE: A wide greatsword swing deals 2 damage to each foe in front.
+CUERPO A CUERPO: un amplio tajo hace 2 de daño a cada rival que tengas delante.
+
+MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
+CUERPO A CUERPO: dos dagas hacen 2 de daño. Desde las sombras, KO de un golpe.
+
+MODE
+MODO
+
+MOON
+LUNA
+
+MOON TEAM (AZURE)
+EQUIPO LUNA (AZUL)
+
+MULTISHOT RUNE
+DISPARO MÚLTIPLE
+
+Mace Sweep
+Barrido de maza
+
+Master volume
+Volumen general
+
+Match
+Partida
+
+Match text size
+Tamaño del texto en combate
+
+Maul Sweep
+Barrido de mazo
+
+Melee Cooldown (s)
+Recarga cuerpo a cuerpo (s)
+
+Melee Reach
+Alcance cuerpo a cuerpo
+
+Moon
+Luna
+
+Mouse
+Ratón
+
+Move
+Mover
+
+Move Speed Mult
+Velocidad (x)
+
+Movement
+Movimiento
+
+Music
+Música
+
+NEED 2 PLAYERS
+FALTAN JUGADORES
+
+Names, health and cooldowns during a match.
+Nombres, vida y recargas durante el combate.
+
+Naval Powder Keg
+Barril de pólvora
+
+Necromancer
+Nigromante
+
+Next round in {0}
+Siguiente ronda en {0}
+
+No game uses that code. Check it and try again.
+Ninguna partida usa ese código. Revísalo e inténtalo de nuevo.
+
+No limit
+Sin límite
+
+No room
+Sin sala
+
+Nobody else is here yet.
+Aún no hay nadie más.
+
+OFF
+NO
+
+ON
+SÍ
+
+ONLINE
+EN LÍNEA
+
+ONLINE PLAY (WEBRTC BRIDGE)
+JUEGO EN LÍNEA (PUENTE WEBRTC)
+
+ONLINE {0}/8  •  {1}
+EN LÍNEA {0}/8  •  {1}
+
+OPEN FOR QR
+LIBRE PARA QR
+
+OPEN SLOT
+PUESTO LIBRE
+
+Oathbound Paladin
+Paladín Juramentado
+
+Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.
+Las partidas en línea pasan por los servidores de Unity. Unity recibe tu dirección IP y te da un ID de jugador al azar.
+
+Online play isn't set up in this build yet.
+El juego en línea aún no está configurado en esta versión.
+
+Opening your game...
+Abriendo tu partida...
+
+Outlasted
+Superados
+
+PAD {0}
+MANDO {0}
+
+PHONE
+MÓVIL
+
+PHONE QR
+QR MÓVIL
+
+PHONE QR (UP TO 8)
+QR MÓVIL (HASTA 8)
+
+PHONES {0}/8  •  {1}
+MÓVILES {0}/8  •  {1}
+
+PRIMARY MELEE
+CUERPO A CUERPO
+
+PRIMARY SHOT
+DISPARO
+
+PULL • SLOW
+ATRAER • FRENAR
+
+Pair in device settings  ·  A / × to join
+Vincúlalo en el PC  ·  A / × para unirte
+
+Pause
+Pausa
+
+Pause [Esc]
+Pausa [Esc]
+
+Paused
+En pausa
+
+Period or Num 2
+Punto o Num 2
+
+Phoenix Flame Staff
+Bastón de fénix
+
+Phone Controllers — Scan to Join
+Móviles como mandos — Escanea para unirte
+
+Piercing ice (1 dmg)
+Hielo perforante (1 de daño)
+
+Pillar Count
+Número de pilares
+
+Play online
+Jugar en línea
+
+Player {0}
+Jugador {0}
+
+Points
+Puntos
+
+Points To Win
+Victorias para ganar
+
+Power Arrow
+Flecha potente
+
+Presets:
+Ajustes:
+
+Press any button to start
+Pulsa cualquier botón para empezar
+
+Priest
+Sacerdote
+
+Privacy
+Privacidad
+
+Privacy page
+Privacidad
+
+Private games for up to 8 players. Only people with the code can join.
+Partidas privadas de hasta 8 jugadores. Solo se entra con el código.
+
+Pull nearby rivals together ahead of you for 1 damage and slow them.
+Junta a los rivales cercanos delante de ti, hace 1 de daño y los ralentiza.
+
+Pyromancer
+Piromante
+
+QUICK MATCH (ENTER)
+PARTIDA RÁPIDA (INTRO)
+
+QUIT
+SALIR
+
+Quit
+Salir
+
+RANGED
+TIRO
+
+RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).
+A DISTANCIA: mantén para tensar — disparo rápido (1 de daño) o tensado al máximo (¡2 de daño!).
+
+RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).
+A DISTANCIA: un rayo espectral que persigue a los rivales (1 de daño).
+
+RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).
+A DISTANCIA: una bola de fuego que explota en un área (1 de daño).
+
+READY
+LISTO
+
+READY!
+¡LISTA!
+
+REBUILD ARENA
+REHACER ARENA
+
+RECONN...
+VOLVIENDO...
+
+RELOAD FROM DISK
+RECARGAR ARCHIVO
+
+RESET DEFAULTS
+RESTABLECER
+
+RESET THIS PAGE
+RESTABLECER PÁGINA
+
+RMB / E
+CLIC DER. / E
+
+ROOM CODE
+CÓDIGO
+
+ROTATE ALL {0}
+ROTAR LAS {0}
+
+ROUND {0} ({1}) — {2}
+RONDA {0} ({1}) — {2}
+
+ROUND {0} • {1}
+RONDA {0} • {1}
+
+Radiant Cleave
+Tajo Radiante
+
+Radiant Greatsword
+Mandoble radiante
+
+Ranger
+Montaraz
+
+Rank
+N.º
+
+Rebuilt arena!
+¡Arena rehecha!
+
+Recharging...
+Recargando...
+
+Recurve Longbow
+Arco recurvo
+
+Reduced flashing
+Menos parpadeo
+
+Relic Shrines Enabled
+Santuarios de reliquias
+
+Relic Wave
+Onda de reliquia
+
+Reloaded game_config.json!
+¡game_config.json recargado!
+
+Rematch
+Revancha
+
+Reset to defaults!
+¡Valores restablecidos!
+
+Resolution
+Resolución
+
+Resume
+Reanudar
+
+Return to party
+Volver a la sala
+
+Ride a tide seal to leap forward. Shots crossing it speed up.
+Un sello de marea te lanza hacia delante y acelera los disparos.
+
+Right Ctrl or Num 3
+Ctrl derecho o Num 3
+
+Right Shift or Num 1
+Mayús der. o Num 1
+
+Right button or left trigger
+Botón derecho o gatillo izq.
+
+Right click or E
+Clic derecho o E
+
+Right stick
+Palanca derecha
+
+Rotate all {0}
+Rotar las {0}
+
+Round
+Ronda
+
+Round Time (s)
+Tiempo de ronda (s)
+
+SAVE CONFIG
+GUARDAR
+
+SETTINGS
+AJUSTES
+
+SHOCKWAVE • SHIELD
+ONDA • ESCUDO
+
+SHRINES
+SANTUARIOS
+
+SMOKE BOMB! (AMBUSH READY)
+¡BOMBA DE HUMO! (EMBOSCADA LISTA)
+
+SNARED!
+¡ATRAPADO!
+
+SOLAR WARD!
+¡GUARDA SOLAR!
+
+SOUL BLINK!
+¡SALTO DE ALMA!
+
+SPECTRAL STRIKE
+GOLPE ESPECTRAL
+
+SPEED
+VELOCIDAD
+
+START BRAWL
+EMPEZAR
+
+START MATCH (ENTER)
+EMPEZAR (INTRO)
+
+START NOW ({0}s)
+EMPEZAR YA ({0} s)
+
+STEALTH • AMBUSH
+SIGILO • ACECHO
+
+SUDDEN DEATH — STAY INSIDE THE RUNE RING!
+MUERTE SÚBITA — ¡NO SALGAS DEL ANILLO DE RUNAS!
+
+SUDDEN DEATH!
+¡MUERTE SÚBITA!
+
+SUN
+SOL
+
+SUN GUARD
+GUARDIA DEL SOL
+
+SUN TEAM (GOLD)
+EQUIPO SOL (ORO)
+
+SWITCH NETWORK
+CAMBIAR DE RED
+
+SYLVAN WARD!
+¡GUARDA SILVANA!
+
+Saved to game_config.json!
+¡Guardado en game_config.json!
+
+Screen
+Pantalla
+
+Screen shake
+Sacudida de pantalla
+
+Select
+Select
+
+Send this code to your friends. They choose Play online and enter it.
+Envía este código a tus amigos. Eligen Jugar en línea y lo escriben.
+
+Settings
+Ajustes
+
+Shift
+Mayús
+
+Shows frames per second during a match.
+Muestra los fotogramas por segundo durante el combate.
+
+Shrine Spawn Interval (s)
+Intervalo de santuarios (s)
+
+Slayer Award: {0} ({1} KOs)
+Más KO: {0} ({1})
+
+Slot {0} — Open
+Puesto {0} — Libre
+
+Small Arena Depth
+Fondo de arena pequeña
+
+Small Arena Up To (fighters)
+Arena pequeña hasta (luchadores)
+
+Small Arena Width
+Ancho de arena pequeña
+
+Smoke Bomb
+Bomba de Humo
+
+Soul Blink
+Salto de Alma
+
+Soul Bolt
+Rayo de almas
+
+Soul Bolt Curve/Homing
+Giro del rayo de almas
+
+Soul Bolt Speed
+Velocidad del rayo de almas
+
+Sound
+Sonido
+
+Sound effects
+Efectos de sonido
+
+Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.
+Soberano de la Cripta de los Susurros. Lanza rayos de almas curvos y atraviesa la piedra.
+
+Space
+Espacio
+
+Start
+Start
+
+Start / Pause
+Empezar / Pausa
+
+Starting Ward Charges
+Escudos al empezar
+
+Step on a leaf seal to snare nearby rivals.
+Pisa un sello de hoja para atrapar a los rivales cercanos.
+
+Step on a sun seal for a shield and a burst of speed.
+Pisa un sello solar para ganar un escudo y un impulso de velocidad.
+
+Sudden Death Ring
+Anillo mortal
+
+Sun
+Sol
+
+Sunburst Mace
+Maza solar
+
+Sunken Moat Keep
+Fuerte del Foso Hundido
+
+Sunstone Courtyard
+Patio de la Piedra Solar
+
+Swing the mace in a wide, short arc for 2 damage.
+Un mazazo amplio y corto hace 2 de daño.
+
+Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
+Guardián jurado de la Ciudadela del Sol. Rompe las filas enemigas con mandoble y escudo.
+
+Sylvan Marksman
+Tirador Silvano
+
+TEAMS (SUN vs MOON)
+EQUIPOS (SOL / LUNA)
+
+TEST IN BROWSER
+PROBAR AQUÍ
+
+TITAN FORCE
+FUERZA DE TITÁN
+
+Tactical Duel
+Duelo táctico
+
+Team Mode
+Modo por equipos
+
+Team marks
+Marcas de equipo
+
+Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
+Atraviesa muros, deja una bomba espectral (2 de daño) y golpea y ralentiza al llegar.
+
+Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
+Atraviesa muros, deja una bomba espectral (2 de daño) y al llegar golpea y ralentiza a los rivales.
+
+Tempest Crown
+Corona de la Tempestad
+
+Templar
+Templario
+
+That game didn't answer. Check the code and your connection.
+La partida no respondió. Revisa el código y tu conexión.
+
+That game is a different version of Relic Fu. Everyone needs the same build.
+Esa partida usa otra versión de Relic Fu. Todos necesitan la misma.
+
+That game is full.
+Esa partida está llena.
+
+That match has already started. Join when it ends.
+Esa partida ya ha empezado. Únete cuando termine.
+
+The Arena felled {0} ({1})
+La arena derribó a {0} ({1})
+
+The buttons for everyone playing at this PC.
+Los botones de todos los que juegan en este PC.
+
+The host didn't let you in.
+El anfitrión no te dejó entrar.
+
+The host left, so the game has ended.
+El anfitrión se fue, así que la partida ha terminado.
+
+The host paused the match
+El anfitrión pausó la partida
+
+The host removed you from the game.
+El anfitrión te expulsó de la partida.
+
+The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
+El último herrero de la Forja de Cenizas. Cada martillazo suena como campana de asedio.
+
+The online connection was lost, so your game has closed.
+Se perdió la conexión, así que tu partida se ha cerrado.
+
+The room is closed.
+La sala está cerrada.
+
+The title, lobby and battle themes.
+Los temas del título, la sala y el combate.
+
+There is no account, and no ads. If you're under 14, ask a parent first.
+No hay cuentas ni anuncios. Si tienes menos de 14 años, pregunta antes a tus padres.
+
+Thorn Pod
+Vaina de espinas
+
+Top button or right trigger
+Botón superior o gatillo der.
+
+Tuning
+Valores
+
+Twin Dagger Slash
+Dagas gemelas
+
+Twin Steel Daggers
+Dagas gemelas de acero
+
+Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
+Hasta 8 amigos usan el móvil en horizontal como mando — sin instalar nada.
+
+Used when V-Sync is off.
+Se usa con la sincronización vertical desactivada.
+
+V-Sync
+Sincronización vertical
+
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
+Desaparece, ralentiza a los rivales cercanos y corre un 48 % más. Desde las sombras, KO de un golpe.
+
+Violet seals instantly recharge your special ability.
+Los sellos violetas recargan al instante tu habilidad especial.
+
+WAITING FOR THE HOST
+ESPERANDO AL ANFITRIÓN
+
+WASD
+WASD
+
+WEAPON
+ARMA
+
+WINDOWED
+VENTANA
+
+Waiting for a player
+Esperando a un jugador
+
+Waiting for the host...
+Esperando al anfitrión...
+
+Warlord
+Caudillo
+
+Where you walk
+Hacia donde caminas
+
+Wins
+Victorias
+
+Winter Hex
+Hechizo Invernal
+
+Witch
+Bruja
+
+Wraith Bomb
+Bomba espectral
+
+YOU
+TÚ
+
+YOUR NAME
+TU NOMBRE
+
+You get a code to send to your friends.
+Recibes un código para enviar a tus amigos.
+
+You have no online player ID yet. You get one with your first online game.
+Aún no tienes un ID de jugador en línea. Lo recibes con tu primera partida en línea.
+
+You lost the connection to the host. Join again with the same code.
+Perdiste la conexión con el anfitrión. Vuelve a entrar con el mismo código.
+
+You're in. Friends can join with the same code.
+Ya estás dentro. Tus amigos pueden unirse con el mismo código.
+
+Your gamepad shakes at your knockouts.
+El mando vibra con tus KO.
+
+Your online player ID: {0}
+Tu ID de jugador en línea: {0}
+
+[LMB] {0}
+[IZQ.] {0}
+
+[RMB / E] {0}
+[DER.] {0}
+
+[SHIFT] DASH
+[MAYÚS] EMBESTIDA
+
+[SPACE] JUMP
+[ESPACIO] SALTO
+
+or Scan Phone QR
+o escanea el QR
+
+or share the code
+o comparte el código
+
+{0}  FPS
+{0}  FPS
+
+{0}  •  Round {1}  •  First to {2} wins
+{0}  •  Ronda {1}  •  Victorias necesarias: {2}
+
+{0} (2 dmg)
+{0} (2 de daño)
+
+{0} (HOST)
+{0} (ANFITRIÓN)
+
+{0} (YOU)
+{0} (TÚ)
+
+{0} ({1}) WINS ROUND {2}!
+¡{0} ({1}) GANA LA RONDA {2}!
+
+{0} CLAIMS THE RELIC CROWN!
+¡{0} GANA LA CORONA DE LA RELIQUIA!
+
+{0} FPS
+{0} FPS
+
+{0} WINS
+{0} VICTORIAS
+
+{0} WINS ROUND {1}!
+¡{0} GANA LA RONDA {1}!
+
+{0} felled {1} ({2})
+{0} derribó a {1} ({2})
+
+{0} of {1} players are here.
+Hay {0} de {1} jugadores.
+
+{0}/{1}HP
+{0}/{1}
+
+{0}s CD
+{0} s

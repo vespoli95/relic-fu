@@ -103,7 +103,7 @@ namespace RelicFu.Tests
         {
             PersonalSettings.Folder = Path.Combine(Application.temporaryCachePath, "settings-test");
             if (File.Exists(PersonalSettings.FilePath)) File.Delete(PersonalSettings.FilePath);
-            PersonalSettings.Load();
+            PersonalSettings.Load().language = "en"; // Whatever this machine speaks
         }
 
         protected virtual bool StartsOnTitle => false;

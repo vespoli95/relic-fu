@@ -9,12 +9,7 @@ namespace RelicFu.UI
     // and again when players leave the lobby or an online game.
     public partial class PartyHudUI
     {
-        private const int PickLocal = 0, PickOnline = 1, PickSettings = 2, PickLegal = 3, PickQuit = 4;
-#if UNITY_STANDALONE
-        private const int LastPick = PickQuit;
-#else
-        private const int LastPick = PickLegal;
-#endif
+        private const int PickLocal = 0, PickOnline = 1, PickSettings = 2, PickLegal = 3, PickQuit = 4, PickLanguage = 5;
         private const float MenuFade = .25f;
 
         private bool _menuOpen, _menuReturning, _wantsOnline;
@@ -50,9 +45,18 @@ namespace RelicFu.UI
             bool bottom = _menuPick >= PickSettings;
             if (input.Y < 0 && !bottom) _menuPick = PickSettings;
             else if (input.Y > 0 && bottom) _menuPick = PickLocal;
-            else if (input.X != 0 && bottom) _menuPick = Mathf.Clamp(_menuPick+input.X,PickSettings,LastPick);
+            else if (input.X != 0 && bottom) _menuPick = NextLink(input.X);
             else if (input.X != 0) _menuPick = input.X < 0 ? PickLocal : PickOnline;
             if (input.Confirm) ChooseFromMenu(_menuPick);
+        }
+
+        private int NextLink(int step)
+        {
+            int next = Mathf.Clamp(_menuPick+step,PickSettings,PickLanguage);
+#if !UNITY_STANDALONE
+            if (next == PickQuit) next += step;
+#endif
+            return next;
         }
 
         private void ChooseFromMenu(int pick)
@@ -60,6 +64,7 @@ namespace RelicFu.UI
             if (_titleFade >= 0) return;
             if (pick == PickQuit) { Application.Quit(); return; }
             if (pick == PickSettings) { OpenSettings(); return; }
+            if (pick == PickLanguage) { OpenSettings(SettingsMenu.Page.Screen); return; }
             if (pick == PickLegal) { OpenLegal(LegalPage.Credits); return; }
             _wantsOnline = pick == PickOnline;
             _titleFade = 0;
@@ -88,6 +93,8 @@ namespace RelicFu.UI
 #if UNITY_STANDALONE
             MenuLink(PickQuit,734,"Quit");
 #endif
+            // Under its own name, so people can find it in any language.
+            MenuLink(PickLanguage,1096,Words.Raw(Words.Languages[Words.Index].Name));
             GUI.enabled = active;
             GUI.color = tint;
             // Covers the jump from the lobby back to the title.

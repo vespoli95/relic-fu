@@ -22,7 +22,7 @@ namespace RelicFu.Net
         private enum Kind : byte { Burst, Ring, Sound, Voice, Clip, Text, Shake, Tether, Nova }
         private static readonly string[] Voices = { "Attack", "Ability", "Hurt", "Death", "Victory" };
         private static readonly string[] Clips = { "0", "1", "2", "3", "4", "5", "6", "7", "Slam", "Slash", "Volley" };
-        private const int MaxBytes = 12000;
+        private const int MaxBytes = 12000, MaxText = 120;
 
         private static readonly MemoryStream Buffer = new();
         private static readonly BinaryWriter Out = new(Buffer);
@@ -100,7 +100,7 @@ namespace RelicFu.Net
         {
             if (!string.IsNullOrEmpty(text) && Start(Kind.Text))
             {
-                Out.Point(at); Out.Write(text.Length > 40 ? text.Substring(0, 40) : text); Out.Paint(color); Out.Small(duration, 50);
+                Out.Point(at); Out.Write(text.Length > MaxText ? text.Substring(0, MaxText) : text); Out.Paint(color); Out.Small(duration, 50);
             }
             return Here;
         }

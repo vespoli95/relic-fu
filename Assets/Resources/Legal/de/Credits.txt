@@ -1,0 +1,32 @@
+# Relic Fu
+
+Herausgegeben von Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Kunst
+
+Die Gemälde und anderen Bilder in diesem Spiel wurden mit KI-Werkzeugen erstellt.
+
+# Ton
+
+Die Schlachthörner sind Aufnahmen aus VSCO 2 Community Edition von Versilian Studios, veröffentlicht unter CC0.
+
+Viele Kampfgeräusche stammen aus Paketen unter CC0, darunter 100 CC0 SFX von rubberduck.
+
+# Schriften
+
+Alegreya, von The Alegreya Project Authors.
+
+Grenze Gotisch, von The Grenze Gotisch Project Authors.
+
+# Technik
+
+Erstellt mit Unity. Unity ist eine Marke von Unity Technologies.
+
+Die Handy-Controller nutzen PeerJS und andere quelloffene Software. Die ganze Liste und alle Lizenzen stehen auf der Seite „Lizenzen“.
+
+# Übersetzung
+
+Die Texte wurden mit KI-Werkzeugen aus dem Englischen übersetzt.

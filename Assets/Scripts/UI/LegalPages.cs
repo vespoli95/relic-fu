@@ -30,7 +30,7 @@ namespace RelicFu.UI
             "Local games stay on this PC and your own network."
         };
 
-        private readonly Dictionary<LegalPage,List<LegalBlock>> _legalBlocks = new();
+        private readonly Dictionary<(LegalPage,string),List<LegalBlock>> _legalBlocks = new();
         private bool _legalOpen;
         private LegalPage _legalPage;
         private float _legalScroll;
@@ -64,9 +64,11 @@ namespace RelicFu.UI
         /// <summary>Lines that start with # are headings. A blank line starts a new paragraph.</summary>
         private List<LegalBlock> LegalBlocks(LegalPage page)
         {
-            if (_legalBlocks.TryGetValue(page,out var blocks)) return blocks;
-            _legalBlocks[page] = blocks = new List<LegalBlock>();
-            var file = Resources.Load<TextAsset>("Legal/"+page);
+            var key = (page,Words.Code);
+            if (_legalBlocks.TryGetValue(key,out var blocks)) return blocks;
+            _legalBlocks[key] = blocks = new List<LegalBlock>();
+            // The licences are only in English, because their exact words count.
+            var file = Resources.Load<TextAsset>($"Legal/{Words.Code}/{page}") ?? Resources.Load<TextAsset>("Legal/"+page);
             int size = page == LegalPage.Licences ? 14 : 18;
             float y = 0;
             foreach (string part in file.text.Replace("\r","").Split(new[] {"\n\n"},StringSplitOptions.RemoveEmptyEntries))
@@ -77,7 +79,7 @@ namespace RelicFu.UI
                 int letters = heading ? 25 : size;
                 float height = Measure(text,letters,heading ? _grenze : _medium,930).y;
                 if (heading && y > 0) y += 12;
-                blocks.Add(new LegalBlock {At = new Rect(6,y,930,height+2), Text = text, Size = letters, Heading = heading});
+                blocks.Add(new LegalBlock {At = new Rect(6,y,930,height+2), Text = Words.Raw(text), Size = letters, Heading = heading});
                 y += height+(heading ? 4 : 11);
             }
             return blocks;
@@ -108,11 +110,11 @@ namespace RelicFu.UI
 
             if (_legalPage != LegalPage.Privacy)
             {
-                Text(new Rect(159,620,500,28),$"Relic Fu {Application.version}",15,InkMid,TextAnchor.MiddleLeft,_italic);
+                Text(new Rect(159,620,500,28),Words.Raw($"Relic Fu {Application.version}"),15,InkMid,TextAnchor.MiddleLeft,_italic);
                 return;
             }
             string id = PersonalSettings.Current.onlineId;
-            Text(new Rect(159,620,700,28),id.Length > 0 ? $"Your online player ID: {id}" : "You have no online player ID yet. You get one with your first online game.",
+            Text(new Rect(159,620,700,28),id.Length > 0 ? Words.Pack("Your online player ID: {0}",Words.Raw(id)) : "You have no online player ID yet. You get one with your first online game.",
                 16,Ink,TextAnchor.MiddleLeft);
             if (id.Length > 0 && MenuButton(new Rect(1022,620,99,28),"Wood",Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY ID",13,Cream))
             {

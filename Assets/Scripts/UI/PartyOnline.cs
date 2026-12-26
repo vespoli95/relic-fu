@@ -57,7 +57,7 @@ namespace RelicFu.UI
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.6f));
             Frame("Scroll",new Rect(370,232,540,92));
             Text(new Rect(390,240,500,42),"Leave the game?",36,Rubric,font:_grenze);
-            Text(new Rect(392,279,496,28),$"A bot will fight for you. Code {Online.Code} lets you back in.",17,Dark,font:_italic);
+            Text(new Rect(392,279,496,28),Words.Pack("A bot will fight for you. Code {0} lets you back in.",Words.Raw(Online.Code)),17,Dark,font:_italic);
             if (ActionButton(new Rect(424,351,208,44),"Keep playing",true)) _leaving = false;
             if (ActionButton(new Rect(648,351,208,44),"Leave game")) LeaveFight();
             if (ActionButton(new Rect(536,404,208,44),"Settings")) OpenSettings();
@@ -167,7 +167,7 @@ namespace RelicFu.UI
             Outline(plaque,new Color32(184,131,44,255),2);
             Text(plaque,string.Join(" ",Online.Code.ToCharArray()),54,Amber);
             if (MenuButton(new Rect(546,394,188,30),"Wood",Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY CODE",14,Cream)) CopyCode();
-            Text(new Rect(330,438,620,26),players == 1 ? "Nobody else is here yet." : $"{players} of {mm.Slots.Count} players are here.",17,Ink);
+            Text(new Rect(330,438,620,26),players == 1 ? "Nobody else is here yet." : Words.Pack("{0} of {1} players are here.",players,mm.Slots.Count),17,Ink);
             if (ActionButton(new Rect(416,488,216,44),"Back to the lobby",true)) _onlineOpen = false;
             if (ActionButton(new Rect(648,488,216,44),Online.IsHost ? "Close game" : "Leave game")) { Online.Leave(); ReturnToMainMenu(); }
         }

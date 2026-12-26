@@ -42,7 +42,7 @@ namespace RelicFu.UI
             float scale = Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.55f, 1.4f);
             Instance._entries.Add(new PopupEntry
             {
-                Text = new GUIContent(text),
+                Text = new GUIContent(Words.Show(text)),
                 WorldPos = worldPos + Vector3.up * (1.9f * scale),
                 Color = Inks.Snap(color),
                 Elapsed = 0f,

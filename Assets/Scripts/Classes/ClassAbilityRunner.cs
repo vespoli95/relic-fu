@@ -237,7 +237,7 @@ namespace RelicFu.Classes
             var origin = _fighter.MuzzleWorldPosition;
             var color = _fighter.ClassDef.AccentColor;
             _fighter.GrantHaste(tuning.abilityDuration, 1 + .33f * tuning.abilityPower);
-            FloatingTextOverlay.Spawn(transform.position, tuning.abilityName.ToUpper(), color, .85f);
+            FloatingTextOverlay.Spawn(transform.position, Words.Upper(tuning.abilityName), color, .85f);
             VisualFactory.SpawnRingPulse(transform.position, color, .35f, 2.7f, .32f);
             for (int i = -3; i <= 3; i++)
             {
@@ -260,7 +260,7 @@ namespace RelicFu.Classes
                 center = next;
             }
             var color = _fighter.ClassDef.AccentColor;
-            FloatingTextOverlay.Spawn(start, tuning.abilityName.ToUpper(), color, .85f);
+            FloatingTextOverlay.Spawn(start, Words.Upper(tuning.abilityName), color, .85f);
             VisualFactory.SpawnRingPulse(center, color, tuning.abilityRadius, .12f, .46f);
             VisualFactory.SpawnBurst(center, color, 25, 7f, .4f, .21f);
             AffectNearbyRivals(center, tuning, true);

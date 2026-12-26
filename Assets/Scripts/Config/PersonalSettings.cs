@@ -17,6 +17,8 @@ namespace RelicFu.Config
         public const float MaxTextScale = 1.3f;
         public static readonly int[] FrameLimits = { 30, 60, 90, 120, 144, 165, 240, 0 }; // 0 is no limit.
 
+        public string language = ""; // One of Words.Languages. Empty is the language of Windows.
+
         public float masterVolume = .65f;
         public float musicVolume = .3f;
         public float effectsVolume = 1f;
@@ -88,6 +90,7 @@ namespace RelicFu.Config
             if (width < 640 || height < 360) width = height = 0;
             if (Array.IndexOf(FrameLimits, frameLimit) < 0) frameLimit = 60;
             onlineId ??= "";
+            language ??= "";
         }
 
         // ---- Screen ----

@@ -1,0 +1,302 @@
+Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
+Deslize para cima no topo do controle. Se a barra de endereço continuar visível no Safari, toque no menu da página e depois em “Ocultar Barra de Ferramentas” (em algumas versões, dentro de …). Para usar em tela cheia, escolha Compartilhar → Adicionar à Tela de Início e abra por lá.
+
+Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+O controle de Relic Fu é para usar na horizontal com os dois polegares: direcional à esquerda, botões à direita.
+
+{0} Open the scanned link directly in Chrome and allow local network access if prompted.
+{0} Abra o link escaneado direto no Chrome e permita o acesso à rede local se for pedido.
+
+The browser could not start the connection. Check network permissions and retry.
+O navegador não conseguiu conectar. Verifique as permissões de rede e tente de novo.
+
+Host answered but WebRTC could not connect. Try another network or mobile data.
+O anfitrião respondeu, mas o WebRTC não conectou. Tente outra rede ou os dados móveis.
+
+Connected but the host did not confirm the join. Refresh the host and rescan.
+Conectado, mas o anfitrião não confirmou a entrada. Reabra a sala e escaneie de novo.
+
+{0} Open in Chrome on the host Wi-Fi and allow local network access if prompted.
+{0} Abra no Chrome no Wi-Fi do anfitrião e permita o acesso à rede local se for pedido.
+
+The local host did not answer. Check the Wi-Fi and rescan the room.
+O anfitrião não respondeu. Confira o Wi-Fi e escaneie a sala de novo.
+
++100 per win   ·   +10 per kill   ·   +1 per opponent outlasted
++100 por vitória   ·   +10 por nocaute   ·   +1 por rival que cair antes de você
+
+This browser lacks WebRTC. Open the link in your full browser.
+Este navegador não tem WebRTC. Abra o link no seu navegador de sempre.
+
+Lost contact with the host. Check your connection and retry.
+Contato com o anfitrião perdido. Verifique sua conexão e tente de novo.
+
+Could not join room {0}. Check that the host room is open.
+Não foi possível entrar na sala {0}. Veja se ela está aberta.
+
+Enter the 4-letter Room Code shown on the host screen.
+Digite o código de 4 caracteres que aparece na tela do anfitrião.
+
+Room {0} not found. Check the code on the Host screen.
+Sala {0} não encontrada. Confira o código na tela do anfitrião.
+
+Room {0} did not answer. Check the host room code.
+A sala {0} não respondeu. Confira o código no anfitrião.
+
+Could not reach the PeerJS signaling service.
+Não foi possível acessar o serviço PeerJS.
+
+Watch the arena — next round starts soon!
+Olhe a arena — a próxima rodada já começa!
+
+This controller is open in another tab.
+Este controle está aberto em outra aba.
+
+Waiting for another fighter to join...
+Esperando outro lutador...
+
+Enter a valid 4-character Room Code.
+Digite um código válido de 4 caracteres.
+
+Adjust settings on the main screen.
+Os ajustes ficam na tela principal.
+
+PHONE CONTROLLER • UP TO 8 PLAYERS
+CONTROLE NO CELULAR • ATÉ 8 JOGADORES
+
+All {0} phones ready • Tap to cancel
+Celulares prontos: {0} • Toque para cancelar
+
+Trying the local Wi-Fi relay...
+Tentando pelo Wi-Fi local...
+
+Room full or match in progress
+A sala está cheia ou a partida já começou.
+
+FULLSCREEN & LOCK LANDSCAPE
+TELA CHEIA HORIZONTAL
+
+ROTATE PHONE HORIZONTALLY
+VIRE O CELULAR
+
+Play in Portrait Anyway
+Jogar na vertical mesmo assim
+
+Reconnecting to host...
+Reconectando ao anfitrião...
+
+✓ READY • TAP TO CANCEL
+✓ PRONTO • TOQUE PARA CANCELAR
+
+Connecting to room {0}...
+Conectando à sala {0}...
+
+Could not open WebRTC.
+Não foi possível abrir o WebRTC.
+
+Leaderboard coming up…
+A classificação já vem…
+
+Toggle QR code on host
+Mostrar ou ocultar o código QR no anfitrião
+
+Fullscreen Landscape
+Tela cheia horizontal
+
+ROUND {0} • LEADERBOARD
+RODADA {0} • CLASSIFICAÇÃO
+
+Round {0}  •  {1} of {2} wins
+Rodada {0}  •  {1} de {2} vitórias
+
+YOUR NAME (OPTIONAL)
+SEU NOME (OPCIONAL)
+
+START BRAWL ON HOST
+COMEÇAR NO ANFITRIÃO
+
+☾ MOON TEAM (AZURE)
+☾ EQUIPE LUA (AZUL)
+
+Connection error: {0}
+Erro de conexão: {0}
+
+You win the match!
+Você venceu a partida!
+
+FINAL LEADERBOARD
+CLASSIFICAÇÃO FINAL
+
+Match leaderboard
+Classificação da partida
+
+READY FOR REMATCH
+PRONTO PARA A REVANCHE
+
+☀ SUN TEAM (GOLD)
+☀ EQUIPE SOL (OURO)
+
+✓ STARTING IN {0}...
+✓ COMEÇA EM {0}...
+
+FIRE • DRAG AIM
+ATIRE • MIRE
+
+HOLD • DRAG AIM
+SEGURE • MIRE
+
+Removed by host
+Removido pelo anfitrião
+
+NEED 2 PLAYERS
+FALTAM JOGADORES
+
+Next round in {0}
+Próxima rodada em {0}
+
+TAP WHEN READY
+TOQUE QUANDO ESTIVER PRONTO
+
+{0}/{1} phones ready
+{0}/{1} celulares prontos
+
+★ PhantomBlade
+★ Golpe espectral
+
+CONNECTING...
+CONECTANDO...
+
+Joined Slot P{0}
+Na vaga P{0}
+
+SLASH • 2 DMG
+CORTE • 2
+
+SWEEP • 2 DMG
+VARREDURA • 2
+
+1-SHOT SLASH
+GOLPE FATAL
+
+Disconnected
+Desconectado
+
+MATCH PAUSED
+PARTIDA PAUSADA
+
+★ GiantRelic
+★ Força de titã
+
+★ SplitRelic
+★ Tiro múltiplo
+
+Pause match
+Pausar a partida
+
+Player Name
+Nome do jogador
+
+★ HasteRune
+★ Runa de rapidez
+
+ELIMINATED
+ELIMINADO
+
+FULLSCREEN
+TELA CHEIA
+
+JOIN ARENA
+ENTRAR NA ARENA
+
+MOVE & AIM
+MOVER E MIRAR
+
+ROUND OVER
+FIM DA RODADA
+
+Outlasted
+Superados
+
+ROOM CODE
+CÓDIGO DA SALA
+
+ROUND {0} • {1}
+RODADA {0} • {1}
+
+e.g. Alex
+ex.: Alex
+
+ACTIVE {0}s
+ATIVA {0} s
+
+HIDE BAR
+OCULTAR BARRA
+
+You win!
+Você venceu!
+
+✓ READY!
+✓ PRONTO!
+
+Fighter
+Lutador
+
+ATTACK
+ATAQUE
+
+Moon P{0}
+Lua P{0}
+
+RANGED
+À DISTÂNCIA
+
+RESUME
+CONTINUAR
+
+ROUND {0}
+RODADA {0}
+
+Kills
+KO
+
+LEAVE
+SAIR
+
+MELEE
+CORPO A CORPO
+
+READY
+PRONTO
+
+ROOM {0}
+SALA {0}
+
+Round
+Rodada
+
+Sun P{0}
+Sol P{0}
+
+Total
+Total
+
+ATK:
+ATAQUE:
+
+DASH
+ARRANCADA
+
+FLIP
+GIRO
+
+JUMP
+PULO
+
+Wins
+Vitórias
+
+SET
+OK
+
+CD
+ESPERE

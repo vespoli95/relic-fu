@@ -89,12 +89,18 @@ namespace RelicFu.UI
             GUI.DrawTexture(new Rect(r.x-dx,r.y-dy,r.width+dx*2,r.height+dy*2),texture);
         }
 
+        /// <summary>For tests: hears every text that is drawn, the size it was meant to have, the size it got, and if it fits.</summary>
+        internal static System.Action<string,int,int,bool> Drawn;
+
         internal void Text(Rect r, string value, int size, Color color, TextAnchor align=TextAnchor.MiddleCenter,
             Font font=null, bool wrap=false)
         {
             // Labels ignore every other event, so there is nothing to measure for them either.
             if (Event.current.type != EventType.Repaint) return;
+            value = Words.Show(value);
+            int wanted = size;
             while (size > 9 && (wrap ? Measure(value,size,font,r.width).y>r.height : Measure(value,size,font).x>r.width)) size--;
+            if (Drawn != null) Drawn(value,wanted,size,wrap ? Measure(value,size,font,r.width).y<=r.height : Measure(value,size,font).x<=r.width);
             var s = Style(size,font,wrap);
             s.alignment = align;
             s.normal.textColor = color;
@@ -115,7 +121,7 @@ namespace RelicFu.UI
         private readonly Dictionary<(string text, int size, Font font, float width),Vector2> _measured = new();
         private int _measuredFor;
 
-        /// <summary>The size of a text on one line, or wrapped if it gets a width.</summary>
+        /// <summary>The size of a text as it is shown, on one line, or wrapped if it gets a width.</summary>
         private Vector2 Measure(string text, int size, Font font=null, float width=0)
         {
             var key = (text,size,font,width);
@@ -186,7 +192,7 @@ namespace RelicFu.UI
 
             Frame("Clock",new Rect(1042,12,222,48));
             if (mm.IsSuddenDeath) DrawRect(new Rect(1043,13,220,46),new Color(.5f,.08f,.02f,.62f));
-            string timer = mm.IsSuddenDeath ? "SUDDEN DEATH!" : $"R{mm.RoundNumber} • {Mathf.CeilToInt(mm.RoundTimerRemaining)}s";
+            string timer = mm.IsSuddenDeath ? "SUDDEN DEATH!" : Words.Pack("R{0} • {1}s",mm.RoundNumber,Mathf.CeilToInt(mm.RoundTimerRemaining));
             float grow = TextScale-1;
             Text(new Rect(1042,16-grow*12,222,21+grow*24),timer,Sized(16),Cream);
             Text(new Rect(1042,36,222,19+grow*12),ArenaBuilder.Instance.CurrentArenaName,Sized(12),Muted,font:_italic);
@@ -217,7 +223,7 @@ namespace RelicFu.UI
                 float y = compact ? 92 : 86;
                 Grow(640,y);
                 Frame("Scroll",new Rect(640-w/2,y,w,intro ? 78 : 64));
-                Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),mm.StatusBanner,28,Rubric,font:_grenze);
+                Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),Words.Raw(mm.StatusBanner),28,Rubric,font:_grenze);
                 if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
                 GUI.matrix = hud;
             }
@@ -228,7 +234,7 @@ namespace RelicFu.UI
                 Grow(640,foot);
                 var r = new Rect(390,foot-26,500,26);
                 DrawRect(r,Track);
-                Text(r,mm.KillFeedText,15,Cream);
+                Text(r,Words.Raw(mm.KillFeedText),15,Cream);
                 GUI.matrix = hud;
             }
             if (_lastFrame!=Time.frameCount)
@@ -246,7 +252,7 @@ namespace RelicFu.UI
             if (_fps <= 0 || !PersonalSettings.Current.showFps) return;
             var fps = new Rect(10,712-21*TextScale,58*TextScale,21*TextScale);
             DrawRect(fps,Track);
-            Text(fps,$"{_fps}  FPS",Sized(11),_fps<30 ? new Color(1,.45f,.36f) : Cream);
+            Text(fps,Words.Pack("{0}  FPS",_fps),Sized(11),_fps<30 ? new Color(1,.45f,.36f) : Cream);
         }
 
         private void DrawBattleTitle(MatchManager mm)
@@ -277,8 +283,8 @@ namespace RelicFu.UI
             Color stripe = f.TeamIndex==0 ? Gold : f.TeamIndex==1 ? new Color(.3f,.74f,1) : cls.AccentColor;
             DrawRect(new Rect(r.x,r.y,6,r.height),stripe);
             float x = r.x+13, w=r.width-21;
-            string name = compact ? slot.Name : $"{slot.Name} ({cls.Tuning.displayName})";
-            string health = f.IsAlive ? $"{f.CurrentHealth}/{f.MaxHealth}HP" : "KO";
+            string name = compact ? Words.Name(slot.Name) : $"{Words.Name(slot.Name)} ({Words.Show(cls.Tuning.displayName)})";
+            string health = f.IsAlive ? Words.Pack("{0}/{1}HP",f.CurrentHealth,f.MaxHealth) : "KO";
             Color healthInk = f.IsAlive ? new Color(.52f,.94f,.61f) : Gold;
             bool marked = MarksShown;
             if (marked)
@@ -291,7 +297,7 @@ namespace RelicFu.UI
             {
                 // The card can't grow, so larger text leaves out the class. The frame still shows it.
                 float half = compact ? w : w-48;
-                Text(new Rect(x,compact ? 9 : 14,half,24),slot.Name,Sized(compact ? 13 : 14),Cream,TextAnchor.MiddleLeft);
+                Text(new Rect(x,compact ? 9 : 14,half,24),Words.Name(slot.Name),Sized(compact ? 13 : 14),Cream,TextAnchor.MiddleLeft);
                 Text(compact ? new Rect(x,27,w,20) : new Rect(r.xMax-60,14,53,24),health,Sized(12),healthInk,compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             }
             else
@@ -361,7 +367,7 @@ namespace RelicFu.UI
                 }
                 _healthLabels[used++] = r;
                 _labelCount = used;
-                DrawTag(r,f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) : f.SlotIndex==Online.OwnSeat ? "YOU" : mm.Slots[f.SlotIndex].Name,
+                DrawTag(r,f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) : f.SlotIndex==Online.OwnSeat ? "YOU" : Words.Name(mm.Slots[f.SlotIndex].Name),
                     f.ClassDef.AccentColor,f.IsBot ? Brass : f.ClassDef.AccentColor,f.CurrentHealth,f.MaxHealth,f.TeamIndex);
             }
         }
@@ -475,7 +481,7 @@ namespace RelicFu.UI
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
             string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for a one-hit KO!" : cls.AbilityShortHint;
-            float height = Measure(hint,12).x>388 ? 95 : 79;
+            float height = Measure(Words.Show(hint),12).x>388 ? 95 : 79;
             float top = 708-height;
             Frame("Dock",new Rect(210,top,860,height));
             DrawRect(new Rect(211,top,858,3),cls.AccentColor);
@@ -490,12 +496,12 @@ namespace RelicFu.UI
             }
 
             float priReady = 1f - p1.PrimaryCooldownNormalized;
-            string atkTitle = $"[LMB] {cls.BasicAttackName.ToUpper()}";
+            string atkTitle = Words.Pack("[LMB] {0}",Words.Upper(cls.BasicAttackName));
             string atkSub;
             if (p1.IsAmbushReady) atkSub = "1-SHOT MELEE KO!";
-            else if (cls.IsMelee) atkSub = cls.BasicAttackName+" (2 dmg)";
+            else if (cls.IsMelee) atkSub = Words.Pack("{0} (2 dmg)",cls.BasicAttackName);
             else if (cls.Archetype == AttackArchetype.RangedIce) atkSub = "Piercing ice (1 dmg)";
-            else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? $"Drawing {(int)(p1.ChargeNormalized * 100)}% (2 dmg!)" : "Hold to draw bow";
+            else if (cls.Archetype == AttackArchetype.RangedBow) atkSub = p1.ChargeNormalized > 0.01f ? Words.Pack("Drawing {0}% (2 dmg!)",(int)(p1.ChargeNormalized * 100)) : "Hold to draw bow";
             else if (cls.Archetype == AttackArchetype.RangedFireball) atkSub = "Explosive splash (1 dmg)";
             else atkSub = "Homing bolt (1 dmg)";
 
@@ -506,10 +512,10 @@ namespace RelicFu.UI
 
             bool ready = p1.AbilityCooldownNormalized<=.01f;
             float active = p1.AbilityActiveSecondsRemaining;
-            string status = active>.05f ? $"ACTIVE {active:0.0}s" : ready ? "READY!" : $"{p1.AbilityCooldownSecondsRemaining:0.0}s";
+            string status = active>.05f ? Words.Pack("ACTIVE {0}s",active.ToString("0.0")) : ready ? "READY!" : Words.Pack("{0}s",p1.AbilityCooldownSecondsRemaining.ToString("0.0"));
             DrawRect(new Rect(645,top+11,414,height-20),new Color(.25f,.15f,.08f,.95f));
             DrawRect(new Rect(645,top+11,5,height-20),cls.AccentColor);
-            Text(new Rect(660,top+16,164,19),"[RMB / E] "+cls.Tuning.abilityName.ToUpper(),13,Cream,TextAnchor.MiddleLeft);
+            Text(new Rect(660,top+16,164,19),Words.Pack("[RMB / E] {0}",Words.Upper(cls.Tuning.abilityName)),13,Cream,TextAnchor.MiddleLeft);
             var role = new Rect(828,top+17,116,17);
             DrawRect(role,cls.AccentColor*.34f);
             Text(role,cls.AbilityRoleTag,10,Cream);
@@ -526,8 +532,8 @@ namespace RelicFu.UI
             DrawRect(new Rect(0,0,1280,720),new Color(.08f,.04f,.015f,.72f));
             Frame("Paper",new Rect(188,63,904,594));
             string stage = mm.State==MatchState.Standings ? "Leaderboard" : "Final leaderboard";
-            Text(new Rect(220,85,840,24),$"{stage}  •  Round {mm.RoundNumber}  •  First to {ConfigManager.Current.match.pointsToWin} wins",16,Rubric);
-            Text(new Rect(220,107,840,46),mm.StatusBanner,36,Rubric,font:_grenze);
+            Text(new Rect(220,85,840,24),Words.Pack("{0}  •  Round {1}  •  First to {2} wins",stage,mm.RoundNumber,ConfigManager.Current.match.pointsToWin),16,Rubric);
+            Text(new Rect(220,107,840,46),Words.Raw(mm.StatusBanner),36,Rubric,font:_grenze);
             void Row(float y, string[] cells, Color color)
             {
                 int[] widths = {60,181,140,75,75,105,96,90};
@@ -544,15 +550,15 @@ namespace RelicFu.UI
             foreach (var s in mm.Standings)
             {
                 DrawRect(new Rect(226,top,828,34),s.WonRound ? Rubric : new Color(.98f,.86f,.63f,.37f));
-                string team = ConfigManager.Current.match.teamMode ? (s.TeamIndex==0 ? "Sun   " : "Moon   ") : "";
-                Row(top,new[] {"#"+s.Rank,team+s.Name,s.SelectedClass.ToString(),s.Score.ToString(),
+                string team = ConfigManager.Current.match.teamMode ? Words.Show(s.TeamIndex==0 ? "Sun" : "Moon")+"   " : "";
+                Row(top,new[] {"#"+s.Rank,team+Words.Name(s.Name),s.SelectedClass.ToString(),s.Score.ToString(),
                     s.MatchKills.ToString(),s.Outlasted.ToString(),"+"+s.Gained,s.Points.ToString()},s.WonRound ? Cream : Dark);
                 top+=36;
             }
             Text(new Rect(220,494,840,26),"100 points per win   •   10 per KO   •   1 per rival outlasted",16,Dark,font:_italic);
-            Text(new Rect(220,522,840,39),mm.BuildAwardsSummary(),15,Rubric,wrap:true);
+            Text(new Rect(220,522,840,39),Words.Raw(mm.BuildAwardsSummary()),15,Rubric,wrap:true);
             if (mm.State==MatchState.Standings)
-                Text(new Rect(210,570,860,48),$"Next round in {Mathf.CeilToInt(mm.CountdownRemaining)}",29,Rubric,font:_grenze);
+                Text(new Rect(210,570,860,48),Words.Pack("Next round in {0}",Mathf.CeilToInt(mm.CountdownRemaining)),29,Rubric,font:_grenze);
             else if (IsOnlineGuest)
             {
                 Text(new Rect(392,574,260,44),"Waiting for the host...",19,Dark,font:_italic);

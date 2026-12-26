@@ -1,0 +1,32 @@
+# Relic Fu
+
+Publicado por Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Arte
+
+As pinturas e outras imagens deste jogo foram feitas com ferramentas de IA.
+
+# Som
+
+As trompas de batalha são gravações do VSCO 2 Community Edition, da Versilian Studios, publicadas sob CC0.
+
+Muitos dos sons de combate vêm de pacotes publicados sob CC0, entre eles 100 CC0 SFX, de rubberduck.
+
+# Letras
+
+Alegreya, de The Alegreya Project Authors.
+
+Grenze Gotisch, de The Grenze Gotisch Project Authors.
+
+# Tecnologia
+
+Feito com Unity. Unity é uma marca da Unity Technologies.
+
+Os controles no celular usam PeerJS e outros softwares de código aberto. A lista completa e todas as licenças estão na página Licenças.
+
+# Tradução
+
+Os textos foram traduzidos do inglês com ferramentas de IA.

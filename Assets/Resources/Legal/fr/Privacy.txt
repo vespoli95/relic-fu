@@ -1,0 +1,37 @@
+# En bref
+
+Relic Fu n’a ni compte, ni publicité, ni outil de mesure d’audience qui lui soit propre. Les parties locales restent sur ce PC et sur ton propre réseau. Les parties en ligne ont besoin des serveurs d’Unity, qui voient ton adresse IP.
+
+Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespoli@gmail.com pour toute question sur tes données.
+
+# Ce qui reste sur ce PC
+
+Tes réglages, tes règles de match, le nom que tu utilises en ligne et des identifiants aléatoires qui te permettent de revenir dans une partie.
+
+# Quand tu joues en ligne
+
+Unity Relay transmet les messages entre les joueurs. Pour cela, Unity reçoit ton adresse IP et t’attribue un identifiant de joueur aléatoire. Unity conserve les données de Relay pendant 30 jours, et l’identifiant de joueur jusqu’à sa suppression. Unity travaille ici pour nous et doit suivre nos instructions. Ses serveurs peuvent se trouver dans un autre pays que le tien.
+
+Les autres joueurs de ta partie reçoivent ton nom, le combattant que tu choisis et ce que tu fais pendant le match. Le jeu ne leur donne pas ton adresse IP.
+
+Nous utilisons ces données uniquement pour faire fonctionner la partie que tu as demandée. Nous ne les vendons pas et ne les utilisons pas pour de la publicité.
+
+# Quand tu utilises des téléphones comme manettes
+
+Sur ton propre réseau, les téléphones parlent directement à ce PC. Rien ne passe par Internet.
+
+Si tu choisis « JEU EN LIGNE (PONT WEBRTC) », le pont s’ouvre dans ton navigateur. Le service PeerJS et un serveur de Google voient alors les adresses IP de ton PC et des téléphones, pour qu’ils puissent se trouver. Les téléphones et le PC peuvent aussi se connecter directement et voir l’adresse IP de l’autre.
+
+# Le moteur du jeu
+
+Le jeu est réalisé avec Unity. Nous avons désactivé la mesure d’audience et les statistiques matérielles d’Unity dans ce jeu. Selon la licence Unity, le moteur peut tout de même envoyer à Unity des informations de base sur le matériel du PC au premier démarrage du jeu.
+
+# Enfants
+
+Si tu as moins de 14 ans, demande à un parent ou à un tuteur avant de jouer en ligne. Les parents peuvent nous écrire pour faire supprimer les données d’un enfant.
+
+# Tes choix
+
+Tu peux demander ce qui est conservé à ton sujet, le faire corriger ou le faire supprimer. Écris à antvespoli@gmail.com et ajoute l’identifiant en ligne affiché au bas de cette page, car nous n’avons aucun autre moyen de retrouver tes données. Nous répondons dans les 30 jours. Si la réponse ne te convient pas, tu peux porter plainte auprès de l’autorité de protection de la vie privée de ton lieu de résidence.
+
+Si tu ne joues jamais en ligne et n’ouvres jamais le pont WebRTC, nous n’avons rien à rechercher.

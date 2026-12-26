@@ -23,6 +23,7 @@ namespace RelicFu.Net
         private float _nextSync;
         private string[] _addresses;
         private int _address;
+        private string _language;
         private MatchManager Match => MatchManager.Instance;
 
         private void Awake() => Instance = this;
@@ -39,7 +40,8 @@ namespace RelicFu.Net
                     .Select(ip => ip.ToString()).DefaultIfEmpty("127.0.0.1").ToArray();
                 const string alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
                 Room = new string(Enumerable.Range(0, 4).Select(_ => alphabet[UnityEngine.Random.Range(0, alphabet.Length)]).ToArray());
-                _server = new ControllerServer(Resources.Load<TextAsset>("Controller").bytes, Resources.Load<TextAsset>("Bridge").bytes, Room);
+                _language = Words.Code;
+                _server = new ControllerServer(PhonePage.Controller(), Resources.Load<TextAsset>("Bridge").bytes, Room);
                 _address = -1;
                 NextAddress();
             }
@@ -83,6 +85,8 @@ namespace RelicFu.Net
         private void Update()
         {
             if (_server == null) return;
+            // Phones that are already open change when they load the page again.
+            if (_language != Words.Code) { _language = Words.Code; _server.Controller = PhonePage.Controller(); }
             for (int i = 0; i < 160 && _server.Inbox.TryDequeue(out var packet); i++)
             {
                 try { Receive(packet.client, packet.text); }
@@ -101,7 +105,7 @@ namespace RelicFu.Net
 
         private static string Clean(string name, string fallback)
         {
-            string clean = Regex.Replace(name ?? "", @"[^a-zA-Z0-9 _!.\-']", "").Trim();
+            string clean = Regex.Replace(name ?? "", @"[^\p{L}\p{N} _!.\-']", "").Trim();
             return clean.Length == 0 ? fallback : clean.Substring(0, Math.Min(clean.Length, 14));
         }
 
@@ -199,6 +203,8 @@ namespace RelicFu.Net
         [Serializable] private class Results : State { public Result[] standings; }
         [Serializable] private class RoundResults : Results { public int nextRoundIn; }
 
+        private static string Shown(string name) => Words.Show(Words.Name(name));
+
         private void Sync(PlayerSlotSetup slot, bool welcome = false)
         {
             var mm = Match;
@@ -212,7 +218,7 @@ namespace RelicFu.Net
                     ? new RoundResults { nextRoundIn = Mathf.CeilToInt(mm.CountdownRemaining) }
                     : new Results();
                 results.standings = mm.Standings.Select(s => new Result {
-                    slotIndex = s.SlotIndex, name = s.Name, classId = (int)s.SelectedClass, teamIndex = s.TeamIndex,
+                    slotIndex = s.SlotIndex, name = Shown(s.Name), classId = (int)s.SelectedClass, teamIndex = s.TeamIndex,
                     wins = s.Score, wonRound = s.WonRound, kills = s.MatchKills, outlasted = s.Outlasted,
                     points = s.Points, gained = s.Gained, rank = s.Rank
                 }).ToArray();
@@ -223,20 +229,20 @@ namespace RelicFu.Net
             if (welcome)
             {
                 state.classes = ClassCatalog.All.Select(c => new Hero {
-                    id = (int)c.Id, name = c.Tuning.displayName, title = c.Tuning.title,
+                    id = (int)c.Id, name = Words.Show(c.Tuning.displayName), title = Words.Show(c.Tuning.title),
                     isBow = c.Id == ClassId.Ranger, isMelee = c.IsMelee,
                     accentHex = "#" + ColorUtility.ToHtmlStringRGB(c.AccentColor),
                     primaryHex = "#" + ColorUtility.ToHtmlStringRGB(c.PrimaryColor),
-                    weaponName = c.Tuning.weaponName, basicAttackName = c.BasicAttackName, basicAttackSummary = c.BasicAttackSummary,
-                    abilityName = c.Tuning.abilityName, abilityRoleTag = c.AbilityRoleTag,
-                    abilityDescription = c.Tuning.abilityDescription, abilityCooldown = c.Tuning.abilityCooldown
+                    weaponName = Words.Show(c.Tuning.weaponName), basicAttackName = Words.Show(c.BasicAttackName), basicAttackSummary = Words.Show(c.BasicAttackSummary),
+                    abilityName = Words.Show(c.Tuning.abilityName), abilityRoleTag = Words.Show(c.AbilityRoleTag),
+                    abilityDescription = Words.Show(c.Tuning.abilityDescription), abilityCooldown = c.Tuning.abilityCooldown
                 }).ToArray();
             }
             state.roomCode = Room;
             state.matchState = mm.State.ToString();
-            state.arenaName = ArenaBuilder.Instance.CurrentArenaName;
+            state.arenaName = Words.Show(ArenaBuilder.Instance.CurrentArenaName);
             state.banner = mm.StatusBanner;
-            state.name = slot.Name;
+            state.name = Shown(slot.Name);
             state.blessing = fighter?.ActiveBlessing.ToString() ?? "";
             state.teamMode = ConfigManager.Current.match.teamMode;
             state.ready = slot.Phone.Ready;

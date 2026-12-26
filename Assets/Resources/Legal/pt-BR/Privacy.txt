@@ -1,0 +1,37 @@
+# Em resumo
+
+Relic Fu não tem conta, anúncios nem análise de dados própria. As partidas locais ficam neste PC e na sua própria rede. As partidas online precisam dos servidores da Unity, que veem o seu endereço IP.
+
+Esta página foi alterada pela última vez em 25 de dezembro de 2026. Anthony Vespoli é responsável pelo jogo e pelo que está escrito aqui. Escreva para antvespoli@gmail.com se tiver qualquer pergunta sobre os seus dados.
+
+# O que fica neste PC
+
+Suas configurações, suas regras de partida, o nome que você usa online e IDs aleatórios que permitem voltar a uma partida.
+
+# Quando você joga online
+
+O Unity Relay leva as mensagens entre os jogadores. Para isso, a Unity recebe o seu endereço IP e lhe dá um ID de jogador aleatório. Ela guarda os dados do Relay por 30 dias, e o ID de jogador até que ele seja apagado. Aqui a Unity trabalha para nós e precisa seguir as nossas instruções. Os servidores dela podem estar em um país diferente do seu.
+
+Os outros jogadores da sua partida recebem o seu nome, o lutador que você escolhe e o que você faz no combate. O jogo não dá a eles o seu endereço IP.
+
+Usamos isso somente para fazer funcionar a partida que você pediu. Não vendemos esses dados nem os usamos para anúncios.
+
+# Quando você usa celulares como controles
+
+Na sua própria rede, os celulares falam direto com este PC. Nada passa pela internet.
+
+Se você escolher “JOGO ONLINE (PONTE WEBRTC)”, a ponte abre no seu navegador. O serviço PeerJS e um servidor do Google veem então os endereços IP do seu PC e dos celulares, para que possam se encontrar. Os celulares e o PC também podem se conectar diretamente e ver o endereço IP um do outro.
+
+# O motor do jogo
+
+O jogo é feito com Unity. Desligamos a análise de dados e as estatísticas de hardware da Unity neste jogo. Dependendo da licença da Unity, o motor ainda pode enviar à Unity informações básicas sobre o hardware do PC na primeira vez que o jogo é aberto.
+
+# Crianças
+
+Se você tem menos de 14 anos, pergunte ao seu pai, mãe ou responsável antes de jogar online. Os pais podem nos escrever para apagar os dados de uma criança.
+
+# Suas escolhas
+
+Você pode perguntar o que está guardado sobre você, pedir a correção ou a exclusão. Escreva para antvespoli@gmail.com e inclua o ID de jogador online mostrado no fim desta página, porque não temos outra forma de encontrar os seus dados. Respondemos em até 30 dias. Se não ficar satisfeito com a resposta, você pode reclamar à autoridade de proteção de dados do lugar onde mora.
+
+Se você nunca joga online e nunca abre a ponte WebRTC, não há nada para procurarmos.

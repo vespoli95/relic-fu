@@ -1,0 +1,37 @@
+# Kurz gesagt
+
+Relic Fu hat kein Konto, keine Werbung und keine eigene Datenanalyse. Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz. Online-Spiele brauchen die Server von Unity, die deine IP-Adresse sehen.
+
+Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespoli@gmail.com.
+
+# Was auf diesem PC bleibt
+
+Deine Einstellungen, deine Spielregeln, der Name, den du online benutzt, und zufällige IDs, mit denen du in ein Spiel zurückkehren kannst.
+
+# Wenn du online spielst
+
+Unity Relay überträgt die Nachrichten zwischen den Spielern. Dafür erhält Unity deine IP-Adresse und gibt dir eine zufällige Spieler-ID. Unity bewahrt die Relay-Daten 30 Tage lang auf und die Spieler-ID, bis sie gelöscht wird. Unity arbeitet hier für uns und muss unseren Anweisungen folgen. Die Server können in einem anderen Land stehen als deinem.
+
+Die anderen in deinem Spiel erfahren deinen Namen, die gewählte Figur und was du im Kampf tust. Deine IP-Adresse erhalten sie vom Spiel nicht.
+
+Wir nutzen das nur, um das gewünschte Spiel zu ermöglichen. Wir verkaufen es nicht und nutzen es nicht für Werbung.
+
+# Wenn ihr Handys als Controller benutzt
+
+In deinem eigenen Netz sprechen die Handys direkt mit diesem PC. Nichts geht über das Internet.
+
+Wenn du „ONLINE SPIELEN (WEBRTC-BRÜCKE)“ wählst, öffnet sich die Brücke in deinem Browser. Der Dienst PeerJS und ein Google-Server sehen dann die IP-Adressen deines PCs und der Handys, damit sie einander finden. Die Handys und der PC können sich auch direkt verbinden und die IP-Adresse des anderen sehen.
+
+# Die Spiel-Engine
+
+Das Spiel ist mit Unity gebaut. Wir haben Unitys Datenanalyse und Hardware-Statistik in diesem Spiel abgeschaltet. Je nach Unity-Lizenz kann die Engine beim ersten Start trotzdem grundlegende Angaben zur Hardware des PCs an Unity senden.
+
+# Kinder
+
+Wenn du unter 14 bist, frag deine Eltern oder Erziehungsberechtigten, bevor du online spielst. Eltern können uns schreiben, um die Daten eines Kindes löschen zu lassen.
+
+# Deine Möglichkeiten
+
+Du kannst fragen, was über dich gespeichert ist, und es berichtigen oder löschen lassen. Schreib an antvespoli@gmail.com und nenne die Online-Spieler-ID, die unten auf dieser Seite steht, denn anders können wir deine Daten nicht finden. Wir antworten innerhalb von 30 Tagen. Wenn du mit der Antwort nicht zufrieden bist, kannst du dich bei der Datenschutzbehörde an deinem Wohnort beschweren.
+
+Wenn du nie online spielst und nie die WebRTC-Brücke öffnest, gibt es für uns nichts nachzusehen.

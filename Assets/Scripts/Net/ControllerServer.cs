@@ -45,7 +45,10 @@ namespace RelicFu.Net
         public readonly ConcurrentQueue<(Client client, string text)> Inbox = new();
         private readonly ConcurrentDictionary<TcpClient, byte> _connections = new();
         private readonly TcpListener _listener;
-        private readonly byte[] _controller, _bridge;
+        private readonly byte[] _bridge;
+        private volatile byte[] _controller;
+        /// <summary>The compressed page that phones get.</summary>
+        public byte[] Controller { set => _controller = value; }
         private readonly string _room;
         private volatile bool _closed;
         public int Port { get; }

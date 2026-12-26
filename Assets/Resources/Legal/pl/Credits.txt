@@ -1,0 +1,32 @@
+# Relic Fu
+
+Wydawca: Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Grafika
+
+Obrazy i pozostała grafika w tej grze powstały przy użyciu narzędzi AI.
+
+# Dźwięk
+
+Rogi bitewne to nagrania z VSCO 2 Community Edition od Versilian Studios, udostępnione na licencji CC0.
+
+Wiele dźwięków walki pochodzi z zestawów udostępnionych na licencji CC0, między innymi 100 CC0 SFX od rubberduck.
+
+# Kroje pisma
+
+Alegreya, The Alegreya Project Authors.
+
+Grenze Gotisch, The Grenze Gotisch Project Authors.
+
+# Technologia
+
+Stworzono w Unity. Unity jest znakiem towarowym Unity Technologies.
+
+Pady w telefonie korzystają z PeerJS i innego oprogramowania open source. Pełna lista i wszystkie licencje są na stronie Licencje.
+
+# Tłumaczenie
+
+Teksty przetłumaczono z angielskiego przy użyciu narzędzi AI.

@@ -26,3 +26,7 @@ Grenze Gotisch, by The Grenze Gotisch Project Authors.
 Made with Unity. Unity is a trademark of Unity Technologies.
 
 Phone controllers use PeerJS and other open-source software. The full list and every licence are on the Licences page.
+
+# Translations
+
+The other languages were translated with AI tools.

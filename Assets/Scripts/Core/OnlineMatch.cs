@@ -19,7 +19,7 @@ namespace RelicFu.Core
         internal OnlineMatchInfo DescribeMatch() => new()
         {
             state = (int)State, roundNumber = RoundNumber, countRound = CountRound, titleSeconds = TitleDuration,
-            banner = StatusBanner, killFeed = KillFeedText,
+            banner = _banner, killFeed = _killFeed,
             standings = Standings.Select(s => s.SlotIndex).ToArray(),
             scores = Slots.Where(s => s.IsJoined).Select(s => new OnlineScore {
                 seat = s.SlotIndex, wins = s.Score, kills = s.MatchKills, deflects = s.MatchDeflects, outlasted = s.Outlasted,
@@ -49,8 +49,8 @@ namespace RelicFu.Core
                 if (seat >= 0 && seat < Slots.Count) Standings.Add(Slots[seat]);
             RoundNumber = info.roundNumber;
             TitleDuration = info.titleSeconds;
-            StatusBanner = info.banner ?? "";
-            KillFeedText = info.killFeed ?? "";
+            _banner = info.banner ?? "";
+            _killFeed = info.killFeed ?? "";
             if (info.countRound != _shownRound)
             {
                 _shownRound = info.countRound;

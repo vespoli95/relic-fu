@@ -1,0 +1,302 @@
+Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
+Desliza hacia arriba en la parte superior del mando. Si la barra de direcciones sigue visible en Safari, toca el menú de la página y luego «Ocultar barra de herramientas» (en algunas versiones, dentro de …). Para usarlo a pantalla completa, elige Compartir → Añadir a pantalla de inicio y ábrelo desde ahí.
+
+Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+El mando de Relic Fu se usa en horizontal con los dos pulgares: palanca a la izquierda, botones a la derecha.
+
+{0} Open the scanned link directly in Chrome and allow local network access if prompted.
+{0} Abre el enlace escaneado directamente en Chrome y permite el acceso a la red local si se pide.
+
+The browser could not start the connection. Check network permissions and retry.
+El navegador no pudo iniciar la conexión. Revisa los permisos de red e inténtalo de nuevo.
+
+Host answered but WebRTC could not connect. Try another network or mobile data.
+El anfitrión respondió, pero WebRTC no pudo conectar. Prueba otra red o los datos móviles.
+
+Connected but the host did not confirm the join. Refresh the host and rescan.
+Conectado, pero el anfitrión no confirmó la entrada. Vuelve a abrir la sala y escanea otra vez.
+
+{0} Open in Chrome on the host Wi-Fi and allow local network access if prompted.
+{0} Ábrelo en Chrome con el wifi del anfitrión y permite el acceso a la red local si se pide.
+
+The local host did not answer. Check the Wi-Fi and rescan the room.
+El anfitrión no respondió. Revisa el wifi y vuelve a escanear la sala.
+
++100 per win   ·   +10 per kill   ·   +1 per opponent outlasted
++100 por victoria   ·   +10 por KO   ·   +1 por rival superado
+
+This browser lacks WebRTC. Open the link in your full browser.
+Este navegador no tiene WebRTC. Abre el enlace en tu navegador habitual.
+
+Lost contact with the host. Check your connection and retry.
+Se perdió el contacto con el anfitrión. Revisa tu conexión e inténtalo de nuevo.
+
+Could not join room {0}. Check that the host room is open.
+No se pudo entrar en la sala {0}. Comprueba que esté abierta.
+
+Enter the 4-letter Room Code shown on the host screen.
+Escribe el código de 4 caracteres que aparece en la pantalla del anfitrión.
+
+Room {0} not found. Check the code on the Host screen.
+No se encontró la sala {0}. Revisa el código en la pantalla del anfitrión.
+
+Room {0} did not answer. Check the host room code.
+La sala {0} no respondió. Revisa el código en el anfitrión.
+
+Could not reach the PeerJS signaling service.
+No se pudo contactar con el servicio PeerJS.
+
+Watch the arena — next round starts soon!
+Mira la arena — ¡la siguiente ronda empieza pronto!
+
+This controller is open in another tab.
+Este mando está abierto en otra pestaña.
+
+Waiting for another fighter to join...
+Esperando a otro luchador...
+
+Enter a valid 4-character Room Code.
+Escribe un código válido de 4 caracteres.
+
+Adjust settings on the main screen.
+Los ajustes están en la pantalla principal.
+
+PHONE CONTROLLER • UP TO 8 PLAYERS
+MANDO EN EL MÓVIL • HASTA 8 JUGADORES
+
+All {0} phones ready • Tap to cancel
+Móviles listos: {0} • Toca para cancelar
+
+Trying the local Wi-Fi relay...
+Probando por el wifi local...
+
+Room full or match in progress
+La sala está llena o la partida ya empezó.
+
+FULLSCREEN & LOCK LANDSCAPE
+PANTALLA COMPLETA HORIZONTAL
+
+ROTATE PHONE HORIZONTALLY
+GIRA EL MÓVIL
+
+Play in Portrait Anyway
+Jugar en vertical de todos modos
+
+Reconnecting to host...
+Reconectando con el anfitrión...
+
+✓ READY • TAP TO CANCEL
+✓ LISTO • TOCA PARA CANCELAR
+
+Connecting to room {0}...
+Conectando con la sala {0}...
+
+Could not open WebRTC.
+No se pudo abrir WebRTC.
+
+Leaderboard coming up…
+Ahora viene la clasificación…
+
+Toggle QR code on host
+Mostrar u ocultar el código QR en el anfitrión
+
+Fullscreen Landscape
+Pantalla completa horizontal
+
+ROUND {0} • LEADERBOARD
+RONDA {0} • CLASIFICACIÓN
+
+Round {0}  •  {1} of {2} wins
+Ronda {0}  •  {1} de {2} victorias
+
+YOUR NAME (OPTIONAL)
+TU NOMBRE (OPCIONAL)
+
+START BRAWL ON HOST
+EMPEZAR EN EL ANFITRIÓN
+
+☾ MOON TEAM (AZURE)
+☾ EQUIPO LUNA (AZUL)
+
+Connection error: {0}
+Error de conexión: {0}
+
+You win the match!
+¡Ganas la partida!
+
+FINAL LEADERBOARD
+CLASIFICACIÓN FINAL
+
+Match leaderboard
+Clasificación de la partida
+
+READY FOR REMATCH
+LISTO PARA LA REVANCHA
+
+☀ SUN TEAM (GOLD)
+☀ EQUIPO SOL (ORO)
+
+✓ STARTING IN {0}...
+✓ EMPIEZA EN {0}...
+
+FIRE • DRAG AIM
+TIRA • APUNTA
+
+HOLD • DRAG AIM
+MANTÉN • APUNTA
+
+Removed by host
+El anfitrión te expulsó
+
+NEED 2 PLAYERS
+FALTAN JUGADORES
+
+Next round in {0}
+Siguiente ronda en {0}
+
+TAP WHEN READY
+TOCA CUANDO ESTÉS LISTO
+
+{0}/{1} phones ready
+{0}/{1} móviles listos
+
+★ PhantomBlade
+★ Golpe espectral
+
+CONNECTING...
+CONECTANDO...
+
+Joined Slot P{0}
+En el puesto P{0}
+
+SLASH • 2 DMG
+TAJO • 2
+
+SWEEP • 2 DMG
+BARRIDO • 2
+
+1-SHOT SLASH
+TAJO MORTAL
+
+Disconnected
+Desconectado
+
+MATCH PAUSED
+PARTIDA EN PAUSA
+
+★ GiantRelic
+★ Fuerza de titán
+
+★ SplitRelic
+★ Disparo múltiple
+
+Pause match
+Pausar la partida
+
+Player Name
+Nombre del jugador
+
+★ HasteRune
+★ Runa de prisa
+
+ELIMINATED
+ELIMINADO
+
+FULLSCREEN
+COMPLETA
+
+JOIN ARENA
+ENTRAR A LA ARENA
+
+MOVE & AIM
+MOVER Y APUNTAR
+
+ROUND OVER
+FIN DE LA RONDA
+
+Outlasted
+Superados
+
+ROOM CODE
+CÓDIGO DE LA SALA
+
+ROUND {0} • {1}
+RONDA {0} • {1}
+
+e.g. Alex
+p. ej., Alex
+
+ACTIVE {0}s
+ACTIVA {0} s
+
+HIDE BAR
+OCULTAR BARRA
+
+You win!
+¡Ganas!
+
+✓ READY!
+✓ ¡LISTO!
+
+Fighter
+Luchador
+
+ATTACK
+ATAQUE
+
+Moon P{0}
+Luna P{0}
+
+RANGED
+A DISTANCIA
+
+RESUME
+REANUDAR
+
+ROUND {0}
+RONDA {0}
+
+Kills
+KO
+
+LEAVE
+SALIR
+
+MELEE
+CUERPO A CUERPO
+
+READY
+LISTO
+
+ROOM {0}
+SALA {0}
+
+Round
+Ronda
+
+Sun P{0}
+Sol P{0}
+
+Total
+Total
+
+ATK:
+ATAQUE:
+
+DASH
+EMBESTIDA
+
+FLIP
+VOLTERETA
+
+JUMP
+SALTO
+
+Wins
+Victorias
+
+SET
+OK
+
+CD
+ESPERA

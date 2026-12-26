@@ -1,0 +1,32 @@
+# Relic Fu
+
+Publicado por Anthony Vespoli
+antvespoli@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Arte
+
+Las pinturas y demás imágenes de este juego se hicieron con herramientas de IA.
+
+# Sonido
+
+Los cuernos de batalla son grabaciones de VSCO 2 Community Edition, de Versilian Studios, publicadas bajo CC0.
+
+Muchos de los sonidos de combate vienen de paquetes publicados bajo CC0, entre ellos 100 CC0 SFX, de rubberduck.
+
+# Letras
+
+Alegreya, de The Alegreya Project Authors.
+
+Grenze Gotisch, de The Grenze Gotisch Project Authors.
+
+# Tecnología
+
+Hecho con Unity. Unity es una marca de Unity Technologies.
+
+Los mandos en el móvil usan PeerJS y otro software de código abierto. La lista completa y todas las licencias están en la página Licencias.
+
+# Traducción
+
+Los textos se tradujeron del inglés con herramientas de IA.

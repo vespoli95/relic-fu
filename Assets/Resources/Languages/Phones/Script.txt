@@ -1,0 +1,53 @@
+// Translates the phone controller as it draws itself. PhonePage.cs puts this in the page and fills in the texts.
+(() => {
+  const texts = TEXTS;
+  const escape = s => s.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+  // Texts with {0} in them match any value there.
+  const patterns = Object.keys(texts).filter(k => k.includes("{0}"))
+    .map(k => [new RegExp("^" + k.split(/\{\d\}/).map(escape).join("(.+?)") + "$"), texts[k]]);
+  const find = s => {
+    if (Object.prototype.hasOwnProperty.call(texts, s)) return texts[s];
+    for (const [pattern, text] of patterns) {
+      const match = pattern.exec(s);
+      if (match) return text.replace(/\{(\d)\}/g, (_, i) => find(match[+i + 1]));
+    }
+    return s;
+  };
+  const show = s => s.replace(/\S[^]*\S|\S/, find);
+
+  // Names that players typed stay as they are.
+  const isName = node => node.parentElement?.closest(".ctrl-slot-name, .ctrl-match-slot, script, style")
+    || node.previousSibling?.className === "standing-slot";
+  // Long words have to stay inside their round button.
+  const fit = label => {
+    const button = label.closest(".ctrl-arc-btn");
+    label.style.fontSize = "";
+    for (let size = parseFloat(getComputedStyle(label).fontSize); button && size > 7 && label.getBoundingClientRect().width > button.clientWidth * .84; size -= .5)
+      label.style.fontSize = size + "px";
+  };
+
+  const done = new WeakMap();
+  const translate = node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (done.get(node) === node.data || isName(node)) return;
+      const text = show(node.data);
+      done.set(node, text);
+      if (text !== node.data) node.data = text;
+      if (node.parentElement?.className === "ctrl-arc-label") fit(node.parentElement);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      for (const name of ["placeholder", "title", "aria-label"])
+        if (node.hasAttribute(name)) {
+          const text = show(node.getAttribute(name));
+          if (text !== node.getAttribute(name)) node.setAttribute(name, text);
+        }
+      node.childNodes.forEach(translate);
+    }
+  };
+  new MutationObserver(changes => {
+    for (const change of changes)
+      if (change.type === "characterData") translate(change.target);
+      else change.addedNodes.forEach(translate);
+  }).observe(document, { childList: true, characterData: true, subtree: true });
+  const alert = window.alert.bind(window);
+  window.alert = s => alert(show(String(s)));
+})();

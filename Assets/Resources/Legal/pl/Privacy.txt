@@ -1,0 +1,37 @@
+# W skrócie
+
+Relic Fu nie ma kont, reklam ani własnej analityki. Gry lokalne zostają na tym komputerze i w twojej sieci. Gry online wymagają serwerów Unity, które widzą twój adres IP.
+
+Ta strona została ostatnio zmieniona 25 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespoli@gmail.com.
+
+# Co zostaje na tym komputerze
+
+Twoje ustawienia, zasady meczów, nazwa używana online oraz losowe identyfikatory, które pozwalają wrócić do gry.
+
+# Kiedy grasz online
+
+Unity Relay przekazuje wiadomości między graczami. W tym celu Unity otrzymuje twój adres IP i nadaje ci losowy identyfikator gracza. Unity przechowuje dane Relay przez 30 dni, a identyfikator gracza do czasu jego usunięcia. Unity działa tu dla nas i musi stosować się do naszych poleceń. Serwery mogą znajdować się w innym kraju niż twój.
+
+Pozostali gracze w twojej grze otrzymują twoją nazwę, wybranego wojownika i to, co robisz w meczu. Gra nie podaje im twojego adresu IP.
+
+Używamy tego tylko po to, by działała gra, o którą prosisz. Nie sprzedajemy tych danych i nie używamy ich do reklam.
+
+# Kiedy używasz telefonów jako padów
+
+W twojej własnej sieci telefony łączą się bezpośrednio z tym komputerem. Nic nie przechodzi przez internet.
+
+Jeśli wybierzesz „GRA ONLINE (MOST WEBRTC)”, most otworzy się w przeglądarce. Usługa PeerJS i serwer Google widzą wtedy adresy IP twojego komputera i telefonów, aby mogły się odnaleźć. Telefony i komputer mogą też połączyć się bezpośrednio i zobaczyć nawzajem swoje adresy IP.
+
+# Silnik gry
+
+Gra powstała w Unity. Wyłączyliśmy w niej analitykę i statystyki sprzętowe Unity. Zależnie od licencji Unity silnik może mimo to przy pierwszym uruchomieniu gry wysłać do Unity podstawowe informacje o sprzęcie.
+
+# Dzieci
+
+Jeśli masz mniej niż 14 lat, zapytaj rodzica lub opiekuna, zanim zagrasz online. Rodzice mogą do nas napisać, aby usunąć dane dziecka.
+
+# Twoje możliwości
+
+Możesz zapytać, co o tobie przechowujemy, poprawić to lub usunąć. Napisz na antvespoli@gmail.com i dodaj identyfikator gracza online widoczny na dole tej strony, bo inaczej nie znajdziemy twoich danych. Odpowiadamy w ciągu 30 dni. Jeśli odpowiedź cię nie zadowoli, możesz złożyć skargę do organu ochrony danych w miejscu zamieszkania.
+
+Jeśli nigdy nie grasz online i nie otwierasz mostu WebRTC, nie mamy czego szukać.

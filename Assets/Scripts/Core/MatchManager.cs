@@ -76,8 +76,10 @@ namespace RelicFu.Core
         public float TitleRemaining { get; private set; }
         public float CurrentSuddenDeathRadius { get; private set; } = 99f;
         public bool IsSuddenDeath => State == MatchState.Playing && RoundTimerRemaining <= 0f;
-        public string StatusBanner { get; private set; } = "CHOOSE YOUR MYSTICAL CLASS";
-        public string KillFeedText { get; private set; } = "";
+        // Kept packed, so guests can show them in their own language.
+        private string _banner = "CHOOSE YOUR MYSTICAL CLASS", _killFeed = "";
+        public string StatusBanner => Words.Show(_banner);
+        public string KillFeedText => Words.Show(_killFeed);
         public int RoundNumber { get; private set; }
 
         public List<PlayerSlotSetup> Slots { get; } = new List<PlayerSlotSetup>();
@@ -335,8 +337,8 @@ namespace RelicFu.Core
             ForgetHost();
             State = MatchState.Lobby;
             if (PhoneRoom.Instance != null) PhoneRoom.Instance.Visible = false;
-            StatusBanner = "CHOOSE YOUR MYSTICAL CLASS";
-            KillFeedText = "";
+            _banner = "CHOOSE YOUR MYSTICAL CLASS";
+            _killFeed = "";
             OnStateChanged?.Invoke();
         }
 
@@ -370,7 +372,7 @@ namespace RelicFu.Core
             int lastTick = Mathf.CeilToInt(CountdownRemaining);
             string arenaTitle = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.CurrentArenaName : "Arena";
             TitleDuration = TitleRemaining = RoundNumber == 1 ? Mathf.Max(0f, matchCfg.battleTitleSeconds) : 0f;
-            StatusBanner = TitleRemaining > 0f ? "BATTLE!" : $"ROUND {RoundNumber} • {arenaTitle.ToUpper()}";
+            _banner = TitleRemaining > 0f ? "BATTLE!" : Words.Pack("ROUND {0} • {1}", RoundNumber, Words.Upper(arenaTitle));
             OnStateChanged?.Invoke();
 
             if (TitleRemaining > 0f)
@@ -397,8 +399,8 @@ namespace RelicFu.Core
                         lastTick = tick;
                         SoundFX.Play(SfxType.CountdownTick, 0.7f);
                     }
-                    StatusBanner = CountdownRemaining > 0.55f
-                        ? $"ROUND {RoundNumber} ({arenaTitle}) — {Mathf.Max(1, tick)}"
+                    _banner = CountdownRemaining > 0.55f
+                        ? Words.Pack("ROUND {0} ({1}) — {2}", RoundNumber, arenaTitle, Mathf.Max(1, tick))
                         : "FIGHT!";
                 }
                 yield return null;
@@ -407,7 +409,7 @@ namespace RelicFu.Core
             SoundFX.Play(SfxType.Ability, 0.65f);
             State = MatchState.Playing;
             foreach (var slot in Slots) slot.Phone?.Haptic("round_start");
-            StatusBanner = "";
+            _banner = "";
             OnStateChanged?.Invoke();
         }
 
@@ -484,8 +486,10 @@ namespace RelicFu.Core
                 Slots[attacker.SlotIndex].Phone?.Haptic("kill");
             }
 
-            string killerName = attacker != null && attacker != victim ? attacker.DisplayName : "The Arena";
-            KillFeedText = $"{killerName} felled {victim.DisplayName} ({sourceLabel})";
+            string victimName = Words.Name(victim.DisplayName);
+            _killFeed = attacker != null && attacker != victim
+                ? Words.Pack("{0} felled {1} ({2})", Words.Name(attacker.DisplayName), victimName, sourceLabel)
+                : Words.Pack("The Arena felled {0} ({1})", victimName, sourceLabel);
             _killFeedTimer = 2.8f;
 
             SwitchPlatformConfig.Instance?.PulseRumble(Slots[victim.SlotIndex].Pad, 0.6f, 0.8f, 0.18f);
@@ -563,7 +567,7 @@ namespace RelicFu.Core
             if (isTeams && winningTeam >= 0)
             {
                 string teamLabel = winningTeam == 0 ? "SUN TEAM (GOLD)" : "MOON TEAM (AZURE)";
-                StatusBanner = $"{teamLabel} WINS ROUND {RoundNumber}!";
+                _banner = Words.Pack("{0} WINS ROUND {1}!", teamLabel, RoundNumber);
                 SoundFX.Play(SfxType.RoundWin, 0.95f);
 
                 for (int i = 0; i < Slots.Count; i++)
@@ -574,7 +578,7 @@ namespace RelicFu.Core
                         if (Slots[i].Score >= ConfigManager.Current.match.pointsToWin)
                         {
                             matchFinished = true;
-                            winnerHeadline = $"{teamLabel} CLAIMS THE RELIC CROWN!";
+                            winnerHeadline = Words.Pack("{0} CLAIMS THE RELIC CROWN!", teamLabel);
                         }
                     }
                 }
@@ -583,18 +587,18 @@ namespace RelicFu.Core
             {
                 var slot = Slots[winner.SlotIndex];
                 slot.Score++;
-                StatusBanner = $"{slot.Name} ({winner.ClassDef.Tuning.displayName}) WINS ROUND {RoundNumber}!";
+                _banner = Words.Pack("{0} ({1}) WINS ROUND {2}!", Words.Name(slot.Name), winner.ClassDef.Tuning.displayName, RoundNumber);
                 SoundFX.Play(SfxType.RoundWin, 0.95f);
 
                 if (slot.Score >= ConfigManager.Current.match.pointsToWin)
                 {
                     matchFinished = true;
-                    winnerHeadline = $"{slot.Name} CLAIMS THE RELIC CROWN!";
+                    winnerHeadline = Words.Pack("{0} CLAIMS THE RELIC CROWN!", Words.Name(slot.Name));
                 }
             }
             else
             {
-                StatusBanner = "DOUBLE KO! DRAW ROUND";
+                _banner = "DOUBLE KO! DRAW ROUND";
             }
 
             OnStateChanged?.Invoke();
@@ -615,7 +619,7 @@ namespace RelicFu.Core
             if (matchFinished)
             {
                 State = MatchState.MatchOver;
-                StatusBanner = winnerHeadline;
+                _banner = winnerHeadline;
                 OnStateChanged?.Invoke();
             }
             else
@@ -684,10 +688,10 @@ namespace RelicFu.Core
 
             string summary = "";
             if (topKiller != null && topKiller.MatchKills > 0)
-                summary += $"Slayer Award: {topKiller.Name} ({topKiller.MatchKills} KOs)";
+                summary += Words.Pack("Slayer Award: {0} ({1} KOs)", Words.Name(topKiller.Name), topKiller.MatchKills);
             if (topDeflector != null && topDeflector.MatchDeflects > 0)
-                summary += (summary.Length > 0 ? "   •   " : "") + $"Deflect Master: {topDeflector.Name} ({topDeflector.MatchDeflects} deflects)";
-            return summary;
+                summary += (summary.Length > 0 ? "   •   " : "") + Words.Pack("Deflect Master: {0} ({1} deflects)", Words.Name(topDeflector.Name), topDeflector.MatchDeflects);
+            return Words.Show(summary);
         }
 
         private void Update()
@@ -717,7 +721,7 @@ namespace RelicFu.Core
                 _configPollTimer = 0f;
                 if (ConfigManager.PollExternalFileChange())
                 {
-                    KillFeedText = "Hot-reloaded game_config.json!";
+                    _killFeed = "Hot-reloaded game_config.json!";
                     _killFeedTimer = 2.0f;
                     OnStateChanged?.Invoke();
                 }
@@ -726,7 +730,7 @@ namespace RelicFu.Core
             if (_killFeedTimer > 0f)
             {
                 _killFeedTimer -= Time.unscaledDeltaTime;
-                if (_killFeedTimer <= 0f) KillFeedText = "";
+                if (_killFeedTimer <= 0f) _killFeed = "";
             }
 
             if (!IsGameplayActive) return;
@@ -744,7 +748,7 @@ namespace RelicFu.Core
                         ? ArenaBuilder.Instance.GetRandomSafeInteriorPoint()
                         : Vector3.zero;
                     RelicShrine.SpawnRandom(spot);
-                    KillFeedText = "A Mystical Relic Shrine has manifested!";
+                    _killFeed = "A Mystical Relic Shrine has manifested!";
                     _killFeedTimer = 2.2f;
                 }
             }
@@ -755,7 +759,7 @@ namespace RelicFu.Core
             {
                 CurrentSuddenDeathRadius = Mathf.Max(2.2f, CurrentSuddenDeathRadius - matchCfg.suddenDeathShrinkSpeed * Time.deltaTime);
                 ArenaBuilder.Instance?.UpdateSuddenDeathVisual(true, CurrentSuddenDeathRadius);
-                StatusBanner = "SUDDEN DEATH — STAY INSIDE THE RUNE RING!";
+                _banner = "SUDDEN DEATH — STAY INSIDE THE RUNE RING!";
 
                 for (int i = 0; i < Fighters.Count; i++)
                 {

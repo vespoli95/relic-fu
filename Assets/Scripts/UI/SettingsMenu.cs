@@ -33,6 +33,7 @@ namespace RelicFu.UI
         private const float RefWidth = 1280f, RefHeight = 720f, Width = 962f;
         private static readonly string[] Switch = { "OFF", "ON" }, TuningSwitch = { "DISABLED", "ENABLED" };
         private static readonly string[] Groups = { "All", "Match", "Movement", "Combat", "Arena", "Classes" };
+        private const string ClassGroup = "Class: ";
         private static readonly string[] About =
         {
             "How loud the game is on this PC.",
@@ -102,6 +103,8 @@ namespace RelicFu.UI
             var limits = PersonalSettings.FrameLimits;
             _rows[Page.Screen] = new List<Row>
             {
+                Choice("Language", "For everything you read. Online, everyone sees their own.", Words.Languages.Select(l => Words.Raw(l.Name)).ToArray(),
+                    () => Words.Index, i => Mine.language = Words.Languages[i].Code),
 #if UNITY_STANDALONE
                 OnOff("Fullscreen", "F11 switches it too.", () => Mine.fullscreen, on => { Mine.fullscreen = on; Mine.ApplyScreen(); }),
                 Choice("Resolution", "Automatic fills the screen, or opens a 1280 x 720 window.",
@@ -110,7 +113,7 @@ namespace RelicFu.UI
                     i => { Mine.width = sizes[i].x; Mine.height = sizes[i].y; Mine.ApplyScreen(); }),
 #endif
                 OnOff("V-Sync", "Follows your monitor, so the picture never tears.", () => Mine.vSync, on => { Mine.vSync = on; Mine.ApplyFrameRate(); }),
-                Choice("Frame limit", "Used when V-Sync is off.", limits.Select(l => l == 0 ? "No limit" : $"{l} FPS").ToArray(),
+                Choice("Frame limit", "Used when V-Sync is off.", limits.Select(l => l == 0 ? "No limit" : Words.Pack("{0} FPS", l)).ToArray(),
                     () => Array.IndexOf(limits, Mine.frameLimit), i => { Mine.frameLimit = limits[i]; Mine.ApplyFrameRate(); }, () => Mine.vSync),
                 OnOff("FPS counter", "Shows frames per second during a match.", () => Mine.showFps, on => Mine.showFps = on)
             };
@@ -168,7 +171,7 @@ namespace RelicFu.UI
             var rows = _rows[Current];
             if (!Tuning || _group == 0) return rows;
             string group = Groups[_group];
-            return rows.FindAll(r => group == "Classes" ? r.Category.StartsWith("Class:") : r.Category == group);
+            return rows.FindAll(r => group == "Classes" ? r.Category.StartsWith(ClassGroup) : r.Category == group);
         }
 
         private void ResetPage()
@@ -210,7 +213,7 @@ namespace RelicFu.UI
             void Preset(string label, string key)
             {
                 ConfigManager.ApplyPreset(key);
-                ShowToast($"Applied {label} preset!");
+                ShowToast(Words.Pack("Applied {0} preset!", label));
             }
             return new (Rect, string, string, Action)[]
             {
@@ -417,7 +420,7 @@ namespace RelicFu.UI
             if (Tuning) _ui.Text(new Rect(757, 617, 74, 28), "Presets:", 14, PartyHudUI.InkMid, TextAnchor.MiddleRight);
             bool toast = !string.IsNullOrEmpty(_toastMessage);
             if (toast) _ui.Text(new Rect(760, 648, 361, 24), _toastMessage, 14, new Color32(31, 80, 39, 255), TextAnchor.MiddleRight);
-            _ui.Text(new Rect(159, 650, toast ? 590 : Width, 22), Tuning ? $"Active Config: {ConfigManager.ActiveConfigPath}" :
+            _ui.Text(new Rect(159, 650, toast ? 590 : Width, 22), Tuning ? Words.Pack("Active Config: {0}", Words.Raw(ConfigManager.ActiveConfigPath)) :
                 "Changes save by themselves.", Tuning ? 12 : 14, new Color32(95, 65, 36, 255), TextAnchor.MiddleLeft, _ui.Italic);
 
             GUI.matrix = prevMatrix;
@@ -452,7 +455,7 @@ namespace RelicFu.UI
                 {
                     category = rows[i].Category;
                     _ui.Piece("Category", new Rect(0, y + 10, Width, 27));
-                    _ui.Text(new Rect(16, y + 10, 600, 27), category.ToUpper(), 13, new Color32(238, 201, 120, 255), TextAnchor.MiddleLeft);
+                    _ui.Text(new Rect(16, y + 10, 600, 27), Words.Upper(category.StartsWith(ClassGroup) ? Words.Pack("Class: {0}", category.Substring(ClassGroup.Length)) : category), 13, new Color32(238, 201, 120, 255), TextAnchor.MiddleLeft);
                     y += 42;
                 }
                 DrawRow(rows[i], new Rect(0, y, Width, RowHeight), _keysLead && _focus == i + (Tuning ? 1 : 0));
