@@ -33,5 +33,7 @@
   - Someone who has never played can start a match after reading How to play once.
   - The icon is easy to spot on the taskbar.
 - **Found while writing:** the main menu and lobby already have Quit. The version shows under Credits & legal, and GitHub numbers each build. `ProjectSettings.asset` says 1.0, so pick the real release number when publishing.
-- **After building:**
+- **After building:** the icon is on `dev`, ahead of the rest, because it needs no text. How to play and Report a bug still wait for button remapping.
+  - Ant asked for no face and no hands, only a castle tower with the sword and staff crossed over its middle, and chose the sunset version from four mockups ("do sunset") on 2026-12-25.
+  - `factory/icon/make_icon.py` draws it into `Assets/Icon/`, one image per size, with a simpler drawing for 16 px. `AppIcon.cs` sets it in every Windows build. Change the drawing there, not the PNG files.
 - **Playtest verdict** (Ant, before merging to main):

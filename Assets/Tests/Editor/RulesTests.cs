@@ -7,6 +7,7 @@ using RelicFu.Arena;
 using RelicFu.Classes;
 using RelicFu.Config;
 using RelicFu.Core;
+using RelicFu.EditorTools;
 using RelicFu.Net;
 using UnityEngine;
 
@@ -32,6 +33,21 @@ namespace RelicFu.Tests
             ConfigManager.Load();
             PersonalSettings.Folder = null;
             PersonalSettings.Load();
+        }
+
+        // ---- The build ----
+
+        [Test]
+        public void TheGameHasAnIconForEverySize()
+        {
+            var icons = AppIcon.Load();
+            Assert.IsNotEmpty(icons);
+            for (int i = 0; i < icons.Length; i++)
+            {
+                int size = AppIcon.Sizes[i];
+                Assert.IsNotNull(icons[i], $"Assets/Icon has no {size}.png");
+                Assert.AreEqual((size, size), (icons[i].width, icons[i].height));
+            }
         }
 
         // ---- Arenas ----

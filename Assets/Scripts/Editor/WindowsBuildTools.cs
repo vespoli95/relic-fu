@@ -97,6 +97,7 @@ namespace RelicFu.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
             PlayerSettings.allowFullscreenSwitch = true;
+            AppIcon.Apply();
 
             // Unity collects crash and error reports from players. The choice is kept in Library/, which GitHub doesn't
             // have, so every build sets it here. The privacy page has to say the same.
