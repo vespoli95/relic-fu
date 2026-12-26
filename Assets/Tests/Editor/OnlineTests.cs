@@ -198,6 +198,7 @@ namespace RelicFu.Tests
             Assert.IsFalse(Get<bool>(ui, "_leaving"));
 
             // A new match starts with the entrance. The host's clock lowers this PC's drawbridge.
+            Config.match.entranceSeconds = 7;
             (info.state, info.countRound) = ((int)MatchState.Countdown, 2);
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
             yield return Until(() => { host.Update(); return Match.State == MatchState.Countdown; }, "the next match did not start");
@@ -206,11 +207,11 @@ namespace RelicFu.Tests
             var bridge = ArenaBuilder.Instance.GetComponentInChildren<Drawbridge>();
             yield return Until(() =>
             {
-                host.SendFast(guest, new OnlineFrame { Time = Time.realtimeSinceStartup, Round = 2, TimeScale = 1, Entrance = 4.5f, Countdown = 3 }.Write());
+                host.SendFast(guest, new OnlineFrame { Time = Time.realtimeSinceStartup, Round = 2, TimeScale = 1, Entrance = 5.2f, Countdown = 3 }.Write());
                 host.Update();
                 return bridge.Open == 1;
             }, "the guest's drawbridge stayed up");
-            Assert.AreEqual(4.5f, Match.EntranceRemaining, .03f);
+            Assert.AreEqual(5.2f, Match.EntranceRemaining, .03f);
 
             info.state = (int)MatchState.MatchOver;
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());

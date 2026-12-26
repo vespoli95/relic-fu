@@ -91,6 +91,7 @@ namespace RelicFu.EditorTools
             yield return Attempt(match, "Arena sizes", BothSizes(match));
             yield return Attempt(match, "Breakable wall", BreakWall(match));
             yield return Attempt(match, "Walking in", WalkIn(match));
+            cfg.match.entranceSeconds = cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = 0f;
             yield return Attempt(match, "Four-bot round", Brawl(match, 4));
             yield return Attempt(match, "Eight-bot round", Brawl(match, 8));
 
@@ -394,7 +395,10 @@ namespace RelicFu.EditorTools
             }
         }
 
-        /// <summary>Round 1 starts outside the gate, then counts 3, 2, 1. Later rounds only count.</summary>
+        /// <summary>
+        /// Round 1 starts outside the gate, then counts 3, 2, 1. Later rounds only count. These clocks run in real time,
+        /// which the fixed steps of the other tests don't speed up.
+        /// </summary>
         private static IEnumerator WalkIn(MatchManager match)
         {
             var rules = ConfigManager.Current.match;
@@ -409,7 +413,7 @@ namespace RelicFu.EditorTools
             foreach (var f in match.Fighters) Check(f.transform.position.z < outside, f.DisplayName + " did not start outside");
             bool open = false;
             var before = match.Fighters.Select(f => f.transform.position).ToArray();
-            yield return Until(() =>
+            yield return Online(() =>
             {
                 open |= bridge.Open > .9f;
                 for (int i = 0; i < 8; i++)
@@ -418,11 +422,11 @@ namespace RelicFu.EditorTools
                     Check((at - before[i]).magnitude < 1, match.Fighters[i].DisplayName + " jumped ahead");
                     before[i] = at;
                     if (at.z > outside + .3f && at.z < arena.Gate.z)
-                        Check(bridge.Open > .9f && Mathf.Abs(at.x - arena.Gate.x) < Drawbridge.HalfWidth - .5f, match.Fighters[i].DisplayName + " did not walk over the bridge");
+                        Check(Entrance.BridgeAt(match.EntranceElapsed, 8) > .9f && Mathf.Abs(at.x - arena.Gate.x) < Drawbridge.HalfWidth - .5f, match.Fighters[i].DisplayName + " did not walk over the bridge");
                 }
                 Check(!match.IsGameplayActive, "the fight started during the entrance");
                 return match.EntranceRemaining <= 0;
-            }, 10f, "the entrance never ended");
+            }, 20f, "the entrance never ended");
             yield return null;
             Check(open && bridge.Open == 0, "the bridge did not come down and go up again");
             for (int i = 0; i < 8; i++) Check((match.Fighters[i].transform.position - spawns[i]).magnitude < .05f, match.Fighters[i].DisplayName + " is not at its spawn");
@@ -430,23 +434,22 @@ namespace RelicFu.EditorTools
 
             // Later rounds have no entrance.
             for (int i = 1; i < 8; i++) match.Fighters[i].ReceiveLethalHit(match.Fighters[0], Vector3.left, "test");
-            yield return Until(() => match.RoundNumber == 2, 20f, "the second round never came");
+            yield return Online(() => match.RoundNumber == 2, 20f, "the second round never came");
             Check(match.EntranceRemaining == 0 && match.State == MatchState.Countdown, "the second round has an entrance too");
             yield return CountIn(match);
-            rules.entranceSeconds = rules.roundStartCountdown = rules.battleTitleSeconds = 0;
             Results.Add("Eight fighters walked in");
         }
 
         private static IEnumerator CountIn(MatchManager match)
         {
             var heard = new List<int>();
-            yield return Until(() =>
+            yield return Online(() =>
             {
                 int number = Mathf.CeilToInt(match.CountdownRemaining);
                 if (match.State == MatchState.Countdown && (heard.Count == 0 || heard[^1] != number)) heard.Add(number);
                 if (match.State == MatchState.Countdown) Check(match.TitleRemaining == 0, "BATTLE! came before the countdown");
                 return match.State == MatchState.Playing;
-            }, 5f, "the countdown never ended");
+            }, 10f, "the countdown never ended");
             Check(heard.SequenceEqual(new[] { 3, 2, 1 }), "it counted " + string.Join(", ", heard));
             Check(match.IsGameplayActive && match.TitleRemaining > 0, "the fight did not start with BATTLE!");
         }

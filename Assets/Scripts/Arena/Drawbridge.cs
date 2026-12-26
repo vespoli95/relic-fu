@@ -112,7 +112,8 @@ namespace RelicFu.Arena
         }
 
         // Online guests get the entrance's clock from the host, so this needs no messages of its own.
-        private void Update()
+        // Late, so that the bridge is never a frame behind the fighters.
+        private void LateUpdate()
         {
             var match = MatchManager.Instance;
             Show(match != null && match.EntranceRemaining > 0 ? Entrance.BridgeAt(match.EntranceElapsed, match.Fighters.Count) : 0);
