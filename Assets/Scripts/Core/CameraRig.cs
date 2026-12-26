@@ -17,7 +17,7 @@ namespace RelicFu.Core
         private float _shakeMagnitude;
         private Vector3 _currentFocus;
         private float _currentDistance = 38f;
-        private bool _hasInitializedPose;
+        private bool _hasInitializedPose, _onGate;
         private readonly List<FighterController> _targets = new List<FighterController>();
 
         public static CameraRig Instance { get; private set; }
@@ -97,9 +97,19 @@ namespace RelicFu.Core
                 targetDist = fullArenaDist * Mathf.Lerp(0.95f, 1.08f, spanNorm);
             }
 
+            // While fighters walk in, look a little lower to see the drawbridge. It goes back to normal during the countdown.
+            var match = MatchManager.Instance;
+            bool wasOnGate = _onGate;
+            _onGate = match != null && match.EntranceRemaining > 0f;
+            if (_onGate)
+            {
+                focus = new Vector3(0f, 0f, -.135f * ArenaBuilder.Depth);
+                targetDist = fullArenaDist * 1.03f;
+            }
+
             targetDist = Mathf.Clamp(targetDist, 18f, 80f);
 
-            if (!_hasInitializedPose)
+            if (!_hasInitializedPose || (_onGate && !wasOnGate))
             {
                 _currentFocus = focus;
                 _currentDistance = targetDist;

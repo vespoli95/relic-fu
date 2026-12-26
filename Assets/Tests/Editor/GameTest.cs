@@ -77,7 +77,7 @@ namespace RelicFu.Tests
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             OnlineRoom.Codes = new Playtest.LocalCodes();
-            Config.match.battleTitleSeconds = Config.match.roundStartCountdown = Config.match.hitStopDuration = 0f;
+            Config.match.entranceSeconds = Config.match.battleTitleSeconds = Config.match.roundStartCountdown = Config.match.hitStopDuration = 0f;
             Config.match.teamMode = false;
             Config.arena.arenaPreset = 1;
             if (!StartsOnTitle) Match.OpenLobby();

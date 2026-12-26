@@ -466,9 +466,6 @@ F11로도 바꿀 수 있어요.
 FAULT LINE!
 대지 균열!
 
-FIGHT!
-싸워라!
-
 FIRST TO
 목표
 
@@ -823,9 +820,6 @@ Naval Powder Keg
 Necromancer
 강령술사
 
-Next round in {0}
-다음 라운드까지 {0}
-
 No game uses that code. Check it and try again.
 그 코드를 쓰는 게임이 없어요. 확인하고 다시 해 보세요.
 
@@ -1014,9 +1008,6 @@ ROOM CODE
 
 ROTATE ALL {0}
 {0}곳 순환
-
-ROUND {0} ({1}) — {2}
-라운드 {0} ({1}) — {2}
 
 ROUND {0} • {1}
 라운드 {0} • {1}

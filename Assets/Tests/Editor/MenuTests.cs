@@ -341,6 +341,7 @@ namespace RelicFu.Tests
         [UnityTest] public IEnumerator TheMatchScreensShowEveryClassAndCanPause() => Play(MatchScreens());
         private IEnumerator MatchScreens()
         {
+            Config.match.entranceSeconds = 4;
             Config.match.battleTitleSeconds = .5f;
             Config.match.roundStartCountdown = .5f;
             foreach (var def in ClassCatalog.All)
@@ -351,9 +352,11 @@ namespace RelicFu.Tests
                 Match.StartNewMatch();
                 yield return Frames(4);
                 Draw(Ui);
-                yield return Until(() => Match.TitleRemaining <= 0, "the title never went");
-                Draw(Ui);
+                yield return Until(() => Match.EntranceRemaining <= 0, "the entrance never ended");
+                yield return Frames(3);
+                Draw(Ui); // A number
                 yield return Until(() => Match.IsGameplayActive, "the match did not start");
+                Draw(Ui); // BATTLE!
                 Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
@@ -363,7 +366,7 @@ namespace RelicFu.Tests
                 yield return null;
             }
 
-            Config.match.battleTitleSeconds = Config.match.roundStartCountdown = 0;
+            Config.match.entranceSeconds = Config.match.battleTitleSeconds = Config.match.roundStartCountdown = 0;
             Playtest.StartMatch(Match, ClassCatalog.All.Select(c => c.Id).ToArray());
             yield return Wait(1);
             Match.Fighters[7].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");

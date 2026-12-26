@@ -118,6 +118,8 @@ namespace RelicFu.Arena
         public bool Hazard;
         public Color RuneColor;
         public Vector2[] Polygon, Pads, SpawnLayout;
+        /// <summary>Where the drawbridge is, on one of the bottom walls and clear of what stands inside.</summary>
+        public Vector2 Gate;
         public int[] Triangles;
         public float[] PillarScale;
         public ArenaAtmosphereSpec Atmosphere;

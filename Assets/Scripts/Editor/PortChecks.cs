@@ -92,12 +92,12 @@ namespace RelicFu.EditorTools
             var previous = match.Slots.ToArray();
             int preset = cfg.arena.arenaPreset;
             float countdown = cfg.match.roundStartCountdown;
-            float title = cfg.match.battleTitleSeconds;
+            float title = cfg.match.battleTitleSeconds, entrance = cfg.match.entranceSeconds;
             Directory.CreateDirectory("screenshots/unity");
             try
             {
                 cfg.match.roundStartCountdown = .1f;
-                cfg.match.battleTitleSeconds = 0f;
+                cfg.match.battleTitleSeconds = cfg.match.entranceSeconds = 0f;
                 for (int i = 0; i < previous.Length; i++)
                     match.Slots[i] = new PlayerSlotSetup {
                         SlotIndex = i, Name = "Bot " + (i + 1), IsBot = true, IsJoined = true,
@@ -140,6 +140,7 @@ namespace RelicFu.EditorTools
                 cfg.arena.arenaPreset = preset;
                 cfg.match.roundStartCountdown = countdown;
                 cfg.match.battleTitleSeconds = title;
+                cfg.match.entranceSeconds = entrance;
                 ArenaBuilder.Instance.BuildArena();
             }
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using RelicFu.Arena;
 using RelicFu.Classes;
 using RelicFu.Combat;
 using RelicFu.Config;
@@ -37,7 +38,7 @@ namespace RelicFu.Tests
         [Test]
         public void FramesSurviveTheTripAndDamagedOnesAreDropped()
         {
-            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011, Walls = 0x90000006 };
+            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Entrance = 4.4f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011, Walls = 0x90000006 };
             sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Blessing = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
             sent.Shots.Add(new ThingFrame { Id = 900, Kind = 103, Owner = 5, Position = Vector3.one, Yaw = 90 });
             sent.Zones.Add(new ThingFrame { Id = 65535, Kind = 1, Owner = -1, Radius = 1.45f, Duration = 3, Elapsed = 1 });
@@ -48,6 +49,7 @@ namespace RelicFu.Tests
             var got = OnlineFrame.Read(bytes);
             Assert.AreEqual((12.5f, (byte)7, true, 0b1011u, 0x90000006u), (got.Time, got.Round, got.Frozen, got.Crates, got.Walls));
             Assert.AreEqual(33.25f, got.RoundTimer, .01f);
+            Assert.AreEqual(4.4f, got.Entrance, .03f);
             var fighter = got.Fighters.Single();
             Assert.AreEqual((5, 3, 2, 4), (fighter.Slot, fighter.Health, fighter.Blessing, fighter.Pose));
             Assert.IsTrue(fighter.Has(FighterFlags.Ward) && !fighter.Has(FighterFlags.Stealth));
@@ -194,6 +196,22 @@ namespace RelicFu.Tests
             Assert.IsTrue(Get<bool>(ui, "_leaving"));
             Click(ui, 528, 373); // Keep playing
             Assert.IsFalse(Get<bool>(ui, "_leaving"));
+
+            // A new match starts with the entrance. The host's clock lowers this PC's drawbridge.
+            (info.state, info.countRound) = ((int)MatchState.Countdown, 2);
+            host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
+            yield return Until(() => { host.Update(); return Match.State == MatchState.Countdown; }, "the next match did not start");
+            Assert.Greater(Match.EntranceRemaining, 0);
+            foreach (var fighter in Match.Fighters) Assert.Less(fighter.transform.position.z, ArenaBuilder.Instance.Gate.z - 9, "a fighter stood inside before the host's first message");
+            var bridge = ArenaBuilder.Instance.GetComponentInChildren<Drawbridge>();
+            yield return Until(() =>
+            {
+                host.SendFast(guest, new OnlineFrame { Time = Time.realtimeSinceStartup, Round = 2, TimeScale = 1, Entrance = 4.5f, Countdown = 3 }.Write());
+                host.Update();
+                return bridge.Open == 1;
+            }, "the guest's drawbridge stayed up");
+            Assert.AreEqual(4.5f, Match.EntranceRemaining, .03f);
+
             info.state = (int)MatchState.MatchOver;
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
             yield return Until(() => { host.Update(); return Match.State == MatchState.MatchOver; }, "the match did not end");

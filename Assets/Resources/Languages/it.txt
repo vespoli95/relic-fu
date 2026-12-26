@@ -466,9 +466,6 @@ Anche F11 lo cambia.
 FAULT LINE!
 FAGLIA!
 
-FIGHT!
-COMBATTI!
-
 FIRST TO
 OBIETTIVO
 
@@ -823,9 +820,6 @@ Barile di polvere da sparo
 Necromancer
 Negromante
 
-Next round in {0}
-Prossimo round tra {0}
-
 No game uses that code. Check it and try again.
 Nessuna partita usa quel codice. Controllalo e riprova.
 
@@ -1014,9 +1008,6 @@ CODICE STANZA
 
 ROTATE ALL {0}
 TUTTE E {0} A ROTAZIONE
-
-ROUND {0} ({1}) — {2}
-ROUND {0} ({1}) — {2}
 
 ROUND {0} • {1}
 ROUND {0} • {1}

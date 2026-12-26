@@ -267,7 +267,7 @@ namespace RelicFu.Combat
 
         private void Update()
         {
-            if (_puppet) return;
+            if (_puppet || _entering) return;
             if (!IsAlive || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive)
             {
                 if (IsAlive && _rig?.Motion != null && MatchManager.Instance != null && !MatchManager.Instance.IsFrozen)

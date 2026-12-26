@@ -114,7 +114,7 @@ namespace RelicFu.Net
             rules.pointsToWin = 1;
             rules.roundTimeSeconds = 30;
             rules.suddenDeathShrinkSpeed = 4;
-            rules.battleTitleSeconds = 0;
+            rules.battleTitleSeconds = rules.entranceSeconds = 0;
             rules.teamMode = false;
             room.Create();
             yield return Until(() => room.IsHost, 30, "could not create a game");

@@ -650,6 +650,94 @@ def rampart(p, i, x, h, state):
 WALLS = {1: (tilt, 'oak'), 2: (palisade, 'oak'), 3: (bookcase, 'oak'), 4: (hedge, 'leaf'), 5: (barricade, 'ember'),
          6: (iceblocks, 'ice'), 7: (tomb, 'gold'), 8: (bamboo, 'gold'), 9: (gearworks, 'iron'), 10: (rampart, 'teal')}
 
+# ---- The gates: a tower on each side of a drawbridge, and the road that leads to it
+
+GATE = 3.0          # How wide the opening is, in metres, and how long the bridge.
+BRIDGE = 2.6
+
+
+def road_stones(p, ink, joint):
+    for i in range(7):
+        z = -.72-i*1.44
+        for k, w in enumerate((1.9, 1.36) if i % 2 else (1.36, 1.9)):
+            p.box((-.95+k*1.63+(.27 if i % 2 else 0), -.13, z), (w-.04, .26-.03*((i+k) % 3), 1.38), ink, line=.03)
+    p.box((0, -.34, -5), (3.3, .2, 10), joint, line=0)
+
+
+def road_planks(p, ink, joint):
+    for i in range(14):
+        p.box((.05*((i*5) % 3-1), -.09, -.36-i*.72), (3.4, .18, .64), ink if i % 4 else joint, line=.03)
+    for s in (-1, 1):
+        p.box((s*1.25, -.3, -5), (.22, .24, 10), joint, line=0)
+        for i in range(4): p.drum((s*1.72, -4, -.5-i*2.9), [(.16, 0), (.16, 4.5), (0, 4.62)], 6, joint, line=.03)
+
+
+def road(style):
+    """From the end of the lowered bridge at 0, away from the arena along -Z. Its top is level with the floor."""
+    p = Prop()
+    if style.get('ditch'):                      # Where the arena stands on dry land, so that the bridge has something to cross.
+        p.box((0, -.42, .72), (9.4, .2, 2.1), style['frame'], line=.03)
+        p.box((0, -.4, .72), (8.9, .2, 1.6), 'teal', line=0)
+        for x, z, w in ((-3.6, .3, .8), (-2.6, 1.1, .6), (-3.2, .8, .4), (2.7, .5, .7), (3.6, 1.0, .9), (2.4, 1.2, .4)):
+            p.box((x, -.295, z), (w, .02, .07), 'ivory', line=0)
+    (road_planks if style['road'] == 'planks' else road_stones)(p, style['deck'] if style['road'] == 'planks' else style['stone'], style['frame'])
+    return p
+
+
+def bridge(style):
+    """Lies flat with its hinge at 0, and reaches out along -Z. Raised, its underside faces the camera, so that is painted too."""
+    p = Prop(); n = 5; deep = BRIDGE/n
+    for i in range(n): p.box((0, -.08, -(i+.5)*deep), (GATE-.12, .15, deep-.05), style['deck'], line=.025)
+    for s in (-1, 1):
+        p.box((s*(GATE/2-.3), -.08, -BRIDGE/2), (.16, .21, BRIDGE-.1), style['frame'], line=0)
+        p.box((s*(GATE/2-.3), .03, -BRIDGE+.2), (.24, .1, .24), style['trim'], line=.02)
+    lie = (90, 0, 0); at = (0, -.17, -BRIDGE/2)     # The emblem on the underside.
+    p.plate([(0, .62), (.5, 0), (0, -.62), (-.5, 0)], .06, style['trim'], at, lie, line=.03)
+    p.plate([(0, .34), (.27, 0), (0, -.34), (-.27, 0)], .1, style['roof'], at, lie, line=0)
+    return p
+
+
+def tower(style):
+    """One side of the gate, 1.1 m wide. The bridge's chain runs from the ring on its front."""
+    p = Prop(); w, d, h = 1.1, 1.9, 2.75
+    p.box((0, h/2-.35, 0), (w, h+.7, d), style['stone'])
+    for y in (.45, 1.55): p.box((0, y, 0), (w+.07, .14, d+.07), style['frame'], line=0)
+    p.box((0, h-.05, 0), (w+.22, .22, d+.22), style['trim'], line=.03)
+    p.solid([[(-.58, h+.06, -.98), (.58, h+.06, -.98), (.58, h+.06, .98), (-.58, h+.06, .98)],
+             *([(s*.58, h+.06, -.98), (s*.58, h+.06, .98), (0, h+.95, .4), (0, h+.95, -.4)] for s in (-1, 1)),
+             *([(-.58, h+.06, s*.98), (.58, h+.06, s*.98), (0, h+.95, s*.4)] for s in (-1, 1))], style['roof'])
+    p.box((0, h+.96, 0), (.14, .12, .95), style['trim'], line=.025)
+    p.plate([(0, .34), (.24, 0), (0, -.34), (-.24, 0)], .08, style['trim'], (0, 1.05, -d/2-.03), line=.025)
+    p.box((0, 2.2, -d/2-.05), (.22, .22, .14), 'iron', line=.025)
+    return p
+
+
+def step(style):
+    """The ground under the opening, from the floor's edge at 0 to the hinge."""
+    p = Prop()
+    for i in range(2): p.box((0, -.14, -.36-i*.72), (GATE+.1, .3, .7), style['stone'], line=.02)
+    return p
+
+
+def chain():
+    """One metre along -Z. The game stretches it between the tower and the bridge."""
+    p = Prop()
+    for i in range(6): p.box((0, 0, -(i+.5)/6), (.13, .045, .13) if i % 2 else (.045, .13, .13), 'iron', line=.018)
+    return p
+
+
+GATES = {1: dict(stone='oak', deck='ivory', frame='oak', trim='gold', roof='ember', road='stones', ditch=True),
+         2: dict(stone='oak', deck='oak', frame='iron', trim='ivory', roof='teal', road='planks'),
+         3: dict(stone='iron', deck='violet', frame='iron', trim='gold', roof='violet', road='stones'),
+         4: dict(stone='oak', deck='oak', frame='leaf', trim='ember', roof='leaf', road='planks', ditch=True),
+         5: dict(stone='iron', deck='iron', frame='ember', trim='gold', roof='ember', road='stones'),
+         6: dict(stone='ice', deck='oak', frame='teal', trim='ivory', roof='teal', road='planks'),
+         7: dict(stone='gold', deck='oak', frame='teal', trim='ivory', roof='teal', road='stones', ditch=True),
+         8: dict(stone='oak', deck='oak', frame='ember', trim='gold', roof='ember', road='planks', ditch=True),
+         9: dict(stone='iron', deck='gold', frame='iron', trim='ember', roof='gold', road='planks'),
+         10: dict(stone='iron', deck='teal', frame='iron', trim='gold', roof='teal', road='stones')}
+
+
 ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=banner(),
                   foliage0=sunflowers([(-.2, .12, 1.15, .3, 6), (.24, -.02, .86, .26, -8), (-.04, -.28, .58, .22, 4)]),
                   foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)])),
@@ -673,6 +761,7 @@ ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=
           9: dict(merlon=cog(), banner=hourglass()),
           10: dict(merlon=crown(), banner=bolt())}
 for arena, (part, ink) in WALLS.items(): ARENAS[arena].update({f'{size}{n}': wall(part, ink, n, size) for size in BROKEN for n in range(3)})
+for arena, style in GATES.items(): ARENAS[arena].update(tower=tower(style), bridge=bridge(style), road=road(style), step=step(style), chain=chain())
 
 if __name__ == '__main__':
     for arena, props in ARENAS.items():

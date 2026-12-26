@@ -54,12 +54,15 @@ public class LocalGraphicsProbe : MonoBehaviour
         mm.SetSlotClass(0,ClassId.Pyromancer);
         mm.SetSlotClass(1,ClassId.Pyromancer);
         mm.StartFromLobby();
-        yield return new WaitForSecondsRealtime(.6f);
-        yield return Shot("title");
-        while(mm.TitleRemaining>0) yield return null;
-        yield return new WaitForSecondsRealtime(.6f);
-        yield return Shot("countdown");
         yield return new WaitForSecondsRealtime(2f);
+        yield return Shot("entrance");
+        while(mm.EntranceRemaining>0) yield return null;
+        yield return new WaitForSecondsRealtime(.4f);
+        yield return Shot("countdown");
+        while(mm.State==MatchState.Countdown) yield return null;
+        yield return new WaitForSecondsRealtime(.4f);
+        yield return Shot("title");
+        yield return new WaitForSecondsRealtime(1.5f);
         yield return Shot("quick");
         mm.Fighters[0].GetComponent<ClassAbilityRunner>().TryActivate();
         yield return new WaitForSecondsRealtime(.25f);
@@ -72,11 +75,11 @@ public class LocalGraphicsProbe : MonoBehaviour
         for(int i=0;i<8;i++) mm.Slots[i]=new PlayerSlotSetup{SlotIndex=i,Name=i==0?"Player 1":"Bot "+i,IsBot=i!=0,IsJoined=true,SelectedClass=ClassCatalog.GetByIndex(i).Id,TeamIndex=i%2};
         cfg.arena.arenaPreset=1;
         mm.StartNewMatch();
-        yield return new WaitForSecondsRealtime(.6f);
-        yield return Shot("title-8");
+        yield return new WaitForSecondsRealtime(2f);
+        yield return Shot("entrance-8");
         mm.ReturnToLobby();
         yield return null;
-        cfg.match.battleTitleSeconds=0;
+        cfg.match.battleTitleSeconds=cfg.match.entranceSeconds=0;
         for(int id=1;id<=10;id++)
         {
             cfg.arena.arenaPreset=id;

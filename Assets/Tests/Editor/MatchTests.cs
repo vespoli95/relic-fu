@@ -74,17 +74,20 @@ namespace RelicFu.Tests
             Playtest.Seat(Match, ClassId.Templar, ClassId.Ranger, ClassId.Witch);
             Match.StartNewMatch();
             Assert.AreEqual(MatchState.Countdown, Match.State);
-            Assert.AreEqual("BATTLE!", Match.StatusBanner);
+            Assert.AreEqual(0, Match.TitleRemaining, "BATTLE! comes after the countdown");
+            StringAssert.Contains("ROUND 1", Match.StatusBanner);
             for (int round = 1; round <= 2; round++)
             {
                 yield return Until(() => Match.State == MatchState.Playing, "the round never began", 15);
                 Assert.AreEqual(round, Match.RoundNumber);
+                Assert.Greater(Match.TitleRemaining, 0, "every round starts with BATTLE!");
                 foreach (var fighter in Match.Fighters) Playtest.Control(fighter, new Hands());
                 yield return Settle();
                 Match.Fighters[1].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
                 yield return Wait(.2f);
                 Match.Fighters[2].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
                 yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+                Assert.AreEqual(0, Match.TitleRemaining, "BATTLE! would hide who won");
                 Assert.Less(Time.timeScale, 1, "the last knockout should be in slow motion");
                 Assert.AreEqual(round, Match.Slots[0].Score);
                 yield return Until(() => Match.State != MatchState.RoundOver, "the scores never came", 15);
@@ -97,6 +100,32 @@ namespace RelicFu.Tests
             StringAssert.Contains("Deflect Master: Bot 2 (1 deflects)", Match.BuildAwardsSummary());
             Match.StartNewMatch();
             Assert.AreEqual(0, Match.Slots[0].Score, "a rematch should start from zero");
+        }
+
+        [UnityTest] public IEnumerator PausingHoldsTheEntranceAndTheCountdown() => Play(PausedEntrance());
+        private IEnumerator PausedEntrance()
+        {
+            Config.match.entranceSeconds = 4;
+            Config.match.roundStartCountdown = 3;
+            Playtest.Seat(Match, ClassId.Witch, ClassId.Priest, ClassId.Bandit);
+            Match.StartNewMatch();
+            yield return Until(() => Match.EntranceRemaining < 2.5f, "nobody came in");
+            Match.Pause(true);
+            yield return Frames(2);
+            var (left, at) = (Match.EntranceRemaining, Match.Fighters[0].transform.position);
+            yield return Frames(5);
+            Assert.AreEqual((left, at), (Match.EntranceRemaining, Match.Fighters[0].transform.position));
+            Match.Pause(false);
+            yield return Until(() => Match.CountdownRemaining < 2.5f, "the countdown never came");
+            Match.Pause(true);
+            yield return Frames(2);
+            left = Match.CountdownRemaining;
+            yield return Frames(5);
+            Assert.AreEqual(left, Match.CountdownRemaining);
+            // Leaving halfway leaves nothing behind.
+            Match.StartNewMatch();
+            Match.ReturnToLobby();
+            Assert.AreEqual((MatchState.Lobby, 0f, 0f), (Match.State, Match.EntranceRemaining, Match.TitleRemaining));
         }
 
         [UnityTest] public IEnumerator TheLastTeamStandingWins() => Play(Teams());

@@ -44,7 +44,7 @@ namespace RelicFu.Net
     /// </summary>
     public sealed class OnlineFrame
     {
-        public float Time, TimeScale, RoundTimer, Countdown, Title, DeathRadius, FountainCharge, FountainCooldown;
+        public float Time, TimeScale, RoundTimer, Entrance, Countdown, Title, DeathRadius, FountainCharge, FountainCooldown;
         public byte Round;
         public bool Frozen;
         public uint Crates;
@@ -58,7 +58,7 @@ namespace RelicFu.Net
         {
             var frame = new OnlineFrame {
                 Time = UnityEngine.Time.realtimeSinceStartup, TimeScale = UnityEngine.Time.timeScale, Round = round,
-                Frozen = match.IsFrozen, RoundTimer = match.RoundTimerRemaining, Countdown = match.CountdownRemaining,
+                Frozen = match.IsFrozen, RoundTimer = match.RoundTimerRemaining, Entrance = match.EntranceRemaining, Countdown = match.CountdownRemaining,
                 Title = match.TitleRemaining, DeathRadius = match.CurrentSuddenDeathRadius, Crates = DestructibleCrate.Standing(),
                 Walls = BreakableWall.Capture()
             };
@@ -78,7 +78,7 @@ namespace RelicFu.Net
             var to = new BinaryWriter(stream);
             to.Write((byte)OnlinePacket.Frame);
             to.Write(Time); to.Write(Round); to.Write(Frozen); to.Small(TimeScale, 100);
-            to.Meters(RoundTimer); to.Small(Countdown, 25); to.Small(Title, 25); to.Meters(DeathRadius);
+            to.Meters(RoundTimer); to.Small(Entrance, 25); to.Small(Countdown, 25); to.Small(Title, 25); to.Meters(DeathRadius);
             to.Small(FountainCharge, 200); to.Small(FountainCooldown, 25); to.Write(Crates); to.Write(Walls);
             to.Write((byte)Fighters.Count);
             foreach (var f in Fighters)
@@ -106,7 +106,7 @@ namespace RelicFu.Net
                 from.ReadByte();
                 var frame = new OnlineFrame {
                     Time = from.ReadSingle(), Round = from.ReadByte(), Frozen = from.ReadBoolean(), TimeScale = from.Small(100),
-                    RoundTimer = from.Meters(), Countdown = from.Small(25), Title = from.Small(25), DeathRadius = from.Meters(),
+                    RoundTimer = from.Meters(), Entrance = from.Small(25), Countdown = from.Small(25), Title = from.Small(25), DeathRadius = from.Meters(),
                     FountainCharge = from.Small(200), FountainCooldown = from.Small(25), Crates = from.ReadUInt32(),
                     Walls = from.ReadUInt32()
                 };

@@ -221,7 +221,7 @@ namespace RelicFu.UI
             Grow(640,708);
             DrawPlayerActionDock(mm);
             GUI.matrix = hud;
-            if (mm.TitleRemaining>0) DrawBattleTitle(mm);
+            if (mm.TitleRemaining>0) DrawBigTitle("BATTLE!",mm.TitleDuration-mm.TitleRemaining,mm.TitleRemaining,false);
             else if (!string.IsNullOrEmpty(mm.StatusBanner))
             {
                 bool intro = mm.State==MatchState.Countdown;
@@ -232,6 +232,12 @@ namespace RelicFu.UI
                 Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),Words.Raw(mm.StatusBanner),28,Rubric,font:_grenze);
                 if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
                 GUI.matrix = hud;
+                if (intro && mm.EntranceRemaining<=0 && mm.CountdownRemaining>0)
+                {
+                    int number = Mathf.CeilToInt(mm.CountdownRemaining);
+                    float left = mm.CountdownRemaining-number+1;
+                    DrawBigTitle(Words.Raw(number.ToString()),1-left,left,true);
+                }
             }
             if (!string.IsNullOrEmpty(mm.KillFeedText))
             {
@@ -261,12 +267,13 @@ namespace RelicFu.UI
             Text(fps,Words.Pack("{0}  FPS",_fps),Sized(11),_fps<30 ? new Color(1,.45f,.36f) : Cream);
         }
 
-        private void DrawBattleTitle(MatchManager mm)
+        /// <summary>Big gold letters that pop in over the arena, hold and fade.</summary>
+        /// <param name="flourish">Adds a line with a diamond on both sides, as beside a chapter number in an old book.</param>
+        private void DrawBigTitle(string title, float elapsed, float left, bool flourish)
         {
-            float elapsed = mm.TitleDuration-mm.TitleRemaining;
             float pop = Mathf.Clamp01(elapsed/.14f);
-            float alpha = Mathf.Min(pop,Mathf.Clamp01(mm.TitleRemaining/.35f));
-            float scale = Mathf.Lerp(1.7f,1,1-(1-pop)*(1-pop)) + .04f*elapsed/mm.TitleDuration;
+            float alpha = Mathf.Min(pop,Mathf.Clamp01(left/.35f));
+            float scale = Mathf.Lerp(1.7f,1,1-(1-pop)*(1-pop)) + .04f*elapsed/Mathf.Max(.01f,elapsed+left);
             var center = new Vector3(640,335,0);
             var prev = GUI.matrix;
             GUI.matrix = prev*Matrix4x4.TRS(center,Quaternion.identity,new Vector3(scale,scale,1))*Matrix4x4.Translate(-center);
@@ -275,9 +282,23 @@ namespace RelicFu.UI
             for (int i=0;i<12;i++)
             {
                 float a = i*Mathf.PI/6;
-                Text(new Rect(r.x+Mathf.Cos(a)*5,r.y+Mathf.Sin(a)*5+2,r.width,r.height),"BATTLE!",170,outline,font:_grenze);
+                Text(new Rect(r.x+Mathf.Cos(a)*5,r.y+Mathf.Sin(a)*5+2,r.width,r.height),title,170,outline,font:_grenze);
             }
-            Text(r,"BATTLE!",170,new Color(Gold.r,Gold.g,Gold.b,alpha),font:_grenze);
+            var gold = new Color(Gold.r,Gold.g,Gold.b,alpha);
+            Text(r,title,170,gold,font:_grenze);
+            for (int side=-1; flourish && side<=1; side+=2)
+            {
+                float from = 640+side*88, to = from+side*150*pop;
+                void Line(float grow, Color color) => DrawRect(Rect.MinMaxRect(Mathf.Min(from,to)-grow,338-grow,Mathf.Max(from,to)+grow,342+grow),color);
+                Line(3,outline);
+                Line(0,gold);
+                var turned = GUI.matrix;
+                var middle = new Vector3(from+side*34,340,0);
+                GUI.matrix = turned*Matrix4x4.TRS(middle,Quaternion.Euler(0,0,45),Vector3.one);
+                DrawRect(new Rect(-13,-13,26,26),outline);
+                DrawRect(new Rect(-9,-9,18,18),gold);
+                GUI.matrix = turned;
+            }
             GUI.matrix = prev;
         }
 
@@ -351,7 +372,8 @@ namespace RelicFu.UI
             {
                 if (f==null || !f.IsAlive || (f.IsStealthed && f.IsBot)) continue;
                 var p = cam.WorldToViewportPoint(f.transform.position+Vector3.up*2.25f*f.FighterScale);
-                if (p.z<=0) continue;
+                // They come in close together, and their tags would hide them.
+                if (p.z<=0 || (mm.EntranceRemaining>0 && f.transform.position.z<ArenaBuilder.Instance.Gate.z+5)) continue;
                 float wide = TagWidth(MarksShown), high = 29*TextScale;
                 var r = new Rect(Mathf.Clamp(p.x*RefWidth-wide/2,2,1278-wide), Mathf.Clamp((1-p.y)*RefHeight-9-high,99,610-high),wide,high);
                 float y = r.y;
@@ -482,7 +504,8 @@ namespace RelicFu.UI
 
         private void DrawPlayerActionDock(MatchManager mm)
         {
-            if (mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown) return;
+            // It would cover the drawbridge.
+            if ((mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown) || mm.EntranceRemaining>0) return;
             var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicFu.Net.OnlineRoom.LocalSeat);
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
@@ -563,9 +586,8 @@ namespace RelicFu.UI
             }
             Text(new Rect(220,494,840,26),"100 points per win   •   10 per KO   •   1 per rival outlasted",16,Dark,font:_italic);
             Text(new Rect(220,522,840,39),Words.Raw(mm.BuildAwardsSummary()),15,Rubric,wrap:true);
-            if (mm.State==MatchState.Standings)
-                Text(new Rect(210,570,860,48),Words.Pack("Next round in {0}",Mathf.CeilToInt(mm.CountdownRemaining)),29,Rubric,font:_grenze);
-            else if (IsOnlineGuest)
+            if (mm.State==MatchState.Standings) return;
+            if (IsOnlineGuest)
             {
                 Text(new Rect(392,574,260,44),"Waiting for the host...",19,Dark,font:_italic);
                 if (ActionButton(new Rect(678,574,210,44),"Leave game")) LeaveFight();

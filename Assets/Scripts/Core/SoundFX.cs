@@ -27,7 +27,10 @@ namespace RelicFu.Core
         Portal,
         CrateBreak,
         ShrinePickup,
-        CountdownTick,
+        WarDrum,
+        Drawbridge,
+        Footstep,
+        BridgeStep,
         RoundWin,
         BattleHorns
     }
@@ -149,7 +152,8 @@ namespace RelicFu.Core
             {
                 AudioSource voice = Instance.AcquireVoice();
                 voice.panStereo = 0f;
-                voice.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+                // The recorded steps are heavy boots. Quicker and higher, they patter.
+                voice.pitch = (type == SfxType.Footstep ? 1.45f : 1f) + Random.Range(-pitchJitter, pitchJitter);
                 voice.volume = Mathf.Clamp01(master * volumeScale);
                 voice.clip = clip;
                 voice.Play();
@@ -171,6 +175,7 @@ namespace RelicFu.Core
                 SfxType.FireballExplode => "blast",
                 SfxType.FireballCast => "fire",
                 SfxType.Portal => "warp",
+                SfxType.Footstep => "step",
                 _ => null
             });
             if (clip == null) _clips.TryGetValue(type, out clip);
@@ -208,7 +213,9 @@ namespace RelicFu.Core
 
             _clips[SfxType.Kill] = SynthKillImpact("Kill", 0.36f, 106);
             _clips[SfxType.ShrinePickup] = SynthHarpArpeggio("ShrinePickup", 0.48f, new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.055f, 0.26f);
-            _clips[SfxType.CountdownTick] = SynthWoodTick("CountdownTick", 0.11f, 440f);
+            _clips[SfxType.WarDrum] = SynthWarDrum("WarDrum", 0.62f, 301);
+            _clips[SfxType.Drawbridge] = SynthDrawbridge("Drawbridge", 302);
+            _clips[SfxType.BridgeStep] = SynthWoodStep("BridgeStep", 0.09f, 303);
             _clips[SfxType.RoundWin] = SynthHarpArpeggio("RoundWin", 0.65f, new[] { 392f, 493.88f, 587.33f, 783.99f }, 0.075f, 0.28f);
             // Recorded French horns and trombone: three uneven blasts, a lone horn climbing over a held D, then a full close on D.
             _clips[SfxType.BattleHorns] = Resources.Load<AudioClip>("Media/horns");
@@ -410,18 +417,74 @@ namespace RelicFu.Core
             return MakeClip(name, data);
         }
 
-        private static AudioClip SynthWoodTick(string name, float duration, float freq)
+        // A big skin drum: a low note that sags after the blow, with the slap of the stick on top.
+        private static AudioClip SynthWarDrum(string name, float duration, int seed)
         {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
+            int len = Mathf.RoundToInt(SampleRate * duration);
             float[] data = new float[len];
+            var rng = new System.Random(seed);
+            float turn = 0f, slap = 0f;
             for (int i = 0; i < len; i++)
             {
-                float t = i / (float)len;
                 float time = i / (float)SampleRate;
-                float s = Mathf.Sin(2f * Mathf.PI * freq * time) * 0.7f
-                        + Mathf.Sin(2f * Mathf.PI * (freq * 2f) * time) * 0.22f * Mathf.Exp(-time * 28f);
-                data[i] = s * SmoothEnvelope(t, 0.04f, 2.6f) * 0.22f;
+                turn += (62f + 78f * Mathf.Exp(-time * 26f)) / SampleRate;
+                slap += 0.22f * ((float)(rng.NextDouble() * 2.0 - 1.0) - slap);
+                float skin = Mathf.Sin(2f * Mathf.PI * turn) * Mathf.Exp(-time * 7.5f)
+                           + Mathf.Sin(2f * Mathf.PI * turn * 1.59f) * 0.34f * Mathf.Exp(-time * 15f);
+                data[i] = (skin * 0.82f + slap * 1.5f * Mathf.Exp(-time * 60f)) * SmoothEnvelope(i / (float)len, 0.004f, 0.6f);
             }
+            return MakeClip(name, data);
+        }
+
+        // A toe on a hollow plank.
+        private static AudioClip SynthWoodStep(string name, float duration, int seed)
+        {
+            int len = Mathf.RoundToInt(SampleRate * duration);
+            float[] data = new float[len];
+            var rng = new System.Random(seed);
+            float tap = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float time = i / (float)SampleRate;
+                tap += 0.35f * ((float)(rng.NextDouble() * 2.0 - 1.0) - tap);
+                float wood = Mathf.Sin(2f * Mathf.PI * 330f * time) * Mathf.Exp(-time * 60f)
+                           + Mathf.Sin(2f * Mathf.PI * 745f * time) * 0.45f * Mathf.Exp(-time * 95f);
+                data[i] = (wood * 0.6f + tap * 0.5f * Mathf.Exp(-time * 220f)) * SmoothEnvelope(i / (float)len, 0.02f, 0.8f);
+            }
+            return MakeClip(name, data);
+        }
+
+        // Links of chain run over a ring for as long as the bridge moves, and then its planks land.
+        private static AudioClip SynthDrawbridge(string name, int seed)
+        {
+            const float lands = 0.8f;
+            int len = Mathf.RoundToInt(SampleRate * 1.35f);
+            float[] data = new float[len];
+            var rng = new System.Random(seed);
+            for (float at = 0.02f; at < lands - 0.05f; at += Mathf.Lerp(0.085f, 0.04f, at / lands))
+            {
+                float pitch = 1500f + (float)rng.NextDouble() * 1300f, loud = 0.10f + (float)rng.NextDouble() * 0.09f;
+                int first = Mathf.RoundToInt(at * SampleRate);
+                for (int i = first; i < len && i < first + 3500; i++)
+                {
+                    float time = (i - first) / (float)SampleRate;
+                    data[i] += loud * Mathf.Min(1f, time * 1500f) * (Mathf.Sin(2f * Mathf.PI * pitch * time) * Mathf.Exp(-time * 70f)
+                        + Mathf.Sin(2f * Mathf.PI * pitch * 1.47f * time) * 0.6f * Mathf.Exp(-time * 110f));
+                }
+            }
+            float grit = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float time = i / (float)SampleRate;
+                grit += 0.05f * ((float)(rng.NextDouble() * 2.0 - 1.0) - grit);
+                // The hinge groans, louder as it goes.
+                if (time < lands) data[i] += grit * 0.9f * time / lands;
+                float after = time - lands;
+                if (after < 0f) continue;
+                data[i] += Mathf.Min(1f, after * 900f) * (Mathf.Sin(2f * Mathf.PI * (74f + 46f * Mathf.Exp(-after * 30f)) * after) * 0.85f * Mathf.Exp(-after * 11f)
+                    + Mathf.Sin(2f * Mathf.PI * 212f * after) * 0.3f * Mathf.Exp(-after * 26f) + grit * 3.2f * Mathf.Exp(-after * 22f));
+            }
+            for (int i = 0; i < 400; i++) data[len - 1 - i] *= i / 400f;
             return MakeClip(name, data);
         }
 

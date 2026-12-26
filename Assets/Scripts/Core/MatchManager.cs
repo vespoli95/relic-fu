@@ -72,6 +72,9 @@ namespace RelicFu.Core
         }
         public float RoundTimerRemaining { get; private set; }
         public float CountdownRemaining { get; private set; }
+        /// <summary>While this runs, the fighters walk in over the drawbridge. Only before the first round.</summary>
+        public float EntranceRemaining { get; private set; }
+        public float EntranceElapsed => ConfigManager.Current.match.entranceSeconds - EntranceRemaining;
         public float TitleDuration { get; private set; }
         public float TitleRemaining { get; private set; }
         public float CurrentSuddenDeathRadius { get; private set; } = 99f;
@@ -329,7 +332,7 @@ namespace RelicFu.Core
                 if (!slot.Phone.Connected) Remove(slot);
             }
             if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
-            TitleRemaining = 0f;
+            TitleRemaining = EntranceRemaining = 0f;
             _slowMoTimer = 0f;
             _hitStopTimer = 0f;
             RefreshTimeScale();
@@ -366,47 +369,49 @@ namespace RelicFu.Core
             CurrentSuddenDeathRadius = Mathf.Max(ArenaBuilder.Width, ArenaBuilder.Depth) * 0.65f;
             ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, CurrentSuddenDeathRadius);
 
-            bool afterStandings = State == MatchState.Standings;
             State = MatchState.Countdown;
-            CountdownRemaining = afterStandings ? 0f : matchCfg.roundStartCountdown;
-            int lastTick = Mathf.CeilToInt(CountdownRemaining);
+            CountdownRemaining = matchCfg.roundStartCountdown;
             string arenaTitle = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.CurrentArenaName : "Arena";
-            TitleDuration = TitleRemaining = RoundNumber == 1 ? Mathf.Max(0f, matchCfg.battleTitleSeconds) : 0f;
-            _banner = TitleRemaining > 0f ? "BATTLE!" : Words.Pack("ROUND {0} • {1}", RoundNumber, Words.Upper(arenaTitle));
+            TitleDuration = Mathf.Max(0f, matchCfg.battleTitleSeconds);
+            TitleRemaining = 0f;
+            EntranceRemaining = RoundNumber == 1 && ArenaBuilder.Instance != null ? matchCfg.entranceSeconds : 0f;
+            _banner = Words.Pack("ROUND {0} • {1}", RoundNumber, Words.Upper(arenaTitle));
             OnStateChanged?.Invoke();
 
-            if (TitleRemaining > 0f)
+            if (EntranceRemaining > 0f)
             {
-                // Let the slow arena-loading frame pass so the horns and the title start together.
+                var entrance = new Entrance(Fighters, ArenaBuilder.Instance, EntranceRemaining);
+                entrance.Show(0f, 0f);
+                // Let the slow arena-loading frame pass, so nobody jumps ahead.
                 yield return null;
-                SoundFX.Play(SfxType.BattleHorns, 0.95f, 0f);
-                SoundFX.Play(SfxType.Clash, 0.5f);
-                while (TitleRemaining > 0f)
+                while (EntranceRemaining > 0f)
                 {
                     yield return null;
-                    if (!IsFrozen) TitleRemaining = Mathf.Max(0f, TitleRemaining - Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+                    if (IsFrozen) continue;
+                    float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                    EntranceRemaining = Mathf.Max(0f, EntranceRemaining - dt);
+                    entrance.Show(EntranceElapsed, dt);
                 }
+                entrance.Finish();
             }
+            else if (CountdownRemaining > 0f) yield return null;
 
-            while (CountdownRemaining > 0f)
+            for (int last = 0; CountdownRemaining > 0f;)
             {
-                if (!IsFrozen)
+                int number = Mathf.CeilToInt(CountdownRemaining);
+                if (number != last && !IsFrozen)
                 {
-                    CountdownRemaining -= Time.unscaledDeltaTime;
-                    int tick = Mathf.CeilToInt(CountdownRemaining);
-                    if (tick != lastTick && tick > 0)
-                    {
-                        lastTick = tick;
-                        SoundFX.Play(SfxType.CountdownTick, 0.7f);
-                    }
-                    _banner = CountdownRemaining > 0.55f
-                        ? Words.Pack("ROUND {0} ({1}) — {2}", RoundNumber, arenaTitle, Mathf.Max(1, tick))
-                        : "FIGHT!";
+                    last = number;
+                    SoundFX.Play(SfxType.WarDrum, 0.75f, 0f);
                 }
                 yield return null;
+                if (!IsFrozen) CountdownRemaining = Mathf.Max(0f, CountdownRemaining - Mathf.Min(Time.unscaledDeltaTime, 0.1f));
             }
 
-            SoundFX.Play(SfxType.Ability, 0.65f);
+            TitleRemaining = TitleDuration;
+            if (RoundNumber == 1 && TitleRemaining > 0f) SoundFX.Play(SfxType.BattleHorns, 0.95f, 0f);
+            SoundFX.Play(SfxType.WarDrum, 1f, 0f);
+            SoundFX.Play(SfxType.Clash, 0.5f);
             State = MatchState.Playing;
             foreach (var slot in Slots) slot.Phone?.Haptic("round_start");
             _banner = "";
@@ -551,6 +556,7 @@ namespace RelicFu.Core
         private IEnumerator HandleRoundEndRoutine(FighterController winner, int winningTeam)
         {
             State = MatchState.RoundOver;
+            TitleRemaining = 0f;
             Standings.Clear();
             foreach (var slot in Slots)
             {
@@ -626,17 +632,10 @@ namespace RelicFu.Core
             {
                 State = MatchState.Standings;
                 CountdownRemaining = 3;
-                SoundFX.Play(SfxType.CountdownTick, .7f);
                 OnStateChanged?.Invoke();
                 while (CountdownRemaining > 0)
                 {
-                    if (!IsFrozen)
-                    {
-                        int last = Mathf.CeilToInt(CountdownRemaining);
-                        CountdownRemaining -= Time.unscaledDeltaTime;
-                        if (CountdownRemaining > 0 && Mathf.CeilToInt(CountdownRemaining) < last)
-                            SoundFX.Play(SfxType.CountdownTick, .7f);
-                    }
+                    if (!IsFrozen) CountdownRemaining -= Time.unscaledDeltaTime;
                     yield return null;
                 }
                 StartNextRound();
@@ -734,6 +733,7 @@ namespace RelicFu.Core
             }
 
             if (!IsGameplayActive) return;
+            if (TitleRemaining > 0f) TitleRemaining = Mathf.Max(0f, TitleRemaining - Time.unscaledDeltaTime);
 
             var matchCfg = ConfigManager.Current.match;
 

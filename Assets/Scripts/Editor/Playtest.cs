@@ -69,7 +69,7 @@ namespace RelicFu.EditorTools
             if (Camera.main != null) Camera.main.cullingMask = 0;
             yield return Attempt(match, "Title screen", LeaveTitle(match));
             var cfg = ConfigManager.Current;
-            cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = cfg.match.hitStopDuration = 0f;
+            cfg.match.entranceSeconds = cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = cfg.match.hitStopDuration = 0f;
             cfg.match.teamMode = false;
             cfg.arena.arenaPreset = 1;
 
@@ -90,6 +90,7 @@ namespace RelicFu.EditorTools
             cfg.arena.smallMaxFighters = small;
             yield return Attempt(match, "Arena sizes", BothSizes(match));
             yield return Attempt(match, "Breakable wall", BreakWall(match));
+            yield return Attempt(match, "Walking in", WalkIn(match));
             yield return Attempt(match, "Four-bot round", Brawl(match, 4));
             yield return Attempt(match, "Eight-bot round", Brawl(match, 8));
 
@@ -279,6 +280,7 @@ namespace RelicFu.EditorTools
 
             CheckProps(arena, place);
             CheckWalls(arena, bp, place);
+            CheckGate(arena, bp, place);
             CheckEmblem(arena, bp, place);
             // A pillar that doesn't fit takes the ring on the floor with it. The floor's picture has no rings on the emblem. The arena before this one is switched off, but still there until the frame ends.
             foreach (var t in arena.GetComponentsInChildren<Transform>(true))
@@ -347,6 +349,106 @@ namespace RelicFu.EditorTools
             Check(joined.Contains('0'), $"{place}the first wall does not touch the border");
             foreach (string gone in bp.LeftOut ?? Array.Empty<string>())
                 Check(arena.GetComponentsInChildren<Transform>().All(t => t.name != gone), $"{place}{gone} should be gone");
+        }
+
+        /// <summary>The drawbridge is in a bottom wall with nothing in its way, and there is a dry way from it to every spawn.</summary>
+        private static void CheckGate(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
+        {
+            var bridge = arena.GetComponentInChildren<Drawbridge>();
+            Check(bridge != null && bridge.Open == 0, place + "there is no raised drawbridge");
+            Check(bridge.transform.position == arena.Gate && arena.Gate.z < ArenaBuilder.Depth * -.3f, place + "the drawbridge is not at the bottom");
+            // The wall is closed behind it, and goes on for at least a tower's width on both sides.
+            const float side = Drawbridge.HalfWidth + 1.1f;
+            for (float x = -side; x <= side; x += side * .5f)
+                Check(Physics.OverlapSphere(arena.Gate + new Vector3(x, 1, -.5f), .2f, 1 << 0).Any(c => c.name.StartsWith("Wall_")), place + "the drawbridge is not in a wall");
+            foreach (var part in arena.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (part.GetComponentInParent<Drawbridge>() != null || part.name.StartsWith("AmbientMote_")) continue;
+                var box = part.bounds;
+                // Where the opening is, only the ground may be lower than a fighter's knee.
+                Check(box.max.y < .5f || box.min.y > 5 || box.size.z > 9 || Mathf.Abs(box.center.x - arena.Gate.x) >= box.extents.x + Drawbridge.HalfWidth - .1f ||
+                    Mathf.Abs(box.center.z - (arena.Gate.z - .9f)) >= box.extents.z + .4f, $"{place}{part.name} stands in the opening");
+            }
+            for (float x = -1; x <= 1; x++)
+            for (float z = 1; z <= 2; z++)
+            {
+                var at = arena.Gate + new Vector3(x, 0, z);
+                Check(!Physics.CheckSphere(at + Vector3.up * .8f, .5f, 1 << 0, QueryTriggerInteraction.Ignore) && arena.SampleGroundElevation(at.x, at.z, 10f) < .15f,
+                    place + "something stands behind the drawbridge");
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                var spawn = arena.GetSpawnPoint(i);
+                var way = arena.WayIn(arena.Gate + Vector3.forward, spawn);
+                Check(way[^1] == new Vector3(spawn.x, 0, spawn.z), $"{place}the way to spawn {i + 1} ends somewhere else");
+                for (int k = 1; k < way.Count; k++)
+                {
+                    int count = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude / .25f);
+                    for (int j = 0; j <= count; j++)
+                    {
+                        var at = Vector3.Lerp(way[k - 1], way[k], j / (float)count);
+                        Check(!arena.IsInMoat(at) && arena.SampleGroundElevation(at.x, at.z, 10f) < .15f && !Physics.CheckSphere(at + Vector3.up * .8f, .2f, 1 << 0, QueryTriggerInteraction.Ignore),
+                            $"{place}something is in the way to spawn {i + 1}");
+                    }
+                }
+            }
+        }
+
+        /// <summary>Round 1 starts outside the gate, then counts 3, 2, 1. Later rounds only count.</summary>
+        private static IEnumerator WalkIn(MatchManager match)
+        {
+            var rules = ConfigManager.Current.match;
+            (rules.entranceSeconds, rules.roundStartCountdown, rules.battleTitleSeconds) = (7, 3, 1.2f);
+            Seat(match, ClassCatalog.All.Select(def => def.Id).ToArray());
+            match.StartNewMatch();
+            var arena = ArenaBuilder.Instance;
+            var bridge = arena.GetComponentInChildren<Drawbridge>();
+            var spawns = Enumerable.Range(0, 8).Select(arena.GetSpawnPoint).ToArray();
+            float outside = arena.Gate.z - Drawbridge.Hinge - Drawbridge.Length;
+            Check(match.State == MatchState.Countdown && match.EntranceRemaining == 7, "the first round did not start with the entrance");
+            foreach (var f in match.Fighters) Check(f.transform.position.z < outside, f.DisplayName + " did not start outside");
+            bool open = false;
+            var before = match.Fighters.Select(f => f.transform.position).ToArray();
+            yield return Until(() =>
+            {
+                open |= bridge.Open > .9f;
+                for (int i = 0; i < 8; i++)
+                {
+                    var at = match.Fighters[i].transform.position;
+                    Check((at - before[i]).magnitude < 1, match.Fighters[i].DisplayName + " jumped ahead");
+                    before[i] = at;
+                    if (at.z > outside + .3f && at.z < arena.Gate.z)
+                        Check(bridge.Open > .9f && Mathf.Abs(at.x - arena.Gate.x) < Drawbridge.HalfWidth - .5f, match.Fighters[i].DisplayName + " did not walk over the bridge");
+                }
+                Check(!match.IsGameplayActive, "the fight started during the entrance");
+                return match.EntranceRemaining <= 0;
+            }, 10f, "the entrance never ended");
+            yield return null;
+            Check(open && bridge.Open == 0, "the bridge did not come down and go up again");
+            for (int i = 0; i < 8; i++) Check((match.Fighters[i].transform.position - spawns[i]).magnitude < .05f, match.Fighters[i].DisplayName + " is not at its spawn");
+            yield return CountIn(match);
+
+            // Later rounds have no entrance.
+            for (int i = 1; i < 8; i++) match.Fighters[i].ReceiveLethalHit(match.Fighters[0], Vector3.left, "test");
+            yield return Until(() => match.RoundNumber == 2, 20f, "the second round never came");
+            Check(match.EntranceRemaining == 0 && match.State == MatchState.Countdown, "the second round has an entrance too");
+            yield return CountIn(match);
+            rules.entranceSeconds = rules.roundStartCountdown = rules.battleTitleSeconds = 0;
+            Results.Add("Eight fighters walked in");
+        }
+
+        private static IEnumerator CountIn(MatchManager match)
+        {
+            var heard = new List<int>();
+            yield return Until(() =>
+            {
+                int number = Mathf.CeilToInt(match.CountdownRemaining);
+                if (match.State == MatchState.Countdown && (heard.Count == 0 || heard[^1] != number)) heard.Add(number);
+                if (match.State == MatchState.Countdown) Check(match.TitleRemaining == 0, "BATTLE! came before the countdown");
+                return match.State == MatchState.Playing;
+            }, 5f, "the countdown never ended");
+            Check(heard.SequenceEqual(new[] { 3, 2, 1 }), "it counted " + string.Join(", ", heard));
+            Check(match.IsGameplayActive && match.TitleRemaining > 0, "the fight did not start with BATTLE!");
         }
 
         private static Rect Around(Vector3 at, float size) => new(at.x - size * .5f, at.z - size * .5f, size, size);

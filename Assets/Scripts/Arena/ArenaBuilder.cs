@@ -20,6 +20,10 @@ namespace RelicFu.Arena
         private Mesh _floor;
         private Vector3[] _boundary;
         internal AI.ArenaRoutes Routes { get; private set; }
+        private AI.ArenaRoutes _waysIn;
+        /// <summary>The middle of the drawbridge's opening, on the edge of the floor.</summary>
+        public Vector3 Gate { get; private set; }
+        internal static Vector3 GateOf(ArenaThemeBlueprint bp, float w, float d) => new(bp.Gate.x * w, 0, -bp.Gate.y * d);
         public string RuneHint => ArenaThemeBlueprints.Get(CurrentArenaThemeIndex).Hint;
         private InkRing _suddenDeathRing;
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
@@ -95,6 +99,8 @@ namespace RelicFu.Arena
             var bp = ArenaThemeBlueprints.Get(theme);
             CurrentArenaThemeIndex = bp.Id;
             CurrentArenaName = bp.Name;
+            Gate = GateOf(bp, w, d);
+            _waysIn = null;
 
             ApplyBlueprintAtmosphere(bp);
             BuildElevatedStructures(bp, w, d);
@@ -403,6 +409,20 @@ namespace RelicFu.Arena
 
             for (int i = 0; i < bp.CrateLayout.Length; i++)
                 if (!leftOut.Contains($"Crate_{i}")) DestructibleCrate.Bind(root.Find($"Crate_{i}"), bp.CrateStyle);
+        }
+
+        /// <summary>A way from the gate to a spawn that goes around everything and stays dry. Bots' routes don't mind water or crates.</summary>
+        internal List<Vector3> WayIn(Vector3 from, Vector3 to)
+        {
+            const float aside = .6f;
+            float clearance = .52f * ConfigManager.Current.arena.fighterScale + .35f;
+            // Water, platforms and breakable walls have no colliders.
+            bool Flat(Vector3 at) => !IsInMoat(at) && SampleGroundElevation(at.x, at.z, 10f) < .15f;
+            _waysIn ??= new AI.ArenaRoutes(Width, Depth, point => Inside(point, clearance) &&
+                Flat(point + new Vector3(aside, 0, aside)) && Flat(point + new Vector3(-aside, 0, aside)) &&
+                Flat(point + new Vector3(aside, 0, -aside)) && Flat(point + new Vector3(-aside, 0, -aside)) && Flat(point) &&
+                !Physics.CheckSphere(point + Vector3.up * .8f, clearance, 1 << 0, QueryTriggerInteraction.Ignore));
+            return _waysIn.Way(from, to);
         }
 
         public Vector3 GetSpawnPoint(int slotIndex)

@@ -62,6 +62,11 @@ namespace RelicFu.Core
                 ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, 99f);
                 SpawnFighters();
                 foreach (var fighter in Fighters) fighter.BecomePuppet();
+                TitleRemaining = 0f;
+                EntranceRemaining = state == MatchState.Countdown && RoundNumber == 1 ? ConfigManager.Current.match.entranceSeconds : 0f;
+                // Out of sight, until the host's first frame shows them on their way in.
+                if (EntranceRemaining > 0f && ArenaBuilder.Instance != null)
+                    foreach (var fighter in Fighters) fighter.transform.position = ArenaBuilder.Instance.Gate + Vector3.back * 25f;
             }
             if (State == state) return;
             State = state;
@@ -79,6 +84,7 @@ namespace RelicFu.Core
         internal void Follow(OnlineFrame frame)
         {
             RoundTimerRemaining = frame.RoundTimer;
+            EntranceRemaining = frame.Entrance;
             CountdownRemaining = frame.Countdown;
             TitleRemaining = frame.Title;
             CurrentSuddenDeathRadius = frame.DeathRadius;

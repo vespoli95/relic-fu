@@ -466,9 +466,6 @@ F11 fait la même chose.
 FAULT LINE!
 FAILLE !
 
-FIGHT!
-AU COMBAT !
-
 FIRST TO
 OBJECTIF
 
@@ -823,9 +820,6 @@ Baril de poudre
 Necromancer
 Nécromancien
 
-Next round in {0}
-Prochaine manche dans {0}
-
 No game uses that code. Check it and try again.
 Aucune partie n’utilise ce code. Vérifie-le et réessaie.
 
@@ -1014,9 +1008,6 @@ CODE DU SALON
 
 ROTATE ALL {0}
 LES {0} EN ROTATION
-
-ROUND {0} ({1}) — {2}
-MANCHE {0} ({1}) — {2}
 
 ROUND {0} • {1}
 MANCHE {0} • {1}

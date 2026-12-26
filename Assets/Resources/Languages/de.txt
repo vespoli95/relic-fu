@@ -466,9 +466,6 @@ F11 schaltet es auch um.
 FAULT LINE!
 ERDSPALTE!
 
-FIGHT!
-KÄMPFT!
-
 FIRST TO
 ZIEL
 
@@ -823,9 +820,6 @@ Schiffspulverfass
 Necromancer
 Nekromant
 
-Next round in {0}
-Nächste Runde in {0}
-
 No game uses that code. Check it and try again.
 Diesen Code gibt es nicht. Prüfe ihn und versuche es erneut.
 
@@ -1014,9 +1008,6 @@ RAUMCODE
 
 ROTATE ALL {0}
 ALLE {0} IM WECHSEL
-
-ROUND {0} ({1}) — {2}
-RUNDE {0} ({1}) — {2}
 
 ROUND {0} • {1}
 RUNDE {0} • {1}

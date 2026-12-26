@@ -466,9 +466,6 @@ F11 тоже переключает.
 FAULT LINE!
 РАЗЛОМ!
 
-FIGHT!
-В БОЙ!
-
 FIRST TO
 ДО
 
@@ -823,9 +820,6 @@ Naval Powder Keg
 Necromancer
 Некромант
 
-Next round in {0}
-Следующий раунд через {0}
-
 No game uses that code. Check it and try again.
 Игры с таким кодом нет. Проверь код и попробуй ещё раз.
 
@@ -1014,9 +1008,6 @@ ROOM CODE
 
 ROTATE ALL {0}
 ВСЕ {0} ПО ОЧЕРЕДИ
-
-ROUND {0} ({1}) — {2}
-РАУНД {0} ({1}) — {2}
 
 ROUND {0} • {1}
 РАУНД {0} • {1}

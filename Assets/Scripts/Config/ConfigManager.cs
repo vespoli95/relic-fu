@@ -250,11 +250,20 @@ namespace RelicFu.Config
                     old.abilityName = current.abilityName;
                     old.abilityDescription = current.abilityDescription;
                 }
-                cfg.configVersion = defaults.configVersion;
+            }
+            if (cfg.configVersion < 7)
+            {
+                // "BATTLE!" used to come before a shorter countdown. Now it is over the start of the fight.
+                var defaults = new MatchConfig();
+                if (Mathf.Approximately(cfg.match.battleTitleSeconds, 3.2f)) cfg.match.battleTitleSeconds = defaults.battleTitleSeconds;
+                if (Mathf.Approximately(cfg.match.roundStartCountdown, 2f)) cfg.match.roundStartCountdown = defaults.roundStartCountdown;
+                cfg.configVersion = 7;
             }
 
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
+            // Any quicker and they would have to sprint.
+            if (cfg.match.entranceSeconds != 0f) cfg.match.entranceSeconds = Mathf.Clamp(cfg.match.entranceSeconds, 4f, 10f);
             cfg.match.botCount = Mathf.Clamp(cfg.match.botCount, 0, 7);
             cfg.match.botDifficulty = Mathf.Clamp01(cfg.match.botDifficulty);
             cfg.match.shrineSpawnInterval = Mathf.Clamp(cfg.match.shrineSpawnInterval, 3f, 30f);

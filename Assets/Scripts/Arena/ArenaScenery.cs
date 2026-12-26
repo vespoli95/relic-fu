@@ -137,7 +137,8 @@ namespace RelicFu.Arena
                 renderer.receiveShadows = n.receive;
             }
             foreach (string name in leftOut) CoverRing(data, bp.Id, name, stretched);
-            ArenaProps.Apply(transform, bp.Id, _paints);
+            var inks = ArenaProps.Apply(transform, bp.Id, _paints);
+            if (inks != null) Drawbridge.Build(transform, stretched, ArenaBuilder.GateOf(bp, width, depth), bp.Id, inks);
         }
 
         /// <summary>

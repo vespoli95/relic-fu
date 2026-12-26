@@ -16,7 +16,7 @@ namespace RelicFu.Arena
         private static readonly Color[] WallInks =
             { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal };
 
-        private static Mesh Model(int arena, string name) =>
+        internal static Mesh Model(int arena, string name) =>
             Resources.Load<GameObject>($"Props/{arena}/{name}").GetComponentInChildren<MeshFilter>(true).sharedMesh;
 
         private static bool Has(int arena, out Texture2D inks) => (inks = Resources.Load<Texture2D>($"Props/{arena}/inks")) != null;
@@ -28,10 +28,11 @@ namespace RelicFu.Arena
             return paint;
         }
 
+        /// <summary>Returns the paint they share, or null if the arena has no models of its own.</summary>
         /// <param name="paints">The arena destroys these with itself.</param>
-        public static void Apply(Transform root, int arena, List<Material> paints)
+        public static Material Apply(Transform root, int arena, List<Material> paints)
         {
-            if (!Has(arena, out var inks)) return;
+            if (!Has(arena, out var inks)) return null;
             var paint = Paint(inks, paints);
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
@@ -81,6 +82,7 @@ namespace RelicFu.Arena
                     Show(cloth, Model(arena, "banner"), paint);
                 }
             }
+            return paint;
         }
 
         private static int Index(Transform t) => int.Parse(t.name.Substring(t.name.IndexOf('_') + 1));
@@ -91,7 +93,7 @@ namespace RelicFu.Arena
             foreach (var filter in t.GetComponentsInChildren<MeshFilter>(true)) Object.DestroyImmediate(filter);
         }
 
-        private static void Show(Transform t, Mesh mesh, Material paint)
+        internal static void Show(Transform t, Mesh mesh, Material paint)
         {
             if (!t.TryGetComponent<MeshFilter>(out var filter)) filter = t.gameObject.AddComponent<MeshFilter>();
             if (!t.TryGetComponent<MeshRenderer>(out var renderer)) renderer = t.gameObject.AddComponent<MeshRenderer>();

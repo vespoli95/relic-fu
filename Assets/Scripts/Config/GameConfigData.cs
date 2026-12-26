@@ -26,7 +26,7 @@ namespace RelicFu.Config
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 6;
+        public int configVersion = 7;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -230,8 +230,9 @@ namespace RelicFu.Config
         public int pointsToWin = 5;
         public float roundTimeSeconds = 75f;
         public float suddenDeathShrinkSpeed = 1f;
-        public float battleTitleSeconds = 3.2f; // Before the round 1 countdown. 0 turns it off.
-        public float roundStartCountdown = 2f;
+        public float entranceSeconds = 7f; // The walk over the drawbridge before round 1. 0 turns it off.
+        public float roundStartCountdown = 3f;
+        public float battleTitleSeconds = 1.2f; // Over the start of each round. 0 turns it and its horns off.
         public float roundEndDelay = 2.2f;
         public float hitStopDuration = 0.065f;
         public float screenShakeIntensity = 0.45f;

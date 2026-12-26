@@ -466,9 +466,6 @@ F11 switches it too.
 FAULT LINE!
 裂地！
 
-FIGHT!
-战斗！
-
 FIRST TO
 目标
 
@@ -823,9 +820,6 @@ Naval Powder Keg
 Necromancer
 死灵法师
 
-Next round in {0}
-{0}秒后开始下一回合
-
 No game uses that code. Check it and try again.
 没有使用该代码的游戏。请检查后重试。
 
@@ -1014,9 +1008,6 @@ ROOM CODE
 
 ROTATE ALL {0}
 {0}个轮换
-
-ROUND {0} ({1}) — {2}
-第{0}回合（{1}）— {2}
 
 ROUND {0} • {1}
 第{0}回合 • {1}

@@ -466,9 +466,6 @@ Przełącza to też F11.
 FAULT LINE!
 USKOK!
 
-FIGHT!
-WALCZCIE!
-
 FIRST TO
 DO
 
@@ -823,9 +820,6 @@ Beczka prochu
 Necromancer
 Nekromanta
 
-Next round in {0}
-Następna runda za {0}
-
 No game uses that code. Check it and try again.
 Żadna gra nie używa tego kodu. Sprawdź go i spróbuj ponownie.
 
@@ -1014,9 +1008,6 @@ KOD POKOJU
 
 ROTATE ALL {0}
 WSZYSTKIE {0} PO KOLEI
-
-ROUND {0} ({1}) — {2}
-RUNDA {0} ({1}) — {2}
 
 ROUND {0} • {1}
 RUNDA {0} • {1}

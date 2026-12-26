@@ -277,8 +277,8 @@ namespace RelicFu.Tests
         [UnityTest] public IEnumerator EveryFightIsTranslatedAndFits() => Play(Fights());
         private IEnumerator Fights()
         {
-            Config.match.battleTitleSeconds = 0;
-            Config.match.roundStartCountdown = 3;
+            Config.match.battleTitleSeconds = .4f;
+            Config.match.roundStartCountdown = 1;
             Config.match.roundEndDelay = .2f;
             Config.match.pointsToWin = 2;
             foreach (var def in ClassCatalog.All)
@@ -289,6 +289,9 @@ namespace RelicFu.Tests
                 yield return Frames(4);
                 Compare("the countdown", Ui);
                 yield return Until(() => Match.IsGameplayActive, "the match did not start");
+                yield return Frames(2);
+                Compare("BATTLE!", Ui);
+                yield return Until(() => Match.TitleRemaining <= 0, "BATTLE! never went");
                 Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
@@ -296,7 +299,7 @@ namespace RelicFu.Tests
                 Match.ReturnToLobby();
                 yield return null;
             }
-            Config.match.roundStartCountdown = 0;
+            Config.match.battleTitleSeconds = Config.match.roundStartCountdown = 0;
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
             for (int round = 1; round <= 2; round++)
             {
