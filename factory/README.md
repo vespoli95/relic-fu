@@ -12,7 +12,10 @@ flowchart LR
   B --> C{Anthony approves?}
   C -- no --> B
   C -- yes --> D[Build on dev]
-  D --> V{Changes what players see or hear?}
+  D --> T{Changes any text?}
+  T -- no --> V{Changes what players see or hear?}
+  T -- yes --> X[Translate it into every language]
+  X --> V
   V -- no --> P[Push to dev]
   V -- yes --> R{Anthony looks and listens: go ahead?}
   R -- fix --> D
@@ -29,10 +32,11 @@ flowchart LR
 2. **Spec.** The agent reads the relevant code, creates `factory/specs/<short-name>.md`, fills it in and pastes the part above the line in chat, with nothing added. That part is 80 words at most, not counting Anthony's own words, and takes 20 seconds to read. If it's longer, cut it before showing it. It writes no game code yet.
 3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
 4. **Build.** The agent builds the approved spec and its tests on the latest `dev` and fills in the notes.
-5. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
-6. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
-7. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
-8. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
+5. **Translate.** Only if the change adds, rewords or removes text players can see, in the game, on phones, or in the credits or privacy page. The agent updates every language the game has, in the same push. A fix that changes the text again repeats this step. The rules are in `AGENTS.md`.
+6. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. For text, it lists the new English next to the French and shows the screen in English and in the language with the tightest fit. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
+7. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
+8. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
+9. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
 
 Work on one feature at a time. Unity can't open the same project folder twice.
 
@@ -72,7 +76,7 @@ Each feature adds the tests in its spec to the same playtest, in the same push a
 
 Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
-**Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
+**Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. They also draw the main screens in every language and fail if a text there has no translation, gets too small or is cut off. They can't tell whether a translation is right, or see a screen no test draws. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
 
 Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load. For combat or arena changes, run **Tools > RelicFu > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
 
@@ -115,3 +119,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-24 | Playtest combat on GitHub after each `dev` build | Catches broken characters early. It reuses the build's Unity image to stay fast, and covers one arena for now |
 | 2026-12-25 | Unit tests have to run at least 90% of the game's code | Anthony asked for it. All game code counts, except two test tools that only run inside the `.exe` |
 | 2026-12-25 | Unit tests don't repeat what the playtest already runs | Both run on every push, so a second copy only makes the run longer |
+| 2026-12-25 | Translate every text change in the same push, before look and listen | Untranslated text shows in English, and in Quebec the French version can't lag behind the English one |
