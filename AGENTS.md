@@ -15,6 +15,7 @@
   - Game texts are in `Assets/Resources/Languages/<code>.txt`, and phone texts in `Languages/Phones/<code>.txt`: an English line, its translation, then a blank line. The English is the key, so rewording it needs a new entry in every file. Delete entries nothing uses any more.
   - Write only English in the code. Use `Words.Pack` for texts with values, and keep the same `{0}` in every translation. Use `Words.Name` for player names and `Words.Raw` for codes.
   - Credits and privacy are in `Assets/Resources/Legal/<code>/`. The tests only count their sections, so check yourself that each language says the same as the English. The licences and the game's name stay as they are.
+  - Then run `python factory/fonts/add_letters.py` (needs `pip install fonttools`) and commit the fonts it changes. The game's fonts hold only the letters its texts use, so a new Chinese, Japanese or Korean text often needs more. `TheFontsHaveEveryLetter` fails without them.
   - Read the existing file first. Reuse its words for classes, abilities and buttons, and keep the informal "you".
   - The tests only catch missing text on screens they draw. Add any new screen or message to `Assets/Tests/Editor/WordsTests.cs`.
   - At the gate, list each new English text next to its French, and show the screen in English and in the language with the tightest fit.
