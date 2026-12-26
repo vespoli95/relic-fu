@@ -1,0 +1,1496 @@
++ ADD BOT
++ ボット
+
++ Slot {0} — Add Bot
++ 枠{0} — ボットを追加
+
++ Slot {0} — Add Host KB
++ 枠{0} — ホストのキーボード
+
++1 HEART
+ハート +1
+
+1 DAMAGE
+1ダメージ
+
+1 WIN
+1勝
+
+1-SHOT KO!
+一撃KO！
+
+1-SHOT MELEE KO!
+一撃KO！
+
+100 points per win   •   10 per KO   •   1 per rival outlasted
+1勝100点   •   KO 10点   •   先に倒れた相手1人につき1点
+
+1–2 DAMAGE
+1～2ダメージ
+
+2 DAMAGE
+2ダメージ
+
+4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4mの金色の衝撃波が敵を打ち（1ダメージ）、飛び道具をはね返し、3.2秒の盾と加速を得る。
+
+4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4mの金色の一撃：1ダメージ、飛び道具をはね返し、3.2秒の盾と加速。
+
+4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8mの業火の爆発が2ダメージと強い吹き飛ばしを与え、6つの火だまりを残す。
+
+4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8mの炎の輪：2ダメージ、強い吹き飛ばし、6つの火だまり。
+
+5-ARROW BARRAGE
+5本の矢
+
+A Mystical Relic Shrine has manifested!
+神秘のレリックの祠が現れた！
+
+A bot will fight for you. Code {0} lets you back in.
+ボットが代わりに戦います。コード{0}で戻れます。
+
+A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
+煙とともに消え、二本の短剣で斬りつける屋根の上の盗人。
+
+A slow, long-reaching hammer swing deals 2 damage.
+遅いが遠くまで届くハンマーの一振り。2ダメージ。
+
+A sun or a moon beside every fighter in team games.
+チーム戦で、各ファイターの横に太陽か月を表示します。
+
+A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
+霜硝子のフィヨルドから来た冬の魔女。氷の渦で敵を縛る。
+
+ABILITY CD
+再使用
+
+ABILITY READY
+アビリティ準備完了
+
+ACTIVE {0}s
+発動中 {0}秒
+
+AEGIS BLOCK!
+神盾ブロック！
+
+AEGIS REFLECT!
+神盾リフレクト！
+
+AEGIS SLAM!
+神盾の一撃！
+
+AI BOT
+ボット
+
+AIRBORNE!
+空中！
+
+ALL PHONES READY — STARTING IN {0}...
+全員準備完了 — {0}秒後に開始...
+
+ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
+テレビ＋スマホ専用（ボットを外し8枠を空ける）
+
+AMBUSH READY — strike from stealth for a one-hit KO!
+奇襲準備完了 — 影から斬れば一撃KO！
+
+AMBUSH!
+奇襲！
+
+ARENA
+アリーナ
+
+ASTRAL WARD!
+星の守り！
+
+ATTACK
+攻撃
+
+AUDIO: OFF
+音声：オフ
+
+AUDIO: ON
+音声：オン
+
+Ability
+アビリティ
+
+Ability Cooldown (s)
+アビリティ再使用（秒）
+
+Ability Duration (s)
+アビリティ持続（秒）
+
+Ability Power
+アビリティ威力
+
+Ability Radius / Range
+アビリティ範囲 / 射程
+
+Accessibility
+アクセシビリティ
+
+Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
+灰の尖塔の修行者。爆ぜる火の玉を投げ、中庭を焼きつくす。
+
+Active Config: {0}
+使用中のファイル：{0}
+
+Aegis Slam
+神盾の一撃
+
+Aim
+狙う
+
+Alchemist Barrel
+錬金術師の樽
+
+All
+すべて
+
+All of this is off until you change it. It only changes what you see on this PC.
+変更するまですべてオフです。このPCの見た目だけが変わります。
+
+Applied {0} preset!
+プリセット「{0}」を適用しました！
+
+Arcane Portal Sanctum
+転移門の聖域
+
+Arena
+アリーナ
+
+Arena Depth
+アリーナの奥行き
+
+Arena Map (0=Rot,1-10)
+アリーナ（0＝順番、1～10）
+
+Arena Width
+アリーナの幅
+
+Arrow Max Speed
+矢の最高速度
+
+Arrow keys
+矢印キー
+
+Attack
+攻撃
+
+Attack Speed Mult
+攻撃速度（倍率）
+
+Automatic
+自動
+
+Automatic fills the screen, or opens a 1280 x 720 window.
+「自動」は画面いっぱい、または1280 x 720のウィンドウで表示します。
+
+BACK (ESC)
+戻る (ESC)
+
+BATTLE!
+開戦！
+
+BLINK • WRAITH BOMB
+瞬間移動 • 亡霊弾
+
+BOT
+ボット
+
+BRAMBLE SNARE
+茨の罠
+
+Back
+戻る
+
+Back to the defaults.
+初期設定に戻しました。
+
+Back to the lobby
+ロビーに戻る
+
+Balanced
+標準
+
+Bandit
+盗賊
+
+Basalt Maul
+玄武岩の大槌
+
+Base Move Speed
+基本の移動速度
+
+Before you play online
+オンラインで遊ぶ前に
+
+Blades, spells, voices and horns.
+剣、呪文、声、角笛。
+
+Bluetooth gamepad
+Bluetoothパッド
+
+Bone Reaper Scythe
+骨の大鎌
+
+Bot Difficulty
+ボットの強さ
+
+Bot {0}
+ボット{0}
+
+Bots on startup
+起動時のボット数
+
+Bottom button
+下ボタン
+
+Bramble Ruin
+茨の廃墟
+
+Brass Meridian
+真鍮の子午線
+
+Breakable Walls
+壊れる壁
+
+Breaker of the Forge
+鍛冶場の破壊者
+
+CHECK TEAMS
+チームを確認
+
+CHECK TEAMS OR PHONES
+チームか接続を確認
+
+CHOOSE YOUR MYSTICAL CLASS
+クラスを選ぼう
+
+CINDER NOVA!
+燼の新星！
+
+CLOSE (ESC)
+閉じる (ESC)
+
+CLOSE ROOM
+ルームを閉じる
+
+CLOSE [ESC]
+閉じる [ESC]
+
+CONNECTED PHONES ({0} / {1})
+接続中のスマホ（{0} / {1}）
+
+COPIED!
+コピー済み！
+
+COPY
+コピー
+
+COPY CODE
+コードをコピー
+
+COPY ID
+IDをコピー
+
+COPY LINK
+リンクをコピー
+
+CRIT -{0}!
+会心 -{0}！
+
+Camera Tilt (deg)
+カメラの傾き（度）
+
+Camera Zoom Padding
+カメラの余白
+
+Cancel
+キャンセル
+
+Cast seven bolts of light for 1 damage each and gain a burst of speed.
+1ダメージの光弾を7発放ち、少しの間加速する。
+
+Changes save by themselves.
+変更は自動で保存されます。
+
+Choose an arena
+アリーナを選ぼう
+
+Cinder Ember
+残り火
+
+Cinder Forge
+残り火の鍛冶場
+
+Cinder Nova
+燼の新星
+
+Class
+クラス
+
+Class: {0}
+クラス：{0}
+
+Classes
+クラス
+
+Clock seals halve ability time remaining and slow passing shots.
+時計の紋章は再使用時間を半分にし、通る弾を遅くする。
+
+Close game
+ゲームを閉じる
+
+Collect a blossom to recover one heart.
+花を拾うとハートが1つ回復する。
+
+Combat
+戦闘
+
+Continue
+続ける
+
+Controls
+操作
+
+Couldn't reach the online service. Check your connection and try again.
+オンラインサービスに接続できません。接続を確認して、もう一度お試しください。
+
+Crack the ground ahead for 2 damage and knock rivals back.
+前方の地面を割り、2ダメージを与えて敵を吹き飛ばす。
+
+Create a game
+ゲームを作る
+
+Create private game
+プライベートゲームを作る
+
+Credits
+クレジット
+
+Credits & legal
+クレジットと権利
+
+Crescent Staff
+三日月の杖
+
+D-pad
+十字キー
+
+DEFLECTED!
+はじいた！
+
+DISABLED
+オフ
+
+DOUBLE KO! DRAW ROUND
+ダブルKO！引き分け
+
+Dash
+ダッシュ
+
+Dash Duration (s)
+ダッシュ時間（秒）
+
+Dash Recovery (s)
+ダッシュ回復（秒）
+
+Dash Speed
+ダッシュ速度
+
+Dawnkeeper
+暁の守り手
+
+Deflect Master: {0} ({1} deflects)
+はじきの達人：{0}（{1}回）
+
+Destructible Crates
+壊れる木箱
+
+Dodge / Moats
+回避
+
+Drawing {0}% (2 dmg!)
+引き絞り {0}%（2ダメージ！）
+
+EDITING
+選択中
+
+ENABLED
+オン
+
+Each friend on their own PC. Create a private game or enter a code.
+みんなそれぞれのPCで。ゲームを作るか、コードを入力。
+
+Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.
+鷹の目を持つ古の森の番人。遠くから必殺の矢を放つ。
+
+Ember Witch
+残り火の術者
+
+Empty Slot
+空き枠
+
+Enter code
+コードを入力
+
+Enter or Num 0
+EnterかNum 0
+
+Esc
+Esc
+
+Everyone in the game sees the name you choose. Please don't use your real name.
+選んだ名前はゲームの全員に見えます。本名は使わないでください。
+
+Everyone on this PC, with keyboards, gamepads, phones and bots.
+みんなでこの1台のPCで。キーボード、パッド、スマホ、ボット。
+
+Everything you hear.
+聞こえるすべての音。
+
+Explosive splash (1 dmg)
+爆発（1ダメージ）
+
+F1 or Tab
+F1かTab
+
+F11 switches it too.
+F11でも切り替えられます。
+
+FAULT LINE!
+地割れ！
+
+FIGHT!
+戦え！
+
+FIRST TO
+目標
+
+FPS counter
+FPS表示
+
+FREE-FOR-ALL
+全員が敵
+
+FULLSCREEN
+全画面
+
+Fault Line
+地割れ
+
+Fighter
+ファイター
+
+Fighter Max HP
+最大体力
+
+Fighter Scale
+ファイターの大きさ
+
+Fighters
+ファイター
+
+Final Kill Slow-Mo
+決着スローモーション
+
+Final leaderboard
+最終順位
+
+Fire a fast, straight shard that pierces crates and deals 1 damage.
+木箱を貫く速くまっすぐな破片。1ダメージ。
+
+Fireball
+火の玉
+
+Fireball Speed
+火の玉の速度
+
+Fireball Splash Radius
+火の玉の爆発半径
+
+Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
+貫通する矢を5本放ち（中央2、外側1ダメージ）、後ろへ跳ぶ。
+
+Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
+貫通する矢を扇状に5本放ち（中央2、外側1ダメージ）、後ろへ跳んで逃れる。
+
+Flashing ice slows fighters. Dash or jump over the freeze.
+光る氷は動きを遅くする。ダッシュかジャンプで越えよう。
+
+Flashing sand traps pull grounded fighters toward the center.
+光る流砂は地上のファイターを中心へ引き寄せる。
+
+Flip / Hop
+宙返り
+
+Follows your monitor, so the picture never tears.
+モニターに合わせるので、画面が乱れません。
+
+For everything you read. Online, everyone sees their own.
+すべての文字に使います。オンラインでは各自の言語で表示されます。
+
+Frame limit
+フレーム上限
+
+Friendly Fire (Teams)
+味方への攻撃（チーム）
+
+Frostglass Fjord
+霜硝子のフィヨルド
+
+Frostweaver
+霜を織る者
+
+Fullscreen
+全画面
+
+Furnace vent
+炉の噴き出し口
+
+GAMEPAD
+パッド
+
+Game Pace Scale
+ゲームの速さ
+
+Gamepad
+パッド
+
+Gamepad vibration
+パッドの振動
+
+Gamepad {0}
+パッド{0}
+
+Gravelord
+墓場の主
+
+HALF TIME
+時間半減
+
+HASTE RUNE
+加速のルーン
+
+HIGH TIDE
+満ち潮
+
+HOLY BOLTS • HASTE
+光弾 • 加速
+
+HOST
+ホスト
+
+HOST KB
+キー1
+
+HUNTER'S VOLLEY!
+狩人の一斉射！
+
+Highwayman
+追い剥ぎ
+
+Hit-Stop (s)
+ヒットストップ（秒）
+
+Hits, sparks, lightning and warnings flash less.
+攻撃、火花、雷、警告の点滅を抑えます。
+
+Hold to draw bow
+長押しで弓を引く
+
+Holy Volley
+聖なる連弾
+
+Homing bolt (1 dmg)
+追尾弾（1ダメージ）
+
+Hot-reloaded game_config.json!
+game_config.jsonを再読み込みしました！
+
+How hard heavy hits shake the picture.
+強い攻撃で画面がどれだけ揺れるか。
+
+How it looks in a match
+対戦中の見え方
+
+How loud the game is on this PC.
+このPCでのゲームの音量。
+
+How the game is shown on this PC.
+このPCでのゲームの表示。
+
+Hunter's Volley
+狩人の一斉射
+
+Hyper Chaos
+大混乱
+
+Ice Lance
+氷の槍
+
+Invite code
+招待コード
+
+Jackal Vault
+ジャッカルの墓所
+
+Join a friend
+友だちに参加
+
+Join game
+参加する
+
+Joining the game...
+ゲームに参加中...
+
+Jump
+ジャンプ
+
+Jump clear when the furnace vents flash red.
+炉の噴き出し口が赤く光ったら跳んで逃げよう。
+
+KEYS 2
+キー2
+
+KO
+KO
+
+KOs
+KO
+
+Keep playing
+プレイを続ける
+
+Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
+灯籠の森で暁の儀式を守る者。その祈りは朝の光を呼ぶ。
+
+Keyboard 1
+キーボード1
+
+Keyboard 2
+キーボード2
+
+LINE BREAK • PUSH
+地割れ • 押し出し
+
+LMB
+左クリック
+
+LOBBY (ESC)
+ロビー (ESC)
+
+Language
+言語
+
+Lantern Grove
+灯籠の森
+
+Leaderboard
+順位表
+
+Leave / Dash
+退出 / ダッシュ
+
+Leave [Esc]
+退出 [Esc]
+
+Leave game
+ゲームを退出
+
+Leave the game?
+ゲームを退出しますか？
+
+Left Shift or L
+左ShiftかL
+
+Left button
+左ボタン
+
+Left click or J
+左クリックかJ
+
+Left stick or D-pad
+左スティックか十字キー
+
+Licences
+ライセンス
+
+Lightning
+雷
+
+Lightning strikes flashing seals. Jump clear or dash through.
+雷は光る紋章に落ちる。跳んで離れるか、ダッシュで抜けよう。
+
+Lobby
+ロビー
+
+Local Wi-Fi room is open. Phones need the same network.
+Wi-Fiルームが開いています。スマホも同じネットワークに接続してください。
+
+Local game
+ローカルゲーム
+
+Local games stay on this PC and your own network, apart from crash and error reports.
+クラッシュやエラーの報告を除き、ローカルゲームはこのPCと自分のネットワークの中だけで動きます。
+
+Longbow Arrow
+長弓の矢
+
+MAIN MENU
+メニュー
+
+MATCH RULES
+ルール
+
+MEGA BLAST • FIRE
+大爆発 • 炎
+
+MELEE
+近接
+
+MELEE: A wide greatsword swing deals 2 damage to each foe in front.
+近接：大剣を大きく振り、前方の敵それぞれに2ダメージ。
+
+MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
+近接：二本の短剣で2ダメージ。影からの一撃はKO。
+
+MODE
+モード
+
+MOON
+月
+
+MOON TEAM (AZURE)
+月チーム（青）
+
+MULTISHOT RUNE
+連射のルーン
+
+Mace Sweep
+メイス払い
+
+Master volume
+全体の音量
+
+Match
+対戦
+
+Match text size
+対戦中の文字サイズ
+
+Maul Sweep
+大槌払い
+
+Melee Cooldown (s)
+近接の再使用（秒）
+
+Melee Reach
+近接の届く距離
+
+Moon
+月
+
+Mouse
+マウス
+
+Move
+移動
+
+Move Speed Mult
+移動速度（倍率）
+
+Movement
+移動
+
+Music
+音楽
+
+NEED 2 PLAYERS
+2人必要です
+
+Names, health and cooldowns during a match.
+対戦中の名前、体力、再使用時間。
+
+Naval Powder Keg
+海軍の火薬樽
+
+Necromancer
+死霊術師
+
+Next round in {0}
+次のラウンドまで {0}
+
+No game uses that code. Check it and try again.
+そのコードのゲームはありません。確認して、もう一度お試しください。
+
+No limit
+制限なし
+
+No room
+ルームなし
+
+Nobody else is here yet.
+まだ誰もいません。
+
+OFF
+オフ
+
+ON
+オン
+
+ONLINE
+オンライン
+
+ONLINE PLAY (WEBRTC BRIDGE)
+オンラインで遊ぶ（WEBRTCブリッジ）
+
+ONLINE {0}/8  •  {1}
+オンライン {0}/8  •  {1}
+
+OPEN FOR QR
+QRで参加可
+
+OPEN SLOT
+空き枠
+
+Oathbound Paladin
+誓いの聖騎士
+
+Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.
+オンラインゲームはUnityのサーバーを通ります。UnityはあなたのIPアドレスを受け取り、ランダムなプレイヤーIDを割り当てます。
+
+Online play isn't set up in this build yet.
+このバージョンではまだオンラインプレイの準備ができていません。
+
+Opening your game...
+ゲームを開いています...
+
+Outlasted
+生き残り
+
+PAD {0}
+パッド{0}
+
+PHONE
+スマホ
+
+PHONE QR
+スマホQR
+
+PHONE QR (UP TO 8)
+スマホQR（最大8台）
+
+PHONES {0}/8  •  {1}
+スマホ {0}/8  •  {1}
+
+PRIMARY MELEE
+近接攻撃
+
+PRIMARY SHOT
+射撃
+
+PULL • SLOW
+引き寄せ • 減速
+
+Pair in device settings  ·  A / × to join
+PCの設定でペアリング  ·  A / ×で参加
+
+Pause
+ポーズ
+
+Pause [Esc]
+ポーズ [Esc]
+
+Paused
+ポーズ中
+
+Period or Num 2
+ピリオドかNum 2
+
+Phoenix Flame Staff
+不死鳥の炎の杖
+
+Phone Controllers — Scan to Join
+スマホがコントローラー — スキャンして参加
+
+Piercing ice (1 dmg)
+貫く氷（1ダメージ）
+
+Pillar Count
+柱の数
+
+Play online
+オンラインで遊ぶ
+
+Player {0}
+プレイヤー{0}
+
+Points
+得点
+
+Points To Win
+優勝までの勝利数
+
+Power Arrow
+強弓の矢
+
+Presets:
+プリセット：
+
+Press any button to start
+何かボタンを押してね
+
+Priest
+司祭
+
+Privacy
+プライバシー
+
+Privacy page
+プライバシー
+
+Private games for up to 8 players. Only people with the code can join.
+最大8人のプライベートゲーム。コードを知っている人だけが参加できます。
+
+Pull nearby rivals together ahead of you for 1 damage and slow them.
+近くの敵を目の前に引き寄せ、1ダメージを与えて遅くする。
+
+Pyromancer
+炎術師
+
+QUICK MATCH (ENTER)
+クイックマッチ (ENTER)
+
+QUIT
+終了
+
+Quit
+終了
+
+RANGED
+遠隔
+
+RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).
+遠隔・弓：長押しで引く — すばやい矢（1ダメージ）か、引き絞った矢（2ダメージ！）。
+
+RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).
+遠隔・追尾：敵へ曲がっていく霊弾を放つ（1ダメージ）。
+
+RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).
+遠隔・爆発：爆ぜる火の玉で辺りを吹き飛ばす（1ダメージ）。
+
+READY
+準備OK
+
+READY!
+準備OK！
+
+REBUILD ARENA
+アリーナを再構築
+
+RECONN...
+再接続中
+
+RELOAD FROM DISK
+ファイルから再読込
+
+RESET DEFAULTS
+初期設定に戻す
+
+RESET THIS PAGE
+このページをリセット
+
+RMB / E
+右クリック / E
+
+ROOM CODE
+ルームコード
+
+ROTATE ALL {0}
+全{0}種を順番に
+
+ROUND {0} ({1}) — {2}
+ラウンド{0}（{1}）— {2}
+
+ROUND {0} • {1}
+ラウンド{0} • {1}
+
+Radiant Cleave
+輝きの一閃
+
+Radiant Greatsword
+輝きの大剣
+
+Ranger
+レンジャー
+
+Rank
+順位
+
+Rebuilt arena!
+アリーナを作り直しました！
+
+Recharging...
+回復中...
+
+Recurve Longbow
+リカーブの長弓
+
+Reduced flashing
+点滅を減らす
+
+Relic Shrines Enabled
+レリックの祠
+
+Relic Wave
+レリックの波動
+
+Reloaded game_config.json!
+game_config.jsonを読み込みました！
+
+Rematch
+再戦
+
+Reset to defaults!
+初期設定に戻しました！
+
+Resolution
+解像度
+
+Resume
+再開
+
+Return to party
+ロビーに戻る
+
+Ride a tide seal to leap forward. Shots crossing it speed up.
+潮の紋章に乗ると前へ跳ぶ。通る弾は速くなる。
+
+Right Ctrl or Num 3
+右CtrlかNum 3
+
+Right Shift or Num 1
+右ShiftかNum 1
+
+Right button or left trigger
+右ボタンか左トリガー
+
+Right click or E
+右クリックかE
+
+Right stick
+右スティック
+
+Rotate all {0}
+全{0}種を順番
+
+Round
+ラウンド
+
+Round Time (s)
+ラウンド時間（秒）
+
+SAVE CONFIG
+保存
+
+SETTINGS
+設定
+
+SHOCKWAVE • SHIELD
+衝撃波 • 盾
+
+SHRINES
+祠
+
+SMOKE BOMB! (AMBUSH READY)
+煙玉！（奇襲準備完了）
+
+SNARED!
+捕まった！
+
+SOLAR WARD!
+太陽の守り！
+
+SOUL BLINK!
+魂の跳躍！
+
+SPECTRAL STRIKE
+幽霊の一撃
+
+SPEED
+速さ
+
+START BRAWL
+対戦開始
+
+START MATCH (ENTER)
+対戦開始 (ENTER)
+
+START NOW ({0}s)
+今すぐ開始（{0}秒）
+
+STEALTH • AMBUSH
+隠密 • 奇襲
+
+SUDDEN DEATH — STAY INSIDE THE RUNE RING!
+サドンデス — ルーンの輪から出るな！
+
+SUDDEN DEATH!
+サドンデス！
+
+SUN
+太陽
+
+SUN GUARD
+太陽の守護
+
+SUN TEAM (GOLD)
+太陽チーム（金）
+
+SWITCH NETWORK
+ネットワーク変更
+
+SYLVAN WARD!
+森の守り！
+
+Saved to game_config.json!
+game_config.jsonに保存しました！
+
+Screen
+画面
+
+Screen shake
+画面の揺れ
+
+Select
+Select
+
+Send this code to your friends. They choose Play online and enter it.
+このコードを友だちに送ろう。「オンラインで遊ぶ」を選んで入力してもらいます。
+
+Settings
+設定
+
+Shift
+Shift
+
+Shows frames per second during a match.
+対戦中に1秒あたりのフレーム数を表示します。
+
+Shrine Spawn Interval (s)
+祠の出現間隔（秒）
+
+Slayer Award: {0} ({1} KOs)
+最多KO：{0}（{1}回）
+
+Slot {0} — Open
+枠{0} — 空き
+
+Small Arena Depth
+小アリーナの奥行き
+
+Small Arena Up To (fighters)
+小アリーナの最大人数
+
+Small Arena Width
+小アリーナの幅
+
+Smoke Bomb
+煙玉
+
+Soul Blink
+魂の跳躍
+
+Soul Bolt
+魂の弾
+
+Soul Bolt Curve/Homing
+魂の弾の追尾
+
+Soul Bolt Speed
+魂の弾の速度
+
+Sound
+サウンド
+
+Sound effects
+効果音
+
+Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.
+囁きの地下墓所の支配者。曲がる魂の弾を放ち、石をすり抜けて跳ぶ。
+
+Space
+スペース
+
+Start
+Start
+
+Start / Pause
+開始 / ポーズ
+
+Starting Ward Charges
+開始時の盾の数
+
+Step on a leaf seal to snare nearby rivals.
+葉の紋章を踏むと、近くの敵を捕らえる。
+
+Step on a sun seal for a shield and a burst of speed.
+太陽の紋章を踏むと、盾と少しの加速を得る。
+
+Sudden Death Ring
+死の輪
+
+Sun
+太陽
+
+Sunburst Mace
+太陽のメイス
+
+Sunken Moat Keep
+水没した砦
+
+Sunstone Courtyard
+太陽石の中庭
+
+Swing the mace in a wide, short arc for 2 damage.
+メイスを近く広く振り払い、2ダメージ。
+
+Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
+太陽の城塞に誓いを立てた守護者。大剣と盾で敵陣を破る。
+
+Sylvan Marksman
+森の射手
+
+TEAMS (SUN vs MOON)
+チーム（太陽 対 月）
+
+TEST IN BROWSER
+ブラウザで試す
+
+TITAN FORCE
+巨人の力
+
+Tactical Duel
+一騎打ち
+
+Team Mode
+チーム戦
+
+Team marks
+チームの印
+
+Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
+壁を抜けて跳び、亡霊弾（2ダメージ）を残し、着地で攻撃と減速。
+
+Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
+壁を抜けて跳び、亡霊弾（2ダメージ）を残し、着地で敵を攻撃して遅くする。
+
+Tempest Crown
+嵐の冠
+
+Templar
+テンプル騎士
+
+That game didn't answer. Check the code and your connection.
+ゲームから応答がありません。コードと接続を確認してください。
+
+That game is a different version of Relic Fu. Everyone needs the same build.
+相手のRelic Fuはバージョンが違います。全員同じバージョンが必要です。
+
+That game is full.
+そのゲームは満員です。
+
+That match has already started. Join when it ends.
+対戦はもう始まっています。終わってから参加してください。
+
+The Arena felled {0} ({1})
+アリーナが{0}を倒した（{1}）
+
+The buttons for everyone playing at this PC.
+このPCで遊ぶ全員のボタン。
+
+The host didn't let you in.
+ホストに参加を断られました。
+
+The host left, so the game has ended.
+ホストが退出したため、ゲームは終了しました。
+
+The host paused the match
+ホストがポーズしました
+
+The host removed you from the game.
+ホストがあなたをゲームから外しました。
+
+The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
+残り火の鍛冶場の最後の鍛冶師。槌の一打ちは攻城の鐘のように響く。
+
+The online connection was lost, so your game has closed.
+接続が切れたため、ゲームを閉じました。
+
+The room is closed.
+ルームは閉じています。
+
+The title, lobby and battle themes.
+タイトル、ロビー、戦闘の曲。
+
+There is no account, and no ads. If you're under 14, ask a parent first.
+アカウントも広告もありません。14歳未満の人は、先に保護者に聞いてください。
+
+Thorn Pod
+茨のさや
+
+Top button or right trigger
+上ボタンか右トリガー
+
+Tuning
+調整
+
+Twin Dagger Slash
+双剣斬り
+
+Twin Steel Daggers
+鋼の双剣
+
+Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
+最大8人のスマホが横向きのコントローラーに — アプリは不要です。
+
+Used when V-Sync is off.
+垂直同期がオフのときに使います。
+
+V-Sync
+垂直同期
+
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
+姿を消し、近くの敵を遅くし、48%速くなる。影からの一撃はKO。
+
+Violet seals instantly recharge your special ability.
+紫の紋章はアビリティをすぐに回復する。
+
+WAITING FOR THE HOST
+ホストを待っています
+
+WASD
+WASD
+
+WEAPON
+武器
+
+WINDOWED
+ウィンドウ
+
+Waiting for a player
+プレイヤー待ち
+
+Waiting for the host...
+ホストを待っています...
+
+Warlord
+武将
+
+Where you walk
+歩く方向
+
+Wins
+勝利
+
+Winter Hex
+冬の呪い
+
+Witch
+魔女
+
+Wraith Bomb
+亡霊弾
+
+YOU
+あなた
+
+YOUR NAME
+あなたの名前
+
+You get a code to send to your friends.
+友だちに送るコードがもらえます。
+
+You have no online player ID yet. You get one with your first online game.
+オンラインのプレイヤーIDはまだありません。初めてオンラインで遊ぶともらえます。
+
+You lost the connection to the host. Join again with the same code.
+ホストとの接続が切れました。同じコードでもう一度参加してください。
+
+You're in. Friends can join with the same code.
+参加しました。友だちも同じコードで参加できます。
+
+Your gamepad shakes at your knockouts.
+KOするとパッドが振動します。
+
+Your installation ID: {0}
+インストールID：{0}
+
+Your online player ID: {0}
+オンラインのプレイヤーID：{0}
+
+[LMB] {0}
+[左] {0}
+
+[RMB / E] {0}
+[右 / E] {0}
+
+[SHIFT] DASH
+[SHIFT] ダッシュ
+
+[SPACE] JUMP
+[SPACE] ジャンプ
+
+or Scan Phone QR
+またはQRをスキャン
+
+or share the code
+またはコードを共有
+
+{0}  FPS
+{0}  FPS
+
+{0}  •  Round {1}  •  First to {2} wins
+{0}  •  ラウンド{1}  •  {2}勝先取
+
+{0} (2 dmg)
+{0}（2ダメージ）
+
+{0} (HOST)
+{0}（ホスト）
+
+{0} (YOU)
+{0}（あなた）
+
+{0} ({1}) WINS ROUND {2}!
+{0}（{1}）がラウンド{2}を制した！
+
+{0} CLAIMS THE RELIC CROWN!
+{0}がレリックの冠を手にした！
+
+{0} FPS
+{0} FPS
+
+{0} WINS
+{0}勝
+
+{0} WINS ROUND {1}!
+{0}がラウンド{1}を制した！
+
+{0} felled {1} ({2})
+{0}が{1}を倒した（{2}）
+
+{0} of {1} players are here.
+{1}人中{0}人が参加中。
+
+{0}/{1}HP
+{0}/{1}
+
+{0}s CD
+{0}秒

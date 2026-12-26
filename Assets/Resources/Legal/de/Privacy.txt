@@ -2,7 +2,7 @@
 
 Relic Fu hat kein Konto und keine Werbung. Es sendet Absturz- und Fehlerberichte an Unity, auch bei lokalen Spielen. Online-Spiele brauchen außerdem die Server von Unity, die deine IP-Adresse sehen.
 
-Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespoli@gmail.com.
+Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespolidev@gmail.com.
 
 # Was auf diesem PC bleibt
 
@@ -32,4 +32,4 @@ Wenn du unter 14 bist, frag deine Eltern oder Erziehungsberechtigten, bevor du o
 
 # Deine Möglichkeiten
 
-Du kannst fragen, was über dich gespeichert ist, und es berichtigen oder löschen lassen. Schreib an antvespoli@gmail.com und nenne die IDs, die unten auf dieser Seite stehen, denn anders können wir deine Daten nicht finden. Wir antworten innerhalb von 30 Tagen. Wenn du mit der Antwort nicht zufrieden bist, kannst du dich bei der Datenschutzbehörde an deinem Wohnort beschweren.
+Du kannst fragen, was über dich gespeichert ist, und es berichtigen oder löschen lassen. Schreib an antvespolidev@gmail.com und nenne die IDs, die unten auf dieser Seite stehen, denn anders können wir deine Daten nicht finden. Wir antworten innerhalb von 30 Tagen. Wenn du mit der Antwort nicht zufrieden bist, kannst du dich bei der Datenschutzbehörde an deinem Wohnort beschweren.

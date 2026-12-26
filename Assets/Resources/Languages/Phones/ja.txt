@@ -1,0 +1,302 @@
+Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
+コントローラーの上部を上へスワイプしてください。Safariのアドレスバーが残るときは、アドレスバーのページメニューから「ツールバーを非表示」をタップします（バージョンによっては…の中）。全画面で使うには「共有」→「ホーム画面に追加」を選び、そこから開いてください。
+
+Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Relic Fuのコントローラーは横向きで両手の親指を使います。左がスティック、右がボタンです。
+
+{0} Open the scanned link directly in Chrome and allow local network access if prompted.
+{0} 読み取ったリンクをChromeで直接開き、確認が出たらローカルネットワークへのアクセスを許可してください。
+
+The browser could not start the connection. Check network permissions and retry.
+ブラウザが接続を開始できませんでした。ネットワークの許可を確認して、もう一度お試しください。
+
+Host answered but WebRTC could not connect. Try another network or mobile data.
+ホストは応答しましたが、WebRTCで接続できませんでした。別のネットワークかモバイル通信をお試しください。
+
+Connected but the host did not confirm the join. Refresh the host and rescan.
+接続しましたが、ホストが参加を確認しませんでした。ルームを開き直して、もう一度スキャンしてください。
+
+{0} Open in Chrome on the host Wi-Fi and allow local network access if prompted.
+{0} ホストと同じWi-FiのChromeで開き、確認が出たらローカルネットワークへのアクセスを許可してください。
+
+The local host did not answer. Check the Wi-Fi and rescan the room.
+ホストが応答しません。Wi-Fiを確認して、もう一度スキャンしてください。
+
++100 per win   ·   +10 per kill   ·   +1 per opponent outlasted
+1勝 +100   ·   KO +10   ·   先に倒れた相手1人につき +1
+
+This browser lacks WebRTC. Open the link in your full browser.
+このブラウザはWebRTCに対応していません。普段のブラウザでリンクを開いてください。
+
+Lost contact with the host. Check your connection and retry.
+ホストとの通信が切れました。接続を確認して、もう一度お試しください。
+
+Could not join room {0}. Check that the host room is open.
+ルーム{0}に参加できませんでした。ルームが開いているか確認してください。
+
+Enter the 4-letter Room Code shown on the host screen.
+ホストの画面にある4文字のルームコードを入力してください。
+
+Room {0} not found. Check the code on the Host screen.
+ルーム{0}が見つかりません。ホストの画面のコードを確認してください。
+
+Room {0} did not answer. Check the host room code.
+ルーム{0}が応答しません。ルームコードを確認してください。
+
+Could not reach the PeerJS signaling service.
+PeerJSサービスに接続できませんでした。
+
+Watch the arena — next round starts soon!
+アリーナを見よう — 次のラウンドはすぐ始まる！
+
+This controller is open in another tab.
+このコントローラーは別のタブで開いています。
+
+Waiting for another fighter to join...
+もう1人のファイターを待っています...
+
+Enter a valid 4-character Room Code.
+正しい4文字のルームコードを入力してください。
+
+Adjust settings on the main screen.
+設定はメイン画面で変えられます。
+
+PHONE CONTROLLER • UP TO 8 PLAYERS
+スマホコントローラー • 最大8人
+
+All {0} phones ready • Tap to cancel
+{0}台すべて準備OK • タップで取り消し
+
+Trying the local Wi-Fi relay...
+ローカルWi-Fiで接続中...
+
+Room full or match in progress
+満員か、対戦中です
+
+FULLSCREEN & LOCK LANDSCAPE
+全画面・横向きに固定
+
+ROTATE PHONE HORIZONTALLY
+スマホを横向きにしてね
+
+Play in Portrait Anyway
+このまま縦向きで遊ぶ
+
+Reconnecting to host...
+ホストに再接続中...
+
+✓ READY • TAP TO CANCEL
+✓ 準備OK • タップで取り消し
+
+Connecting to room {0}...
+ルーム{0}に接続中...
+
+Could not open WebRTC.
+WebRTCを開けませんでした。
+
+Leaderboard coming up…
+まもなく順位発表…
+
+Toggle QR code on host
+ホストの画面のQRコードを表示/非表示
+
+Fullscreen Landscape
+全画面・横向き
+
+ROUND {0} • LEADERBOARD
+ラウンド{0} • 順位表
+
+Round {0}  •  {1} of {2} wins
+ラウンド{0}  •  {2}勝中{1}勝
+
+YOUR NAME (OPTIONAL)
+あなたの名前（なくてもOK）
+
+START BRAWL ON HOST
+ホストで対戦開始
+
+☾ MOON TEAM (AZURE)
+☾ 月チーム（青）
+
+Connection error: {0}
+接続エラー：{0}
+
+You win the match!
+優勝しました！
+
+FINAL LEADERBOARD
+最終順位
+
+Match leaderboard
+対戦の順位表
+
+READY FOR REMATCH
+再戦の準備OK
+
+☀ SUN TEAM (GOLD)
+☀ 太陽チーム（金）
+
+✓ STARTING IN {0}...
+✓ {0}秒後に開始...
+
+FIRE • DRAG AIM
+発射 • ドラッグで狙う
+
+HOLD • DRAG AIM
+長押し • ドラッグで狙う
+
+Removed by host
+ホストに外されました
+
+NEED 2 PLAYERS
+2人必要です
+
+Next round in {0}
+次のラウンドまで {0}
+
+TAP WHEN READY
+準備ができたらタップ
+
+{0}/{1} phones ready
+{0}/{1}台が準備OK
+
+★ PhantomBlade
+★ 幽霊の一撃
+
+CONNECTING...
+接続中...
+
+Joined Slot P{0}
+P{0}で参加しました
+
+SLASH • 2 DMG
+斬り • 2ダメージ
+
+SWEEP • 2 DMG
+払い • 2ダメージ
+
+1-SHOT SLASH
+一撃KO
+
+Disconnected
+切断されました
+
+MATCH PAUSED
+ポーズ中
+
+★ GiantRelic
+★ 巨人の力
+
+★ SplitRelic
+★ 連射のルーン
+
+Pause match
+対戦をポーズ
+
+Player Name
+プレイヤー名
+
+★ HasteRune
+★ 加速のルーン
+
+ELIMINATED
+脱落
+
+FULLSCREEN
+全画面
+
+JOIN ARENA
+アリーナに入る
+
+MOVE & AIM
+移動と狙い
+
+ROUND OVER
+ラウンド終了
+
+Outlasted
+生き残り
+
+ROOM CODE
+ルームコード
+
+ROUND {0} • {1}
+ラウンド{0} • {1}
+
+e.g. Alex
+例：Alex
+
+ACTIVE {0}s
+発動中 {0}秒
+
+HIDE BAR
+バーを隠す
+
+You win!
+勝利！
+
+✓ READY!
+✓ 準備OK！
+
+Fighter
+ファイター
+
+ATTACK
+攻撃
+
+Moon P{0}
+月 P{0}
+
+RANGED
+遠隔
+
+RESUME
+再開
+
+ROUND {0}
+ラウンド{0}
+
+Kills
+KO
+
+LEAVE
+退出
+
+MELEE
+近接
+
+READY
+準備OK
+
+ROOM {0}
+ルーム {0}
+
+Round
+ラウンド
+
+Sun P{0}
+太陽 P{0}
+
+Total
+合計
+
+ATK:
+攻撃：
+
+DASH
+ダッシュ
+
+FLIP
+宙返り
+
+JUMP
+ジャンプ
+
+Wins
+勝利
+
+SET
+OK
+
+CD
+待機

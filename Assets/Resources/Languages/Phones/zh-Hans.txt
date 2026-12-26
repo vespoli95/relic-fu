@@ -1,0 +1,302 @@
+Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
+在手柄顶部向上滑动。如果Safari的地址栏仍然显示，请点按地址栏中的页面菜单，再点“隐藏工具栏”（某些版本在…里）。想要全屏手柄，请选择“共享”→“添加到主屏幕”，并从那里打开。
+
+Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Relic Fu的手柄需要横屏双拇指操作：左边摇杆，右边按键。
+
+{0} Open the scanned link directly in Chrome and allow local network access if prompted.
+{0} 请直接在Chrome中打开扫描到的链接，如有提示请允许访问本地网络。
+
+The browser could not start the connection. Check network permissions and retry.
+浏览器无法建立连接。请检查网络权限后重试。
+
+Host answered but WebRTC could not connect. Try another network or mobile data.
+房主有回应，但WebRTC无法连接。请换个网络或使用移动数据。
+
+Connected but the host did not confirm the join. Refresh the host and rescan.
+已连接，但房主没有确认加入。请重新打开房间并再次扫码。
+
+{0} Open in Chrome on the host Wi-Fi and allow local network access if prompted.
+{0} 请连接房主的Wi-Fi并用Chrome打开，如有提示请允许访问本地网络。
+
+The local host did not answer. Check the Wi-Fi and rescan the room.
+房主没有回应。请检查Wi-Fi并重新扫码。
+
++100 per win   ·   +10 per kill   ·   +1 per opponent outlasted
+每胜+100   ·   每次击倒+10   ·   每比一名对手活得更久+1
+
+This browser lacks WebRTC. Open the link in your full browser.
+这个浏览器不支持WebRTC。请用常用浏览器打开链接。
+
+Lost contact with the host. Check your connection and retry.
+与房主失去联系。请检查网络后重试。
+
+Could not join room {0}. Check that the host room is open.
+无法加入房间{0}。请确认房间已开启。
+
+Enter the 4-letter Room Code shown on the host screen.
+输入房主屏幕上的4位房间代码。
+
+Room {0} not found. Check the code on the Host screen.
+找不到房间{0}。请核对房主屏幕上的代码。
+
+Room {0} did not answer. Check the host room code.
+房间{0}没有回应。请核对房间代码。
+
+Could not reach the PeerJS signaling service.
+无法连接PeerJS服务。
+
+Watch the arena — next round starts soon!
+看看竞技场 — 下一回合马上开始！
+
+This controller is open in another tab.
+这个手柄已在另一个标签页中打开。
+
+Waiting for another fighter to join...
+等待另一名战士加入...
+
+Enter a valid 4-character Room Code.
+请输入有效的4位房间代码。
+
+Adjust settings on the main screen.
+请在主屏幕上调整设置。
+
+PHONE CONTROLLER • UP TO 8 PLAYERS
+手机手柄 • 最多8名玩家
+
+All {0} phones ready • Tap to cancel
+{0}部手机全部就绪 • 点按取消
+
+Trying the local Wi-Fi relay...
+正在尝试本地Wi-Fi...
+
+Room full or match in progress
+房间已满或对战进行中
+
+FULLSCREEN & LOCK LANDSCAPE
+全屏并锁定横屏
+
+ROTATE PHONE HORIZONTALLY
+请把手机横过来
+
+Play in Portrait Anyway
+仍用竖屏玩
+
+Reconnecting to host...
+正在重新连接房主...
+
+✓ READY • TAP TO CANCEL
+✓ 就绪 • 点按取消
+
+Connecting to room {0}...
+正在连接房间{0}...
+
+Could not open WebRTC.
+无法打开WebRTC。
+
+Leaderboard coming up…
+排行榜马上就来…
+
+Toggle QR code on host
+在房主屏幕上显示或隐藏二维码
+
+Fullscreen Landscape
+横屏全屏
+
+ROUND {0} • LEADERBOARD
+第{0}回合 • 排行榜
+
+Round {0}  •  {1} of {2} wins
+第{0}回合  •  已胜{1}/{2}场
+
+YOUR NAME (OPTIONAL)
+你的名字（可不填）
+
+START BRAWL ON HOST
+在主机上开打
+
+☾ MOON TEAM (AZURE)
+☾ 月亮队（蓝）
+
+Connection error: {0}
+连接错误：{0}
+
+You win the match!
+你赢得了整场对战！
+
+FINAL LEADERBOARD
+最终排行榜
+
+Match leaderboard
+对战排行榜
+
+READY FOR REMATCH
+准备再战
+
+☀ SUN TEAM (GOLD)
+☀ 太阳队（金）
+
+✓ STARTING IN {0}...
+✓ {0}秒后开始...
+
+FIRE • DRAG AIM
+射击 • 拖动瞄准
+
+HOLD • DRAG AIM
+按住 • 拖动瞄准
+
+Removed by host
+你被房主移出
+
+NEED 2 PLAYERS
+需要2名玩家
+
+Next round in {0}
+{0}秒后开始下一回合
+
+TAP WHEN READY
+准备好了就点这里
+
+{0}/{1} phones ready
+{0}/{1}部手机就绪
+
+★ PhantomBlade
+★ 幽魂打击
+
+CONNECTING...
+连接中...
+
+Joined Slot P{0}
+已加入P{0}
+
+SLASH • 2 DMG
+斩击 • 2伤害
+
+SWEEP • 2 DMG
+横扫 • 2伤害
+
+1-SHOT SLASH
+一击必杀
+
+Disconnected
+已断开
+
+MATCH PAUSED
+对战已暂停
+
+★ GiantRelic
+★ 泰坦之力
+
+★ SplitRelic
+★ 多重射击
+
+Pause match
+暂停对战
+
+Player Name
+玩家名字
+
+★ HasteRune
+★ 加速符文
+
+ELIMINATED
+已被淘汰
+
+FULLSCREEN
+全屏
+
+JOIN ARENA
+进入竞技场
+
+MOVE & AIM
+移动和瞄准
+
+ROUND OVER
+回合结束
+
+Outlasted
+存活胜过
+
+ROOM CODE
+房间代码
+
+ROUND {0} • {1}
+第{0}回合 • {1}
+
+e.g. Alex
+例如 Alex
+
+ACTIVE {0}s
+生效 {0}秒
+
+HIDE BAR
+隐藏地址栏
+
+You win!
+你赢了！
+
+✓ READY!
+✓ 就绪！
+
+Fighter
+战士
+
+ATTACK
+攻击
+
+Moon P{0}
+月亮 P{0}
+
+RANGED
+远程
+
+RESUME
+继续
+
+ROUND {0}
+第{0}回合
+
+Kills
+击倒
+
+LEAVE
+离开
+
+MELEE
+近战
+
+READY
+就绪
+
+ROOM {0}
+房间 {0}
+
+Round
+回合
+
+Sun P{0}
+太阳 P{0}
+
+Total
+总分
+
+ATK:
+攻击：
+
+DASH
+冲刺
+
+FLIP
+空翻
+
+JUMP
+跳跃
+
+Wins
+胜场
+
+SET
+OK
+
+CD
+冷却

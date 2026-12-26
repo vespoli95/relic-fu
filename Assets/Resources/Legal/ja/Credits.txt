@@ -1,0 +1,34 @@
+# Relic Fu
+
+発行：Anthony Vespoli
+antvespolidev@gmail.com
+
+© 2026 Anthony Vespoli
+
+# アート
+
+このゲームの絵画やその他のアートは、AIツールで作られました。
+
+# サウンド
+
+戦いの角笛は、Versilian StudiosのVSCO 2 Community Edition（CC0で公開）の録音です。
+
+戦闘音の多くは、rubberduckの100 CC0 SFXなど、CC0で公開された素材集のものです。
+
+# 書体
+
+Alegreya：The Alegreya Project Authors
+
+Grenze Gotisch：The Grenze Gotisch Project Authors
+
+ロシア語、中国語、日本語、韓国語には、Ruslan Display、Noto Serif、Ma Shan Zheng、Reggae One、Yeon Sungを使っています。作者は「ライセンス」ページにあります。
+
+# 技術
+
+Unityで制作。UnityはUnity Technologiesの商標です。
+
+スマホのコントローラーは、PeerJSなどのオープンソースソフトウェアを使っています。全リストとすべてのライセンスは「ライセンス」ページにあります。
+
+# 翻訳
+
+文章はAIツールで英語から翻訳しました。

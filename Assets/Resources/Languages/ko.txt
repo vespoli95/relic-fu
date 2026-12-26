@@ -1,0 +1,1496 @@
++ ADD BOT
++ 봇
+
++ Slot {0} — Add Bot
++ {0}번 자리 — 봇 추가
+
++ Slot {0} — Add Host KB
++ {0}번 자리 — 호스트 키보드
+
++1 HEART
+하트 +1
+
+1 DAMAGE
+피해 1
+
+1 WIN
+1승
+
+1-SHOT KO!
+한 방 KO!
+
+1-SHOT MELEE KO!
+한 방 KO!
+
+100 points per win   •   10 per KO   •   1 per rival outlasted
+승리 100점   •   KO 10점   •   나보다 먼저 쓰러진 상대마다 1점
+
+1–2 DAMAGE
+피해 1~2
+
+2 DAMAGE
+피해 2
+
+4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4m 황금 충격파가 적을 치고(피해 1), 투사체를 튕겨 내며, 3.2초 동안 방패와 가속을 줘요.
+
+4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4m 황금 강타: 피해 1, 투사체 반사, 3.2초 방패와 가속.
+
+4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8m 불길 폭발이 피해 2와 강한 밀쳐내기를 주고 불 웅덩이 6개를 남겨요.
+
+4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8m 불의 고리: 피해 2, 강한 밀쳐내기, 불 웅덩이 6개.
+
+5-ARROW BARRAGE
+화살 5발
+
+A Mystical Relic Shrine has manifested!
+신비한 유물 제단이 나타났어요!
+
+A bot will fight for you. Code {0} lets you back in.
+봇이 대신 싸워요. 코드 {0}(으)로 돌아올 수 있어요.
+
+A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
+연기 속으로 사라졌다가 쌍단검으로 찌르는 지붕 위의 도둑.
+
+A slow, long-reaching hammer swing deals 2 damage.
+느리지만 멀리 닿는 망치질로 피해 2를 줘요.
+
+A sun or a moon beside every fighter in team games.
+팀전에서 전사마다 해나 달을 표시해요.
+
+A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
+서리유리 피오르에서 온 겨울 마녀. 얼음 소용돌이로 적을 묶어요.
+
+ABILITY CD
+재사용
+
+ABILITY READY
+기술 준비 완료
+
+ACTIVE {0}s
+발동 {0}초
+
+AEGIS BLOCK!
+방패 방어!
+
+AEGIS REFLECT!
+방패 반사!
+
+AEGIS SLAM!
+방패 강타!
+
+AI BOT
+봇
+
+AIRBORNE!
+공중!
+
+ALL PHONES READY — STARTING IN {0}...
+모두 준비 완료 — {0}초 뒤 시작...
+
+ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
+TV 휴대폰 전용 모드 (봇 비우고 8자리 열기)
+
+AMBUSH READY — strike from stealth for a one-hit KO!
+기습 준비 완료 — 숨어서 치면 한 방 KO!
+
+AMBUSH!
+기습!
+
+ARENA
+아레나
+
+ASTRAL WARD!
+별의 가호!
+
+ATTACK
+공격
+
+AUDIO: OFF
+소리: 끔
+
+AUDIO: ON
+소리: 켬
+
+Ability
+기술
+
+Ability Cooldown (s)
+기술 재사용 (초)
+
+Ability Duration (s)
+기술 지속 (초)
+
+Ability Power
+기술 위력
+
+Ability Radius / Range
+기술 반경 / 사거리
+
+Accessibility
+접근성
+
+Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
+잿빛 첨탑의 수련사. 폭발하는 화염구를 던져 안뜰을 불태워요.
+
+Active Config: {0}
+사용 중인 파일: {0}
+
+Aegis Slam
+방패 강타
+
+Aim
+조준
+
+Alchemist Barrel
+연금술사의 통
+
+All
+전체
+
+All of this is off until you change it. It only changes what you see on this PC.
+바꾸기 전에는 모두 꺼져 있어요. 이 PC의 화면만 바뀌어요.
+
+Applied {0} preset!
+"{0}" 설정을 적용했어요!
+
+Arcane Portal Sanctum
+차원문 성소
+
+Arena
+아레나
+
+Arena Depth
+아레나 세로
+
+Arena Map (0=Rot,1-10)
+아레나 (0=순환, 1~10)
+
+Arena Width
+아레나 가로
+
+Arrow Max Speed
+화살 최고 속도
+
+Arrow keys
+방향키
+
+Attack
+공격
+
+Attack Speed Mult
+공격 속도 (배)
+
+Automatic
+자동
+
+Automatic fills the screen, or opens a 1280 x 720 window.
+"자동"은 화면을 채우거나 1280 x 720 창으로 열어요.
+
+BACK (ESC)
+뒤로 (ESC)
+
+BATTLE!
+전투!
+
+BLINK • WRAITH BOMB
+도약 • 망령 폭탄
+
+BOT
+봇
+
+BRAMBLE SNARE
+가시덤불 덫
+
+Back
+뒤로
+
+Back to the defaults.
+기본값으로 되돌렸어요.
+
+Back to the lobby
+로비로 돌아가기
+
+Balanced
+표준
+
+Bandit
+도적
+
+Basalt Maul
+현무암 망치
+
+Base Move Speed
+기본 이동 속도
+
+Before you play online
+온라인으로 하기 전에
+
+Blades, spells, voices and horns.
+칼날, 주문, 목소리, 뿔나팔.
+
+Bluetooth gamepad
+블루투스 게임패드
+
+Bone Reaper Scythe
+뼈 낫
+
+Bot Difficulty
+봇 난이도
+
+Bot {0}
+봇 {0}
+
+Bots on startup
+시작할 때 봇 수
+
+Bottom button
+아래 버튼
+
+Bramble Ruin
+가시덤불 폐허
+
+Brass Meridian
+황동 자오선
+
+Breakable Walls
+부서지는 벽
+
+Breaker of the Forge
+대장간의 파괴자
+
+CHECK TEAMS
+팀을 확인하세요
+
+CHECK TEAMS OR PHONES
+팀이나 휴대폰 확인
+
+CHOOSE YOUR MYSTICAL CLASS
+직업을 고르세요
+
+CINDER NOVA!
+잿불 폭발!
+
+CLOSE (ESC)
+닫기 (ESC)
+
+CLOSE ROOM
+방 닫기
+
+CLOSE [ESC]
+닫기 [ESC]
+
+CONNECTED PHONES ({0} / {1})
+연결된 휴대폰 ({0} / {1})
+
+COPIED!
+복사했어요!
+
+COPY
+복사
+
+COPY CODE
+코드 복사
+
+COPY ID
+ID 복사
+
+COPY LINK
+링크 복사
+
+CRIT -{0}!
+치명타 -{0}!
+
+Camera Tilt (deg)
+카메라 기울기 (도)
+
+Camera Zoom Padding
+카메라 여백
+
+Cancel
+취소
+
+Cast seven bolts of light for 1 damage each and gain a burst of speed.
+피해 1짜리 빛줄기 일곱 발을 쏘고 잠깐 빨라져요.
+
+Changes save by themselves.
+바꾼 내용은 저절로 저장돼요.
+
+Choose an arena
+아레나를 고르세요
+
+Cinder Ember
+잿불
+
+Cinder Forge
+잿불 대장간
+
+Cinder Nova
+잿불 폭발
+
+Class
+직업
+
+Class: {0}
+직업: {0}
+
+Classes
+직업
+
+Clock seals halve ability time remaining and slow passing shots.
+시계 인장은 재사용 시간을 반으로 줄이고 지나는 탄을 늦춰요.
+
+Close game
+게임 닫기
+
+Collect a blossom to recover one heart.
+꽃을 주우면 하트 하나를 되찾아요.
+
+Combat
+전투
+
+Continue
+계속
+
+Controls
+조작
+
+Couldn't reach the online service. Check your connection and try again.
+온라인 서비스에 연결할 수 없어요. 연결을 확인하고 다시 해 보세요.
+
+Crack the ground ahead for 2 damage and knock rivals back.
+앞쪽 땅을 갈라 피해 2를 주고 상대를 밀쳐내요.
+
+Create a game
+게임 만들기
+
+Create private game
+비공개 게임 만들기
+
+Credits
+제작진
+
+Credits & legal
+제작진 및 법적 고지
+
+Crescent Staff
+초승달 지팡이
+
+D-pad
+십자키
+
+DEFLECTED!
+튕겨 냈다!
+
+DISABLED
+끔
+
+DOUBLE KO! DRAW ROUND
+더블 KO! 무승부
+
+Dash
+대시
+
+Dash Duration (s)
+대시 시간 (초)
+
+Dash Recovery (s)
+대시 회복 (초)
+
+Dash Speed
+대시 속도
+
+Dawnkeeper
+새벽의 수호자
+
+Deflect Master: {0} ({1} deflects)
+튕겨 내기 달인: {0} ({1}회)
+
+Destructible Crates
+부서지는 상자
+
+Dodge / Moats
+회피
+
+Drawing {0}% (2 dmg!)
+당기는 중 {0}% (피해 2!)
+
+EDITING
+선택 중
+
+ENABLED
+켬
+
+Each friend on their own PC. Create a private game or enter a code.
+친구마다 자기 PC에서. 비공개 게임을 만들거나 코드를 입력하세요.
+
+Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.
+매의 눈을 가진 고목숲 파수꾼. 멀리서 치명적인 화살을 쏴요.
+
+Ember Witch
+잿불의 술사
+
+Empty Slot
+빈자리
+
+Enter code
+코드 입력
+
+Enter or Num 0
+Enter 또는 Num 0
+
+Esc
+Esc
+
+Everyone in the game sees the name you choose. Please don't use your real name.
+게임에 있는 모두가 내가 고른 이름을 봐요. 실명은 쓰지 마세요.
+
+Everyone on this PC, with keyboards, gamepads, phones and bots.
+모두 이 PC에서. 키보드, 게임패드, 휴대폰, 봇.
+
+Everything you hear.
+들리는 모든 소리.
+
+Explosive splash (1 dmg)
+폭발 (피해 1)
+
+F1 or Tab
+F1 또는 Tab
+
+F11 switches it too.
+F11로도 바꿀 수 있어요.
+
+FAULT LINE!
+대지 균열!
+
+FIGHT!
+싸워라!
+
+FIRST TO
+목표
+
+FPS counter
+FPS 표시
+
+FREE-FOR-ALL
+개인전
+
+FULLSCREEN
+전체 화면
+
+Fault Line
+대지 균열
+
+Fighter
+전사
+
+Fighter Max HP
+최대 체력
+
+Fighter Scale
+전사 크기
+
+Fighters
+전사
+
+Final Kill Slow-Mo
+마지막 KO 슬로모션
+
+Final leaderboard
+최종 순위
+
+Fire a fast, straight shard that pierces crates and deals 1 damage.
+상자를 뚫는 빠르고 곧은 파편을 쏴서 피해 1을 줘요.
+
+Fireball
+화염구
+
+Fireball Speed
+화염구 속도
+
+Fireball Splash Radius
+화염구 폭발 반경
+
+Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
+관통 화살 5발(가운데 피해 2, 바깥 1)을 쏘고 뒤로 뛰어요.
+
+Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
+관통 화살 5발을 부채꼴로 쏘고(가운데 피해 2, 바깥 1) 뒤로 뛰어 피해요.
+
+Flashing ice slows fighters. Dash or jump over the freeze.
+깜박이는 얼음은 느리게 해요. 대시나 점프로 넘으세요.
+
+Flashing sand traps pull grounded fighters toward the center.
+깜박이는 모래 함정은 땅에 있는 전사를 가운데로 끌어당겨요.
+
+Flip / Hop
+공중제비
+
+Follows your monitor, so the picture never tears.
+모니터에 맞춰서 화면이 찢어지지 않아요.
+
+For everything you read. Online, everyone sees their own.
+모든 글에 적용돼요. 온라인에서는 각자 자기 언어로 봐요.
+
+Frame limit
+프레임 제한
+
+Friendly Fire (Teams)
+아군 공격 (팀전)
+
+Frostglass Fjord
+서리유리 피오르
+
+Frostweaver
+서리 직조자
+
+Fullscreen
+전체 화면
+
+Furnace vent
+용광로 분출구
+
+GAMEPAD
+게임패드
+
+Game Pace Scale
+게임 속도
+
+Gamepad
+게임패드
+
+Gamepad vibration
+게임패드 진동
+
+Gamepad {0}
+게임패드 {0}
+
+Gravelord
+무덤의 군주
+
+HALF TIME
+시간 절반
+
+HASTE RUNE
+가속의 룬
+
+HIGH TIDE
+밀물
+
+HOLY BOLTS • HASTE
+빛줄기 • 가속
+
+HOST
+호스트
+
+HOST KB
+키보드1
+
+HUNTER'S VOLLEY!
+사냥꾼의 일제사격!
+
+Highwayman
+노상강도
+
+Hit-Stop (s)
+타격 멈춤 (초)
+
+Hits, sparks, lightning and warnings flash less.
+타격, 불꽃, 번개, 경고가 덜 깜박여요.
+
+Hold to draw bow
+길게 눌러 활 당기기
+
+Holy Volley
+신성한 일제사격
+
+Homing bolt (1 dmg)
+유도탄 (피해 1)
+
+Hot-reloaded game_config.json!
+game_config.json을 다시 불러왔어요!
+
+How hard heavy hits shake the picture.
+강한 타격이 화면을 얼마나 흔드는지 정해요.
+
+How it looks in a match
+대전 중 모습
+
+How loud the game is on this PC.
+이 PC의 게임 소리 크기.
+
+How the game is shown on this PC.
+이 PC에서 게임을 보여 주는 방식.
+
+Hunter's Volley
+사냥꾼의 일제사격
+
+Hyper Chaos
+대혼란
+
+Ice Lance
+얼음 창
+
+Invite code
+초대 코드
+
+Jackal Vault
+자칼의 묘실
+
+Join a friend
+친구에게 참가
+
+Join game
+게임 참가
+
+Joining the game...
+게임에 참가하는 중...
+
+Jump
+점프
+
+Jump clear when the furnace vents flash red.
+용광로 분출구가 붉게 깜박이면 뛰어서 피하세요.
+
+KEYS 2
+키보드2
+
+KO
+KO
+
+KOs
+KO
+
+Keep playing
+계속하기
+
+Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
+등불 숲에서 새벽 의식을 지키는 자. 그의 기도는 아침 빛을 불러요.
+
+Keyboard 1
+키보드 1
+
+Keyboard 2
+키보드 2
+
+LINE BREAK • PUSH
+균열 • 밀쳐내기
+
+LMB
+좌클릭
+
+LOBBY (ESC)
+로비 (ESC)
+
+Language
+언어
+
+Lantern Grove
+등불 숲
+
+Leaderboard
+순위표
+
+Leave / Dash
+나가기 / 대시
+
+Leave [Esc]
+나가기 [Esc]
+
+Leave game
+게임 나가기
+
+Leave the game?
+게임에서 나갈까요?
+
+Left Shift or L
+왼쪽 Shift 또는 L
+
+Left button
+왼쪽 버튼
+
+Left click or J
+왼쪽 클릭 또는 J
+
+Left stick or D-pad
+왼쪽 스틱 또는 십자키
+
+Licences
+라이선스
+
+Lightning
+번개
+
+Lightning strikes flashing seals. Jump clear or dash through.
+번개가 깜박이는 인장에 떨어져요. 뛰어서 피하거나 대시로 지나가세요.
+
+Lobby
+로비
+
+Local Wi-Fi room is open. Phones need the same network.
+Wi-Fi 방이 열렸어요. 휴대폰도 같은 네트워크여야 해요.
+
+Local game
+로컬 게임
+
+Local games stay on this PC and your own network, apart from crash and error reports.
+충돌 및 오류 보고서를 빼면 로컬 게임은 이 PC와 내 네트워크 안에만 머물러요.
+
+Longbow Arrow
+장궁 화살
+
+MAIN MENU
+메인 메뉴
+
+MATCH RULES
+대전 규칙
+
+MEGA BLAST • FIRE
+대폭발 • 불
+
+MELEE
+근접
+
+MELEE: A wide greatsword swing deals 2 damage to each foe in front.
+근접: 대검을 크게 휘둘러 앞에 있는 적마다 피해 2를 줘요.
+
+MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
+근접: 쌍단검으로 피해 2. 숨어서 치면 한 방 KO.
+
+MODE
+모드
+
+MOON
+달
+
+MOON TEAM (AZURE)
+달 팀 (파랑)
+
+MULTISHOT RUNE
+다중 사격의 룬
+
+Mace Sweep
+철퇴 휘두르기
+
+Master volume
+전체 음량
+
+Match
+대전
+
+Match text size
+대전 글자 크기
+
+Maul Sweep
+망치 휘두르기
+
+Melee Cooldown (s)
+근접 재사용 (초)
+
+Melee Reach
+근접 거리
+
+Moon
+달
+
+Mouse
+마우스
+
+Move
+이동
+
+Move Speed Mult
+이동 속도 (배)
+
+Movement
+이동
+
+Music
+음악
+
+NEED 2 PLAYERS
+2명이 필요해요
+
+Names, health and cooldowns during a match.
+대전 중 이름, 체력, 재사용 시간.
+
+Naval Powder Keg
+해군 화약통
+
+Necromancer
+강령술사
+
+Next round in {0}
+다음 라운드까지 {0}
+
+No game uses that code. Check it and try again.
+그 코드를 쓰는 게임이 없어요. 확인하고 다시 해 보세요.
+
+No limit
+제한 없음
+
+No room
+방 없음
+
+Nobody else is here yet.
+아직 아무도 없어요.
+
+OFF
+끔
+
+ON
+켬
+
+ONLINE
+온라인
+
+ONLINE PLAY (WEBRTC BRIDGE)
+온라인 플레이 (WEBRTC 브리지)
+
+ONLINE {0}/8  •  {1}
+온라인 {0}/8  •  {1}
+
+OPEN FOR QR
+QR 참가 가능
+
+OPEN SLOT
+빈자리
+
+Oathbound Paladin
+맹세한 성기사
+
+Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.
+온라인 게임은 Unity 서버를 거쳐요. Unity는 내 IP 주소를 받고 무작위 플레이어 ID를 줘요.
+
+Online play isn't set up in this build yet.
+이 버전에는 아직 온라인 플레이가 준비되지 않았어요.
+
+Opening your game...
+게임을 여는 중...
+
+Outlasted
+버틴 상대
+
+PAD {0}
+패드 {0}
+
+PHONE
+휴대폰
+
+PHONE QR
+휴대폰 QR
+
+PHONE QR (UP TO 8)
+휴대폰 QR (최대 8대)
+
+PHONES {0}/8  •  {1}
+휴대폰 {0}/8  •  {1}
+
+PRIMARY MELEE
+근접 공격
+
+PRIMARY SHOT
+사격
+
+PULL • SLOW
+끌어당김 • 감속
+
+Pair in device settings  ·  A / × to join
+PC 설정에서 연결  ·  A / ×로 참가
+
+Pause
+일시 정지
+
+Pause [Esc]
+정지 [Esc]
+
+Paused
+일시 정지
+
+Period or Num 2
+마침표 또는 Num 2
+
+Phoenix Flame Staff
+불사조 불꽃 지팡이
+
+Phone Controllers — Scan to Join
+휴대폰 컨트롤러 — 스캔해서 참가
+
+Piercing ice (1 dmg)
+관통 얼음 (피해 1)
+
+Pillar Count
+기둥 수
+
+Play online
+온라인 플레이
+
+Player {0}
+플레이어 {0}
+
+Points
+점수
+
+Points To Win
+우승에 필요한 승수
+
+Power Arrow
+강력한 화살
+
+Presets:
+프리셋:
+
+Press any button to start
+아무 버튼이나 누르세요
+
+Priest
+사제
+
+Privacy
+개인정보
+
+Privacy page
+개인정보 안내
+
+Private games for up to 8 players. Only people with the code can join.
+최대 8명의 비공개 게임. 코드를 아는 사람만 들어올 수 있어요.
+
+Pull nearby rivals together ahead of you for 1 damage and slow them.
+가까운 상대를 앞으로 모아 피해 1을 주고 느리게 해요.
+
+Pyromancer
+화염술사
+
+QUICK MATCH (ENTER)
+빠른 대전 (ENTER)
+
+QUIT
+종료
+
+Quit
+종료
+
+RANGED
+원거리
+
+RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).
+원거리 활: 길게 눌러 당기기 — 빠른 사격(피해 1) 또는 끝까지 당기기(피해 2!).
+
+RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).
+원거리 유도: 상대 쪽으로 휘는 유령탄을 쏴요(피해 1).
+
+RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).
+원거리 폭발: 터지는 화염구로 한 구역을 날려요(피해 1).
+
+READY
+준비 완료
+
+READY!
+준비 완료!
+
+REBUILD ARENA
+아레나 다시 짓기
+
+RECONN...
+재연결...
+
+RELOAD FROM DISK
+파일에서 불러오기
+
+RESET DEFAULTS
+기본값 복원
+
+RESET THIS PAGE
+이 페이지 초기화
+
+RMB / E
+우클릭 / E
+
+ROOM CODE
+방 코드
+
+ROTATE ALL {0}
+{0}곳 순환
+
+ROUND {0} ({1}) — {2}
+라운드 {0} ({1}) — {2}
+
+ROUND {0} • {1}
+라운드 {0} • {1}
+
+Radiant Cleave
+빛나는 베기
+
+Radiant Greatsword
+빛나는 대검
+
+Ranger
+레인저
+
+Rank
+순위
+
+Rebuilt arena!
+아레나를 다시 지었어요!
+
+Recharging...
+충전 중...
+
+Recurve Longbow
+리커브 장궁
+
+Reduced flashing
+깜박임 줄이기
+
+Relic Shrines Enabled
+유물 제단
+
+Relic Wave
+유물의 파동
+
+Reloaded game_config.json!
+game_config.json을 불러왔어요!
+
+Rematch
+재대결
+
+Reset to defaults!
+기본값으로 되돌렸어요!
+
+Resolution
+해상도
+
+Resume
+계속하기
+
+Return to party
+로비로 돌아가기
+
+Ride a tide seal to leap forward. Shots crossing it speed up.
+물결 인장을 타면 앞으로 뛰어요. 지나는 탄은 빨라져요.
+
+Right Ctrl or Num 3
+오른쪽 Ctrl 또는 Num 3
+
+Right Shift or Num 1
+오른쪽 Shift 또는 Num 1
+
+Right button or left trigger
+오른쪽 버튼 또는 왼쪽 트리거
+
+Right click or E
+오른쪽 클릭 또는 E
+
+Right stick
+오른쪽 스틱
+
+Rotate all {0}
+{0}곳 순환
+
+Round
+라운드
+
+Round Time (s)
+라운드 시간 (초)
+
+SAVE CONFIG
+저장
+
+SETTINGS
+설정
+
+SHOCKWAVE • SHIELD
+충격파 • 방패
+
+SHRINES
+제단
+
+SMOKE BOMB! (AMBUSH READY)
+연막탄! (기습 준비 완료)
+
+SNARED!
+붙잡혔다!
+
+SOLAR WARD!
+태양의 가호!
+
+SOUL BLINK!
+영혼 도약!
+
+SPECTRAL STRIKE
+유령의 일격
+
+SPEED
+속도
+
+START BRAWL
+대전 시작
+
+START MATCH (ENTER)
+대전 시작 (ENTER)
+
+START NOW ({0}s)
+지금 시작 ({0}초)
+
+STEALTH • AMBUSH
+은신 • 기습
+
+SUDDEN DEATH — STAY INSIDE THE RUNE RING!
+서든 데스 — 룬 고리 안에 머무르세요!
+
+SUDDEN DEATH!
+서든 데스!
+
+SUN
+해
+
+SUN GUARD
+태양의 수호
+
+SUN TEAM (GOLD)
+해 팀 (금색)
+
+SWITCH NETWORK
+네트워크 바꾸기
+
+SYLVAN WARD!
+숲의 가호!
+
+Saved to game_config.json!
+game_config.json에 저장했어요!
+
+Screen
+화면
+
+Screen shake
+화면 흔들림
+
+Select
+Select
+
+Send this code to your friends. They choose Play online and enter it.
+이 코드를 친구에게 보내세요. 친구는 온라인 플레이를 골라 입력하면 돼요.
+
+Settings
+설정
+
+Shift
+Shift
+
+Shows frames per second during a match.
+대전 중에 초당 프레임 수를 보여 줘요.
+
+Shrine Spawn Interval (s)
+제단 등장 간격 (초)
+
+Slayer Award: {0} ({1} KOs)
+최다 KO: {0} ({1}회)
+
+Slot {0} — Open
+{0}번 자리 — 비어 있음
+
+Small Arena Depth
+작은 아레나 세로
+
+Small Arena Up To (fighters)
+작은 아레나 최대 인원
+
+Small Arena Width
+작은 아레나 가로
+
+Smoke Bomb
+연막탄
+
+Soul Blink
+영혼 도약
+
+Soul Bolt
+영혼탄
+
+Soul Bolt Curve/Homing
+영혼탄 유도
+
+Soul Bolt Speed
+영혼탄 속도
+
+Sound
+소리
+
+Sound effects
+효과음
+
+Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.
+속삭이는 묘지의 지배자. 휘어지는 영혼탄을 쏘고 돌벽을 뚫고 도약해요.
+
+Space
+스페이스
+
+Start
+Start
+
+Start / Pause
+시작 / 정지
+
+Starting Ward Charges
+시작 방패 수
+
+Step on a leaf seal to snare nearby rivals.
+잎사귀 인장을 밟으면 가까운 상대를 묶어요.
+
+Step on a sun seal for a shield and a burst of speed.
+태양 인장을 밟으면 방패를 얻고 잠깐 빨라져요.
+
+Sudden Death Ring
+죽음의 고리
+
+Sun
+해
+
+Sunburst Mace
+햇살 철퇴
+
+Sunken Moat Keep
+가라앉은 요새
+
+Sunstone Courtyard
+태양석 안뜰
+
+Swing the mace in a wide, short arc for 2 damage.
+철퇴를 짧고 넓게 휘둘러 피해 2를 줘요.
+
+Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
+태양 성채에 맹세한 수호자. 대검과 방패로 적진을 뚫어요.
+
+Sylvan Marksman
+숲의 명사수
+
+TEAMS (SUN vs MOON)
+팀전 (해 대 달)
+
+TEST IN BROWSER
+브라우저로 시험
+
+TITAN FORCE
+거인의 힘
+
+Tactical Duel
+전술 결투
+
+Team Mode
+팀전 모드
+
+Team marks
+팀 표시
+
+Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
+벽을 뚫고 도약하며 망령 폭탄(피해 2)을 남기고, 도착할 때 치고 느리게 해요.
+
+Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
+벽을 뚫고 도약하며 망령 폭탄(피해 2)을 남기고, 도착할 때 적을 치고 느리게 해요.
+
+Tempest Crown
+폭풍 왕관
+
+Templar
+템플 기사
+
+That game didn't answer. Check the code and your connection.
+그 게임이 응답하지 않아요. 코드와 연결을 확인하세요.
+
+That game is a different version of Relic Fu. Everyone needs the same build.
+그 게임은 다른 버전의 Relic Fu예요. 모두 같은 버전이어야 해요.
+
+That game is full.
+그 게임은 꽉 찼어요.
+
+That match has already started. Join when it ends.
+대전이 이미 시작됐어요. 끝나면 참가하세요.
+
+The Arena felled {0} ({1})
+아레나: {0} 처치 ({1})
+
+The buttons for everyone playing at this PC.
+이 PC에서 하는 모든 사람의 버튼.
+
+The host didn't let you in.
+호스트가 들여보내지 않았어요.
+
+The host left, so the game has ended.
+호스트가 나가서 게임이 끝났어요.
+
+The host paused the match
+호스트가 대전을 멈췄어요
+
+The host removed you from the game.
+호스트가 게임에서 내보냈어요.
+
+The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
+잿불 대장간의 마지막 대장장이. 망치질마다 공성의 종처럼 울려요.
+
+The online connection was lost, so your game has closed.
+온라인 연결이 끊겨서 게임이 닫혔어요.
+
+The room is closed.
+방이 닫혀 있어요.
+
+The title, lobby and battle themes.
+타이틀, 로비, 전투 음악.
+
+There is no account, and no ads. If you're under 14, ask a parent first.
+계정도 광고도 없어요. 14세 미만이면 먼저 부모님께 물어보세요.
+
+Thorn Pod
+가시 꼬투리
+
+Top button or right trigger
+위쪽 버튼 또는 오른쪽 트리거
+
+Tuning
+조정
+
+Twin Dagger Slash
+쌍단검 베기
+
+Twin Steel Daggers
+강철 쌍단검
+
+Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
+친구 8명까지 휴대폰을 가로로 눕혀 컨트롤러로 써요 — 앱 설치는 필요 없어요.
+
+Used when V-Sync is off.
+수직 동기화가 꺼져 있을 때 써요.
+
+V-Sync
+수직 동기화
+
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
+모습을 감추고 가까운 적을 늦추며 48% 빨라져요. 숨어서 치면 한 방 KO.
+
+Violet seals instantly recharge your special ability.
+보라색 인장은 특수 기술을 바로 충전해요.
+
+WAITING FOR THE HOST
+호스트를 기다리는 중
+
+WASD
+WASD
+
+WEAPON
+무기
+
+WINDOWED
+창 모드
+
+Waiting for a player
+플레이어 기다리는 중
+
+Waiting for the host...
+호스트를 기다리는 중...
+
+Warlord
+전쟁군주
+
+Where you walk
+걷는 방향
+
+Wins
+승리
+
+Winter Hex
+겨울 저주
+
+Witch
+마녀
+
+Wraith Bomb
+망령 폭탄
+
+YOU
+나
+
+YOUR NAME
+내 이름
+
+You get a code to send to your friends.
+친구에게 보낼 코드를 받아요.
+
+You have no online player ID yet. You get one with your first online game.
+아직 온라인 플레이어 ID가 없어요. 첫 온라인 게임을 하면 생겨요.
+
+You lost the connection to the host. Join again with the same code.
+호스트와 연결이 끊겼어요. 같은 코드로 다시 참가하세요.
+
+You're in. Friends can join with the same code.
+들어왔어요. 친구도 같은 코드로 참가할 수 있어요.
+
+Your gamepad shakes at your knockouts.
+KO할 때 게임패드가 진동해요.
+
+Your installation ID: {0}
+내 설치 ID: {0}
+
+Your online player ID: {0}
+내 온라인 플레이어 ID: {0}
+
+[LMB] {0}
+[좌] {0}
+
+[RMB / E] {0}
+[우 / E] {0}
+
+[SHIFT] DASH
+[SHIFT] 대시
+
+[SPACE] JUMP
+[SPACE] 점프
+
+or Scan Phone QR
+또는 QR 스캔
+
+or share the code
+또는 코드 공유
+
+{0}  FPS
+{0}  FPS
+
+{0}  •  Round {1}  •  First to {2} wins
+{0}  •  라운드 {1}  •  {2}승 먼저
+
+{0} (2 dmg)
+{0} (피해 2)
+
+{0} (HOST)
+{0} (호스트)
+
+{0} (YOU)
+{0} (나)
+
+{0} ({1}) WINS ROUND {2}!
+{0} ({1}), 라운드 {2} 승리!
+
+{0} CLAIMS THE RELIC CROWN!
+{0}, 유물의 왕관을 차지하다!
+
+{0} FPS
+{0} FPS
+
+{0} WINS
+{0}승
+
+{0} WINS ROUND {1}!
+{0}, 라운드 {1} 승리!
+
+{0} felled {1} ({2})
+{0}: {1} 처치 ({2})
+
+{0} of {1} players are here.
+{1}명 중 {0}명이 왔어요.
+
+{0}/{1}HP
+{0}/{1}
+
+{0}s CD
+{0}초

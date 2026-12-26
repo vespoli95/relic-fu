@@ -394,7 +394,7 @@ namespace RelicFu.UI
 
             // Positions follow .sliders-panel in the web stylesheet.
             _ui.Backdrop("Settings");
-            _ui.Text(new Rect(159, 47, 170, 50), "Settings", 32, Rubric, TextAnchor.MiddleLeft, _ui.Grenze);
+            _ui.Text(new Rect(159, 47, 160, 50), "Settings", 32, Rubric, TextAnchor.MiddleLeft, _ui.Grenze);
             for (int i = 0; i < PageCount; i++)
             {
                 bool active = i == (int)Current;

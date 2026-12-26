@@ -25,6 +25,7 @@ namespace RelicFu.UI
         public static FloatingTextOverlay Instance { get; private set; }
 
         private readonly List<PopupEntry> _entries = new List<PopupEntry>();
+        private string _fontFor;
         private GUIStyle _style;
         private PartyHudUI _hud;
         private readonly List<Rect> _labels = new();
@@ -76,15 +77,18 @@ namespace RelicFu.UI
             if (_style == null)
             {
                 _hud = GetComponent<PartyHudUI>();
-                Font font = Resources.Load<Font>("Scenery/Alegreya");
                 _style = new GUIStyle(GUI.skin.label)
                 {
-                    font = font,
                     wordWrap = false,
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter
                 };
                 _style.normal.textColor = Color.white;
+            }
+            if (_fontFor != Words.Code)
+            {
+                _fontFor = Words.Code;
+                _style.font = Words.LoadFont("Alegreya");
             }
 
             float scale = Screen.height / 720f;

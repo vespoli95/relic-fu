@@ -1,0 +1,34 @@
+# Relic Fu
+
+Издатель: Anthony Vespoli
+antvespolidev@gmail.com
+
+© 2026 Anthony Vespoli
+
+# Графика
+
+Картины и другая графика в этой игре созданы с помощью ИИ.
+
+# Звук
+
+Боевые рога — записи из VSCO 2 Community Edition от Versilian Studios, выпущенные под CC0.
+
+Многие звуки боя взяты из наборов, выпущенных под CC0, в том числе 100 CC0 SFX от rubberduck.
+
+# Шрифты
+
+Alegreya — The Alegreya Project Authors.
+
+Grenze Gotisch — The Grenze Gotisch Project Authors.
+
+Ruslan Display, Noto Serif, Ma Shan Zheng, Reggae One и Yeon Sung — для русского, китайского, японского и корейского. Их авторы указаны на странице «Лицензии».
+
+# Технологии
+
+Сделано на Unity. Unity — товарный знак Unity Technologies.
+
+Телефоны-геймпады используют PeerJS и другие программы с открытым кодом. Полный список и все лицензии — на странице «Лицензии».
+
+# Перевод
+
+Тексты переведены с английского с помощью ИИ.

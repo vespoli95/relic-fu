@@ -1,0 +1,34 @@
+# Relic Fu
+
+발행: Anthony Vespoli
+antvespolidev@gmail.com
+
+© 2026 Anthony Vespoli
+
+# 그림
+
+이 게임의 그림과 그 밖의 아트는 AI 도구로 만들었어요.
+
+# 소리
+
+전투 뿔나팔은 Versilian Studios의 VSCO 2 Community Edition(CC0 공개) 녹음이에요.
+
+많은 전투 소리는 rubberduck의 100 CC0 SFX를 비롯해 CC0로 공개된 모음에서 가져왔어요.
+
+# 글꼴
+
+Alegreya: The Alegreya Project Authors
+
+Grenze Gotisch: The Grenze Gotisch Project Authors
+
+러시아어, 중국어, 일본어, 한국어에는 Ruslan Display, Noto Serif, Ma Shan Zheng, Reggae One, Yeon Sung을 써요. 만든 사람은 라이선스 페이지에 있어요.
+
+# 기술
+
+Unity로 제작했어요. Unity는 Unity Technologies의 상표예요.
+
+휴대폰 컨트롤러는 PeerJS와 그 밖의 오픈 소스 소프트웨어를 써요. 전체 목록과 모든 라이선스는 라이선스 페이지에 있어요.
+
+# 번역
+
+글은 AI 도구로 영어에서 번역했어요.

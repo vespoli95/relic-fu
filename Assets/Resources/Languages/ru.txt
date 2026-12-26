@@ -1,0 +1,1496 @@
++ ADD BOT
++ БОТ
+
++ Slot {0} — Add Bot
++ Место {0} — добавить бота
+
++ Slot {0} — Add Host KB
++ Место {0} — клавиатура хоста
+
++1 HEART
++1 СЕРДЦЕ
+
+1 DAMAGE
+УРОН: 1
+
+1 WIN
+1 ПОБЕДА
+
+1-SHOT KO!
+КО С ОДНОГО УДАРА!
+
+1-SHOT MELEE KO!
+КО с одного удара!
+
+100 points per win   •   10 per KO   •   1 per rival outlasted
+100 очков за победу   •   10 за КО   •   1 за каждого, кого ты пережил
+
+1–2 DAMAGE
+УРОН: 1–2
+
+2 DAMAGE
+УРОН: 2
+
+4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+Золотая волна (4 м) бьёт врагов (урон 1), отражает снаряды и даёт щит и ускорение на 3,2 с.
+
+4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+Золотой удар (4 м): урон 1, отражает снаряды, щит и ускорение на 3,2 с.
+
+4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+Огненный взрыв (4,8 м): урон 2, сильно отбрасывает и оставляет 6 луж огня.
+
+4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+Кольцо огня (4,8 м): урон 2, сильный отброс и 6 луж огня.
+
+5-ARROW BARRAGE
+5 СТРЕЛ
+
+A Mystical Relic Shrine has manifested!
+Появился таинственный алтарь реликвий!
+
+A bot will fight for you. Code {0} lets you back in.
+За тебя сражается бот. Вернуться можно по коду {0}.
+
+A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
+Вор с крыш: исчезает в клубах дыма и бьёт двумя кинжалами.
+
+A slow, long-reaching hammer swing deals 2 damage.
+Медленный размашистый удар молотом: урон 2.
+
+A sun or a moon beside every fighter in team games.
+Солнце или луна рядом с каждым бойцом в командной игре.
+
+A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
+Зимняя ведьма из Фьорда Инея. Сковывает врагов ледяным вихрем.
+
+ABILITY CD
+ПЕРЕЗАРЯДКА
+
+ABILITY READY
+УМЕНИЕ ГОТОВО
+
+ACTIVE {0}s
+АКТИВНО {0} с
+
+AEGIS BLOCK!
+ЭГИДА ДЕРЖИТ!
+
+AEGIS REFLECT!
+ЭГИДА ОТРАЖАЕТ!
+
+AEGIS SLAM!
+УДАР ЭГИДЫ!
+
+AI BOT
+БОТ
+
+AIRBORNE!
+В воздухе!
+
+ALL PHONES READY — STARTING IN {0}...
+ТЕЛЕФОНЫ ГОТОВЫ — СТАРТ ЧЕРЕЗ {0}...
+
+ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
+ТОЛЬКО ТЕЛЕФОНЫ У ТЕЛЕВИЗОРА (БЕЗ БОТОВ, 8 МЕСТ)
+
+AMBUSH READY — strike from stealth for a one-hit KO!
+ЗАСАДА ГОТОВА — ударь из тени: КО с одного удара!
+
+AMBUSH!
+ЗАСАДА!
+
+ARENA
+АРЕНА
+
+ASTRAL WARD!
+ЗВЁЗДНЫЙ ЩИТ!
+
+ATTACK
+АТАКА
+
+AUDIO: OFF
+ЗВУК: ВЫКЛ
+
+AUDIO: ON
+ЗВУК: ВКЛ
+
+Ability
+Умение
+
+Ability Cooldown (s)
+Перезарядка умения (с)
+
+Ability Duration (s)
+Длительность умения (с)
+
+Ability Power
+Сила умения
+
+Ability Radius / Range
+Радиус / дальность умения
+
+Accessibility
+Удобство
+
+Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
+Послушник Пепельного Шпиля. Мечет взрывные огненные шары и выжигает двор.
+
+Active Config: {0}
+Активный файл: {0}
+
+Aegis Slam
+Удар Эгиды
+
+Aim
+Прицел
+
+Alchemist Barrel
+Бочка алхимика
+
+All
+Всё
+
+All of this is off until you change it. It only changes what you see on this PC.
+Здесь всё выключено, пока ты сам не включишь. Меняется только картинка на этом ПК.
+
+Applied {0} preset!
+Набор «{0}» применён!
+
+Arcane Portal Sanctum
+Святилище Порталов
+
+Arena
+Арена
+
+Arena Depth
+Глубина арены
+
+Arena Map (0=Rot,1-10)
+Арена (0 = по очереди, 1–10)
+
+Arena Width
+Ширина арены
+
+Arrow Max Speed
+Макс. скорость стрелы
+
+Arrow keys
+Стрелки
+
+Attack
+Атака
+
+Attack Speed Mult
+Скорость атаки (x)
+
+Automatic
+Авто
+
+Automatic fills the screen, or opens a 1280 x 720 window.
+«Авто» заполняет экран или открывает окно 1280 x 720.
+
+BACK (ESC)
+НАЗАД (ESC)
+
+BATTLE!
+К БОЮ!
+
+BLINK • WRAITH BOMB
+СКАЧОК • ПРИЗРАК
+
+BOT
+БОТ
+
+BRAMBLE SNARE
+ТЕРНОВЫЕ ПУТЫ
+
+Back
+Назад
+
+Back to the defaults.
+Всё как было вначале.
+
+Back to the lobby
+Назад в лобби
+
+Balanced
+Обычный
+
+Bandit
+Разбойник
+
+Basalt Maul
+Базальтовый молот
+
+Base Move Speed
+Скорость бега
+
+Before you play online
+Перед игрой по сети
+
+Blades, spells, voices and horns.
+Клинки, заклинания, голоса и рога.
+
+Bluetooth gamepad
+Геймпад Bluetooth
+
+Bone Reaper Scythe
+Костяная коса
+
+Bot Difficulty
+Сложность ботов
+
+Bot {0}
+Бот {0}
+
+Bots on startup
+Боты при запуске
+
+Bottom button
+Нижняя кнопка
+
+Bramble Ruin
+Терновые Руины
+
+Brass Meridian
+Латунный Меридиан
+
+Breakable Walls
+Хрупкие стены
+
+Breaker of the Forge
+Сокрушитель Кузницы
+
+CHECK TEAMS
+ПРОВЕРЬ КОМАНДЫ
+
+CHECK TEAMS OR PHONES
+ПРОВЕРЬ ИГРОКОВ
+
+CHOOSE YOUR MYSTICAL CLASS
+ВЫБЕРИ СВОЙ КЛАСС
+
+CINDER NOVA!
+НОВА ЖАРА!
+
+CLOSE (ESC)
+ЗАКРЫТЬ (ESC)
+
+CLOSE ROOM
+ЗАКРЫТЬ КОМНАТУ
+
+CLOSE [ESC]
+ЗАКРЫТЬ [ESC]
+
+CONNECTED PHONES ({0} / {1})
+ТЕЛЕФОНЫ ({0} / {1})
+
+COPIED!
+ГОТОВО!
+
+COPY
+КОПИРОВАТЬ
+
+COPY CODE
+КОПИРОВАТЬ КОД
+
+COPY ID
+КОПИРОВАТЬ ID
+
+COPY LINK
+КОПИРОВАТЬ ССЫЛКУ
+
+CRIT -{0}!
+КРИТ -{0}!
+
+Camera Tilt (deg)
+Наклон камеры (°)
+
+Camera Zoom Padding
+Отступ камеры
+
+Cancel
+Отмена
+
+Cast seven bolts of light for 1 damage each and gain a burst of speed.
+Семь лучей света по 1 урону и короткое ускорение.
+
+Changes save by themselves.
+Изменения сохраняются сами.
+
+Choose an arena
+Выбери арену
+
+Cinder Ember
+Жар
+
+Cinder Forge
+Кузница Жара
+
+Cinder Nova
+Нова Жара
+
+Class
+Класс
+
+Class: {0}
+Класс: {0}
+
+Classes
+Классы
+
+Clock seals halve ability time remaining and slow passing shots.
+Печати-часы сокращают перезарядку вдвое и замедляют снаряды.
+
+Close game
+Закрыть игру
+
+Collect a blossom to recover one heart.
+Подбери цветок и верни одно сердце.
+
+Combat
+Бой
+
+Continue
+Продолжить
+
+Controls
+Управление
+
+Couldn't reach the online service. Check your connection and try again.
+Сетевая служба недоступна. Проверь соединение и попробуй ещё раз.
+
+Crack the ground ahead for 2 damage and knock rivals back.
+Раскалывает землю впереди: урон 2 и отбрасывает врагов.
+
+Create a game
+Создать игру
+
+Create private game
+Создать закрытую игру
+
+Credits
+Авторы
+
+Credits & legal
+Авторы и права
+
+Crescent Staff
+Лунный посох
+
+D-pad
+Крестовина
+
+DEFLECTED!
+ОТБИТО!
+
+DISABLED
+ВЫКЛ
+
+DOUBLE KO! DRAW ROUND
+ДВОЙНОЙ КО! НИЧЬЯ
+
+Dash
+Рывок
+
+Dash Duration (s)
+Длительность рывка (с)
+
+Dash Recovery (s)
+Перезарядка рывка (с)
+
+Dash Speed
+Скорость рывка
+
+Dawnkeeper
+Хранитель Рассвета
+
+Deflect Master: {0} ({1} deflects)
+Мастер отражения: {0} (отбито: {1})
+
+Destructible Crates
+Хрупкие ящики
+
+Dodge / Moats
+Уклонение
+
+Drawing {0}% (2 dmg!)
+Натяжение {0} % (урон 2!)
+
+EDITING
+ВЫБОР
+
+ENABLED
+ВКЛ
+
+Each friend on their own PC. Create a private game or enter a code.
+Каждый за своим ПК. Создай закрытую игру или введи код.
+
+Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.
+Зоркий страж Древнего Леса. Издалека разит смертоносными стрелами.
+
+Ember Witch
+Колдунья Жара
+
+Empty Slot
+Свободно
+
+Enter code
+Введи код
+
+Enter or Num 0
+Enter или Num 0
+
+Esc
+Esc
+
+Everyone in the game sees the name you choose. Please don't use your real name.
+Все в игре видят выбранное тобой имя. Пожалуйста, не указывай настоящее.
+
+Everyone on this PC, with keyboards, gamepads, phones and bots.
+Все за этим ПК: клавиатуры, геймпады, телефоны и боты.
+
+Everything you hear.
+Всё, что ты слышишь.
+
+Explosive splash (1 dmg)
+Взрыв (урон 1)
+
+F1 or Tab
+F1 или Tab
+
+F11 switches it too.
+F11 тоже переключает.
+
+FAULT LINE!
+РАЗЛОМ!
+
+FIGHT!
+В БОЙ!
+
+FIRST TO
+ДО
+
+FPS counter
+Счётчик FPS
+
+FREE-FOR-ALL
+КАЖДЫЙ ЗА СЕБЯ
+
+FULLSCREEN
+ВЕСЬ ЭКРАН
+
+Fault Line
+Разлом
+
+Fighter
+Боец
+
+Fighter Max HP
+Макс. здоровье
+
+Fighter Scale
+Размер бойцов
+
+Fighters
+Бойцы
+
+Final Kill Slow-Mo
+Замедление последнего КО
+
+Final leaderboard
+Итоговая таблица
+
+Fire a fast, straight shard that pierces crates and deals 1 damage.
+Быстрый прямой осколок пробивает ящики, урон 1.
+
+Fireball
+Огненный шар
+
+Fireball Speed
+Скорость огненного шара
+
+Fireball Splash Radius
+Радиус взрыва шара
+
+Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
+5 пробивающих стрел (средняя — 2 урона, остальные — 1) и прыжок назад.
+
+Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
+Веер из 5 пробивающих стрел (средняя — 2 урона, остальные — 1) и прыжок назад в безопасность.
+
+Flashing ice slows fighters. Dash or jump over the freeze.
+Мигающий лёд замедляет. Перепрыгни его или проскочи рывком.
+
+Flashing sand traps pull grounded fighters toward the center.
+Мигающие ловушки из песка тянут стоящих на земле к центру.
+
+Flip / Hop
+Сальто
+
+Follows your monitor, so the picture never tears.
+Подстраивается под монитор, чтобы картинка не рвалась.
+
+For everything you read. Online, everyone sees their own.
+Для всех текстов. По сети каждый видит свой язык.
+
+Frame limit
+Лимит кадров
+
+Friendly Fire (Teams)
+Огонь по своим (команды)
+
+Frostglass Fjord
+Фьорд Инея
+
+Frostweaver
+Ткачиха Инея
+
+Fullscreen
+Полный экран
+
+Furnace vent
+Жерло печи
+
+GAMEPAD
+ГЕЙМПАД
+
+Game Pace Scale
+Темп игры
+
+Gamepad
+Геймпад
+
+Gamepad vibration
+Вибрация геймпада
+
+Gamepad {0}
+Геймпад {0}
+
+Gravelord
+Владыка Могил
+
+HALF TIME
+ВРЕМЯ ПОПОЛАМ
+
+HASTE RUNE
+РУНА УСКОРЕНИЯ
+
+HIGH TIDE
+ПРИЛИВ
+
+HOLY BOLTS • HASTE
+СВЕТ • УСКОРЕНИЕ
+
+HOST
+ХОСТ
+
+HOST KB
+КЛАВ. 1
+
+HUNTER'S VOLLEY!
+ЗАЛП ОХОТНИКА!
+
+Highwayman
+Головорез
+
+Hit-Stop (s)
+Пауза при ударе (с)
+
+Hits, sparks, lightning and warnings flash less.
+Удары, искры, молнии и предупреждения мигают меньше.
+
+Hold to draw bow
+Удерживай, чтобы натянуть лук
+
+Holy Volley
+Святой Залп
+
+Homing bolt (1 dmg)
+Самонаводящийся (урон 1)
+
+Hot-reloaded game_config.json!
+game_config.json перезагружен!
+
+How hard heavy hits shake the picture.
+Как сильно тяжёлые удары трясут картинку.
+
+How it looks in a match
+Так это выглядит в бою
+
+How loud the game is on this PC.
+Громкость игры на этом ПК.
+
+How the game is shown on this PC.
+Как игра показана на этом ПК.
+
+Hunter's Volley
+Залп Охотника
+
+Hyper Chaos
+Полный хаос
+
+Ice Lance
+Ледяное копьё
+
+Invite code
+Код приглашения
+
+Jackal Vault
+Склеп Шакала
+
+Join a friend
+Присоединиться к другу
+
+Join game
+Войти в игру
+
+Joining the game...
+Вход в игру...
+
+Jump
+Прыжок
+
+Jump clear when the furnace vents flash red.
+Отпрыгни, когда жерла печи замигают красным.
+
+KEYS 2
+КЛАВ. 2
+
+KO
+КО
+
+KOs
+КО
+
+Keep playing
+Играть дальше
+
+Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
+Хранитель рассветного обряда в Роще Фонарей. Его молитвы призывают утренний свет.
+
+Keyboard 1
+Клавиатура 1
+
+Keyboard 2
+Клавиатура 2
+
+LINE BREAK • PUSH
+РАЗЛОМ • ОТБРОС
+
+LMB
+ЛКМ
+
+LOBBY (ESC)
+ЛОББИ (ESC)
+
+Language
+Язык
+
+Lantern Grove
+Роща Фонарей
+
+Leaderboard
+Таблица лидеров
+
+Leave / Dash
+Выйти / Рывок
+
+Leave [Esc]
+Выйти [Esc]
+
+Leave game
+Выйти из игры
+
+Leave the game?
+Выйти из игры?
+
+Left Shift or L
+Левый Shift или L
+
+Left button
+Левая кнопка
+
+Left click or J
+Левый щелчок или J
+
+Left stick or D-pad
+Левый стик или крестовина
+
+Licences
+Лицензии
+
+Lightning
+Молния
+
+Lightning strikes flashing seals. Jump clear or dash through.
+Молнии бьют в мигающие печати. Отпрыгни или проскочи рывком.
+
+Lobby
+Лобби
+
+Local Wi-Fi room is open. Phones need the same network.
+Комната Wi-Fi открыта. Телефоны должны быть в той же сети.
+
+Local game
+Местная игра
+
+Local games stay on this PC and your own network, apart from crash and error reports.
+Местные игры остаются на этом ПК и в твоей сети, кроме отчётов о сбоях и ошибках.
+
+Longbow Arrow
+Стрела из лука
+
+MAIN MENU
+МЕНЮ
+
+MATCH RULES
+ПРАВИЛА
+
+MEGA BLAST • FIRE
+ВЗРЫВ • ОГОНЬ
+
+MELEE
+БЛИЖ.
+
+MELEE: A wide greatsword swing deals 2 damage to each foe in front.
+БЛИЖНИЙ БОЙ: широкий взмах мечом, 2 урона каждому врагу перед тобой.
+
+MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
+БЛИЖНИЙ БОЙ: два кинжала, урон 2. Удар из тени — КО сразу.
+
+MODE
+РЕЖИМ
+
+MOON
+ЛУНА
+
+MOON TEAM (AZURE)
+КОМАНДА ЛУНЫ (СИНИЕ)
+
+MULTISHOT RUNE
+РУНА ЗАЛПА
+
+Mace Sweep
+Взмах булавой
+
+Master volume
+Общая громкость
+
+Match
+Матч
+
+Match text size
+Размер текста в бою
+
+Maul Sweep
+Взмах молотом
+
+Melee Cooldown (s)
+Перезарядка вблизи (с)
+
+Melee Reach
+Дальность вблизи
+
+Moon
+Луна
+
+Mouse
+Мышь
+
+Move
+Ходьба
+
+Move Speed Mult
+Скорость бега (x)
+
+Movement
+Движение
+
+Music
+Музыка
+
+NEED 2 PLAYERS
+НУЖНО 2 ИГРОКА
+
+Names, health and cooldowns during a match.
+Имена, здоровье и перезарядка во время боя.
+
+Naval Powder Keg
+Корабельный порох
+
+Necromancer
+Некромант
+
+Next round in {0}
+Следующий раунд через {0}
+
+No game uses that code. Check it and try again.
+Игры с таким кодом нет. Проверь код и попробуй ещё раз.
+
+No limit
+Без лимита
+
+No room
+Нет комнаты
+
+Nobody else is here yet.
+Пока больше никого нет.
+
+OFF
+ВЫКЛ
+
+ON
+ВКЛ
+
+ONLINE
+ПО СЕТИ
+
+ONLINE PLAY (WEBRTC BRIDGE)
+ИГРА ПО СЕТИ (МОСТ WEBRTC)
+
+ONLINE {0}/8  •  {1}
+СЕТЬ {0}/8  •  {1}
+
+OPEN FOR QR
+СВОБОДНО ДЛЯ QR
+
+OPEN SLOT
+СВОБОДНОЕ МЕСТО
+
+Oathbound Paladin
+Верный клятве паладин
+
+Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.
+Сетевые игры идут через серверы Unity. Unity получает твой IP-адрес и даёт тебе случайный ID игрока.
+
+Online play isn't set up in this build yet.
+В этой версии игра по сети ещё не настроена.
+
+Opening your game...
+Открываем твою игру...
+
+Outlasted
+Пережито
+
+PAD {0}
+ПАД {0}
+
+PHONE
+ТЕЛЕФОН
+
+PHONE QR
+QR
+
+PHONE QR (UP TO 8)
+QR ДЛЯ ТЕЛЕФОНОВ (ДО 8)
+
+PHONES {0}/8  •  {1}
+ТЕЛЕФОНЫ {0}/8  •  {1}
+
+PRIMARY MELEE
+БЛИЖНИЙ БОЙ
+
+PRIMARY SHOT
+ВЫСТРЕЛ
+
+PULL • SLOW
+ТЯНЕТ • ЗАМЕДЛЯЕТ
+
+Pair in device settings  ·  A / × to join
+Подключи к ПК  ·  A / × — войти
+
+Pause
+Пауза
+
+Pause [Esc]
+Пауза [Esc]
+
+Paused
+Пауза
+
+Period or Num 2
+Точка или Num 2
+
+Phoenix Flame Staff
+Посох феникса
+
+Phone Controllers — Scan to Join
+Телефоны-геймпады — сканируй и играй
+
+Piercing ice (1 dmg)
+Пробивающий лёд (урон 1)
+
+Pillar Count
+Число колонн
+
+Play online
+Играть по сети
+
+Player {0}
+Игрок {0}
+
+Points
+Очки
+
+Points To Win
+Побед до выигрыша
+
+Power Arrow
+Мощная стрела
+
+Presets:
+Наборы:
+
+Press any button to start
+Нажми любую кнопку
+
+Priest
+Жрец
+
+Privacy
+Данные
+
+Privacy page
+О данных
+
+Private games for up to 8 players. Only people with the code can join.
+Закрытые игры до 8 игроков. Войти можно только по коду.
+
+Pull nearby rivals together ahead of you for 1 damage and slow them.
+Стягивает врагов перед тобой: урон 1 и замедление.
+
+Pyromancer
+Пиромант
+
+QUICK MATCH (ENTER)
+БЫСТРЫЙ МАТЧ (ENTER)
+
+QUIT
+ВЫХОД
+
+Quit
+Выход
+
+RANGED
+ДАЛЬН.
+
+RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).
+ЛУК: удерживай, чтобы натянуть — быстрый выстрел (урон 1) или полный (урон 2!).
+
+RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).
+ДАЛЬНИЙ БОЙ: призрачный снаряд сам сворачивает к врагам (урон 1).
+
+RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).
+ДАЛЬНИЙ БОЙ: взрывной огненный шар бьёт по площади (урон 1).
+
+READY
+ГОТОВ
+
+READY!
+ГОТОВО!
+
+REBUILD ARENA
+ОБНОВИТЬ АРЕНУ
+
+RECONN...
+СВЯЗЬ...
+
+RELOAD FROM DISK
+ИЗ ФАЙЛА
+
+RESET DEFAULTS
+СБРОСИТЬ
+
+RESET THIS PAGE
+СБРОСИТЬ СТРАНИЦУ
+
+RMB / E
+ПКМ / E
+
+ROOM CODE
+КОД КОМНАТЫ
+
+ROTATE ALL {0}
+ВСЕ {0} ПО ОЧЕРЕДИ
+
+ROUND {0} ({1}) — {2}
+РАУНД {0} ({1}) — {2}
+
+ROUND {0} • {1}
+РАУНД {0} • {1}
+
+Radiant Cleave
+Сияющий удар
+
+Radiant Greatsword
+Сияющий двуручник
+
+Ranger
+Следопыт
+
+Rank
+Место
+
+Rebuilt arena!
+Арена построена заново!
+
+Recharging...
+Перезарядка...
+
+Recurve Longbow
+Изогнутый лук
+
+Reduced flashing
+Меньше вспышек
+
+Relic Shrines Enabled
+Алтари реликвий
+
+Relic Wave
+Волна реликвии
+
+Reloaded game_config.json!
+game_config.json загружен!
+
+Rematch
+Реванш
+
+Reset to defaults!
+Всё сброшено!
+
+Resolution
+Разрешение
+
+Resume
+Продолжить
+
+Return to party
+Назад в лобби
+
+Ride a tide seal to leap forward. Shots crossing it speed up.
+Печать прилива бросает вперёд и ускоряет пролетающие снаряды.
+
+Right Ctrl or Num 3
+Правый Ctrl или Num 3
+
+Right Shift or Num 1
+Правый Shift или Num 1
+
+Right button or left trigger
+Правая кнопка или левый курок
+
+Right click or E
+Правый щелчок или E
+
+Right stick
+Правый стик
+
+Rotate all {0}
+Все {0} по очереди
+
+Round
+Раунд
+
+Round Time (s)
+Время раунда (с)
+
+SAVE CONFIG
+СОХРАНИТЬ
+
+SETTINGS
+НАСТРОЙКИ
+
+SHOCKWAVE • SHIELD
+ВОЛНА • ЩИТ
+
+SHRINES
+АЛТАРИ
+
+SMOKE BOMB! (AMBUSH READY)
+ДЫМ! (ЗАСАДА ГОТОВА)
+
+SNARED!
+ПОЙМАН!
+
+SOLAR WARD!
+СОЛНЕЧНЫЙ ЩИТ!
+
+SOUL BLINK!
+СКАЧОК ДУШИ!
+
+SPECTRAL STRIKE
+ПРИЗРАЧНЫЙ УДАР
+
+SPEED
+СКОРОСТЬ
+
+START BRAWL
+НАЧАТЬ БОЙ
+
+START MATCH (ENTER)
+НАЧАТЬ (ENTER)
+
+START NOW ({0}s)
+НАЧАТЬ СЕЙЧАС ({0} с)
+
+STEALTH • AMBUSH
+СКРЫТНОСТЬ • ЗАСАДА
+
+SUDDEN DEATH — STAY INSIDE THE RUNE RING!
+ВНЕЗАПНАЯ СМЕРТЬ — ОСТАВАЙСЯ В КРУГЕ РУН!
+
+SUDDEN DEATH!
+ВНЕЗАПНАЯ СМЕРТЬ!
+
+SUN
+СОЛНЦЕ
+
+SUN GUARD
+СТРАЖ СОЛНЦА
+
+SUN TEAM (GOLD)
+КОМАНДА СОЛНЦА (ЗОЛОТО)
+
+SWITCH NETWORK
+ДРУГАЯ СЕТЬ
+
+SYLVAN WARD!
+ЛЕСНОЙ ЩИТ!
+
+Saved to game_config.json!
+Сохранено в game_config.json!
+
+Screen
+Экран
+
+Screen shake
+Тряска экрана
+
+Select
+Select
+
+Send this code to your friends. They choose Play online and enter it.
+Отправь этот код друзьям. Пусть выберут «Играть по сети» и введут его.
+
+Settings
+Настройки
+
+Shift
+Shift
+
+Shows frames per second during a match.
+Показывает число кадров в секунду во время боя.
+
+Shrine Spawn Interval (s)
+Появление алтарей (с)
+
+Slayer Award: {0} ({1} KOs)
+Больше всех КО: {0} ({1})
+
+Slot {0} — Open
+Место {0} — свободно
+
+Small Arena Depth
+Глубина малой арены
+
+Small Arena Up To (fighters)
+Малая арена до (бойцов)
+
+Small Arena Width
+Ширина малой арены
+
+Smoke Bomb
+Дымовая Бомба
+
+Soul Blink
+Скачок Души
+
+Soul Bolt
+Снаряд души
+
+Soul Bolt Curve/Homing
+Наведение снаряда души
+
+Soul Bolt Speed
+Скорость снаряда души
+
+Sound
+Звук
+
+Sound effects
+Звуковые эффекты
+
+Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.
+Повелитель Шепчущего Склепа. Метает кривые снаряды душ и проходит сквозь камень.
+
+Space
+Пробел
+
+Start
+Start
+
+Start / Pause
+Старт / Пауза
+
+Starting Ward Charges
+Щиты в начале
+
+Step on a leaf seal to snare nearby rivals.
+Наступи на печать листа, чтобы опутать врагов рядом.
+
+Step on a sun seal for a shield and a burst of speed.
+Наступи на печать солнца: щит и короткое ускорение.
+
+Sudden Death Ring
+Кольцо смерти
+
+Sun
+Солнце
+
+Sunburst Mace
+Солнечная булава
+
+Sunken Moat Keep
+Затопленный Форт
+
+Sunstone Courtyard
+Солнечный Двор
+
+Swing the mace in a wide, short arc for 2 damage.
+Широкий короткий взмах булавой: урон 2.
+
+Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
+Верный страж Солнечной Цитадели. Прорывает ряды врагов мечом и щитом.
+
+Sylvan Marksman
+Лесной стрелок
+
+TEAMS (SUN vs MOON)
+КОМАНДЫ (СОЛНЦЕ / ЛУНА)
+
+TEST IN BROWSER
+ТЕСТ НА ПК
+
+TITAN FORCE
+СИЛА ТИТАНА
+
+Tactical Duel
+Дуэль
+
+Team Mode
+Командная игра
+
+Team marks
+Знаки команд
+
+Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
+Проходит сквозь стены, оставляет призрачную бомбу (урон 2), в конце бьёт и замедляет.
+
+Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
+Проходит сквозь стены, оставляет призрачную бомбу (урон 2), а в конце бьёт и замедляет врагов.
+
+Tempest Crown
+Корона Бури
+
+Templar
+Храмовник
+
+That game didn't answer. Check the code and your connection.
+Игра не ответила. Проверь код и соединение.
+
+That game is a different version of Relic Fu. Everyone needs the same build.
+Там другая версия Relic Fu. Всем нужна одинаковая.
+
+That game is full.
+В этой игре нет мест.
+
+That match has already started. Join when it ends.
+Этот матч уже начался. Входи, когда он закончится.
+
+The Arena felled {0} ({1})
+Арена одолевает: {0} ({1})
+
+The buttons for everyone playing at this PC.
+Кнопки для всех, кто играет за этим ПК.
+
+The host didn't let you in.
+Хост тебя не впустил.
+
+The host left, so the game has ended.
+Хост вышел, поэтому игра закончилась.
+
+The host paused the match
+Хост поставил игру на паузу
+
+The host removed you from the game.
+Хост удалил тебя из игры.
+
+The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
+Последний кузнец Кузницы Жара. Каждый удар молота гудит, как набат.
+
+The online connection was lost, so your game has closed.
+Соединение потеряно, поэтому твоя игра закрыта.
+
+The room is closed.
+Комната закрыта.
+
+The title, lobby and battle themes.
+Темы заставки, лобби и боя.
+
+There is no account, and no ads. If you're under 14, ask a parent first.
+Нет ни аккаунта, ни рекламы. Если тебе нет 14, сначала спроси родителей.
+
+Thorn Pod
+Шипастый стручок
+
+Top button or right trigger
+Верхняя кнопка или правый курок
+
+Tuning
+Баланс
+
+Twin Dagger Slash
+Удар двух кинжалов
+
+Twin Steel Daggers
+Два стальных кинжала
+
+Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
+До 8 друзей играют с телефона, повернув его набок, — ничего не нужно устанавливать.
+
+Used when V-Sync is off.
+Действует, когда V-Sync выключен.
+
+V-Sync
+V-Sync
+
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
+Исчезни, замедли врагов рядом и беги на 48 % быстрее. Удар из тени — КО сразу.
+
+Violet seals instantly recharge your special ability.
+Фиолетовые печати сразу перезаряжают умение.
+
+WAITING FOR THE HOST
+ЖДЁМ ХОСТА
+
+WASD
+WASD
+
+WEAPON
+ОРУЖИЕ
+
+WINDOWED
+В ОКНЕ
+
+Waiting for a player
+Ждёт игрока
+
+Waiting for the host...
+Ждём хоста...
+
+Warlord
+Воевода
+
+Where you walk
+Куда идёшь
+
+Wins
+Победы
+
+Winter Hex
+Зимняя Порча
+
+Witch
+Ведьма
+
+Wraith Bomb
+Призрачная бомба
+
+YOU
+ТЫ
+
+YOUR NAME
+ТВОЁ ИМЯ
+
+You get a code to send to your friends.
+Ты получишь код для друзей.
+
+You have no online player ID yet. You get one with your first online game.
+У тебя ещё нет сетевого ID игрока. Он появится с первой игрой по сети.
+
+You lost the connection to the host. Join again with the same code.
+Связь с хостом потеряна. Войди снова с тем же кодом.
+
+You're in. Friends can join with the same code.
+Ты в игре. Друзья могут войти с тем же кодом.
+
+Your gamepad shakes at your knockouts.
+Геймпад вибрирует при твоих КО.
+
+Your installation ID: {0}
+ID установки: {0}
+
+Your online player ID: {0}
+Твой сетевой ID игрока: {0}
+
+[LMB] {0}
+[ЛКМ] {0}
+
+[RMB / E] {0}
+[ПКМ / E] {0}
+
+[SHIFT] DASH
+[SHIFT] РЫВОК
+
+[SPACE] JUMP
+[ПРОБЕЛ] ПРЫЖОК
+
+or Scan Phone QR
+или сканируй QR
+
+or share the code
+или передай код
+
+{0}  FPS
+{0}  FPS
+
+{0}  •  Round {1}  •  First to {2} wins
+{0}  •  Раунд {1}  •  Побед для выигрыша: {2}
+
+{0} (2 dmg)
+{0} (урон 2)
+
+{0} (HOST)
+{0} (ХОСТ)
+
+{0} (YOU)
+{0} (ТЫ)
+
+{0} ({1}) WINS ROUND {2}!
+{0} ({1}) — ПОБЕДА В РАУНДЕ {2}!
+
+{0} CLAIMS THE RELIC CROWN!
+{0} ПОЛУЧАЕТ КОРОНУ РЕЛИКВИИ!
+
+{0} FPS
+{0} FPS
+
+{0} WINS
+ПОБЕД: {0}
+
+{0} WINS ROUND {1}!
+{0} — ПОБЕДА В РАУНДЕ {1}!
+
+{0} felled {1} ({2})
+{0} одолевает: {1} ({2})
+
+{0} of {1} players are here.
+Игроков: {0} из {1}.
+
+{0}/{1}HP
+{0}/{1}
+
+{0}s CD
+{0} с

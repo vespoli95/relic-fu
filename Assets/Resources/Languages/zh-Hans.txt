@@ -1,0 +1,1496 @@
++ ADD BOT
++ 电脑
+
++ Slot {0} — Add Bot
++ {0}号位 — 添加电脑
+
++ Slot {0} — Add Host KB
++ {0}号位 — 房主键盘
+
++1 HEART
+生命 +1
+
+1 DAMAGE
+1点伤害
+
+1 WIN
+1胜
+
+1-SHOT KO!
+一击必杀！
+
+1-SHOT MELEE KO!
+一击必杀！
+
+100 points per win   •   10 per KO   •   1 per rival outlasted
+每胜100分   •   每次击倒10分   •   每比一名对手活得更久1分
+
+1–2 DAMAGE
+1–2点伤害
+
+2 DAMAGE
+2点伤害
+
+4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4米金色冲击波击中敌人（1点伤害），反弹飞弹，并获得3.2秒护盾和加速。
+
+4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
+4米金色猛击：1点伤害，反弹飞弹，获得3.2秒护盾和加速。
+
+4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8米烈焰爆炸造成2点伤害，强力击退，并留下6处火池。
+
+4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
+4.8米火环：2点伤害，强力击退，留下6处火池。
+
+5-ARROW BARRAGE
+五箭齐发
+
+A Mystical Relic Shrine has manifested!
+神秘的遗物祭坛出现了！
+
+A bot will fight for you. Code {0} lets you back in.
+电脑会替你战斗。用代码{0}可以回来。
+
+A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
+屋顶上的盗贼，化作一缕烟消失，再用双匕首出击。
+
+A slow, long-reaching hammer swing deals 2 damage.
+缓慢而宽阔的一锤，造成2点伤害。
+
+A sun or a moon beside every fighter in team games.
+组队时，每名战士旁边显示太阳或月亮。
+
+A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
+来自霜晶峡湾的寒冬女巫，用冰旋风困住敌人。
+
+ABILITY CD
+冷却
+
+ABILITY READY
+技能就绪
+
+ACTIVE {0}s
+生效 {0}秒
+
+AEGIS BLOCK!
+圣盾格挡！
+
+AEGIS REFLECT!
+圣盾反弹！
+
+AEGIS SLAM!
+圣盾猛击！
+
+AI BOT
+电脑
+
+AIRBORNE!
+腾空！
+
+ALL PHONES READY — STARTING IN {0}...
+手机全部就绪 — {0}秒后开始...
+
+ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
+电视全手机模式（清除电脑，腾出8个位置）
+
+AMBUSH READY — strike from stealth for a one-hit KO!
+伏击就绪 — 从暗影中出手，一击必杀！
+
+AMBUSH!
+伏击！
+
+ARENA
+竞技场
+
+ASTRAL WARD!
+星辰护盾！
+
+ATTACK
+攻击
+
+AUDIO: OFF
+声音：关
+
+AUDIO: ON
+声音：开
+
+Ability
+技能
+
+Ability Cooldown (s)
+技能冷却（秒）
+
+Ability Duration (s)
+技能持续（秒）
+
+Ability Power
+技能威力
+
+Ability Radius / Range
+技能半径 / 射程
+
+Accessibility
+辅助功能
+
+Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
+灰烬尖塔的侍僧，投掷爆裂火球，把庭院烧成焦土。
+
+Active Config: {0}
+当前文件：{0}
+
+Aegis Slam
+圣盾猛击
+
+Aim
+瞄准
+
+Alchemist Barrel
+炼金桶
+
+All
+全部
+
+All of this is off until you change it. It only changes what you see on this PC.
+这里默认全部关闭，由你决定开启。只影响这台电脑上的画面。
+
+Applied {0} preset!
+已应用“{0}”预设！
+
+Arcane Portal Sanctum
+传送门圣所
+
+Arena
+竞技场
+
+Arena Depth
+竞技场纵深
+
+Arena Map (0=Rot,1-10)
+竞技场（0＝轮换，1–10）
+
+Arena Width
+竞技场宽度
+
+Arrow Max Speed
+箭矢最高速度
+
+Arrow keys
+方向键
+
+Attack
+攻击
+
+Attack Speed Mult
+攻击速度倍率
+
+Automatic
+自动
+
+Automatic fills the screen, or opens a 1280 x 720 window.
+“自动”会填满屏幕，或打开1280 x 720的窗口。
+
+BACK (ESC)
+返回 (ESC)
+
+BATTLE!
+开战！
+
+BLINK • WRAITH BOMB
+闪现 • 幽灵弹
+
+BOT
+电脑
+
+BRAMBLE SNARE
+荆棘陷阱
+
+Back
+返回
+
+Back to the defaults.
+已恢复默认。
+
+Back to the lobby
+返回大厅
+
+Balanced
+标准
+
+Bandit
+盗贼
+
+Basalt Maul
+玄武岩巨锤
+
+Base Move Speed
+基础移动速度
+
+Before you play online
+联机之前
+
+Blades, spells, voices and horns.
+刀剑、法术、人声和号角。
+
+Bluetooth gamepad
+蓝牙手柄
+
+Bone Reaper Scythe
+白骨镰刀
+
+Bot Difficulty
+电脑难度
+
+Bot {0}
+电脑{0}
+
+Bots on startup
+启动时的电脑数量
+
+Bottom button
+下方按键
+
+Bramble Ruin
+荆棘废墟
+
+Brass Meridian
+黄铜子午线
+
+Breakable Walls
+可破坏的墙
+
+Breaker of the Forge
+破炉者
+
+CHECK TEAMS
+检查队伍
+
+CHECK TEAMS OR PHONES
+检查队伍或手机
+
+CHOOSE YOUR MYSTICAL CLASS
+选择你的职业
+
+CINDER NOVA!
+余烬新星！
+
+CLOSE (ESC)
+关闭 (ESC)
+
+CLOSE ROOM
+关闭房间
+
+CLOSE [ESC]
+关闭 [ESC]
+
+CONNECTED PHONES ({0} / {1})
+已连接的手机（{0} / {1}）
+
+COPIED!
+已复制！
+
+COPY
+复制
+
+COPY CODE
+复制代码
+
+COPY ID
+复制ID
+
+COPY LINK
+复制链接
+
+CRIT -{0}!
+暴击 -{0}！
+
+Camera Tilt (deg)
+镜头倾角（度）
+
+Camera Zoom Padding
+镜头边距
+
+Cancel
+取消
+
+Cast seven bolts of light for 1 damage each and gain a burst of speed.
+射出七道光弹，每道1点伤害，并获得短暂加速。
+
+Changes save by themselves.
+更改会自动保存。
+
+Choose an arena
+选择竞技场
+
+Cinder Ember
+余烬
+
+Cinder Forge
+余烬熔炉
+
+Cinder Nova
+余烬新星
+
+Class
+职业
+
+Class: {0}
+职业：{0}
+
+Classes
+职业
+
+Clock seals halve ability time remaining and slow passing shots.
+时钟符印让技能冷却减半，并减慢经过的飞弹。
+
+Close game
+关闭游戏房间
+
+Collect a blossom to recover one heart.
+拾取花朵可恢复一颗心。
+
+Combat
+战斗
+
+Continue
+继续
+
+Controls
+操作
+
+Couldn't reach the online service. Check your connection and try again.
+无法连接联机服务。请检查网络后重试。
+
+Crack the ground ahead for 2 damage and knock rivals back.
+劈开前方地面，造成2点伤害并击退对手。
+
+Create a game
+创建游戏
+
+Create private game
+创建私人游戏
+
+Credits
+制作名单
+
+Credits & legal
+制作与法律信息
+
+Crescent Staff
+新月法杖
+
+D-pad
+十字键
+
+DEFLECTED!
+弹开！
+
+DISABLED
+关
+
+DOUBLE KO! DRAW ROUND
+双双倒地！平局
+
+Dash
+冲刺
+
+Dash Duration (s)
+冲刺时长（秒）
+
+Dash Recovery (s)
+冲刺恢复（秒）
+
+Dash Speed
+冲刺速度
+
+Dawnkeeper
+黎明守护者
+
+Deflect Master: {0} ({1} deflects)
+弹反大师：{0}（{1}次）
+
+Destructible Crates
+可破坏的箱子
+
+Dodge / Moats
+闪避
+
+Drawing {0}% (2 dmg!)
+蓄力 {0}%（2点伤害！）
+
+EDITING
+编辑中
+
+ENABLED
+开
+
+Each friend on their own PC. Create a private game or enter a code.
+朋友们各用各的电脑。创建私人游戏或输入代码。
+
+Eagle-eyed warden of the Elderwood. Draws deadly arrows from afar.
+目光如鹰的古木林守卫，从远处射出致命之箭。
+
+Ember Witch
+余烬术士
+
+Empty Slot
+空位
+
+Enter code
+输入代码
+
+Enter or Num 0
+回车或小键盘0
+
+Esc
+Esc
+
+Everyone in the game sees the name you choose. Please don't use your real name.
+游戏中的所有人都会看到你选的名字。请不要使用真名。
+
+Everyone on this PC, with keyboards, gamepads, phones and bots.
+大家共用这台电脑：键盘、手柄、手机和电脑对手。
+
+Everything you hear.
+你听到的一切声音。
+
+Explosive splash (1 dmg)
+爆炸溅射（1点伤害）
+
+F1 or Tab
+F1或Tab
+
+F11 switches it too.
+也可以按F11切换。
+
+FAULT LINE!
+裂地！
+
+FIGHT!
+战斗！
+
+FIRST TO
+目标
+
+FPS counter
+显示FPS
+
+FREE-FOR-ALL
+自由混战
+
+FULLSCREEN
+全屏
+
+Fault Line
+裂地
+
+Fighter
+战士
+
+Fighter Max HP
+最大生命
+
+Fighter Scale
+战士大小
+
+Fighters
+战士
+
+Final Kill Slow-Mo
+最后一击慢动作
+
+Final leaderboard
+最终排行榜
+
+Fire a fast, straight shard that pierces crates and deals 1 damage.
+射出快速笔直的冰晶，穿透箱子，造成1点伤害。
+
+Fireball
+火球
+
+Fireball Speed
+火球速度
+
+Fireball Splash Radius
+火球爆炸半径
+
+Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
+射出5支穿透箭（中间2点伤害，两侧1点），并向后跃开。
+
+Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
+射出扇形的5支穿透箭（中间2点伤害，两侧1点），并向后跃到安全处。
+
+Flashing ice slows fighters. Dash or jump over the freeze.
+闪烁的冰会减速。冲刺或跳过去。
+
+Flashing sand traps pull grounded fighters toward the center.
+闪烁的流沙会把地面上的战士拉向中心。
+
+Flip / Hop
+空翻
+
+Follows your monitor, so the picture never tears.
+跟随显示器刷新，画面不会撕裂。
+
+For everything you read. Online, everyone sees their own.
+用于所有文字。联机时每个人看到自己的语言。
+
+Frame limit
+帧率上限
+
+Friendly Fire (Teams)
+友军伤害（组队）
+
+Frostglass Fjord
+霜晶峡湾
+
+Frostweaver
+织霜者
+
+Fullscreen
+全屏
+
+Furnace vent
+熔炉喷口
+
+GAMEPAD
+手柄
+
+Game Pace Scale
+游戏节奏
+
+Gamepad
+手柄
+
+Gamepad vibration
+手柄震动
+
+Gamepad {0}
+手柄{0}
+
+Gravelord
+墓穴领主
+
+HALF TIME
+时间减半
+
+HASTE RUNE
+加速符文
+
+HIGH TIDE
+涨潮
+
+HOLY BOLTS • HASTE
+光弹 • 加速
+
+HOST
+房主
+
+HOST KB
+键盘1
+
+HUNTER'S VOLLEY!
+猎人齐射！
+
+Highwayman
+拦路大盗
+
+Hit-Stop (s)
+命中停顿（秒）
+
+Hits, sparks, lightning and warnings flash less.
+命中、火花、闪电和警告的闪烁会减弱。
+
+Hold to draw bow
+按住拉弓
+
+Holy Volley
+神圣齐射
+
+Homing bolt (1 dmg)
+追踪飞弹（1点伤害）
+
+Hot-reloaded game_config.json!
+已重新加载game_config.json！
+
+How hard heavy hits shake the picture.
+重击时画面晃动的强度。
+
+How it looks in a match
+对战中的效果
+
+How loud the game is on this PC.
+这台电脑上的游戏音量。
+
+How the game is shown on this PC.
+这台电脑上的显示方式。
+
+Hunter's Volley
+猎人齐射
+
+Hyper Chaos
+极限混乱
+
+Ice Lance
+冰枪
+
+Invite code
+邀请代码
+
+Jackal Vault
+胡狼墓窟
+
+Join a friend
+加入朋友
+
+Join game
+加入游戏
+
+Joining the game...
+正在加入游戏...
+
+Jump
+跳跃
+
+Jump clear when the furnace vents flash red.
+熔炉喷口闪红光时快跳开。
+
+KEYS 2
+键盘2
+
+KO
+击倒
+
+KOs
+击倒
+
+Keep playing
+继续游戏
+
+Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
+灯笼林黎明仪式的守护者，他的祷告唤来晨光。
+
+Keyboard 1
+键盘1
+
+Keyboard 2
+键盘2
+
+LINE BREAK • PUSH
+裂地 • 击退
+
+LMB
+左键
+
+LOBBY (ESC)
+大厅 (ESC)
+
+Language
+语言
+
+Lantern Grove
+灯笼林
+
+Leaderboard
+排行榜
+
+Leave / Dash
+离开 / 冲刺
+
+Leave [Esc]
+离开 [Esc]
+
+Leave game
+离开游戏
+
+Leave the game?
+要离开游戏吗？
+
+Left Shift or L
+左Shift或L
+
+Left button
+左方按键
+
+Left click or J
+鼠标左键或J
+
+Left stick or D-pad
+左摇杆或十字键
+
+Licences
+许可证
+
+Lightning
+闪电
+
+Lightning strikes flashing seals. Jump clear or dash through.
+闪电会劈中闪烁的符印。跳开或冲刺穿过。
+
+Lobby
+大厅
+
+Local Wi-Fi room is open. Phones need the same network.
+本地Wi-Fi房间已开启。手机需要连接同一网络。
+
+Local game
+本地游戏
+
+Local games stay on this PC and your own network, apart from crash and error reports.
+除崩溃和错误报告外，本地游戏只留在这台电脑和你自己的网络里。
+
+Longbow Arrow
+长弓之箭
+
+MAIN MENU
+主菜单
+
+MATCH RULES
+对战规则
+
+MEGA BLAST • FIRE
+大爆炸 • 火焰
+
+MELEE
+近战
+
+MELEE: A wide greatsword swing deals 2 damage to each foe in front.
+近战：巨剑横扫，对前方每名敌人造成2点伤害。
+
+MELEE: Twin daggers deal 2 damage. Strike from stealth for a one-hit KO.
+近战：双匕首造成2点伤害。从暗影中出手可一击必杀。
+
+MODE
+模式
+
+MOON
+月亮
+
+MOON TEAM (AZURE)
+月亮队（蓝）
+
+MULTISHOT RUNE
+多重射击符文
+
+Mace Sweep
+战锤横扫
+
+Master volume
+主音量
+
+Match
+对战
+
+Match text size
+对战文字大小
+
+Maul Sweep
+巨锤横扫
+
+Melee Cooldown (s)
+近战冷却（秒）
+
+Melee Reach
+近战距离
+
+Moon
+月亮
+
+Mouse
+鼠标
+
+Move
+移动
+
+Move Speed Mult
+移动速度倍率
+
+Movement
+移动
+
+Music
+音乐
+
+NEED 2 PLAYERS
+需要2名玩家
+
+Names, health and cooldowns during a match.
+对战中的名字、生命和冷却时间。
+
+Naval Powder Keg
+海军火药桶
+
+Necromancer
+死灵法师
+
+Next round in {0}
+{0}秒后开始下一回合
+
+No game uses that code. Check it and try again.
+没有使用该代码的游戏。请检查后重试。
+
+No limit
+无限制
+
+No room
+没有房间
+
+Nobody else is here yet.
+还没有其他人。
+
+OFF
+关
+
+ON
+开
+
+ONLINE
+联机
+
+ONLINE PLAY (WEBRTC BRIDGE)
+在线游玩（WEBRTC桥接）
+
+ONLINE {0}/8  •  {1}
+联机 {0}/8  •  {1}
+
+OPEN FOR QR
+等待扫码
+
+OPEN SLOT
+空位
+
+Oathbound Paladin
+誓约圣骑士
+
+Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.
+联机游戏通过Unity的服务器进行。Unity会得到你的IP地址，并给你一个随机的玩家ID。
+
+Online play isn't set up in this build yet.
+这个版本还没有设置联机功能。
+
+Opening your game...
+正在打开你的游戏...
+
+Outlasted
+存活胜过
+
+PAD {0}
+手柄{0}
+
+PHONE
+手机
+
+PHONE QR
+手机扫码
+
+PHONE QR (UP TO 8)
+手机扫码（最多8部）
+
+PHONES {0}/8  •  {1}
+手机 {0}/8  •  {1}
+
+PRIMARY MELEE
+近战攻击
+
+PRIMARY SHOT
+射击
+
+PULL • SLOW
+牵引 • 减速
+
+Pair in device settings  ·  A / × to join
+在系统设置中配对  ·  按A / ×加入
+
+Pause
+暂停
+
+Pause [Esc]
+暂停 [Esc]
+
+Paused
+已暂停
+
+Period or Num 2
+句号键或小键盘2
+
+Phoenix Flame Staff
+凤凰烈焰杖
+
+Phone Controllers — Scan to Join
+手机当手柄 — 扫码加入
+
+Piercing ice (1 dmg)
+穿透冰晶（1点伤害）
+
+Pillar Count
+柱子数量
+
+Play online
+联机游戏
+
+Player {0}
+玩家{0}
+
+Points
+得分
+
+Points To Win
+获胜所需胜场
+
+Power Arrow
+强力箭
+
+Presets:
+预设：
+
+Press any button to start
+按任意键开始
+
+Priest
+祭司
+
+Privacy
+隐私
+
+Privacy page
+隐私页面
+
+Private games for up to 8 players. Only people with the code can join.
+最多8人的私人游戏，只有知道代码的人才能加入。
+
+Pull nearby rivals together ahead of you for 1 damage and slow them.
+把附近的对手拉到你面前，造成1点伤害并减速。
+
+Pyromancer
+炎术士
+
+QUICK MATCH (ENTER)
+快速对战（回车）
+
+QUIT
+退出
+
+Quit
+退出
+
+RANGED
+远程
+
+RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).
+远程弓箭：按住拉弓 — 快速射击（1点伤害）或拉满弓（2点伤害！）。
+
+RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).
+远程追踪：射出会转向对手的幽魂飞弹（1点伤害）。
+
+RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).
+远程溅射：投出爆裂火球，轰击一片区域（1点伤害）。
+
+READY
+就绪
+
+READY!
+就绪！
+
+REBUILD ARENA
+重建竞技场
+
+RECONN...
+重连中...
+
+RELOAD FROM DISK
+从文件重新加载
+
+RESET DEFAULTS
+恢复默认
+
+RESET THIS PAGE
+重置本页
+
+RMB / E
+右键 / E
+
+ROOM CODE
+房间代码
+
+ROTATE ALL {0}
+{0}个轮换
+
+ROUND {0} ({1}) — {2}
+第{0}回合（{1}）— {2}
+
+ROUND {0} • {1}
+第{0}回合 • {1}
+
+Radiant Cleave
+辉光斩
+
+Radiant Greatsword
+辉光巨剑
+
+Ranger
+游侠
+
+Rank
+名次
+
+Rebuilt arena!
+竞技场已重建！
+
+Recharging...
+恢复中...
+
+Recurve Longbow
+反曲长弓
+
+Reduced flashing
+减少闪烁
+
+Relic Shrines Enabled
+遗物祭坛
+
+Relic Wave
+遗物波动
+
+Reloaded game_config.json!
+已加载game_config.json！
+
+Rematch
+再战一场
+
+Reset to defaults!
+已恢复默认！
+
+Resolution
+分辨率
+
+Resume
+继续
+
+Return to party
+返回大厅
+
+Ride a tide seal to leap forward. Shots crossing it speed up.
+踩上潮汐符印可向前跃出，穿过它的飞弹会加速。
+
+Right Ctrl or Num 3
+右Ctrl或小键盘3
+
+Right Shift or Num 1
+右Shift或小键盘1
+
+Right button or left trigger
+右方按键或左扳机
+
+Right click or E
+鼠标右键或E
+
+Right stick
+右摇杆
+
+Rotate all {0}
+{0}个轮换
+
+Round
+回合
+
+Round Time (s)
+回合时间（秒）
+
+SAVE CONFIG
+保存
+
+SETTINGS
+设置
+
+SHOCKWAVE • SHIELD
+冲击波 • 护盾
+
+SHRINES
+祭坛
+
+SMOKE BOMB! (AMBUSH READY)
+烟雾弹！（伏击就绪）
+
+SNARED!
+被困住了！
+
+SOLAR WARD!
+太阳护盾！
+
+SOUL BLINK!
+灵魂闪现！
+
+SPECTRAL STRIKE
+幽魂打击
+
+SPEED
+速度
+
+START BRAWL
+开打
+
+START MATCH (ENTER)
+开始对战（回车）
+
+START NOW ({0}s)
+立即开始（{0}秒）
+
+STEALTH • AMBUSH
+隐身 • 伏击
+
+SUDDEN DEATH — STAY INSIDE THE RUNE RING!
+突然死亡 — 留在符文圈内！
+
+SUDDEN DEATH!
+突然死亡！
+
+SUN
+太阳
+
+SUN GUARD
+太阳守护
+
+SUN TEAM (GOLD)
+太阳队（金）
+
+SWITCH NETWORK
+切换网络
+
+SYLVAN WARD!
+森林护盾！
+
+Saved to game_config.json!
+已保存到game_config.json！
+
+Screen
+画面
+
+Screen shake
+画面晃动
+
+Select
+Select
+
+Send this code to your friends. They choose Play online and enter it.
+把这个代码发给朋友。他们选择“联机游戏”并输入即可。
+
+Settings
+设置
+
+Shift
+Shift
+
+Shows frames per second during a match.
+对战时显示每秒帧数。
+
+Shrine Spawn Interval (s)
+祭坛出现间隔（秒）
+
+Slayer Award: {0} ({1} KOs)
+击倒王：{0}（{1}次）
+
+Slot {0} — Open
+{0}号位 — 空
+
+Small Arena Depth
+小竞技场纵深
+
+Small Arena Up To (fighters)
+小竞技场人数上限
+
+Small Arena Width
+小竞技场宽度
+
+Smoke Bomb
+烟雾弹
+
+Soul Blink
+灵魂闪现
+
+Soul Bolt
+灵魂飞弹
+
+Soul Bolt Curve/Homing
+灵魂飞弹追踪
+
+Soul Bolt Speed
+灵魂飞弹速度
+
+Sound
+声音
+
+Sound effects
+音效
+
+Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks through stone.
+低语墓穴的君主，射出弯曲的灵魂飞弹，还能穿石闪现。
+
+Space
+空格
+
+Start
+Start
+
+Start / Pause
+开始 / 暂停
+
+Starting Ward Charges
+开局护盾数
+
+Step on a leaf seal to snare nearby rivals.
+踩上叶子符印，困住附近的对手。
+
+Step on a sun seal for a shield and a burst of speed.
+踩上太阳符印，获得护盾和短暂加速。
+
+Sudden Death Ring
+死亡之环
+
+Sun
+太阳
+
+Sunburst Mace
+日耀战锤
+
+Sunken Moat Keep
+沉壕要塞
+
+Sunstone Courtyard
+日石庭院
+
+Swing the mace in a wide, short arc for 2 damage.
+挥动战锤，短距离大范围横扫，造成2点伤害。
+
+Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
+太阳堡垒的誓约守卫，凭巨剑和盾牌冲破敌阵。
+
+Sylvan Marksman
+森林神射手
+
+TEAMS (SUN vs MOON)
+组队（太阳对月亮）
+
+TEST IN BROWSER
+在浏览器中测试
+
+TITAN FORCE
+泰坦之力
+
+Tactical Duel
+战术对决
+
+Team Mode
+组队模式
+
+Team marks
+队伍标记
+
+Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
+穿墙闪现，留下幽灵弹（2点伤害），落地时轰击并减速。
+
+Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
+穿墙闪现，留下幽灵弹（2点伤害），落地时轰击敌人并使其减速。
+
+Tempest Crown
+风暴王冠
+
+Templar
+圣殿骑士
+
+That game didn't answer. Check the code and your connection.
+那场游戏没有回应。请检查代码和网络。
+
+That game is a different version of Relic Fu. Everyone needs the same build.
+那场游戏的Relic Fu版本不同。大家需要使用同一版本。
+
+That game is full.
+那场游戏已满。
+
+That match has already started. Join when it ends.
+对战已经开始，请等结束后再加入。
+
+The Arena felled {0} ({1})
+竞技场击倒了{0}（{1}）
+
+The buttons for everyone playing at this PC.
+这台电脑上所有玩家的按键。
+
+The host didn't let you in.
+房主没有让你加入。
+
+The host left, so the game has ended.
+房主离开了，游戏已结束。
+
+The host paused the match
+房主暂停了对战
+
+The host removed you from the game.
+房主把你移出了游戏。
+
+The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
+余烬熔炉最后的铁匠，每一锤都如攻城的钟声。
+
+The online connection was lost, so your game has closed.
+联机连接中断，你的游戏已关闭。
+
+The room is closed.
+房间已关闭。
+
+The title, lobby and battle themes.
+标题、大厅和战斗的音乐。
+
+There is no account, and no ads. If you're under 14, ask a parent first.
+没有账号，也没有广告。如果你未满14岁，请先问问家长。
+
+Thorn Pod
+荆棘荚
+
+Top button or right trigger
+上方按键或右扳机
+
+Tuning
+数值
+
+Twin Dagger Slash
+双匕斩
+
+Twin Steel Daggers
+精钢双匕
+
+Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
+最多8位朋友可以把手机横过来当手柄 — 无需安装应用。
+
+Used when V-Sync is off.
+垂直同步关闭时生效。
+
+V-Sync
+垂直同步
+
+Vanish, slow nearby foes and gain 48% speed. Strike from stealth for a one-hit KO.
+隐身并减慢附近敌人，速度提升48%。从暗影中出手可一击必杀。
+
+Violet seals instantly recharge your special ability.
+紫色符印会立即恢复你的特殊技能。
+
+WAITING FOR THE HOST
+等待房主
+
+WASD
+WASD
+
+WEAPON
+武器
+
+WINDOWED
+窗口
+
+Waiting for a player
+等待玩家
+
+Waiting for the host...
+等待房主...
+
+Warlord
+督军
+
+Where you walk
+移动方向
+
+Wins
+胜场
+
+Winter Hex
+寒冬诅咒
+
+Witch
+女巫
+
+Wraith Bomb
+幽灵弹
+
+YOU
+你
+
+YOUR NAME
+你的名字
+
+You get a code to send to your friends.
+你会得到一个可以发给朋友的代码。
+
+You have no online player ID yet. You get one with your first online game.
+你还没有联机玩家ID。第一次联机游戏时会得到一个。
+
+You lost the connection to the host. Join again with the same code.
+你和房主断开了连接。请用同一代码重新加入。
+
+You're in. Friends can join with the same code.
+你已加入。朋友可以用同一代码加入。
+
+Your gamepad shakes at your knockouts.
+你击倒对手时手柄会震动。
+
+Your installation ID: {0}
+你的安装ID：{0}
+
+Your online player ID: {0}
+你的联机玩家ID：{0}
+
+[LMB] {0}
+[左键] {0}
+
+[RMB / E] {0}
+[右键 / E] {0}
+
+[SHIFT] DASH
+[SHIFT] 冲刺
+
+[SPACE] JUMP
+[空格] 跳跃
+
+or Scan Phone QR
+或用手机扫码
+
+or share the code
+或分享代码
+
+{0}  FPS
+{0}  FPS
+
+{0}  •  Round {1}  •  First to {2} wins
+{0}  •  第{1}回合  •  先胜{2}场者获胜
+
+{0} (2 dmg)
+{0}（2点伤害）
+
+{0} (HOST)
+{0}（房主）
+
+{0} (YOU)
+{0}（你）
+
+{0} ({1}) WINS ROUND {2}!
+{0}（{1}）赢得第{2}回合！
+
+{0} CLAIMS THE RELIC CROWN!
+{0}夺得遗物王冠！
+
+{0} FPS
+{0} FPS
+
+{0} WINS
+{0}胜
+
+{0} WINS ROUND {1}!
+{0}赢得第{1}回合！
+
+{0} felled {1} ({2})
+{0}击倒了{1}（{2}）
+
+{0} of {1} players are here.
+已有{0} / {1}名玩家。
+
+{0}/{1}HP
+{0}/{1}
+
+{0}s CD
+{0}秒

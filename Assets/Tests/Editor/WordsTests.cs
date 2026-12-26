@@ -59,20 +59,24 @@ namespace RelicFu.Tests
         [Test]
         public void TheFontsHaveEveryLetter()
         {
-            var letters = new HashSet<char>();
-            foreach (string code in Translated)
-            {
-                foreach (string text in Words.Load(code).Values) letters.UnionWith(text + text.ToUpperInvariant());
-                foreach (string page in new[] { "Credits", "Privacy" }) letters.UnionWith(Resources.Load<TextAsset>($"Legal/{code}/{page}").text);
-            }
-            foreach (var language in Words.Languages) letters.UnionWith(language.Name);
-            letters.RemoveWhere(char.IsControl);
             FontEngine.InitializeFontEngine();
-            foreach (string name in new[] { "Alegreya", "AlegreyaMedium", "AlegreyaItalic", "Grenze" })
+            foreach (string code in Words.Languages.Select(l => l.Code))
             {
-                Assert.AreEqual(FontEngineError.Success, FontEngine.LoadFontFace(Resources.Load<Font>("Scenery/" + name), 20), name);
-                string lost = string.Concat(letters.Where(c => !FontEngine.TryGetGlyphWithUnicodeValue(c, GlyphLoadFlags.LOAD_NO_BITMAP, out Glyph _)));
-                Assert.IsEmpty(lost, name + " can't draw these");
+                // Every language shows the names of the others.
+                var letters = new HashSet<char>(string.Concat(Words.Languages.Select(l => l.Name)));
+                foreach (string text in Words.Load(code).Values) letters.UnionWith(text + text.ToUpperInvariant());
+                foreach (string page in new[] { "Credits", "Privacy" })
+                    letters.UnionWith(Resources.Load<TextAsset>(code == "en" ? "Legal/" + page : $"Legal/{code}/{page}").text);
+                letters.RemoveWhere(char.IsControl);
+                PersonalSettings.Current.language = code;
+                foreach (string name in new[] { "Alegreya", "AlegreyaMedium", "AlegreyaItalic", "Grenze" })
+                {
+                    var font = Words.LoadFont(name);
+                    Assert.AreEqual(!Words.Dense, font == Resources.Load<Font>("Scenery/" + name), $"{code} uses the wrong {name}");
+                    Assert.AreEqual(FontEngineError.Success, FontEngine.LoadFontFace(font, 20), name);
+                    string lost = string.Concat(letters.Where(c => !FontEngine.TryGetGlyphWithUnicodeValue(c, GlyphLoadFlags.LOAD_NO_BITMAP, out Glyph _)));
+                    Assert.IsEmpty(lost, $"{name} can't draw these in {code}");
+                }
             }
         }
 
@@ -84,7 +88,7 @@ namespace RelicFu.Tests
             {
                 string english = Resources.Load<TextAsset>("Legal/" + page).text, text = Resources.Load<TextAsset>($"Legal/{code}/{page}").text;
                 Assert.AreNotEqual(english, text);
-                StringAssert.Contains("antvespoli@gmail.com", text);
+                StringAssert.Contains("antvespolidev@gmail.com", text);
                 Assert.AreEqual(Regex.Matches(english, "(?m)^# ").Count, Regex.Matches(text, "(?m)^# ").Count, $"{code} {page} misses a part");
             }
         }
@@ -107,7 +111,10 @@ namespace RelicFu.Tests
 
             Assert.AreEqual(("de", "es", "fr", "it", "pl", "pt-BR"), (Words.For(SystemLanguage.German), Words.For(SystemLanguage.Spanish),
                 Words.For(SystemLanguage.French), Words.For(SystemLanguage.Italian), Words.For(SystemLanguage.Polish), Words.For(SystemLanguage.Portuguese)));
+            Assert.AreEqual(("ru", "zh-Hans", "zh-Hans", "ja", "ko"), (Words.For(SystemLanguage.Russian), Words.For(SystemLanguage.Chinese),
+                Words.For(SystemLanguage.ChineseSimplified), Words.For(SystemLanguage.Japanese), Words.For(SystemLanguage.Korean)));
             Assert.AreEqual("en", Words.For(SystemLanguage.Finnish));
+            Assert.AreEqual("en", Words.For(SystemLanguage.ChineseTraditional), "it is read by other people than Simplified Chinese");
         }
 
         [Test]
@@ -157,7 +164,6 @@ namespace RelicFu.Tests
     /// <summary>Draws the real screens in every language.</summary>
     public class LanguageScreenTests : GameTest
     {
-        private static IEnumerable<string> Translated => LanguageFileTests.Translated;
         private static PartyHudUI Ui => UnityEngine.Object.FindAnyObjectByType<PartyHudUI>();
         private static SettingsMenu Drawer => UnityEngine.Object.FindAnyObjectByType<SettingsMenu>();
 
@@ -187,16 +193,21 @@ namespace RelicFu.Tests
             return labels;
         }
 
-        /// <summary>Draws one screen in English and in another language, and compares them text by text.</summary>
-        private static void Compare(string code, string screen, MonoBehaviour menu, bool sizes = true)
+        /// <summary>Draws one screen in English and in every other language, and compares them text by text.</summary>
+        private static void Compare(string screen, MonoBehaviour menu, bool sizes = true)
+        {
+            var english = Read("en", menu);
+            Assert.IsNotEmpty(english, screen + " drew nothing");
+            foreach (string code in LanguageFileTests.Translated) CompareWith(code, screen, menu, sizes, english);
+        }
+
+        private static void CompareWith(string code, string screen, MonoBehaviour menu, bool sizes, List<Label> english)
         {
             var missing = new List<string>();
-            var english = Read("en", menu);
             Words.Missing = missing;
             var other = Read(code, menu);
             Words.Missing = null;
             Assert.IsEmpty(string.Join(" | ", missing.Distinct()), $"{screen} has no {code} for these");
-            Assert.IsNotEmpty(english, screen + " drew nothing");
             if (!sizes) return;
             Assert.AreEqual(english.Count, other.Count, $"{screen} draws other things in {code}");
             for (int i = 0; i < other.Count; i++)
@@ -206,18 +217,18 @@ namespace RelicFu.Tests
             }
         }
 
-        [UnityTest] public IEnumerator EveryMenuIsTranslatedAndFits([ValueSource(nameof(Translated))] string code) => Play(Menus(code));
-        private IEnumerator Menus(string code)
+        [UnityTest] public IEnumerator EveryMenuIsTranslatedAndFits() => Play(Menus());
+        private IEnumerator Menus()
         {
             foreach (var slot in Match.Slots) Match.Remove(slot);
-            Compare(code, "the empty lobby", Ui);
+            Compare("the empty lobby", Ui);
             Match.ToggleSlotMode(0);
             Match.ToggleSlotMode(1);
             Match.ToggleSlotMode(2);
             foreach (var def in ClassCatalog.All)
             {
                 Match.SetSlotClass(0, def.Id);
-                Compare(code, "the lobby with " + def.Id, Ui);
+                Compare("the lobby with " + def.Id, Ui);
             }
             Match.Slots[1].Pad = 0;
             Match.Slots[1].IsBot = false;
@@ -228,43 +239,43 @@ namespace RelicFu.Tests
             for (int arena = 0; arena <= ArenaThemeBlueprints.Count; arena++)
             {
                 Config.arena.arenaPreset = arena;
-                Compare(code, "the lobby in teams", Ui);
+                Compare("the lobby in teams", Ui);
             }
             Ui.PickingArena = true;
-            Compare(code, "the arenas", Ui);
+            Compare("the arenas", Ui);
             Ui.PickingArena = false;
 
             PhoneRoom.Instance.Open();
-            Compare(code, "the phone room", Ui);
+            Compare("the phone room", Ui);
             PhoneRoom.Instance.CloseRoom();
             Set(Ui, "_onlineOpen", true);
-            Compare(code, "online play", Ui);
+            Compare("online play", Ui);
             Set(Ui, "_onlineOpen", false);
 
             Drawer.SetOpen(true);
             foreach (SettingsMenu.Page page in Enum.GetValues(typeof(SettingsMenu.Page)))
             {
                 Drawer.SetOpen(true, page);
-                Compare(code, "settings: " + page, Drawer);
+                Compare("settings: " + page, Drawer);
             }
             Drawer.SetOpen(false);
 
             PersonalSettings.Current.privacySeen = 0;
             Ui.AfterNotice(() => { });
-            Compare(code, "the privacy notice", Ui);
+            Compare("the privacy notice", Ui);
             Set(Ui, "_noticeThen", null);
             Set(Ui, "_installationId", "test-installation");
             foreach (PartyHudUI.LegalPage page in Enum.GetValues(typeof(PartyHudUI.LegalPage)))
             {
                 Ui.OpenLegal(page);
-                Compare(code, "legal: " + page, Ui, false);
+                Compare("legal: " + page, Ui, false);
             }
             Set(Ui, "_legalOpen", false);
             yield return null;
         }
 
-        [UnityTest] public IEnumerator EveryFightIsTranslatedAndFits([ValueSource(nameof(Translated))] string code) => Play(Fights(code));
-        private IEnumerator Fights(string code)
+        [UnityTest] public IEnumerator EveryFightIsTranslatedAndFits() => Play(Fights());
+        private IEnumerator Fights()
         {
             Config.match.battleTitleSeconds = 0;
             Config.match.roundStartCountdown = 3;
@@ -276,12 +287,12 @@ namespace RelicFu.Tests
                 Match.Slots[0].IsBot = false;
                 Match.StartNewMatch();
                 yield return Frames(4);
-                Compare(code, "the countdown", Ui);
+                Compare("the countdown", Ui);
                 yield return Until(() => Match.IsGameplayActive, "the match did not start");
                 Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
-                Compare(code, "a fight with " + def.Id, Ui);
+                Compare("a fight with " + def.Id, Ui);
                 Match.ReturnToLobby();
                 yield return null;
             }
@@ -293,9 +304,9 @@ namespace RelicFu.Tests
                 yield return Wait(.5f);
                 Match.Fighters[1].ReceiveLethalHit(round == 1 ? Match.Fighters[0] : null, Vector3.left, "Fireball");
                 yield return Frames(2);
-                Compare(code, "a knockout", Ui);
+                Compare("a knockout", Ui);
                 yield return Until(() => Match.State == MatchState.Standings || Match.State == MatchState.MatchOver, "no scores", 15);
-                Compare(code, "the scores", Ui);
+                Compare("the scores", Ui);
             }
         }
 
@@ -318,15 +329,15 @@ namespace RelicFu.Tests
             StringAssert.Contains("(Boule de feu)", Match.KillFeedText);
             StringAssert.StartsWith("Ranger (Templier) GAGNE LA MANCHE 1", Match.StatusBanner);
 
-            PersonalSettings.Current.language = "it";
+            PersonalSettings.Current.language = "ja";
             Set(Match, "_shownRound", sent.countRound); // The arena is already there.
             Match.Follow(sent);
-            StringAssert.Contains("(Palla di fuoco)", Match.KillFeedText);
-            Assert.AreEqual("Ranger (Templare) VINCE IL ROUND 1!", Match.StatusBanner);
+            StringAssert.Contains("（火の玉）", Match.KillFeedText);
+            Assert.AreEqual("Ranger（テンプル騎士）がラウンド1を制した！", Match.StatusBanner);
             var overlay = UnityEngine.Object.FindAnyObjectByType<FloatingTextOverlay>();
             Get<IList>(overlay, "_entries").Clear();
             OnlineFx.Replay(callouts, Match.Fighters);
-            Assert.AreEqual("MALEFICIO D’INVERNO", Get<GUIContent>(Get<IList>(overlay, "_entries")[0], "Text").text);
+            Assert.AreEqual("冬の呪い", Get<GUIContent>(Get<IList>(overlay, "_entries")[0], "Text").text);
         }
     }
 }

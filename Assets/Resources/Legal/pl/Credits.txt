@@ -1,7 +1,7 @@
 # Relic Fu
 
 Wydawca: Anthony Vespoli
-antvespoli@gmail.com
+antvespolidev@gmail.com
 
 © 2026 Anthony Vespoli
 
@@ -20,6 +20,8 @@ Wiele dźwięków walki pochodzi z zestawów udostępnionych na licencji CC0, mi
 Alegreya, The Alegreya Project Authors.
 
 Grenze Gotisch, The Grenze Gotisch Project Authors.
+
+Ruslan Display, Noto Serif, Ma Shan Zheng, Reggae One i Yeon Sung dla języków rosyjskiego, chińskiego, japońskiego i koreańskiego. Ich autorzy są na stronie Licencje.
 
 # Technologia
 

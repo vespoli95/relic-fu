@@ -21,6 +21,7 @@
   // Long words have to stay inside their round button.
   const fit = label => {
     const button = label.closest(".ctrl-arc-btn");
+    label.style.wordBreak = "keep-all"; // Japanese and Chinese words have no spaces to break at.
     label.style.fontSize = "";
     for (let size = parseFloat(getComputedStyle(label).fontSize); button && size > 7 && label.getBoundingClientRect().width > button.clientWidth * .84; size -= .5)
       label.style.fontSize = size + "px";

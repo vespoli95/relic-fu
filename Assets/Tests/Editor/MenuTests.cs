@@ -317,7 +317,7 @@ namespace RelicFu.Tests
             {
                 string text = Resources.Load<TextAsset>("Legal/" + page).text;
                 Assert.Greater(text.Length, 200, page.ToString());
-                if (page != PartyHudUI.LegalPage.Licences) StringAssert.Contains("antvespoli@gmail.com", text);
+                if (page != PartyHudUI.LegalPage.Licences) StringAssert.Contains("antvespolidev@gmail.com", text);
                 Ui.OpenLegal(page);
                 Draw(Ui);
                 yield return Frames(2);

@@ -1,7 +1,7 @@
 # Relic Fu
 
 Publicado por Anthony Vespoli
-antvespoli@gmail.com
+antvespolidev@gmail.com
 
 © 2026 Anthony Vespoli
 
@@ -20,6 +20,8 @@ Muitos dos sons de combate vêm de pacotes publicados sob CC0, entre eles 100 CC
 Alegreya, de The Alegreya Project Authors.
 
 Grenze Gotisch, de The Grenze Gotisch Project Authors.
+
+Ruslan Display, Noto Serif, Ma Shan Zheng, Reggae One e Yeon Sung, para russo, chinês, japonês e coreano. Os autores estão na página Licenças.
 
 # Tecnologia
 

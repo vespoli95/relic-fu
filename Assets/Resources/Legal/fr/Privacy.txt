@@ -2,7 +2,7 @@
 
 Relic Fu n’a ni compte ni publicité. Il envoie des rapports de plantage et d’erreur à Unity, même en partie locale. Les parties en ligne ont aussi besoin des serveurs d’Unity, qui voient ton adresse IP.
 
-Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespoli@gmail.com pour toute question sur tes données.
+Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespolidev@gmail.com pour toute question sur tes données.
 
 # Ce qui reste sur ce PC
 
@@ -32,4 +32,4 @@ Si tu as moins de 14 ans, demande à un parent ou à un tuteur avant de jouer en
 
 # Tes choix
 
-Tu peux demander ce qui est conservé à ton sujet, le faire corriger ou le faire supprimer. Écris à antvespoli@gmail.com et ajoute les identifiants affichés au bas de cette page, car nous n’avons aucun autre moyen de retrouver tes données. Nous répondons dans les 30 jours. Si la réponse ne te convient pas, tu peux porter plainte auprès de l’autorité de protection de la vie privée de ton lieu de résidence.
+Tu peux demander ce qui est conservé à ton sujet, le faire corriger ou le faire supprimer. Écris à antvespolidev@gmail.com et ajoute les identifiants affichés au bas de cette page, car nous n’avons aucun autre moyen de retrouver tes données. Nous répondons dans les 30 jours. Si la réponse ne te convient pas, tu peux porter plainte auprès de l’autorité de protection de la vie privée de ton lieu de résidence.

@@ -1,0 +1,302 @@
+Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
+Смахни вверх по шапке пульта. Если адресная строка в Safari не исчезла, коснись в ней меню страницы, затем «Скрыть панель инструментов» (в некоторых версиях внутри …). Чтобы играть на весь экран, выбери «Поделиться» → «На экран „Домой“» и запускай оттуда.
+
+Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Геймпад Relic Fu держат горизонтально двумя большими пальцами: слева стик, справа кнопки.
+
+{0} Open the scanned link directly in Chrome and allow local network access if prompted.
+{0} Открой отсканированную ссылку прямо в Chrome и разреши доступ к локальной сети, если появится запрос.
+
+The browser could not start the connection. Check network permissions and retry.
+Браузер не смог начать соединение. Проверь разрешения сети и попробуй ещё раз.
+
+Host answered but WebRTC could not connect. Try another network or mobile data.
+Хост ответил, но WebRTC не смог соединиться. Попробуй другую сеть или мобильный интернет.
+
+Connected but the host did not confirm the join. Refresh the host and rescan.
+Соединение есть, но хост не подтвердил вход. Открой комнату заново и отсканируй ещё раз.
+
+{0} Open in Chrome on the host Wi-Fi and allow local network access if prompted.
+{0} Открой в Chrome через Wi-Fi хоста и разреши доступ к локальной сети, если появится запрос.
+
+The local host did not answer. Check the Wi-Fi and rescan the room.
+Хост не ответил. Проверь Wi-Fi и отсканируй комнату снова.
+
++100 per win   ·   +10 per kill   ·   +1 per opponent outlasted
++100 за победу   ·   +10 за КО   ·   +1 за каждого, кого ты пережил
+
+This browser lacks WebRTC. Open the link in your full browser.
+В этом браузере нет WebRTC. Открой ссылку в обычном браузере.
+
+Lost contact with the host. Check your connection and retry.
+Связь с хостом потеряна. Проверь соединение и попробуй ещё раз.
+
+Could not join room {0}. Check that the host room is open.
+Не удалось войти в комнату {0}. Проверь, открыта ли она.
+
+Enter the 4-letter Room Code shown on the host screen.
+Введи код комнаты из 4 символов с экрана хоста.
+
+Room {0} not found. Check the code on the Host screen.
+Комната {0} не найдена. Проверь код на экране хоста.
+
+Room {0} did not answer. Check the host room code.
+Комната {0} не ответила. Проверь код у хоста.
+
+Could not reach the PeerJS signaling service.
+Служба PeerJS недоступна.
+
+Watch the arena — next round starts soon!
+Следи за ареной — скоро следующий раунд!
+
+This controller is open in another tab.
+Этот пульт открыт в другой вкладке.
+
+Waiting for another fighter to join...
+Ждём ещё одного бойца...
+
+Enter a valid 4-character Room Code.
+Введи правильный код из 4 символов.
+
+Adjust settings on the main screen.
+Настройки — на главном экране.
+
+PHONE CONTROLLER • UP TO 8 PLAYERS
+ТЕЛЕФОН-ГЕЙМПАД • ДО 8 ИГРОКОВ
+
+All {0} phones ready • Tap to cancel
+Готовых телефонов: {0} • Коснись, чтобы отменить
+
+Trying the local Wi-Fi relay...
+Пробуем через местный Wi-Fi...
+
+Room full or match in progress
+Комната полна или матч уже идёт
+
+FULLSCREEN & LOCK LANDSCAPE
+НА ВЕСЬ ЭКРАН
+
+ROTATE PHONE HORIZONTALLY
+ПОВЕРНИ ТЕЛЕФОН НАБОК
+
+Play in Portrait Anyway
+Всё равно играть вертикально
+
+Reconnecting to host...
+Снова соединяемся с хостом...
+
+✓ READY • TAP TO CANCEL
+✓ ГОТОВ • КОСНИСЬ, ЧТОБЫ ОТМЕНИТЬ
+
+Connecting to room {0}...
+Соединяемся с комнатой {0}...
+
+Could not open WebRTC.
+Не удалось открыть WebRTC.
+
+Leaderboard coming up…
+Сейчас будет таблица…
+
+Toggle QR code on host
+Показать или скрыть QR-код на экране хоста
+
+Fullscreen Landscape
+На весь экран горизонтально
+
+ROUND {0} • LEADERBOARD
+РАУНД {0} • ТАБЛИЦА
+
+Round {0}  •  {1} of {2} wins
+Раунд {0}  •  Победы: {1} из {2}
+
+YOUR NAME (OPTIONAL)
+ТВОЁ ИМЯ (НЕОБЯЗАТЕЛЬНО)
+
+START BRAWL ON HOST
+НАЧАТЬ БОЙ
+
+☾ MOON TEAM (AZURE)
+☾ КОМАНДА ЛУНЫ (СИНИЕ)
+
+Connection error: {0}
+Ошибка соединения: {0}
+
+You win the match!
+Матч за тобой!
+
+FINAL LEADERBOARD
+ИТОГОВАЯ ТАБЛИЦА
+
+Match leaderboard
+Таблица матча
+
+READY FOR REMATCH
+ГОТОВ К РЕВАНШУ
+
+☀ SUN TEAM (GOLD)
+☀ КОМАНДА СОЛНЦА (ЗОЛОТО)
+
+✓ STARTING IN {0}...
+✓ СТАРТ ЧЕРЕЗ {0}...
+
+FIRE • DRAG AIM
+ОГОНЬ • ЦЕЛЬСЯ
+
+HOLD • DRAG AIM
+ДЕРЖИ • ЦЕЛЬСЯ
+
+Removed by host
+Хост удалил тебя из игры
+
+NEED 2 PLAYERS
+НУЖНО 2 ИГРОКА
+
+Next round in {0}
+Следующий раунд через {0}
+
+TAP WHEN READY
+КОСНИСЬ, КОГДА ГОТОВ
+
+{0}/{1} phones ready
+Готовые телефоны: {0}/{1}
+
+★ PhantomBlade
+★ Призрачный удар
+
+CONNECTING...
+СОЕДИНЕНИЕ...
+
+Joined Slot P{0}
+Место P{0}
+
+SLASH • 2 DMG
+УДАР • УРОН 2
+
+SWEEP • 2 DMG
+ВЗМАХ • УРОН 2
+
+1-SHOT SLASH
+КО-УДАР
+
+Disconnected
+Отключено
+
+MATCH PAUSED
+МАТЧ НА ПАУЗЕ
+
+★ GiantRelic
+★ Сила титана
+
+★ SplitRelic
+★ Руна залпа
+
+Pause match
+Пауза
+
+Player Name
+Имя игрока
+
+★ HasteRune
+★ Руна ускорения
+
+ELIMINATED
+ТЫ ВЫБЫЛ
+
+FULLSCREEN
+ВЕСЬ ЭКРАН
+
+JOIN ARENA
+НА АРЕНУ
+
+MOVE & AIM
+БЕГ И ПРИЦЕЛ
+
+ROUND OVER
+РАУНД ОКОНЧЕН
+
+Outlasted
+Пережито
+
+ROOM CODE
+КОД КОМНАТЫ
+
+ROUND {0} • {1}
+РАУНД {0} • {1}
+
+e.g. Alex
+напр., Alex
+
+ACTIVE {0}s
+АКТИВНО {0} с
+
+HIDE BAR
+СКРЫТЬ ПАНЕЛЬ
+
+You win!
+Победа за тобой!
+
+✓ READY!
+✓ ГОТОВ!
+
+Fighter
+Боец
+
+ATTACK
+АТАКА
+
+Moon P{0}
+Луна P{0}
+
+RANGED
+ДАЛЬНИЙ БОЙ
+
+RESUME
+ПРОДОЛЖИТЬ
+
+ROUND {0}
+РАУНД {0}
+
+Kills
+КО
+
+LEAVE
+ВЫЙТИ
+
+MELEE
+БЛИЖНИЙ БОЙ
+
+READY
+ГОТОВО
+
+ROOM {0}
+КОМНАТА {0}
+
+Round
+Раунд
+
+Sun P{0}
+Солнце P{0}
+
+Total
+Всего
+
+ATK:
+АТАКА:
+
+DASH
+РЫВОК
+
+FLIP
+САЛЬТО
+
+JUMP
+ПРЫЖОК
+
+Wins
+Победы
+
+SET
+OK
+
+CD
+ЖДИ

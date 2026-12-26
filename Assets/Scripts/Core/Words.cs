@@ -24,7 +24,8 @@ namespace RelicFu.Core
         public static readonly Language[] Languages =
         {
             new("en", "English"), new("de", "Deutsch"), new("es", "Español"), new("fr", "Français"),
-            new("it", "Italiano"), new("pl", "Polski"), new("pt-BR", "Português (Brasil)")
+            new("it", "Italiano"), new("pl", "Polski"), new("pt-BR", "Português (Brasil)"),
+            new("ru", "Русский"), new("zh-Hans", "简体中文"), new("ja", "日本語"), new("ko", "한국어")
         };
 
         // Characters that Unicode sets aside for private use, so no name or translation has them.
@@ -63,6 +64,10 @@ namespace RelicFu.Core
             SystemLanguage.Italian => "it",
             SystemLanguage.Polish => "pl",
             SystemLanguage.Portuguese => "pt-BR",
+            SystemLanguage.Russian => "ru",
+            SystemLanguage.Chinese or SystemLanguage.ChineseSimplified => "zh-Hans",
+            SystemLanguage.Japanese => "ja",
+            SystemLanguage.Korean => "ko",
             _ => "en"
         };
 
@@ -81,6 +86,18 @@ namespace RelicFu.Core
         /// <summary>The translations into one language. English has none.</summary>
         internal static Dictionary<string, string> Load(string code) =>
             code == "en" ? new Dictionary<string, string>() : Read(Resources.Load<TextAsset>("Languages/" + code)?.text);
+
+        // ---- Its letters ----
+
+        /// <summary>Chinese, Japanese and Korean characters have many strokes, so they can't be drawn as small as letters.</summary>
+        internal static bool Dense => Code is "zh-Hans" or "ja" or "ko";
+
+        /// <summary>One of the game's fonts. Languages with too many characters for the shared fonts have fonts of their own.</summary>
+        internal static Font LoadFont(string name)
+        {
+            var own = Resources.Load<Font>($"Languages/Fonts/{Code}/{name}");
+            return own != null ? own : Resources.Load<Font>("Scenery/" + name);
+        }
 
         // ---- Making texts ----
 

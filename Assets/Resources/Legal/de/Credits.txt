@@ -1,7 +1,7 @@
 # Relic Fu
 
 Herausgegeben von Anthony Vespoli
-antvespoli@gmail.com
+antvespolidev@gmail.com
 
 © 2026 Anthony Vespoli
 
@@ -20,6 +20,8 @@ Viele Kampfgeräusche stammen aus Paketen unter CC0, darunter 100 CC0 SFX von ru
 Alegreya, von The Alegreya Project Authors.
 
 Grenze Gotisch, von The Grenze Gotisch Project Authors.
+
+Ruslan Display, Noto Serif, Ma Shan Zheng, Reggae One und Yeon Sung für Russisch, Chinesisch, Japanisch und Koreanisch. Ihre Urheber stehen auf der Seite „Lizenzen“.
 
 # Technik
 

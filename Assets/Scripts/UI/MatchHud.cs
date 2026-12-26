@@ -30,6 +30,7 @@ namespace RelicFu.UI
             }
         }
         private Font _alegreya, _medium, _italic, _grenze;
+        private string _fontsFor;
         private GUIStyle _hudText;
         private Texture2D _shade;
         private int _framesSeen, _fps, _lastFrame;
@@ -40,12 +41,16 @@ namespace RelicFu.UI
 
         internal void PrepareHud()
         {
+            if (_fontsFor != Words.Code)
+            {
+                _fontsFor = Words.Code;
+                _alegreya = Words.LoadFont("Alegreya");
+                _medium = Words.LoadFont("AlegreyaMedium");
+                _italic = Words.LoadFont("AlegreyaItalic");
+                _grenze = Words.LoadFont("Grenze");
+            }
             if (_hudText != null) return;
             _sampleStart = Time.realtimeSinceStartup;
-            _alegreya = Resources.Load<Font>("Scenery/Alegreya");
-            _medium = Resources.Load<Font>("Scenery/AlegreyaMedium");
-            _italic = Resources.Load<Font>("Scenery/AlegreyaItalic");
-            _grenze = Resources.Load<Font>("Scenery/Grenze");
             _whiteTex = new Texture2D(1,1);
             _whiteTex.SetPixel(0,0,Color.white);
             _whiteTex.Apply();
@@ -99,6 +104,7 @@ namespace RelicFu.UI
             if (Event.current.type != EventType.Repaint) return;
             value = Words.Show(value);
             int wanted = size;
+            if (Words.Dense) size = Mathf.Max(size,12);
             while (size > 9 && (wrap ? Measure(value,size,font,r.width).y>r.height : Measure(value,size,font).x>r.width)) size--;
             if (Drawn != null) Drawn(value,wanted,size,wrap ? Measure(value,size,font,r.width).y<=r.height : Measure(value,size,font).x<=r.width);
             var s = Style(size,font,wrap);
