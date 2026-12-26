@@ -29,7 +29,7 @@ namespace RelicFu.UI
             "Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.",
             "Everyone in the game sees the name you choose. Please don't use your real name.",
             "There is no account, and no ads. If you're under 14, ask a parent first.",
-            "Local games stay on this PC and your own network."
+            "Local games stay on this PC and your own network, apart from crash and error reports."
         };
 
         private readonly Dictionary<(LegalPage,string),List<LegalBlock>> _legalBlocks = new();

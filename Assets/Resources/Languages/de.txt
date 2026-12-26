@@ -736,8 +736,8 @@ Der WLAN-Raum ist offen. Handys brauchen dasselbe Netz.
 Local game
 Lokales Spiel
 
-Local games stay on this PC and your own network.
-Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz.
+Local games stay on this PC and your own network, apart from crash and error reports.
+Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz, außer Absturz- und Fehlerberichten.
 
 Longbow Arrow
 Langbogenpfeil

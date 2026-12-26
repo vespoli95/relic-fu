@@ -736,8 +736,8 @@ A sala Wi-Fi está aberta. Os celulares precisam estar na mesma rede.
 Local game
 Partida local
 
-Local games stay on this PC and your own network.
-As partidas locais ficam neste PC e na sua própria rede.
+Local games stay on this PC and your own network, apart from crash and error reports.
+As partidas locais ficam neste PC e na sua própria rede, exceto os relatórios de falhas e erros.
 
 Longbow Arrow
 Flecha de arco longo

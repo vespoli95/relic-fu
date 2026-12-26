@@ -736,8 +736,8 @@ Pokój Wi-Fi jest otwarty. Telefony muszą być w tej samej sieci.
 Local game
 Gra lokalna
 
-Local games stay on this PC and your own network.
-Gry lokalne zostają na tym komputerze i w twojej sieci.
+Local games stay on this PC and your own network, apart from crash and error reports.
+Gry lokalne zostają na tym komputerze i w twojej sieci, z wyjątkiem raportów o awariach i błędach.
 
 Longbow Arrow
 Strzała z długiego łuku

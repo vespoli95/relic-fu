@@ -13,7 +13,7 @@ namespace RelicFu.Config
     {
         public const string FileName = "settings.json";
         /// <summary>Raise it when the privacy text changes in a way players should see again.</summary>
-        public const int PrivacyVersion = 1;
+        public const int PrivacyVersion = 2;
         public const float MaxTextScale = 1.3f;
         public static readonly int[] FrameLimits = { 30, 60, 90, 120, 144, 165, 240, 0 }; // 0 is no limit.
 

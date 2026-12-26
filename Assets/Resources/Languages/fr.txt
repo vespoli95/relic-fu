@@ -736,8 +736,8 @@ Le salon Wi-Fi est ouvert. Les téléphones doivent être sur le même réseau.
 Local game
 Partie locale
 
-Local games stay on this PC and your own network.
-Les parties locales restent sur ce PC et ton propre réseau.
+Local games stay on this PC and your own network, apart from crash and error reports.
+Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports de plantage et d’erreur.
 
 Longbow Arrow
 Flèche d’arc long

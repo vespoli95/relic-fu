@@ -299,6 +299,12 @@ namespace RelicFu.Tests
             Assert.AreEqual(PersonalSettings.PrivacyVersion, PersonalSettings.Load().privacySeen);
             Ui.AfterNotice(() => opened++);
             Assert.AreEqual(2, opened, "the notice should show once");
+
+            PersonalSettings.Current.privacySeen = PersonalSettings.PrivacyVersion - 1;
+            Ui.AfterNotice(() => opened++);
+            Assert.AreEqual(2, opened, "someone who read an older text should see the new one");
+            Click(Ui, 428, 522); // Continue
+            Assert.AreEqual(3, opened);
         }
 
         [UnityTest] public IEnumerator CreditsPrivacyAndLicencesCanBeRead() => Play(Legal());
