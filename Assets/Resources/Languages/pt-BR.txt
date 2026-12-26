@@ -1429,6 +1429,9 @@ Você entrou. Seus amigos podem entrar com o mesmo código.
 Your gamepad shakes at your knockouts.
 O controle vibra nos seus nocautes.
 
+Your installation ID: {0}
+Seu ID de instalação: {0}
+
 Your online player ID: {0}
 Seu ID de jogador online: {0}
 

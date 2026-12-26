@@ -1429,6 +1429,9 @@ Ci sei. Gli amici possono unirsi con lo stesso codice.
 Your gamepad shakes at your knockouts.
 Il gamepad vibra ai tuoi KO.
 
+Your installation ID: {0}
+Il tuo ID di installazione: {0}
+
 Your online player ID: {0}
 Il tuo ID giocatore online: {0}
 

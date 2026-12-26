@@ -253,6 +253,7 @@ namespace RelicFu.Tests
             Ui.AfterNotice(() => { });
             Compare(code, "the privacy notice", Ui);
             Set(Ui, "_noticeThen", null);
+            Set(Ui, "_installationId", "test-installation");
             foreach (PartyHudUI.LegalPage page in Enum.GetValues(typeof(PartyHudUI.LegalPage)))
             {
                 Ui.OpenLegal(page);

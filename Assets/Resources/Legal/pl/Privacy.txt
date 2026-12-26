@@ -1,6 +1,6 @@
 # W skrócie
 
-Relic Fu nie ma kont, reklam ani własnej analityki. Gry lokalne zostają na tym komputerze i w twojej sieci. Gry online wymagają serwerów Unity, które widzą twój adres IP.
+Relic Fu nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
 
 Ta strona została ostatnio zmieniona 25 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespoli@gmail.com.
 
@@ -24,7 +24,7 @@ Jeśli wybierzesz „GRA ONLINE (MOST WEBRTC)”, most otworzy się w przegląda
 
 # Silnik gry
 
-Gra powstała w Unity. Wyłączyliśmy w niej analitykę i statystyki sprzętowe Unity. Zależnie od licencji Unity silnik może mimo to przy pierwszym uruchomieniu gry wysłać do Unity podstawowe informacje o sprzęcie.
+Unity otrzymuje raporty o awariach i błędach, podstawowe dane techniczne o twoim komputerze i grze oraz losowy identyfikator instalacji. Używamy ich do naprawiania problemów. Unity przechowuje dane osobowe przez 90 dni. W grze nie można tego wyłączyć.
 
 # Dzieci
 
@@ -32,6 +32,4 @@ Jeśli masz mniej niż 14 lat, zapytaj rodzica lub opiekuna, zanim zagrasz onlin
 
 # Twoje możliwości
 
-Możesz zapytać, co o tobie przechowujemy, poprawić to lub usunąć. Napisz na antvespoli@gmail.com i dodaj identyfikator gracza online widoczny na dole tej strony, bo inaczej nie znajdziemy twoich danych. Odpowiadamy w ciągu 30 dni. Jeśli odpowiedź cię nie zadowoli, możesz złożyć skargę do organu ochrony danych w miejscu zamieszkania.
-
-Jeśli nigdy nie grasz online i nie otwierasz mostu WebRTC, nie mamy czego szukać.
+Możesz zapytać, co o tobie przechowujemy, poprawić to lub usunąć. Napisz na antvespoli@gmail.com i dodaj identyfikatory widoczne na dole tej strony, bo inaczej nie znajdziemy twoich danych. Odpowiadamy w ciągu 30 dni. Jeśli odpowiedź cię nie zadowoli, możesz złożyć skargę do organu ochrony danych w miejscu zamieszkania.

@@ -1,6 +1,6 @@
 # Em resumo
 
-Relic Fu não tem conta, anúncios nem análise de dados própria. As partidas locais ficam neste PC e na sua própria rede. As partidas online precisam dos servidores da Unity, que veem o seu endereço IP.
+Relic Fu não tem conta nem anúncios. Ele envia relatórios de falhas e erros à Unity, mesmo nas partidas locais. As partidas online também precisam dos servidores da Unity, que veem o seu endereço IP.
 
 Esta página foi alterada pela última vez em 25 de dezembro de 2026. Anthony Vespoli é responsável pelo jogo e pelo que está escrito aqui. Escreva para antvespoli@gmail.com se tiver qualquer pergunta sobre os seus dados.
 
@@ -24,7 +24,7 @@ Se você escolher “JOGO ONLINE (PONTE WEBRTC)”, a ponte abre no seu navegado
 
 # O motor do jogo
 
-O jogo é feito com Unity. Desligamos a análise de dados e as estatísticas de hardware da Unity neste jogo. Dependendo da licença da Unity, o motor ainda pode enviar à Unity informações básicas sobre o hardware do PC na primeira vez que o jogo é aberto.
+A Unity recebe relatórios de falhas e erros, dados técnicos básicos sobre o seu PC e o jogo e um ID de instalação aleatório. Usamos isso para corrigir problemas. A Unity guarda os dados pessoais por 90 dias. Não dá para desativar esse envio no jogo.
 
 # Crianças
 
@@ -32,6 +32,4 @@ Se você tem menos de 14 anos, pergunte ao seu pai, mãe ou responsável antes d
 
 # Suas escolhas
 
-Você pode perguntar o que está guardado sobre você, pedir a correção ou a exclusão. Escreva para antvespoli@gmail.com e inclua o ID de jogador online mostrado no fim desta página, porque não temos outra forma de encontrar os seus dados. Respondemos em até 30 dias. Se não ficar satisfeito com a resposta, você pode reclamar à autoridade de proteção de dados do lugar onde mora.
-
-Se você nunca joga online e nunca abre a ponte WebRTC, não há nada para procurarmos.
+Você pode perguntar o que está guardado sobre você, pedir a correção ou a exclusão. Escreva para antvespoli@gmail.com e inclua os IDs mostrados no fim desta página, porque não temos outra forma de encontrar os seus dados. Respondemos em até 30 dias. Se não ficar satisfeito com a resposta, você pode reclamar à autoridade de proteção de dados do lugar onde mora.

@@ -306,6 +306,7 @@ namespace RelicFu.Tests
         {
             var keyboard = Plug<Keyboard>();
             PersonalSettings.Current.onlineId = "test-id";
+            Set(Ui, "_installationId", "test-installation");
             foreach (var page in new[] { PartyHudUI.LegalPage.Credits, PartyHudUI.LegalPage.Privacy, PartyHudUI.LegalPage.Licences })
             {
                 string text = Resources.Load<TextAsset>("Legal/" + page).text;
@@ -325,6 +326,8 @@ namespace RelicFu.Tests
             Click(Ui, 624, 72); // Privacy
             Click(Ui, 1070, 634); // COPY ID
             Assert.AreEqual("test-id", GUIUtility.systemCopyBuffer);
+            Click(Ui, 1070, 600); // COPY ID, for crash reports
+            Assert.AreEqual("test-installation", GUIUtility.systemCopyBuffer);
             Click(Ui, 1070, 72); // CLOSE
             Assert.IsFalse(Get<bool>(Ui, "_legalOpen"));
         }

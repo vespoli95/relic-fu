@@ -1,6 +1,6 @@
 # En pocas palabras
 
-Relic Fu no tiene cuentas, ni anuncios, ni análisis de datos propios. Las partidas locales se quedan en este PC y en tu propia red. Las partidas en línea necesitan los servidores de Unity, que ven tu dirección IP.
+Relic Fu no tiene cuentas ni anuncios. Envía informes de fallos y errores a Unity, incluso en las partidas locales. Las partidas en línea también necesitan los servidores de Unity, que ven tu dirección IP.
 
 Esta página se cambió por última vez el 25 de diciembre de 2026. Anthony Vespoli es responsable del juego y de lo que se dice aquí. Escribe a antvespoli@gmail.com si tienes cualquier pregunta sobre tus datos.
 
@@ -24,7 +24,7 @@ Si eliges «JUEGO EN LÍNEA (PUENTE WEBRTC)», el puente se abre en tu navegador
 
 # El motor del juego
 
-El juego está hecho con Unity. Hemos desactivado el análisis de datos y las estadísticas de hardware de Unity en este juego. Según la licencia de Unity, el motor aún puede enviar a Unity datos básicos sobre el hardware del PC la primera vez que se abre el juego.
+Unity recibe informes de fallos y errores, datos técnicos básicos sobre tu PC y el juego, y un ID de instalación aleatorio. Los usamos para corregir problemas. Unity conserva los datos personales durante 90 días. No puedes desactivar este envío en el juego.
 
 # Menores
 
@@ -32,6 +32,4 @@ Si tienes menos de 14 años, pregunta a tu padre, madre o tutor antes de jugar e
 
 # Tus opciones
 
-Puedes preguntar qué se guarda sobre ti, pedir que se corrija o que se borre. Escribe a antvespoli@gmail.com e incluye el ID de jugador en línea que aparece al pie de esta página, porque no tenemos otra forma de encontrar tus datos. Respondemos en un plazo de 30 días. Si no te convence la respuesta, puedes reclamar ante la autoridad de protección de datos de donde vives.
-
-Si nunca juegas en línea ni abres el puente WebRTC, no hay nada que podamos buscar.
+Puedes preguntar qué se guarda sobre ti, pedir que se corrija o que se borre. Escribe a antvespoli@gmail.com e incluye los ID que aparecen al pie de esta página, porque no tenemos otra forma de encontrar tus datos. Respondemos en un plazo de 30 días. Si no te convence la respuesta, puedes reclamar ante la autoridad de protección de datos de donde vives.

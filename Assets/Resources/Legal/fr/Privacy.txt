@@ -1,6 +1,6 @@
 # En bref
 
-Relic Fu n’a ni compte, ni publicité, ni outil de mesure d’audience qui lui soit propre. Les parties locales restent sur ce PC et sur ton propre réseau. Les parties en ligne ont besoin des serveurs d’Unity, qui voient ton adresse IP.
+Relic Fu n’a ni compte ni publicité. Il envoie des rapports de plantage et d’erreur à Unity, même en partie locale. Les parties en ligne ont aussi besoin des serveurs d’Unity, qui voient ton adresse IP.
 
 Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespoli@gmail.com pour toute question sur tes données.
 
@@ -24,7 +24,7 @@ Si tu choisis « JEU EN LIGNE (PONT WEBRTC) », le pont s’ouvre dans ton nav
 
 # Le moteur du jeu
 
-Le jeu est réalisé avec Unity. Nous avons désactivé la mesure d’audience et les statistiques matérielles d’Unity dans ce jeu. Selon la licence Unity, le moteur peut tout de même envoyer à Unity des informations de base sur le matériel du PC au premier démarrage du jeu.
+Unity reçoit des rapports de plantage et d’erreur, des données techniques de base sur ton PC et le jeu, et un identifiant d’installation aléatoire. Nous nous en servons pour corriger les problèmes. Unity conserve les données personnelles pendant 90 jours. Tu ne peux pas désactiver cet envoi dans le jeu.
 
 # Enfants
 
@@ -32,6 +32,4 @@ Si tu as moins de 14 ans, demande à un parent ou à un tuteur avant de jouer en
 
 # Tes choix
 
-Tu peux demander ce qui est conservé à ton sujet, le faire corriger ou le faire supprimer. Écris à antvespoli@gmail.com et ajoute l’identifiant en ligne affiché au bas de cette page, car nous n’avons aucun autre moyen de retrouver tes données. Nous répondons dans les 30 jours. Si la réponse ne te convient pas, tu peux porter plainte auprès de l’autorité de protection de la vie privée de ton lieu de résidence.
-
-Si tu ne joues jamais en ligne et n’ouvres jamais le pont WebRTC, nous n’avons rien à rechercher.
+Tu peux demander ce qui est conservé à ton sujet, le faire corriger ou le faire supprimer. Écris à antvespoli@gmail.com et ajoute les identifiants affichés au bas de cette page, car nous n’avons aucun autre moyen de retrouver tes données. Nous répondons dans les 30 jours. Si la réponse ne te convient pas, tu peux porter plainte auprès de l’autorité de protection de la vie privée de ton lieu de résidence.

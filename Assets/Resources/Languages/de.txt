@@ -1429,6 +1429,9 @@ Du bist dabei. Freunde können mit demselben Code beitreten.
 Your gamepad shakes at your knockouts.
 Dein Gamepad vibriert bei deinen K. o.
 
+Your installation ID: {0}
+Deine Installations-ID: {0}
+
 Your online player ID: {0}
 Deine Online-Spieler-ID: {0}
 

@@ -4,6 +4,7 @@ using RelicFu.Config;
 using RelicFu.Core;
 using RelicFu.Net;
 using UnityEngine;
+using UnityEngine.Identifiers;
 
 namespace RelicFu.UI
 {
@@ -21,7 +22,8 @@ namespace RelicFu.UI
             public bool Heading;
         }
 
-        private static readonly Rect LegalView = new(159,114,978,490);
+        // Privacy has two IDs below the text, the other pages one line.
+        private static readonly Rect LegalView = new(159,114,978,490), PrivacyView = new(159,114,978,456);
         private static readonly string[] NoticeLines =
         {
             "Online games run through Unity's servers. Unity gets your IP address and gives you a random player ID.",
@@ -35,6 +37,8 @@ namespace RelicFu.UI
         private LegalPage _legalPage;
         private float _legalScroll;
         private int _legalOpenedAt;
+        // Unity files crash reports under the first one, and online games under the second.
+        private string _installationId, _copiedId;
 
         // What to do once the notice has been read. Null when it isn't showing.
         private Action _noticeThen;
@@ -48,6 +52,7 @@ namespace RelicFu.UI
             _legalPage = page;
             _legalScroll = 0;
             _legalOpenedAt = Time.frameCount;
+            _installationId ??= Identifiers.installationId ?? "";
         }
 
         private void UpdateLegal()
@@ -98,12 +103,13 @@ namespace RelicFu.UI
             if (MenuButton(new Rect(1022,58,99,28),"Wax","CLOSE [ESC]",13,Cream)) _legalOpen = false;
 
             var blocks = LegalBlocks(_legalPage);
+            var view = _legalPage == LegalPage.Privacy ? PrivacyView : LegalView;
             float height = blocks[blocks.Count-1].At.yMax+10;
-            _legalScroll = Mathf.Clamp(_settings.ScrollBar(LegalView,height,_legalScroll),0,Mathf.Max(0,height-LegalView.height));
-            _legalScroll = GUI.BeginScrollView(LegalView,new Vector2(0,_legalScroll),new Rect(0,0,940,height),GUIStyle.none,GUIStyle.none).y;
+            _legalScroll = Mathf.Clamp(_settings.ScrollBar(view,height,_legalScroll),0,Mathf.Max(0,height-view.height));
+            _legalScroll = GUI.BeginScrollView(view,new Vector2(0,_legalScroll),new Rect(0,0,940,height),GUIStyle.none,GUIStyle.none).y;
             foreach (var block in blocks)
             {
-                if (block.At.yMax < _legalScroll || block.At.y > _legalScroll+LegalView.height) continue;
+                if (block.At.yMax < _legalScroll || block.At.y > _legalScroll+view.height) continue;
                 Text(block.At,block.Text,block.Size,block.Heading ? Rubric : Ink,TextAnchor.UpperLeft,block.Heading ? _grenze : _medium,true);
             }
             GUI.EndScrollView();
@@ -113,14 +119,19 @@ namespace RelicFu.UI
                 Text(new Rect(159,620,500,28),Words.Raw($"Relic Fu {Application.version}"),15,InkMid,TextAnchor.MiddleLeft,_italic);
                 return;
             }
-            string id = PersonalSettings.Current.onlineId;
-            Text(new Rect(159,620,700,28),id.Length > 0 ? Words.Pack("Your online player ID: {0}",Words.Raw(id)) : "You have no online player ID yet. You get one with your first online game.",
-                16,Ink,TextAnchor.MiddleLeft);
-            if (id.Length > 0 && MenuButton(new Rect(1022,620,99,28),"Wood",Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY ID",13,Cream))
-            {
-                GUIUtility.systemCopyBuffer = id;
-                _copiedUntil = Time.unscaledTime+1.6f;
-            }
+            // Unity needs these to find or delete someone's data.
+            if (_installationId.Length > 0) DrawId(586,Words.Pack("Your installation ID: {0}",Words.Raw(_installationId)),_installationId);
+            string online = PersonalSettings.Current.onlineId;
+            DrawId(620,online.Length > 0 ? Words.Pack("Your online player ID: {0}",Words.Raw(online)) : "You have no online player ID yet. You get one with your first online game.",online);
+        }
+
+        private void DrawId(float y, string label, string id)
+        {
+            Text(new Rect(159,y,850,28),label,16,Ink,TextAnchor.MiddleLeft);
+            bool copied = _copiedId == id && Time.unscaledTime < _copiedUntil;
+            if (id.Length == 0 || !MenuButton(new Rect(1022,y,99,28),"Wood",copied ? "COPIED!" : "COPY ID",13,Cream)) return;
+            GUIUtility.systemCopyBuffer = _copiedId = id;
+            _copiedUntil = Time.unscaledTime+1.6f;
         }
 
         // ---- Before the first online game ----

@@ -1,6 +1,6 @@
 # Kurz gesagt
 
-Relic Fu hat kein Konto, keine Werbung und keine eigene Datenanalyse. Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz. Online-Spiele brauchen die Server von Unity, die deine IP-Adresse sehen.
+Relic Fu hat kein Konto und keine Werbung. Es sendet Absturz- und Fehlerberichte an Unity, auch bei lokalen Spielen. Online-Spiele brauchen außerdem die Server von Unity, die deine IP-Adresse sehen.
 
 Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespoli@gmail.com.
 
@@ -24,7 +24,7 @@ Wenn du „ONLINE SPIELEN (WEBRTC-BRÜCKE)“ wählst, öffnet sich die Brücke 
 
 # Die Spiel-Engine
 
-Das Spiel ist mit Unity gebaut. Wir haben Unitys Datenanalyse und Hardware-Statistik in diesem Spiel abgeschaltet. Je nach Unity-Lizenz kann die Engine beim ersten Start trotzdem grundlegende Angaben zur Hardware des PCs an Unity senden.
+Unity erhält Absturz- und Fehlerberichte, grundlegende technische Daten zu deinem PC und zum Spiel sowie eine zufällige Installations-ID. Wir nutzen das, um Probleme zu beheben. Unity bewahrt personenbezogene Daten 90 Tage lang auf. Im Spiel kannst du das nicht abschalten.
 
 # Kinder
 
@@ -32,6 +32,4 @@ Wenn du unter 14 bist, frag deine Eltern oder Erziehungsberechtigten, bevor du o
 
 # Deine Möglichkeiten
 
-Du kannst fragen, was über dich gespeichert ist, und es berichtigen oder löschen lassen. Schreib an antvespoli@gmail.com und nenne die Online-Spieler-ID, die unten auf dieser Seite steht, denn anders können wir deine Daten nicht finden. Wir antworten innerhalb von 30 Tagen. Wenn du mit der Antwort nicht zufrieden bist, kannst du dich bei der Datenschutzbehörde an deinem Wohnort beschweren.
-
-Wenn du nie online spielst und nie die WebRTC-Brücke öffnest, gibt es für uns nichts nachzusehen.
+Du kannst fragen, was über dich gespeichert ist, und es berichtigen oder löschen lassen. Schreib an antvespoli@gmail.com und nenne die IDs, die unten auf dieser Seite stehen, denn anders können wir deine Daten nicht finden. Wir antworten innerhalb von 30 Tagen. Wenn du mit der Antwort nicht zufrieden bist, kannst du dich bei der Datenschutzbehörde an deinem Wohnort beschweren.

@@ -1,6 +1,6 @@
 # In short
 
-Relic Fu has no account, no ads and no analytics of its own. Local games stay on this PC and your own network. Online games need Unity's servers, which see your IP address.
+Relic Fu has no account and no ads. It sends crash and error reports to Unity, even in local games. Online games also need Unity's servers, which see your IP address.
 
 This page was last changed on 25 December 2026. Anthony Vespoli is responsible for the game and for what is written here. Write to antvespoli@gmail.com with any question about your data.
 
@@ -24,7 +24,7 @@ If you choose "Online play (WebRTC bridge)", the bridge opens in your web browse
 
 # The game engine
 
-The game is built with Unity. We have switched off Unity's analytics and hardware statistics in this game. Depending on the Unity licence, the engine may still send Unity basic details about the PC's hardware when the game first starts.
+Unity gets crash and error reports, basic technical data about your PC and the game, and a random installation ID. We use this to fix problems. Unity keeps personal data for 90 days. You can't turn this off in the game.
 
 # Children
 
@@ -32,6 +32,4 @@ If you're under 14, ask a parent or guardian before you play online. Parents can
 
 # Your choices
 
-You can ask what is stored about you, have it corrected or have it deleted. Write to antvespoli@gmail.com and add the online player ID shown at the bottom of this page, because we have no other way to find your data. We answer within 30 days. If you're not happy with the answer, you can complain to the privacy authority where you live.
-
-If you never play online and never open the WebRTC bridge, there is nothing for us to look up.
+You can ask what is stored about you, have it corrected or have it deleted. Write to antvespoli@gmail.com and add the IDs shown at the bottom of this page, because we have no other way to find your data. We answer within 30 days. If you're not happy with the answer, you can complain to the privacy authority where you live.

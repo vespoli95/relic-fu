@@ -1,6 +1,6 @@
 # In breve
 
-Relic Fu non ha account, pubblicità né strumenti di analisi propri. Le partite locali restano su questo PC e sulla tua rete. Le partite online hanno bisogno dei server di Unity, che vedono il tuo indirizzo IP.
+Relic Fu non ha account né pubblicità. Invia a Unity segnalazioni di arresti anomali ed errori, anche nelle partite locali. Le partite online hanno bisogno anche dei server di Unity, che vedono il tuo indirizzo IP.
 
 Questa pagina è stata modificata l’ultima volta il 25 dicembre 2026. Anthony Vespoli è responsabile del gioco e di ciò che è scritto qui. Scrivi ad antvespoli@gmail.com per qualsiasi domanda sui tuoi dati.
 
@@ -24,7 +24,7 @@ Se scegli «GIOCO ONLINE (PONTE WEBRTC)», il ponte si apre nel tuo browser. Il 
 
 # Il motore del gioco
 
-Il gioco è realizzato con Unity. In questo gioco abbiamo disattivato l’analisi dei dati e le statistiche hardware di Unity. A seconda della licenza Unity, il motore può comunque inviare a Unity informazioni di base sull’hardware del PC al primo avvio del gioco.
+Unity riceve segnalazioni di arresti anomali ed errori, dati tecnici di base sul tuo PC e sul gioco e un ID di installazione casuale. Li usiamo per risolvere i problemi. Unity conserva i dati personali per 90 giorni. Non puoi disattivare questo invio nel gioco.
 
 # Minori
 
@@ -32,6 +32,4 @@ Se hai meno di 14 anni, chiedi a un genitore o a un tutore prima di giocare onli
 
 # Le tue scelte
 
-Puoi chiedere che cosa viene conservato su di te, farlo correggere o farlo cancellare. Scrivi ad antvespoli@gmail.com e aggiungi l’ID giocatore online indicato in fondo a questa pagina, perché non abbiamo altro modo di trovare i tuoi dati. Rispondiamo entro 30 giorni. Se la risposta non ti soddisfa, puoi presentare un reclamo all’autorità per la privacy del luogo in cui vivi.
-
-Se non giochi mai online e non apri mai il ponte WebRTC, non c’è nulla che possiamo cercare.
+Puoi chiedere che cosa viene conservato su di te, farlo correggere o farlo cancellare. Scrivi ad antvespoli@gmail.com e aggiungi gli ID indicati in fondo a questa pagina, perché non abbiamo altro modo di trovare i tuoi dati. Rispondiamo entro 30 giorni. Se la risposta non ti soddisfa, puoi presentare un reclamo all’autorità per la privacy del luogo in cui vivi.
