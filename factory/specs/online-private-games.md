@@ -39,5 +39,5 @@
   - Online, name tags show players' names, and "YOU" over your own fighter. Guests get "Leave" in place of "Pause" and "Lobby", and wait for the host after a match.
   - Anthony approved the screens as mockups drawn by the real menu code outside Unity: the lobby ("it's good"), the main menu ("Yep perfect") and the fight screens ("Yes").
   - Not tested: Relay and real internet play, how it feels with lag, the new screens running in Unity, typing in them, and a gamepad in the menus.
-  - Before internet play works, Anthony has to link a free Unity Cloud project under Edit > Project Settings > Services.
+  - Linked to Unity Cloud on 2026-12-25. Unity's diagnostics stay on, because Ant wants the crash reports: `WindowsBuildTools.cs` switches them on in every build. The privacy page has to say so before release.
 - **Playtest verdict** (Anthony, before merging to main):

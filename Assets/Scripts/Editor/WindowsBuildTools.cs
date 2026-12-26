@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.EngineDiagnostics;
 using UnityEngine;
 
 namespace RelicFu.EditorTools
@@ -96,6 +97,11 @@ namespace RelicFu.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
             PlayerSettings.allowFullscreenSwitch = true;
+
+            // Unity collects crash and error reports from players. The choice is kept in Library/, which GitHub doesn't
+            // have, so every build sets it here. The privacy page has to say the same.
+            EngineDiagnosticsSettings.enabled = true;
+            UnityEngine.Debug.Log($"[RelicFu] Unity diagnostics: {(EngineDiagnosticsSettings.enabled ? "on" : "off")}");
 
             EnsureArenaSceneInBuildSettings();
             EnsureRuntimeShadersIncluded();

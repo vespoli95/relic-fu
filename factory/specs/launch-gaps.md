@@ -1,0 +1,37 @@
+# Launch gaps
+
+**Status:** approved
+
+> What else do I need for this game for an initial release
+>
+> Yes write the spec
+
+- The main menu and pause screen get "How to play": how to win, the controls, and what helps or hurts you in an arena.
+- It never pops up by itself. Fighter abilities stay explained in the lobby.
+- Settings gets "Report a bug". It opens an email to you and the folder with the game's log. Nothing is sent automatically.
+- The game gets its own icon. I'll show you three to pick from.
+- Quit and version numbers already exist.
+
+**Questions:** none.
+
+---
+
+*Agent notes. Ant can skip these.*
+
+- **Lane:** core systems, plus art for the icon. Gate 2 applies to both.
+- **Details:**
+  - **How to play:** one screen, three parts. Winning: the last one standing takes the round, and the first to the lobby's round target (`match.pointsToWin`, 5 by default) wins the match. Controls: both keyboard players, gamepad and phone, read from the live bindings so remapped buttons show correctly. Arena: red-and-ivory edges hurt, relics, seals, breakable walls, powder barrels, fountains, sudden death. Draw it with the game's own symbols. Read numbers from config, never typed into the text.
+  - **Where:** a fourth link in the bottom row of `MainMenu.cs` (row positions and `LastPick` change), and a button in `DrawPause`. Online guests can open it while the host has paused. It has to work by mouse, keyboard and gamepad.
+  - **Report a bug:** opens a `mailto:` to antvespoli@gmail.com with the version, Windows version, graphics card and language filled in, then the folder of `Application.consoleLogPath`. If no mail app opens, the screen still shows the address with a copy button. Say that the log can contain the Windows user name, and add a line about bug emails to the privacy page. Unity also collects crash reports by itself (Ant kept its diagnostics on, 2026-12-25), so this is for everything else players notice.
+  - **Icon:** `m_BuildTargetIcons` is empty, so the `.exe` has Unity's default. It has to read at 16 px and fit the digitized medieval look. The same art can later start the store images.
+  - **Depends on:** button remapping (`release-basics.md`) and localization. Build after both are on `dev`. Every new text needs its ten translations, with the informal "you" in the Latin languages.
+- **Tests:** unit tests.
+  - How to play opens and closes from the main menu and from pause, with a gamepad alone, and shows a remapped key and a changed round target.
+  - The bug email has the version and the right address, and is encoded so that special characters survive.
+  - The Windows build has an icon set.
+- **Playtest:**
+  - Someone who has never played can start a match after reading How to play once.
+  - The icon is easy to spot on the taskbar.
+- **Found while writing:** the main menu and lobby already have Quit. The version shows under Credits & legal, and GitHub numbers each build. `ProjectSettings.asset` says 1.0, so pick the real release number when publishing.
+- **After building:**
+- **Playtest verdict** (Ant, before merging to main):
