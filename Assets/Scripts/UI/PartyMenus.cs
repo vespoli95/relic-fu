@@ -351,7 +351,8 @@ namespace RelicFu.UI
             }
             bool editable = MatchManager.CanEdit(slot);
             if (!IsOnlineGuest && !(IsOnline && index == 0) && Pill("Kick","×",21)) { mm.Remove(slot); return; }
-            if (ConfigManager.Current.match.teamMode && Pill(slot.TeamIndex == 0 ? "Sun" : "Moon",slot.TeamIndex == 0 ? "SUN" : "MOON",44) && editable)
+            string team = slot.TeamIndex == 0 ? "SUN" : "MOON";
+            if (ConfigManager.Current.match.teamMode && Pill(slot.TeamIndex == 0 ? "Sun" : "Moon",team,Mathf.Max(44,Width(team,10)+8)) && editable)
                 mm.ToggleSlotTeam(index);
             if (IsOnline && !slot.IsBot)
             {
