@@ -41,6 +41,6 @@
   - After his first look, Ant asked to clear the view of the gates. The new pictures are mockups too: `gates-moved.jpg` and `gates-all.jpg`.
   - 22,000 to 39,000 new triangles per arena, not the 12,000 first aimed for. Most are battlements. The frame rate has not been measured.
   - In the mockups, the castles hide less than 1% more of the floor's picture, all of it at the edges.
-  - `ArenaCastle.cs` was compiled and run outside Unity against stand-ins for the engine, and puts every part where the mockups show it. The unit tests are written, but have only had a syntax check. They run on GitHub after the push.
+  - `ArenaCastle.cs` was compiled and run outside Unity against stand-ins for the engine, and puts every part where the mockups show it. GitHub's build, playtest, unit tests and online matches (one computer and the internet) passed that day, with every arena at both sizes.
   - Small arenas: the score cards cover the tops of the tallest buildings.
 - **Playtest verdict** (Ant, before merging to main):
