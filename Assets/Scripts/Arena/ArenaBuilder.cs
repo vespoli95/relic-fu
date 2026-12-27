@@ -29,6 +29,8 @@ namespace RelicFu.Arena
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
 
         private readonly List<MoatWaterHazard> _moats = new List<MoatWaterHazard>();
+        /// <summary>What can hide a fighter: how far to its side they are in view, and how far behind it.</summary>
+        private readonly List<(Vector3 at, float clear, float reach)> _tall = new();
 
         public bool IsInMoat(Vector3 position)
         {
@@ -396,8 +398,17 @@ namespace RelicFu.Arena
             _moats.Clear();
             foreach (var m in bp.Moats)
                 _moats.Add(MoatWaterHazard.Bind(root.Find(m.Name), m.Width * Mathf.Min(1, w/36), m.DepthFrac * d));
+            _tall.Clear();
             foreach (var p in bp.Portals)
-                RunicPortal.BindPair(root.Find(p.Name + "_A"), root.Find(p.Name + "_B"), p.Color);
+            {
+                Transform a = root.Find(p.Name + "_A"), b = root.Find(p.Name + "_B");
+                RunicPortal.BindPair(a, b, p.Color);
+                _tall.Add((a.position, 1.7f, 2.7f));
+                _tall.Add((b.position, 1.7f, 2.7f));
+            }
+            for (int i = 0; i < bp.PillarLayout.Length; i++)
+                if (!leftOut.Contains($"RunePillar_{i}"))
+                    _tall.Add((new Vector3(bp.PillarLayout[i].x * w, 0, -bp.PillarLayout[i].y * d), PillarWidth(bp, i) * .5f + .7f, 3.5f));
             for (int i = 0; i < bp.Barrels.Length; i++)
             {
                 if (leftOut.Contains($"AlchemistBarrel_{i}")) continue;
@@ -634,6 +645,22 @@ namespace RelicFu.Arena
             float far = 0f;
             while (far < limit && Inside(point + Vector3.back * (far + step), 0f)) far += step;
             return far;
+        }
+
+        /// <summary>Which way to go to come into view from a point: up from the wall at the bottom of the screen, or sideways from
+        /// behind a portal or pillar. Zero if nothing is in the way.</summary>
+        internal Vector2 WayIntoView(Vector3 point)
+        {
+            float side = 0f, up = FloorBelow(point, 2f) < 2f ? 1f : 0f;
+            foreach (var (at, clear, reach) in _tall)
+            {
+                float x = point.x - at.x, z = point.z - at.z;
+                if (z < -.3f || z > reach || Mathf.Abs(x) >= clear) continue;
+                side = x < 0f ? -1f : 1f;
+                if (!Inside(new Vector3(at.x + side * clear, 0f, point.z), .5f)) side = -side; // A wall is in the way there.
+                break;
+            }
+            return new Vector2(side, up).normalized;
         }
 
         private Vector3 SafePoint(Vector3 pos, float radius, bool groundOnly)

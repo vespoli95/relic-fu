@@ -11,7 +11,7 @@ namespace RelicFu.Combat
     {
         private bool _celebrated;
 
-        /// <summary>Lands, comes out of hiding, steps out from behind the bottom wall, turns to the camera, then does the ability's move without the ability.</summary>
+        /// <summary>Lands, comes out of hiding, steps into view, turns to the camera, then does the ability's move without the ability.</summary>
         private void Celebrate(MatchManager match)
         {
             float dt = Time.deltaTime;
@@ -21,13 +21,14 @@ namespace RelicFu.Combat
 
             var cfg = ConfigManager.Current.match;
             float since = match.WinnerSeconds - cfg.finalKillSlowMoDuration;
-            // The wall at the bottom of the screen would hide most of them. Something in the way may stop them, so not for long.
-            bool step = since > 0f && since < 1f && !_celebrated && ArenaBuilder.Instance != null &&
-                ArenaBuilder.Instance.FloorBelow(transform.position, 2f) < 2f;
-            UpdateMovement(new FighterInputFrame { Move = step ? Vector2.up : Vector2.zero }, dt);
+            // The bottom wall, a portal or a pillar would hide most of them. Something in the way may stop them, so not for long.
+            Vector2 way = since > 0f && since < 1f && !_celebrated && ArenaBuilder.Instance != null
+                ? ArenaBuilder.Instance.WayIntoView(transform.position) : Vector2.zero;
+            bool step = way != Vector2.zero;
+            UpdateMovement(new FighterInputFrame { Move = way }, dt);
             if (since > 0f)
             {
-                _facing = step ? Vector3.forward : Vector3.back;
+                _facing = step ? new Vector3(way.x, 0f, way.y) : Vector3.back;
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(_facing), 540f * Time.unscaledDeltaTime);
             }
             // As the camera arrives.

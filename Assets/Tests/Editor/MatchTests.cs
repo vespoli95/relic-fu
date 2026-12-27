@@ -262,6 +262,33 @@ namespace RelicFu.Tests
             Assert.Less(Shot(Hero).angle, .5f);
         }
 
+        [UnityTest] public IEnumerator PortalsAndPillarsDoNotHideTheWinner() => Play(WinnerBehindAPortal());
+        private IEnumerator WinnerBehindAPortal()
+        {
+            Fight(ClassId.Templar, cover: true);
+            yield return Settle();
+            var arena = ArenaBuilder.Instance;
+            var pillars = Object.FindObjectsByType<BoxCollider>().Where(c => c.name.StartsWith("Pillar_")).ToArray();
+            Assert.IsNotEmpty(pillars);
+            foreach (var pillar in pillars)
+            {
+                var at = pillar.transform.position;
+                Assert.AreNotEqual(0, arena.WayIntoView(at + new Vector3(.2f, 0, 1.6f)).x, "a pillar hides a winner behind it");
+                Assert.AreEqual(0, arena.WayIntoView(at + Vector3.back * 1.6f).x, "nothing hides a winner in front of it");
+            }
+
+            var portal = Object.FindObjectsByType<RunicPortal>()[0].transform.position;
+            Hero.TeleportTo(portal + new Vector3(.2f, 0, 1.3f));
+            yield return Settle();
+            Assert.AreNotEqual(0, arena.WayIntoView(Hero.transform.position).x);
+            Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+            bool cast = false;
+            yield return Until(() => (cast |= Get<string>(Hero, "_pose") == "Cast") || Match.State != MatchState.RoundOver, "the round never ended", 5);
+            Assert.IsTrue(cast, "the winner did not do a victory move");
+            Assert.AreEqual(Vector2.zero, arena.WayIntoView(Hero.transform.position), "the portal hides the winner");
+        }
+
         [UnityTest] public IEnumerator TheCameraStaysAfterADraw() => Play(DrawView());
         private IEnumerator DrawView()
         {
