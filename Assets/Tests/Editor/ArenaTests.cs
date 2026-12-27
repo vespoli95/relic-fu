@@ -31,6 +31,94 @@ namespace RelicFu.Tests
             }
         }
 
+        [UnityTest] public IEnumerator EveryArenaIsACastle([ValueSource(nameof(Arenas))] int arena) => Play(Castle(arena));
+        private IEnumerator Castle(int id)
+        {
+            Fight(ClassId.Ranger, arena: id);
+            var bp = ArenaThemeBlueprints.Get(id);
+            foreach (int small in new[] { 0, 8 })
+            {
+                Config.arena.smallMaxFighters = small;
+                ArenaBuilder.Instance.BuildArena();
+                Assert.AreEqual(small > 0, ArenaBuilder.IsSmall);
+                float w = ArenaBuilder.Width, d = ArenaBuilder.Depth;
+                Vector3 gate = ArenaBuilder.Instance.Gate, gatehouse = default;
+                string place = $"{bp.Name}, {w} m wide: ";
+                var castle = ArenaBuilder.Instance.GetComponentsInChildren<Transform>().Single(t => t.name == "Castle");
+                Assert.IsEmpty(castle.GetComponentsInChildren<Collider>(), place + "the castle is only for show");
+
+                // A building may lean over the edge of the floor by less than a fighter's own width.
+                bool OnFloor(Vector3 at, float inwards) => new[] { Vector3.zero, Vector3.left, Vector3.right, Vector3.forward, Vector3.back }
+                    .All(side => Physics.Raycast(new Vector3(at.x, 5, at.z) + side * inwards, Vector3.down, 10, 1 << 1));
+                // Where the camera stands when it shows the whole arena. See CameraRig.
+                var eye = Quaternion.Euler(58, 0, 0) * Vector3.back * (small > 0 ? 38 : 50);
+                var standing = new System.Collections.Generic.List<(string name, Bounds box)>();
+                foreach (var part in bp.Castle)
+                {
+                    var at = ArenaCastle.PlaceOf(part, w, d);
+                    if (part.Model == "gatehouse") gatehouse = at;
+                    var shown = castle.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name == part.Model && (r.transform.position - at).magnitude < .01f);
+                    Assert.IsNotNull(shown, $"{place}there is no {part.Model} at {at}");
+                    var box = shown.bounds;
+                    Assert.Greater(box.size.y, 1.5f, $"{place}the {part.Model} has no model");
+                    for (float x = 0; x <= 1; x += .125f)
+                    for (float z = 0; z <= 1; z += .125f)
+                        Assert.IsFalse(OnFloor(new Vector3(Mathf.Lerp(box.min.x, box.max.x, x), 0, Mathf.Lerp(box.min.z, box.max.z, z)), .5f), $"{place}the {part.Model} stands on the floor");
+                    // The border wall already hides about a metre.
+                    foreach (float x in new[] { box.min.x, box.center.x, box.max.x })
+                    foreach (float z in new[] { box.min.z, box.max.z })
+                    {
+                        var way = new Vector3(x, box.max.y, z) - eye;
+                        Assert.IsFalse(OnFloor(eye - way * (eye.y / way.y), 1), $"{place}the {part.Model} hides the floor");
+                    }
+                    foreach (var other in standing)
+                        Assert.IsFalse(box.Intersects(other.box), $"{place}the {part.Model} runs into the {other.name}");
+                    standing.Add((part.Model, box));
+                    // The barbican's towers stand beside the road, and the bridge comes down between them.
+                    if (part.Model != "barbican")
+                        Assert.IsTrue(box.min.z > gate.z || box.min.x > gate.x + 1.65f || box.max.x < gate.x - 1.65f, $"{place}the {part.Model} blocks the road");
+                }
+
+                // Nothing stands between the camera and the portcullis: no prop, and none of the wall that was there.
+                foreach (var other in ArenaBuilder.Instance.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var box = other.bounds;
+                    if (box.max.y < .1f || other.transform.IsChildOf(castle) || other.name.StartsWith("AmbientMote")) continue;
+                    if (other.name.StartsWith("RunePillar_")) box.max = new Vector3(box.max.x, box.max.y * .75f, box.max.z); // They get narrower at the top.
+                    foreach (float x in new[] { -1f, 0, 1 })
+                    foreach (float y in new[] { 1f, 1.6f, 2.1f })
+                    {
+                        var way = gatehouse + new Vector3(x, y, -.2f) - eye;
+                        Assert.IsFalse(box.IntersectRay(new Ray(eye, way), out float far) && far < way.magnitude, $"{place}{other.name} hides the portcullis");
+                    }
+                }
+
+                // The old gatehouse and corner towers made way.
+                foreach (var t in ArenaBuilder.Instance.GetComponentsInChildren<Transform>())
+                    Assert.IsFalse(t.name == "GateRecess" || t.name == "DruidMossCap" || t.name.StartsWith("CornerTower_"), $"{place}the old {t.name} is still there");
+                Assert.GreaterOrEqual(castle.GetComponentsInChildren<MeshRenderer>().Count(r => r.name == "corner"), 4);
+
+                // Battlements run along every wall, and stop at the gates.
+                var teeth = castle.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("curtain")).ToArray();
+                bool HasTeeth(Vector3 at) => teeth.Any(t => { var p = t.InverseTransformPoint(at); return Mathf.Abs(p.x) < 1.21f && Mathf.Abs(p.z) < .5f; });
+                for (int i = 0; i < bp.Polygon.Length; i++)
+                {
+                    Vector2 a = bp.Polygon[i], b = bp.Polygon[(i + 1) % bp.Polygon.Length];
+                    Vector3 from = new(a.x * w, 0, -a.y * d), to = new(b.x * w, 0, -b.y * d), along = (to - from).normalized;
+                    var onWall = Vector3.Cross(along, Vector3.up) * (.57f * w / 41);
+                    for (float far = 1; far < (to - from).magnitude - 1; far += .5f)
+                    {
+                        var at = from + along * far + onWall;
+                        if ((at - gate).magnitude < 3 || (at - gatehouse).magnitude < 3.6f) continue;
+                        Assert.IsTrue(HasTeeth(at), $"{place}there are no battlements at {at}");
+                    }
+                }
+                Assert.IsFalse(HasTeeth(gate + Vector3.back * .6f), place + "battlements stand in the drawbridge's opening");
+                Assert.IsFalse(HasTeeth(gatehouse + Vector3.forward * .6f), place + "battlements stand in the gatehouse");
+                yield return null;
+            }
+        }
+
         [UnityTest] public IEnumerator AnArenaThatComesBackLooksNew() => Play(ComesBack());
         private IEnumerator ComesBack()
         {
@@ -284,6 +372,21 @@ namespace RelicFu.Tests
                     Assert.IsFalse(arena.IsInMoat(spot), "a shrine would stand in the water");
                 }
                 yield return null;
+            }
+        }
+    }
+
+    /// <summary>What the layouts list, without starting the game.</summary>
+    public class LayoutTests
+    {
+        [Test] public void NoTwoArenasShareACastle()
+        {
+            var castles = Enumerable.Range(1, 10).Select(id => string.Join(" ", ArenaThemeBlueprints.Get(id).Castle.Select(p => p.Model).OrderBy(m => m))).ToArray();
+            Assert.AreEqual(castles.Length, castles.Distinct().Count());
+            foreach (int id in Enumerable.Range(1, 10))
+            {
+                Assert.AreEqual(1, ArenaThemeBlueprints.Get(id).Castle.Count(p => p.Model == "gatehouse"));
+                Assert.Greater(ArenaThemeBlueprints.Get(id).Castle.Length, 1, "a castle is more than its gate");
             }
         }
     }

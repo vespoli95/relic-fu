@@ -103,6 +103,21 @@ namespace RelicFu.Arena
         public bool Short;
     }
 
+    /// <summary>
+    /// A part of the castle around the arena, by the name of its model. X and Z are metres from its point, along Unity's axes, so it keeps
+    /// its distance from the wall in every size of arena. One of them is the gatehouse.
+    /// </summary>
+    [System.Serializable]
+    public struct CastlePlacement
+    {
+        public string Model;
+        public float Nx;
+        public float Nz;
+        public float X;
+        public float Z;
+        public float Turn;
+    }
+
     [System.Serializable]
     public struct FoliagePlacement
     {
@@ -120,6 +135,7 @@ namespace RelicFu.Arena
         public Vector2[] Polygon, Pads, SpawnLayout;
         /// <summary>Where the drawbridge is, on one of the bottom walls and clear of what stands inside.</summary>
         public Vector2 Gate;
+        public CastlePlacement[] Castle;
         public int[] Triangles;
         public float[] PillarScale;
         public ArenaAtmosphereSpec Atmosphere;

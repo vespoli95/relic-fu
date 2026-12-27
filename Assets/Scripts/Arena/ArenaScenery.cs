@@ -138,7 +138,9 @@ namespace RelicFu.Arena
             }
             foreach (string name in leftOut) CoverRing(data, bp.Id, name, stretched);
             var inks = ArenaProps.Apply(transform, bp.Id, _paints);
-            if (inks != null) Drawbridge.Build(transform, stretched, ArenaBuilder.GateOf(bp, width, depth), bp.Id, inks);
+            if (inks == null) return;
+            ArenaCastle.Build(transform, stretched, bp, width, depth, inks);
+            Drawbridge.Build(transform, stretched, ArenaBuilder.GateOf(bp, width, depth), bp.Id, inks);
         }
 
         /// <summary>

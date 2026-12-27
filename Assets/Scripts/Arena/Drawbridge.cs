@@ -55,30 +55,39 @@ namespace RelicFu.Arena
             gate.Show(0);
         }
 
-        /// <summary>The wall is made of bricks around a long core, with ornaments on top. Those in the way go, and the core is cut in two.</summary>
         private static void OpenWall(Transform stretched, Vector3 at)
         {
             float sx = stretched.localScale.x, sz = stretched.localScale.z;
             float wall = at.z - .57f * sz; // The middle of the wall
+            CutWall(stretched, at.x, wall, HalfWidth, HalfWidth);
+            foreach (Transform t in stretched)
+            {
+                float x = t.localPosition.x * sx, z = t.localPosition.z * sz;
+                bool inTheWay = Named(t, Ornaments) ? Mathf.Abs(z - wall) <= 1.25f && Mathf.Abs(x - at.x) <= HalfWidth + TowerWidth + .58f
+                    : z < at.z - 1 && Mathf.Abs(x - at.x) < 4 && Named(t, Outside); // It stands on the road.
+                if (inTheWay) t.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>The wall is made of bricks around a long core, with a thin coping on top. Bricks in the way go, and what is long is cut in two.</summary>
+        /// <param name="wall">Where the middle of the wall is, along Z.</param>
+        /// <param name="reach">Half the hole's width, and in the same way for the coping.</param>
+        internal static void CutWall(Transform stretched, float middle, float wall, float reach, float copingReach)
+        {
+            float sx = stretched.localScale.x, sz = stretched.localScale.z;
             var parts = new List<Transform>();
             foreach (Transform t in stretched) parts.Add(t);
             foreach (var t in parts)
             {
-                float x = t.localPosition.x * sx, z = t.localPosition.z * sz;
-                bool brick = t.name == "" || Named(t, Bricks);
-                if (brick || Named(t, Ornaments))
+                if (t.name != "" && !Named(t, Bricks)) continue;
+                float x = t.localPosition.x * sx, half = t.localScale.x * sx * .5f, hole = t.localScale.y < .2f ? copingReach : reach;
+                if (Mathf.Abs(t.localPosition.z * sz - wall) > 1.25f || Mathf.Abs(x - middle) > hole + half - .02f) continue;
+                if (half > 2)
                 {
-                    if (Mathf.Abs(z - wall) > 1.25f) continue;
-                    float half = brick ? t.localScale.x * sx * .5f : .6f, reach = brick ? HalfWidth : HalfWidth + TowerWidth;
-                    if (Mathf.Abs(x - at.x) > reach + half - .02f) continue;
-                    if (brick && half > 2)
-                    {
-                        Piece(t, x - half, at.x - reach, sx);
-                        Piece(t, at.x + reach, x + half, sx);
-                    }
-                    t.gameObject.SetActive(false);
+                    Piece(t, x - half, middle - hole, sx);
+                    Piece(t, middle + hole, x + half, sx);
                 }
-                else if (z < at.z - 1 && Mathf.Abs(x - at.x) < 4 && Named(t, Outside)) t.gameObject.SetActive(false); // It stands on the road.
+                t.gameObject.SetActive(false);
             }
         }
 
