@@ -272,7 +272,9 @@ namespace RelicFu.Combat
             if (_puppet || _entering) return;
             if (!IsAlive || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive)
             {
-                if (IsAlive && _rig?.Motion != null && MatchManager.Instance != null && !MatchManager.Instance.IsFrozen)
+                bool shown = IsAlive && _rig?.Motion != null && MatchManager.Instance != null && !MatchManager.Instance.IsFrozen;
+                if (shown && MatchManager.Instance.State == MatchState.RoundOver) Celebrate(MatchManager.Instance);
+                else if (shown)
                     Pose("Idle",Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1),Time.deltaTime);
                 if (_aimLine != null) _aimLine.SetActive(false);
                 if (_chargeRing != null) _chargeRing.SetActive(false);

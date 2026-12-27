@@ -213,6 +213,16 @@ namespace RelicFu.Tests
             }, "the guest's drawbridge stayed up");
             Assert.AreEqual(5.2f, Match.EntranceRemaining, .03f);
 
+            // A guest's own camera closes in on the winner.
+            info.state = (int)MatchState.RoundOver;
+            info.scores = new[] { new OnlineScore { seat = 1, wonRound = true } };
+            host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
+            yield return Until(() => { host.Update(); return Match.WinnerZoom == 1; }, "the guest's camera never arrived");
+            yield return Frames(2);
+            var winner = Match.Fighters.Find(f => f.SlotIndex == 1);
+            var way = winner.transform.position + Vector3.up * (.8f * winner.FighterScale) - CameraRig.Instance.transform.position;
+            Assert.AreEqual(Config.arena.winnerZoomDistance, way.magnitude, .1f);
+
             info.state = (int)MatchState.MatchOver;
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
             yield return Until(() => { host.Update(); return Match.State == MatchState.MatchOver; }, "the match did not end");

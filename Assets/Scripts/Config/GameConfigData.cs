@@ -244,6 +244,7 @@ namespace RelicFu.Config
         public float shrineSpawnInterval = 10f;
         public float finalKillSlowMoScale = 0.25f;
         public float finalKillSlowMoDuration = 0.55f;
+        public float winnerZoomSeconds = 0.6f; // How long the camera takes to reach the winner, after the slow motion. 0 turns it off.
         public float gamePaceScale = 0.72f;
     }
 
@@ -308,6 +309,7 @@ namespace RelicFu.Config
         public float fighterScale = 0.86f;
         public float cameraTiltDegrees = 58f;
         public float cameraZoomPadding = 6f;
+        public float winnerZoomDistance = 14f; // The usual view is 38 to 49 m away.
     }
 
     [Serializable]

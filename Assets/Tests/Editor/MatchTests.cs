@@ -157,6 +157,129 @@ namespace RelicFu.Tests
             Assert.AreEqual(0, Match.Slots[0].Score + Match.Slots[1].Score);
         }
 
+        // How far the camera is from a fighter's chest, and how many degrees the chest is from the middle of the screen.
+        private static (float distance, float angle) Shot(FighterController fighter)
+        {
+            var cam = CameraRig.Instance.transform;
+            var way = fighter.transform.position + Vector3.up * (.8f * fighter.FighterScale) - cam.position;
+            return (way.magnitude, Vector3.Angle(cam.forward, way));
+        }
+
+        private static IEnumerator ArriveAtTheWinner() =>
+            Until(() => Match.State != MatchState.RoundOver || Match.WinnerZoom == 1, "the camera never arrived", 5);
+
+        [UnityTest] public IEnumerator TheCameraClosesInOnTheWinner() => Play(WinnerCloseUp());
+        private IEnumerator WinnerCloseUp()
+        {
+            Config.match.screenShakeIntensity = 0;
+            Fight(ClassId.Bandit);
+            yield return Settle();
+            Mine.Frame.AbilityPressed = true;
+            yield return Until(() => Hero.IsStealthed, "did not vanish", 1);
+            Mine.Frame.JumpPressed = true;
+            yield return Until(() => Hero.transform.position.y > .5f, "did not jump", 1);
+            float usual = Shot(Hero).distance;
+            Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 1);
+            yield return Frames(2);
+            Assert.IsFalse(Hero.IsStealthed, "a hidden winner can't be seen");
+            Assert.AreEqual(0, Match.WinnerZoom, "the last blow comes first");
+            Assert.Greater(Shot(Hero).distance, usual * .8f);
+
+            yield return Until(() => Match.WinnerZoom > .3f, "the camera never left", 3);
+            Match.Pause(true);
+            yield return Frames(2);
+            var held = CameraRig.Instance.transform.position;
+            float zoom = Match.WinnerZoom;
+            yield return Frames(5);
+            Assert.AreEqual(zoom, Match.WinnerZoom, "pausing should hold the camera");
+            Assert.Less((CameraRig.Instance.transform.position - held).magnitude, .5f);
+            Match.Pause(false);
+
+            bool cast = false;
+            yield return Until(() =>
+            {
+                cast |= Get<string>(Hero, "_pose") == "Cast";
+                return cast && Match.WinnerZoom == 1;
+            }, "the winner did not do a victory move", 3);
+            Assert.AreEqual(MatchState.RoundOver, Match.State);
+            yield return Frames(2);
+            var (distance, angle) = Shot(Hero);
+            Assert.AreEqual(Config.arena.winnerZoomDistance, distance, .1f);
+            Assert.Less(angle, .5f, "the winner should be in the middle");
+            Assert.AreEqual(0, Hero.transform.position.y, .01f, "the winner hangs in the air");
+            Assert.Less(Vector3.Angle(Hero.transform.forward, Vector3.back), 1, "the winner looks away");
+            Assert.IsFalse(Hero.IsStealthed || Hero.AbilityActiveSecondsRemaining > 0, "the move should come without the ability");
+
+            yield return Until(() => Match.State == MatchState.Standings, "the scores never came", 5);
+            yield return Frames(2);
+            Assert.Greater(Shot(Hero).distance, usual * .8f, "the usual view should be back behind the scores");
+        }
+
+        [UnityTest] public IEnumerator TheCameraShowsEveryWinnerInATeam() => Play(TeamCloseUp());
+        private IEnumerator TeamCloseUp()
+        {
+            Config.match.teamMode = true;
+            Config.match.screenShakeIntensity = 0;
+            Config.arena.pillarCount = Config.arena.wallCount = Config.arena.destructibleCrateCount = 0;
+            Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger, ClassId.Witch, ClassId.Priest, ClassId.Warlord, ClassId.Bandit);
+            foreach (var fighter in Match.Fighters) Playtest.Control(fighter, new Hands());
+            // Two of the Moon team stand well apart. The third falls far away from both.
+            Match.Fighters[1].TeleportTo(Here);
+            Match.Fighters[3].TeleportTo(Here + Vector3.left * 9);
+            yield return Settle();
+            foreach (int fallen in new[] { 5, 0, 2, 4 }) Match.Fighters[fallen].ReceiveLethalHit(null, Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+            yield return ArriveAtTheWinner();
+            yield return Frames(2);
+            var (first, second) = (Shot(Match.Fighters[1]), Shot(Match.Fighters[3]));
+            Assert.AreEqual(first.angle, second.angle, .5f, "both should be as far from the middle");
+            Assert.Less(first.angle, 30, "a winner is off the screen");
+            Assert.Less(first.distance, 30, "the camera stayed far away");
+        }
+
+        [UnityTest] public IEnumerator TheBottomWallDoesNotHideTheWinner() => Play(WinnerByTheWall());
+        private IEnumerator WinnerByTheWall()
+        {
+            Config.match.screenShakeIntensity = 0;
+            Fight(ClassId.Templar);
+            Hero.TeleportTo(new Vector3(12, 0, .5f - ArenaBuilder.Depth * .5f));
+            yield return Settle();
+            // How steeply the camera looks down on the hero, from straight ahead of the wall.
+            float Steepness()
+            {
+                var way = CameraRig.Instance.transform.position - Hero.transform.position;
+                return Mathf.Atan2(way.y, -way.z) * Mathf.Rad2Deg;
+            }
+            float usual = Steepness();
+            Assert.AreEqual(.5f, ArenaBuilder.Instance.FloorBelow(Hero.transform.position, 3), .06f);
+            Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+            yield return ArriveAtTheWinner();
+            yield return Frames(2);
+            Assert.Greater(ArenaBuilder.Instance.FloorBelow(Hero.transform.position, 3), 1.9f, "the winner should step out from the wall");
+            Assert.Greater(Steepness(), usual - 8, "the wall is in the way");
+            Assert.Less(Shot(Hero).angle, .5f);
+        }
+
+        [UnityTest] public IEnumerator TheCameraStaysAfterADraw() => Play(DrawView());
+        private IEnumerator DrawView()
+        {
+            Config.match.screenShakeIntensity = 0;
+            Fight(ClassId.Templar);
+            yield return Settle();
+            float height = CameraRig.Instance.transform.position.y;
+            Hero.ReceiveLethalHit(Rival, Vector3.left, "test");
+            Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+            yield return ArriveAtTheWinner();
+            Assert.Greater(CameraRig.Instance.transform.position.y, height * .85f);
+
+            // 0 turns the zoom off.
+            Config.match.winnerZoomSeconds = 0;
+            Assert.AreEqual(0, Match.WinnerZoom);
+        }
+
         [UnityTest] public IEnumerator SuddenDeathClosesIn() => Play(SuddenDeath());
         private IEnumerator SuddenDeath()
         {

@@ -78,6 +78,18 @@ namespace RelicFu.Core
         public float TitleDuration { get; private set; }
         public float TitleRemaining { get; private set; }
         public float CurrentSuddenDeathRadius { get; private set; } = 99f;
+        /// <summary>Seconds since the round was won, until the scores show. Each PC counts its own.</summary>
+        public float WinnerSeconds { get; private set; }
+        /// <summary>How far the camera is on its way to the winner, from 0 to 1. It waits for the slow motion to end.</summary>
+        public float WinnerZoom
+        {
+            get
+            {
+                var cfg = ConfigManager.Current.match;
+                if (State != MatchState.RoundOver || cfg.winnerZoomSeconds <= 0f) return 0f;
+                return Mathf.SmoothStep(0f, 1f, (WinnerSeconds - cfg.finalKillSlowMoDuration) / cfg.winnerZoomSeconds);
+            }
+        }
         public bool IsSuddenDeath => State == MatchState.Playing && RoundTimerRemaining <= 0f;
         // Kept packed, so guests can show them in their own language.
         private string _banner = "CHOOSE YOUR MYSTICAL CLASS", _killFeed = "";
@@ -696,6 +708,8 @@ namespace RelicFu.Core
 
         private void Update()
         {
+            if (State != MatchState.RoundOver) WinnerSeconds = 0f;
+            else if (!IsFrozen) WinnerSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (IsOnlineGuest) return; // OnlineWatch follows the host's match.
             if (State == MatchState.Lobby) UpdateReadyCountdown();
             if (!IsFrozen)

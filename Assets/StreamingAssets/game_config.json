@@ -18,6 +18,7 @@
         "shrineSpawnInterval": 10.0,
         "finalKillSlowMoScale": 0.25,
         "finalKillSlowMoDuration": 0.550000011920929,
+        "winnerZoomSeconds": 0.6,
         "gamePaceScale": 0.72
     },
     "movement": {
@@ -62,7 +63,8 @@
         "destructibleCrateCount": 8,
         "fighterScale": 0.86,
         "cameraTiltDegrees": 58.0,
-        "cameraZoomPadding": 6.0
+        "cameraZoomPadding": 6.0,
+        "winnerZoomDistance": 14.0
     },
     "title": {
         "introSeconds": 2.5,

@@ -277,6 +277,7 @@ namespace RelicFu.Config
             cfg.match.shrineSpawnInterval = Mathf.Clamp(cfg.match.shrineSpawnInterval, 3f, 30f);
             cfg.match.finalKillSlowMoScale = Mathf.Clamp(cfg.match.finalKillSlowMoScale, 0.1f, 1f);
             cfg.match.finalKillSlowMoDuration = Mathf.Clamp(cfg.match.finalKillSlowMoDuration, 0f, 1.5f);
+            cfg.match.winnerZoomSeconds = Mathf.Clamp(cfg.match.winnerZoomSeconds, 0f, 3f);
             cfg.match.gamePaceScale = Mathf.Clamp(cfg.match.gamePaceScale, 0.35f, 1.5f);
 
             cfg.movement.baseMoveSpeed = Mathf.Clamp(cfg.movement.baseMoveSpeed, 2f, 20f);
@@ -303,6 +304,7 @@ namespace RelicFu.Config
             cfg.arena.fighterScale = Mathf.Clamp(cfg.arena.fighterScale, 0.45f, 1.4f);
             cfg.arena.cameraTiltDegrees = Mathf.Clamp(cfg.arena.cameraTiltDegrees, 35f, 80f);
             cfg.arena.cameraZoomPadding = Mathf.Clamp(cfg.arena.cameraZoomPadding, 0f, 20f);
+            cfg.arena.winnerZoomDistance = Mathf.Clamp(cfg.arena.winnerZoomDistance, 6f, 40f);
 
             cfg.online.updatesPerSecond = Mathf.Clamp(cfg.online.updatesPerSecond, 10, 60);
             cfg.online.smoothingMs = Mathf.Clamp(cfg.online.smoothingMs, 0, 500);

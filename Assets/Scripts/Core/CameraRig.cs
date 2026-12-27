@@ -121,8 +121,13 @@ namespace RelicFu.Core
                 _currentDistance = Mathf.Lerp(_currentDistance, targetDist, Time.unscaledDeltaTime * 4f);
             }
 
+            // The usual view carries on underneath, so it is back the moment the scores cover the arena.
+            Vector3 lookAt = _currentFocus;
+            float distance = _currentDistance;
+            if (match != null && match.WinnerZoom > 0f) CloseUp(match, halfFovRad, aspect, ref tilt, ref lookAt, ref distance);
+
             Quaternion rot = Quaternion.Euler(tilt, 0f, 0f);
-            Vector3 basePos = _currentFocus - (rot * Vector3.forward) * _currentDistance;
+            Vector3 basePos = lookAt - (rot * Vector3.forward) * distance;
 
             Vector3 shakeOffset = Vector3.zero;
             if (_shakeRemaining > 0f)
@@ -135,6 +140,44 @@ namespace RelicFu.Core
 
             transform.position = basePos + shakeOffset;
             transform.rotation = rot;
+        }
+
+        /// <summary>Glides in on everyone still standing on the winning side. After a draw there is nobody, so the view stays.</summary>
+        private void CloseUp(MatchManager match, float halfFov, float aspect, ref float tilt, ref Vector3 focus, ref float distance)
+        {
+            const float margin = 2f;
+            const float clearHeight = .55f; // Of the half above the middle. The scroll that names the winner covers the rest.
+            const float wallHeight = 3.3f; // With the battlements on top.
+            Bounds? winners = null;
+            float room = 3f; // Between the lowest winner and the wall at the bottom of the screen.
+            foreach (var f in _targets)
+            {
+                if (f == null || !f.IsAlive || !match.Slots[f.SlotIndex].WonRound) continue;
+                var chest = new Bounds(f.transform.position + Vector3.up * (.8f * f.FighterScale), Vector3.zero);
+                if (winners.HasValue) chest.Encapsulate(winners.Value);
+                winners = chest;
+                if (ArenaBuilder.Instance != null) room = ArenaBuilder.Instance.FloorBelow(f.transform.position, room);
+            }
+            if (!winners.HasValue) return;
+
+            // The usual view looks down more steeply on the bottom of the arena. Keep that angle, and look over the wall there
+            // if they stand right behind it.
+            Vector3 middle = winners.Value.center, half = winners.Value.extents;
+            Vector3 way = middle + Vector3.back * half.z - (focus - Quaternion.Euler(tilt, 0f, 0f) * Vector3.forward * distance);
+            float steep = Mathf.Max(Mathf.Atan2(-way.y, way.z), Mathf.Atan2(wallHeight, room + .15f)) * Mathf.Rad2Deg;
+            steep = Mathf.Clamp(steep, tilt, 85f);
+
+            // Teammates can stand far apart, so stay back as far as it takes to see them all.
+            float sin = Mathf.Sin(steep * Mathf.Deg2Rad), cos = Mathf.Cos(steep * Mathf.Deg2Rad), view = Mathf.Tan(halfFov);
+            float fit = half.y * sin + half.z * cos + Mathf.Max((half.x + margin) / (view * aspect),
+                (half.y * cos + half.z * sin + margin) / (view * clearHeight));
+            float close = Mathf.Min(distance, Mathf.Max(ConfigManager.Current.arena.winnerZoomDistance, fit));
+
+            // They grow at an even pace, and move to the middle of the screen in a straight line.
+            float t = match.WinnerZoom, from = distance;
+            distance = from * Mathf.Pow(close / from, t);
+            focus = Vector3.LerpUnclamped(middle, focus, (1f - t) * distance / from);
+            tilt = Mathf.Lerp(tilt, steep, t);
         }
     }
 }

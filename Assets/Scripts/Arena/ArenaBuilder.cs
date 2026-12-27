@@ -627,6 +627,15 @@ namespace RelicFu.Arena
             return inside;
         }
 
+        /// <summary>How far the floor goes on from a point toward the bottom of the screen, up to a limit.</summary>
+        internal float FloorBelow(Vector3 point, float limit)
+        {
+            const float step = .05f;
+            float far = 0f;
+            while (far < limit && Inside(point + Vector3.back * (far + step), 0f)) far += step;
+            return far;
+        }
+
         private Vector3 SafePoint(Vector3 pos, float radius, bool groundOnly)
         {
             pos.y = 0;
