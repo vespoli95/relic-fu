@@ -35,4 +35,6 @@
   - **Mockups** (PIL with real textures and fonts): `title-before-after.png`, `lobby-en-before-after.png`, `lobby-tightest-after.png` (RU), `legal-en-before-after.png`, `legal-tightest-after.png` (IT).
   - **Real headless Chrome captures** of `Assets/Resources/Controller.bytes`: `phone-join-before-after.png` (844x390 EN), `phone-join-portrait-before-after.png` (390x844 EN before/after + PT-BR after), `phone-rotate-before-after.png` (390x844 EN), `phone-rotate-tightest-after.png` (390x844 PT-BR).
   - Anthony gave the go-ahead ("Go ahead") on 2026-12-28.
+  - Re-applied cleanly onto `33eb06c` (after `real-relics` landed on `dev`), also updating `Relics.cs`, `FighterRelic.cs`, `RelicTests.cs`, `UnitTestRun.cs`, and `.github/scripts/coverage.py`.
+  - GitHub Actions run `52359895922` (`9533f43`) passed on 2026-12-28: Windows build (`RelicRumble-Windows-x64-Dev`), combat playtest, unit tests (3/3 shards, 97.0% of 11,354 lines), balance duels (Priest 71%, Warlord 61%, Templar 54%, Necromancer 52%, Ranger 46%, Bandit 44%, Pyromancer 36%, Witch 36%), online match on one computer (175 ms avg, 184 ms worst), and internet match via Unity Cloud Relay (283 ms avg, 317 ms worst).
 - **Playtest verdict** (Anthony, before merging to main):
