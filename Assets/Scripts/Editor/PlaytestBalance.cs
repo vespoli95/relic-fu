@@ -10,6 +10,7 @@ using RelicFu.Config;
 using RelicFu.Core;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace RelicFu.EditorTools
 {
@@ -33,6 +34,10 @@ namespace RelicFu.EditorTools
             // The same random places every time, so running it again gives the same answer.
             Random.InitState(1);
             if (Camera.main != null) Camera.main.cullingMask = 0;
+            // Nobody watches, so don't wait for a screen and hardly ever draw.
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            OnDemandRendering.renderFrameInterval = 100;
             yield return Attempt(match, "Title screen", LeaveTitle(match));
             // Only the waiting goes. The fights keep the game's own rules, arenas and relics.
             var cfg = ConfigManager.Current;
@@ -43,7 +48,7 @@ namespace RelicFu.EditorTools
             for (int round = 1; round <= DuelsPerPair; round++)
             {
                 yield return Attempt(match, "Duels, round " + round, DuelEveryone(match, score));
-                Debug.Log($"Balance: {score.Duels} duels after {Time.realtimeSinceStartup:0} s");
+                Debug.Log($"Balance: {score.Duels} duels after {Time.realtimeSinceStartup:0} s and {Time.frameCount} frames");
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(BalanceReport));
