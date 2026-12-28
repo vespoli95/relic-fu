@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>
     /// The icon of the .exe. Assets/Icon has a drawing for each size Windows uses, made by factory/icon/make_icon.py.
@@ -22,7 +22,7 @@ namespace RelicFu.EditorTools
         {
             var icons = Load();
             for (int i = 0; i < icons.Length; i++)
-                if (icons[i] == null) Debug.LogError($"[RelicFu] No icon for {Sizes[i]} pixels in {Folder}");
+                if (icons[i] == null) Debug.LogError($"[RelicRumble] No icon for {Sizes[i]} pixels in {Folder}");
             PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, IconKind.Any);
         }
 

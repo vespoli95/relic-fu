@@ -1294,8 +1294,8 @@ Templier
 That game didn't answer. Check the code and your connection.
 Cette partie n’a pas répondu. Vérifie le code et ta connexion.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-Cette partie utilise une autre version de Relic Fu. Il faut tous la même.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+Cette partie utilise une autre version de Relic Rumble. Il faut tous la même.
 
 That game is full.
 Cette partie est complète.

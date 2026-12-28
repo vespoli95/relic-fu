@@ -1,15 +1,15 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>What the arenas do to fighters.</summary>
     public class ArenaTests : DuelTest

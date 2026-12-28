@@ -1,9 +1,9 @@
-using RelicFu.AI;
-using RelicFu.Combat;
-using RelicFu.Input;
+using RelicRumble.AI;
+using RelicRumble.Combat;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     // Fields mirror web/src/net/protocol.ts. JsonUtility populates them from JSON.
 #pragma warning disable CS0649

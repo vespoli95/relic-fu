@@ -6,7 +6,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     // Reads the shared, indexed geometry and local pivots written by exportUnityScene.mjs.
     // The export changes handedness once, including nested rotations and normals.

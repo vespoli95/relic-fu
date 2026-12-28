@@ -2,14 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     public class SoundTests : GameTest
     {

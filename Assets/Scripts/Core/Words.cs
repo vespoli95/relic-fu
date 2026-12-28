@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// The game's languages. The English text in the code is the key to every translation, and the translations are in

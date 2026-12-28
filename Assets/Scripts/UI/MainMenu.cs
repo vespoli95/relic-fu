@@ -1,9 +1,9 @@
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // The main menu: a local game or an online one. It opens over the title brawl after "Press any button",
     // and again when players leave the lobby or an online game.

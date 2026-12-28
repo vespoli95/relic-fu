@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>
     /// The phone controller in this PC's language. The page itself is a finished file in English, so the translations go in

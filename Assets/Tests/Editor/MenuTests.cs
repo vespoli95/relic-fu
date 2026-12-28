@@ -1,20 +1,20 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>Clicks through the real menus. Positions are the ones in the menu code, at 1280 by 720.</summary>
     public class MenuTests : GameTest

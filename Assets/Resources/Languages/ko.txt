@@ -1294,8 +1294,8 @@ Templar
 That game didn't answer. Check the code and your connection.
 그 게임이 응답하지 않아요. 코드와 연결을 확인하세요.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-그 게임은 다른 버전의 Relic Fu예요. 모두 같은 버전이어야 해요.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+그 게임은 다른 버전의 Relic Rumble이에요. 모두 같은 버전이어야 해요.
 
 That game is full.
 그 게임은 꽉 찼어요.

@@ -1,6 +1,6 @@
 // The lobby studio lights: a warm hemisphere, a key and an amber rim, evaluated
 // with the same diffuse and GGX terms as the browser portrait renderer.
-Shader "RelicFu/Portrait"
+Shader "RelicRumble/Portrait"
 {
     Properties {
         _MainTex ("Artwork", 2D) = "white" {}

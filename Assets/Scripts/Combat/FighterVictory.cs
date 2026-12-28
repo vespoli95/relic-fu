@@ -1,10 +1,10 @@
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     // Whoever still stands when a round ends has won it. The camera shows them from close up, see CameraRig.
     public partial class FighterController

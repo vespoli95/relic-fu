@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// Angled top-down arena camera with gentle dynamic framing and screen shake.

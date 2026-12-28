@@ -1,17 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using RelicFu.AI;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Input;
-using RelicFu.Platform;
-using RelicFu.Net;
+using RelicRumble.AI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Input;
+using RelicRumble.Platform;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     public enum MatchState
     {

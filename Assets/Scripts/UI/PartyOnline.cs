@@ -1,8 +1,8 @@
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // The Play online panel: create a private game, enter a friend's code, or see the code of the current game.
     // Also what a guest sees in place of the host's pause and lobby buttons during a match.

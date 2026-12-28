@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// One section of a low wall. It stops fighters and shots until three hits have broken it. Fighters can jump over it or stand on it.

@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using NUnit.Framework;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Net;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,7 +15,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>
     /// Starts the real game for each test and opens the lobby. Time runs in fixed steps, as fast as the machine allows.
@@ -111,7 +111,7 @@ namespace RelicFu.Tests
 
         private static void Listen(string message, string stack, LogType type)
         {
-            if (type == LogType.Exception && stack.Contains("RelicFu.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
+            if (type == LogType.Exception && stack.Contains("RelicRumble.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
         }
 
         /// <summary>Runs steps inside steps, and fails the test if the game throws.</summary>

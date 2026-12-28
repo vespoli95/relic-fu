@@ -11,7 +11,7 @@ on:
       build_name:
         description: 'Output executable name without .exe'
         required: false
-        default: 'RelicFu'
+        default: 'RelicRumble'
         type: string
       artifact_name:
         description: 'Uploaded Windows build artifact name'
@@ -119,7 +119,7 @@ jobs:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version }}
           cliVersion: 'v0.1.86'
-          buildMethod: RelicFu.EditorTools.Playtest.RunFromCli
+          buildMethod: RelicRumble.EditorTools.Playtest.RunFromCli
           manualExit: true
           versioning: None
           allowDirtyBuild: true
@@ -190,7 +190,7 @@ jobs:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version }}
           cliVersion: 'v0.1.86'
-          buildMethod: RelicFu.Tests.UnitTestRun.RunFromCli
+          buildMethod: RelicRumble.Tests.UnitTestRun.RunFromCli
           manualExit: true
           versioning: None
           allowDirtyBuild: true
@@ -311,7 +311,7 @@ jobs:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version }}
           cliVersion: 'v0.1.86'
-          buildMethod: RelicFu.EditorTools.Playtest.RunBalanceFromCli
+          buildMethod: RelicRumble.EditorTools.Playtest.RunBalanceFromCli
           manualExit: true
           versioning: None
           allowDirtyBuild: true

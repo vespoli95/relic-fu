@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     internal sealed class FireVisual : MonoBehaviour
     {

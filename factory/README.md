@@ -1,4 +1,4 @@
-# Relic Fu software factory
+# Relic Rumble software factory
 
 **Version:** v0, workbench. **Status:** first feature on `dev`.
 
@@ -94,7 +94,7 @@ Gate 2 catches art and audio that look or sound wrong. Everything else is found 
 
 **Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. They also draw the main screens in every language and fail if a text there has no translation, gets too small or is cut off. They can't tell whether a translation is right, or see a screen no test draws. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
 
-Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load. For combat or arena changes, run **Tools > RelicFu > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
+Two optional checks need Unity on Anthony's PC. `.\factory\check.ps1` also confirms that fighters, arenas, audio and shaders load. For combat or arena changes, run **Tools > RelicRumble > Playtest all arenas** in the Editor. It sends eight bots through every arena and saves a screenshot of each.
 
 ## Next steps
 

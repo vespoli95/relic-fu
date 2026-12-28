@@ -1,9 +1,9 @@
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // The opening screen: the citadel, then the eight fighters brawling in its courtyard.
     // Any button opens the main menu, and a choice there fades to the lobby. Positions are at 1280x720.
@@ -50,7 +50,7 @@ namespace RelicFu.UI
             if (_menuOpen) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,.5f*Mathf.Clamp01(_menuTime/MenuFade)));
 
             float name = _menuOpen ? 1 : Mathf.Clamp01((_titleTime-.3f)/.9f);
-            TitleText(new Rect(140,58,1000,170),Words.Raw("Relic Fu"),132,new Color32(244,204,116,255),name,4,_grenze);
+            TitleText(new Rect(140,58,1000,170),Words.Raw("Relic Rumble"),132,new Color32(244,204,116,255),name,4,_grenze);
 
             if (_menuOpen) { DrawMainMenu(); return; }
             float prompt = Mathf.Clamp01((_titleTime-cfg.introSeconds-1)/.5f);

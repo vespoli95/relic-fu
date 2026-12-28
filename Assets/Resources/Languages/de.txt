@@ -1294,8 +1294,8 @@ Templer
 That game didn't answer. Check the code and your connection.
 Das Spiel antwortet nicht. Prüfe den Code und deine Verbindung.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-Dieses Spiel läuft mit einer anderen Version von Relic Fu. Alle brauchen dieselbe.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+Dieses Spiel läuft mit einer anderen Version von Relic Rumble. Alle brauchen dieselbe.
 
 That game is full.
 Das Spiel ist voll.

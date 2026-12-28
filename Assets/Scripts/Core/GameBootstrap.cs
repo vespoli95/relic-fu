@@ -1,13 +1,13 @@
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Platform;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Platform;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
-    /// Zero-setup entry point for Relic Fu.
+    /// Zero-setup entry point for Relic Rumble.
     /// Automatically initializes lighting, arena, dynamic camera, procedural SoundFX,
     /// Switch platform defaults, MatchManager, FloatingTextOverlay, PartyHudUI, and SettingsMenu.
     /// </summary>
@@ -22,7 +22,7 @@ namespace RelicFu.Core
             var existing = FindAnyObjectByType<GameBootstrap>();
             if (existing == null)
             {
-                var go = new GameObject("RelicFu_Bootstrap");
+                var go = new GameObject("RelicRumble_Bootstrap");
                 go.AddComponent<GameBootstrap>();
             }
         }

@@ -1,11 +1,11 @@
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Classes
+namespace RelicRumble.Classes
 {
     public class ClassAbilityRunner : MonoBehaviour
     {

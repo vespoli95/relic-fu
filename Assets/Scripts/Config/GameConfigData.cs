@@ -1,6 +1,6 @@
 using System;
 
-namespace RelicFu.Config
+namespace RelicRumble.Config
 {
     public enum ClassId
     {

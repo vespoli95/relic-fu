@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using RelicFu.Config;
-using RelicFu.Input;
+using RelicRumble.Config;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>One seat in the shared lobby, as the host describes it.</summary>
     [Serializable]

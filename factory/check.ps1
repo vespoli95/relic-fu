@@ -1,6 +1,6 @@
-# Relic Fu factory check (optional): validate the project, then build it.
+# Relic Rumble factory check (optional): validate the project, then build it.
 # Run from Windows PowerShell with the project closed in the Unity Editor:
-#   .\factory\check.ps1                 validate, then rebuild RelicFu.exe
+#   .\factory\check.ps1                 validate, then rebuild RelicRumble.exe
 #   .\factory\check.ps1 -ValidateOnly   validate only (faster while iterating)
 [CmdletBinding()]
 param(
@@ -49,7 +49,7 @@ Write-Host "[1/2] Validating fighters, arenas, audio and shaders..." -Foreground
 $unityArgs = @(
     "-batchmode", "-quit",
     "-projectPath", "`"$ProjectRoot`"",
-    "-executeMethod", "RelicFu.EditorTools.PortChecks.Validate",
+    "-executeMethod", "RelicRumble.EditorTools.PortChecks.Validate",
     "-logFile", "`"$ValidateLog`""
 )
 $proc = Start-Process -FilePath $UnityPath -ArgumentList $unityArgs -Wait -PassThru
@@ -67,7 +67,7 @@ if ($ValidateOnly) {
     exit 0
 }
 
-Write-Host "[2/2] Building RelicFu.exe..." -ForegroundColor Cyan
+Write-Host "[2/2] Building RelicRumble.exe..." -ForegroundColor Cyan
 $global:LASTEXITCODE = 0
 & (Join-Path $ProjectRoot "setup-windows.ps1") -Rebuild -UnityPath $UnityPath
 if ($LASTEXITCODE -ne 0) { Stop-Check "the Windows build failed." }

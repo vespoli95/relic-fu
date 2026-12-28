@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Input;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Input;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>What travels between players, without a connection.</summary>
     public class OnlineMessageTests

@@ -1,7 +1,7 @@
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// The colors of the game's theme, a digitized medieval manuscript. Effects use these flat inks, a dark outline,

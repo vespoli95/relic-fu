@@ -9,12 +9,12 @@ using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>
     /// Runs every unit test (or one deterministic shard via -testShard &lt;i&gt;/&lt;n&gt;) for GitHub.
     /// In the Editor, use Window &gt; General &gt; Test Runner instead.
-    /// Unity -batchmode -projectPath . -executeMethod RelicFu.Tests.UnitTestRun.RunFromCli (without -quit)
+    /// Unity -batchmode -projectPath . -executeMethod RelicRumble.Tests.UnitTestRun.RunFromCli (without -quit)
     /// </summary>
     public static class UnitTestRun
     {
@@ -145,7 +145,7 @@ namespace RelicFu.Tests
             IReadOnlyList<TestCaseRecord> list = cases ?? Array.Empty<TestCaseRecord>();
             int failures = list.Count(c => c.Failed);
             var suite = new XElement("testsuite",
-                new XAttribute("name", $"RelicFu.UnitTests.Shard{shard}"),
+                new XAttribute("name", $"RelicRumble.UnitTests.Shard{shard}"),
                 new XAttribute("tests", list.Count),
                 new XAttribute("failures", failures),
                 new XAttribute("time", totalDuration.ToString("0.000", CultureInfo.InvariantCulture)));
@@ -322,8 +322,8 @@ namespace RelicFu.Tests
         {
             var cases = new[]
             {
-                new UnitTestRun.TestCaseRecord("RelicFu.Tests.A.Pass", "RelicFu.Tests.A", "Pass", 1.25, false, null, null),
-                new UnitTestRun.TestCaseRecord("RelicFu.Tests.B.Fail", "RelicFu.Tests.B", "Fail", 0.5, true, "expected 1", "at Line 42"),
+                new UnitTestRun.TestCaseRecord("RelicRumble.Tests.A.Pass", "RelicRumble.Tests.A", "Pass", 1.25, false, null, null),
+                new UnitTestRun.TestCaseRecord("RelicRumble.Tests.B.Fail", "RelicRumble.Tests.B", "Fail", 0.5, true, "expected 1", "at Line 42"),
             };
             string xml = UnitTestRun.BuildJUnitXml(2, 3, cases, 1.75);
             XDocument doc = XDocument.Parse(xml);

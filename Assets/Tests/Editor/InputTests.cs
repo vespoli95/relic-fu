@@ -1,17 +1,17 @@
 using System.Collections;
 using NUnit.Framework;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Input;
-using RelicFu.Platform;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Input;
+using RelicRumble.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>Real key, mouse and gamepad presses, as a fighter hears them.</summary>
     public class InputTests : DuelTest

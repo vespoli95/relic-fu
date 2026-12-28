@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// The gate in an arena's bottom wall. Its bridge comes down while the fighters walk in before the first round, and is up

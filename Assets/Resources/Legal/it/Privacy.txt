@@ -1,6 +1,6 @@
 # In breve
 
-Relic Fu non ha account né pubblicità. Invia a Unity segnalazioni di arresti anomali ed errori, anche nelle partite locali. Le partite online hanno bisogno anche dei server di Unity, che vedono il tuo indirizzo IP.
+Relic Rumble non ha account né pubblicità. Invia a Unity segnalazioni di arresti anomali ed errori, anche nelle partite locali. Le partite online hanno bisogno anche dei server di Unity, che vedono il tuo indirizzo IP.
 
 Questa pagina è stata modificata l’ultima volta il 25 dicembre 2026. Anthony Vespoli è responsabile del gioco e di ciò che è scritto qui. Scrivi ad antvespolidev@gmail.com per qualsiasi domanda sui tuoi dati.
 

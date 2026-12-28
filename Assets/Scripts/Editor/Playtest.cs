@@ -7,30 +7,30 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>
     /// Headless combat playtest for GitHub. Plays the real game with scripted input:
     /// every class must move, land its basic attack, use its ability and win a duel,
     /// then every arena is built at both sizes, and four and eight bots each fight one full round. Last, scripted players join online games on this PC, and a fight has to
     /// end the same way for the host and the guest, also with lag and lost messages.
-    /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
+    /// Unity -batchmode -projectPath . -executeMethod RelicRumble.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
     public static partial class Playtest
     {
-        private const string RequestKey = "RelicFu.Playtest", BalanceKey = "RelicFu.BalancePlaytest";
+        private const string RequestKey = "RelicRumble.Playtest", BalanceKey = "RelicRumble.BalancePlaytest";
         // A clear lane in arena 1, away from the fountain, pools, platforms and sun seals.
         private static readonly Vector3 Near = new(6.5f, 0f, 3.5f), Far = new(9f, 0f, 3.5f), Mark = new(4f, 0f, 3.5f);
         private static readonly List<string> Results = new(), Failures = new();
@@ -64,7 +64,7 @@ namespace RelicFu.EditorTools
             Application.logMessageReceived += (message, stack, type) =>
             {
                 // The Editor logs harmless exceptions of its own when it runs headless.
-                if (type == LogType.Exception && stack.Contains("RelicFu.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
+                if (type == LogType.Exception && stack.Contains("RelicRumble.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
             };
             MatchManager.Instance.StartCoroutine(balance ? RunBalance(MatchManager.Instance) : RunAll(MatchManager.Instance));
         }

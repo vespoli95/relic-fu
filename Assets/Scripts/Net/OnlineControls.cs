@@ -1,10 +1,10 @@
 using System.IO;
-using RelicFu.AI;
-using RelicFu.Combat;
-using RelicFu.Input;
+using RelicRumble.AI;
+using RelicRumble.Combat;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>
     /// A guest's controls. Presses travel as running counts, so a lost message can't lose a press.

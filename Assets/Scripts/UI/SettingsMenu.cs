@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     /// <summary>
     /// The Settings screen. Sound, Screen and Controls belong to the person at this PC and save by themselves.

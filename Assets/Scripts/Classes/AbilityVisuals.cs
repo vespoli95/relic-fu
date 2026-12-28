@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Classes
+namespace RelicRumble.Classes
 {
     /// <summary>
     /// Procedural animated 3D VFX builders for every class's signature ability and PC aim feedback,

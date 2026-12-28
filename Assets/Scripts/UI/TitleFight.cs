@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // The title brawl as a function of time: two duels in front, four casters trading shots
     // over their heads. No health, winners or random numbers, so it can run forever.

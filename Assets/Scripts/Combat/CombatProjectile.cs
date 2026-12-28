@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     public enum ProjectileKind
     {

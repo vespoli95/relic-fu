@@ -1,9 +1,9 @@
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     // Online: the host describes its fighters, and a guest's copies follow without any rules of their own.
     public partial class FighterController

@@ -69,8 +69,8 @@ jobs:
     secrets: inherit
     with:
       unity_version: 'auto'
-      build_name: 'RelicFu'
-      artifact_name: RelicFu-Windows-x64-Prod
+      build_name: 'RelicRumble'
+      artifact_name: RelicRumble-Windows-x64-Prod
       retention_days: 90
       concurrency_prefix: prod
       cancel_in_progress: false
@@ -118,15 +118,15 @@ jobs:
       - name: Download verified Windows build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: RelicFu-Windows-x64-Prod
+          name: RelicRumble-Windows-x64-Prod
           path: prod-dist
 
       - name: Verify Windows build contents
         run: |
           for req in \
-            prod-dist/RelicFu.exe \
-            prod-dist/RelicFu_Data \
-            prod-dist/RelicFu_Data/StreamingAssets/game_config.json \
+            prod-dist/RelicRumble.exe \
+            prod-dist/RelicRumble_Data \
+            prod-dist/RelicRumble_Data/StreamingAssets/game_config.json \
             prod-dist/UnityPlayer.dll
           do
             if [ ! -e "$req" ]; then
@@ -140,7 +140,7 @@ jobs:
         env:
           TAG_NAME: ${{ steps.tag.outputs.tag_name }}
         run: |
-          ZIP_PATH="${GITHUB_WORKSPACE}/RelicFu-Windows-x64-${TAG_NAME}.zip"
+          ZIP_PATH="${GITHUB_WORKSPACE}/RelicRumble-Windows-x64-${TAG_NAME}.zip"
           (cd prod-dist && zip -r "$ZIP_PATH" .)
           ls -lh "$ZIP_PATH"
 
@@ -148,7 +148,7 @@ jobs:
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ steps.tag.outputs.tag_name }}
-          name: Relic Fu ${{ steps.tag.outputs.tag_name }}
-          files: RelicFu-Windows-x64-${{ steps.tag.outputs.tag_name }}.zip
+          name: Relic Rumble ${{ steps.tag.outputs.tag_name }}
+          files: RelicRumble-Windows-x64-${{ steps.tag.outputs.tag_name }}.zip
           body: ${{ inputs.release_notes }}
           generate_release_notes: true

@@ -8,14 +8,14 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RelicFu.Core;
-using RelicFu.Config;
-using RelicFu.EditorTools;
-using RelicFu.Net;
+using RelicRumble.Core;
+using RelicRumble.Config;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>Pretend phones that connect to the real room over a WebSocket, as the controller page does.</summary>
     public class PhoneTests : GameTest

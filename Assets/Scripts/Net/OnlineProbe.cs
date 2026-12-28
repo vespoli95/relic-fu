@@ -4,18 +4,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using RelicFu.AI;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
+using RelicRumble.AI;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>
     /// Lets GitHub play a real online match with two copies of the finished game and no screen. Only these arguments start it:
-    /// RelicFu.exe -batchmode -nographics -onlineTest host|guest -onlineFolder folder [-onlineLocal]
+    /// RelicRumble.exe -batchmode -nographics -onlineTest host|guest -onlineFolder folder [-onlineLocal]
     /// The host writes its invite code to code.txt, and the guest waits for that file. At the end both write down the result.
     /// </summary>
     internal sealed class OnlineProbe : MonoBehaviour
@@ -85,7 +85,7 @@ namespace RelicFu.Net
             File.WriteAllText(part, text + "\n");
             if (File.Exists(path)) File.Delete(path);
             File.Move(part, path);
-            Debug.Log($"[RelicFu] Online test {name}: {text}");
+            Debug.Log($"[RelicRumble] Online test {name}: {text}");
         }
 
         private static IEnumerator Until(Func<bool> done, float seconds, string failure)

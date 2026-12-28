@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Classes
+namespace RelicRumble.Classes
 {
     public class ClassDefinition
     {

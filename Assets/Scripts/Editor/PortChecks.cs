@@ -2,23 +2,23 @@
 using System;
 using System.Collections;
 using System.IO;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEditor;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     public static class PortChecks
     {
         private static void Check(bool ok, string subject)
         {
-            if (!ok) throw new InvalidOperationException("Relic Fu validation failed for " + subject);
+            if (!ok) throw new InvalidOperationException("Relic Rumble validation failed for " + subject);
         }
 
-        [MenuItem("Tools/RelicFu/Validate port")]
+        [MenuItem("Tools/RelicRumble/Validate port")]
         public static void Validate() => ValidateAssets(true);
 
         public static void ValidateAssets(bool checkShaderSupport = true)
@@ -63,17 +63,17 @@ namespace RelicFu.EditorTools
                 Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");
             }
 
-            Debug.Log("Relic Fu validated eight fighter packs, ten arenas, audio and shaders.");
+            Debug.Log("Relic Rumble validated eight fighter packs, ten arenas, audio and shaders.");
         }
 
-        [MenuItem("Tools/RelicFu/Capture every screen", true)]
+        [MenuItem("Tools/RelicRumble/Capture every screen", true)]
         private static bool CanCapture() => CanRun() ||
             Application.isPlaying && MatchManager.Instance != null && MatchManager.Instance.State == MatchState.Title;
 
-        [MenuItem("Tools/RelicFu/Capture every screen")]
+        [MenuItem("Tools/RelicRumble/Capture every screen")]
         public static void Capture() => new GameObject("Screen captures").AddComponent<LocalGraphicsProbe>();
 
-        [MenuItem("Tools/RelicFu/Playtest all arenas", true)]
+        [MenuItem("Tools/RelicRumble/Playtest all arenas", true)]
         private static bool CanRun()
         {
             var match = MatchManager.Instance;
@@ -81,7 +81,7 @@ namespace RelicFu.EditorTools
                 !match.IsFrozen && !match.Slots.Exists(s => s.IsJoined);
         }
 
-        [MenuItem("Tools/RelicFu/Playtest all arenas")]
+        [MenuItem("Tools/RelicRumble/Playtest all arenas")]
         public static void Run()
         {
             Validate();
@@ -132,7 +132,7 @@ namespace RelicFu.EditorTools
                     match.ReturnToLobby();
                     yield return null;
                 }
-                Debug.Log("Relic Fu exercised eight bot classes on every arena.");
+                Debug.Log("Relic Rumble exercised eight bot classes on every arena.");
             }
             finally
             {

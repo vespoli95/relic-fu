@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace RelicFu.Config
+namespace RelicRumble.Config
 {
     /// <summary>
     /// What one person chose for themselves on this PC: volume, screen and controls. Rules and balance stay in
@@ -58,7 +58,7 @@ namespace RelicFu.Config
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[RelicFu] {FilePath} can't be read, so your settings start over. {e.Message}");
+                Debug.LogWarning($"[RelicRumble] {FilePath} can't be read, so your settings start over. {e.Message}");
             }
             _current ??= new PersonalSettings();
             _current.Sanitize();
@@ -76,7 +76,7 @@ namespace RelicFu.Config
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[RelicFu] Your settings could not be saved. {e.Message}");
+                Debug.LogWarning($"[RelicRumble] Your settings could not be saved. {e.Message}");
             }
         }
 

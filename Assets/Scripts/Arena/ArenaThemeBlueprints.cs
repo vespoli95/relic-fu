@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     public enum PillarStyle
     {

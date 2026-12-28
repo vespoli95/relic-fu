@@ -1,6 +1,6 @@
 // Flat square tiles for sparks and symbols. Each corner carries its place in uv, so a symbol faces the camera
 // without a script, or lies flat when its uv is zero.
-Shader "RelicFu/InkTiles"
+Shader "RelicRumble/InkTiles"
 {
     SubShader {
         Tags { "Queue"="AlphaTest+20" "DisableBatching"="True" }

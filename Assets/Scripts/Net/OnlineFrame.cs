@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Core;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     [Flags]
     public enum FighterFlags : ushort

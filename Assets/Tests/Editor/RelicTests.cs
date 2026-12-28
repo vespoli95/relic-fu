@@ -2,18 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.AI;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Net;
+using RelicRumble.AI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>What every relic does, for a fighter who hits and for one who shoots, and how relics come and go.</summary>
     public class RelicTests : DuelTest

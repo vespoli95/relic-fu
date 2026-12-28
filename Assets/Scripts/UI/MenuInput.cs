@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     /// <summary>What the keyboard and every gamepad ask of a menu in this frame. Up and right are 1.</summary>
     internal struct MenuInput

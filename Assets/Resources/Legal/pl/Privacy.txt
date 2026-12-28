@@ -1,6 +1,6 @@
 # W skrócie
 
-Relic Fu nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
+Relic Rumble nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
 
 Ta strona została ostatnio zmieniona 25 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
 

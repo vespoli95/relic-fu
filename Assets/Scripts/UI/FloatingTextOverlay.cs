@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     /// <summary>
     /// Crisp world-to-screen floating combat callouts (DEFLECTED!, CLASH!, AEGIS BLOCK!, SAVED!)

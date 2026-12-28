@@ -1294,8 +1294,8 @@ Templar
 That game didn't answer. Check the code and your connection.
 ゲームから応答がありません。コードと接続を確認してください。
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-相手のRelic Fuはバージョンが違います。全員同じバージョンが必要です。
+That game is a different version of Relic Rumble. Everyone needs the same build.
+相手のRelic Rumbleはバージョンが違います。全員同じバージョンが必要です。
 
 That game is full.
 そのゲームは満員です。

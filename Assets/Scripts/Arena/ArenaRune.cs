@@ -1,12 +1,12 @@
-using RelicFu.Config;
+using RelicRumble.Config;
 using System.Collections.Generic;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     public sealed class ArenaRune : MonoBehaviour
     {

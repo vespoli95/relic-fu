@@ -1,29 +1,29 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEditor;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>
-    /// Unity Editor Window (Tools -> RelicFu -> Config Sliders Editor)
+    /// Unity Editor Window (Tools -> RelicRumble -> Config Sliders Editor)
     /// Lets you drag sliders, toggle modes, or apply presets in Unity Edit Mode and write directly to game_config.json.
     /// </summary>
-    public class RelicFuConfigWindow : EditorWindow
+    public class RelicRumbleConfigWindow : EditorWindow
     {
         private List<SliderDescriptor> _sliders;
         private Vector2 _scroll;
 
-        [MenuItem("Tools/RelicFu/Config Sliders Editor")]
+        [MenuItem("Tools/RelicRumble/Config Sliders Editor")]
         public static void ShowWindow()
         {
-            var win = GetWindow<RelicFuConfigWindow>("RelicFu Sliders");
+            var win = GetWindow<RelicRumbleConfigWindow>("RelicRumble Sliders");
             win.minSize = new Vector2(480, 560);
             win.Show();
         }
 
-        [MenuItem("Tools/RelicFu/Open game_config.json")]
+        [MenuItem("Tools/RelicRumble/Open game_config.json")]
         public static void OpenConfigJson()
         {
             string path = ConfigManager.StreamingConfigPath;
@@ -46,7 +46,7 @@ namespace RelicFu.EditorTools
             var cfg = ConfigManager.Current;
 
             EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField("Relic Fu — Game Config Sliders", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Relic Rumble — Game Config Sliders", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 $"Editing: {ConfigManager.StreamingConfigPath}\n" +
                 "Saved edits hot-reload automatically during Play Mode and ship in StreamingAssets.",

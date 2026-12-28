@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RelicFu.AI
+namespace RelicRumble.AI
 {
     // Shared, round-local walkability grid. A route is requested only when
     // direct movement would run into a wall or the edge of a raised platform.

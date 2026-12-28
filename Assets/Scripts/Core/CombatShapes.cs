@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     // Shared unit shapes for ground indicators and animated rune shards.
     internal static class CombatShapes

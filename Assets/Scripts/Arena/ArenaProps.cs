@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// Puts an arena's own models in place of some of the props every arena shares. They are ordinary .obj files with one small

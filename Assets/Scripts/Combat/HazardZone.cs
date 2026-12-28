@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Core;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     public enum HazardType
     {

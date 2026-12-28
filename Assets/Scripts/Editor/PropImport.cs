@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>Import settings for the arena props, so that new ones need none by hand.</summary>
     internal sealed class PropImport : AssetPostprocessor

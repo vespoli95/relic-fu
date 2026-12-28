@@ -1,6 +1,6 @@
 // Fire in square tiles and flat inks. A batch of quads encodes the
 // instance number in uv.z so all platforms can render it with one draw.
-Shader "RelicFu/Elemental"
+Shader "RelicRumble/Elemental"
 {
     Properties {
         _Mode ("Fireball / pool / nova", Float) = 0

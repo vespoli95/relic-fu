@@ -5,20 +5,20 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>The language files and the text system, without starting the game.</summary>
     public class LanguageFileTests
@@ -47,11 +47,17 @@ namespace RelicFu.Tests
             {
                 var first = load("fr");
                 Assert.Greater(first.Count, 90);
+                Assert.IsTrue(first.Keys.Any(k => k.Contains("Relic Rumble")), "missing Relic Rumble key");
                 foreach (string code in Translated)
                 {
                     var texts = load(code);
                     CollectionAssert.AreEquivalent(first.Keys, texts.Keys, code);
-                    foreach (var pair in texts) CollectionAssert.AreEqual(Values(pair.Key), Values(pair.Value), $"{code}: {pair.Key}");
+                    foreach (var pair in texts)
+                    {
+                        CollectionAssert.AreEqual(Values(pair.Key), Values(pair.Value), $"{code}: {pair.Key}");
+                        StringAssert.DoesNotContain("Relic Fu", pair.Key, code);
+                        StringAssert.DoesNotContain("Relic Fu", pair.Value, code);
+                    }
                 }
             }
         }
@@ -83,13 +89,20 @@ namespace RelicFu.Tests
         [Test]
         public void EveryLanguageHasItsLegalPages()
         {
-            foreach (string code in Translated)
             foreach (string page in new[] { "Credits", "Privacy" })
             {
-                string english = Resources.Load<TextAsset>("Legal/" + page).text, text = Resources.Load<TextAsset>($"Legal/{code}/{page}").text;
-                Assert.AreNotEqual(english, text);
-                StringAssert.Contains("antvespolidev@gmail.com", text);
-                Assert.AreEqual(Regex.Matches(english, "(?m)^# ").Count, Regex.Matches(text, "(?m)^# ").Count, $"{code} {page} misses a part");
+                string english = Resources.Load<TextAsset>("Legal/" + page).text;
+                StringAssert.Contains("Relic Rumble", english, $"en {page}");
+                StringAssert.DoesNotContain("Relic Fu", english, $"en {page}");
+                foreach (string code in Translated)
+                {
+                    string text = Resources.Load<TextAsset>($"Legal/{code}/{page}").text;
+                    Assert.AreNotEqual(english, text);
+                    StringAssert.Contains("antvespolidev@gmail.com", text);
+                    StringAssert.Contains("Relic Rumble", text, $"{code} {page}");
+                    StringAssert.DoesNotContain("Relic Fu", text, $"{code} {page}");
+                    Assert.AreEqual(Regex.Matches(english, "(?m)^# ").Count, Regex.Matches(text, "(?m)^# ").Count, $"{code} {page} misses a part");
+                }
             }
         }
 
@@ -146,6 +159,16 @@ namespace RelicFu.Tests
         {
             CollectionAssert.AreEqual(Resources.Load<TextAsset>("Controller").bytes, PhonePage.Controller(), "English should be served as it is");
             string english = PhonePage.Unzip(PhonePage.Controller());
+            StringAssert.Contains("Relic Rumble", english);
+            StringAssert.Contains("relicrumble-room-", english);
+            StringAssert.DoesNotContain("Relic Fu", english);
+            StringAssert.DoesNotContain("relicfu-", english);
+            StringAssert.DoesNotContain("relicfu_", english);
+            string bridge = PhonePage.Unzip(Resources.Load<TextAsset>("Bridge").bytes);
+            StringAssert.Contains("Relic Rumble", bridge);
+            StringAssert.Contains("relicrumble-room-", bridge);
+            StringAssert.DoesNotContain("Relic Fu", bridge);
+            StringAssert.DoesNotContain("relicfu-", bridge);
             foreach (string code in Translated)
             {
                 PersonalSettings.Current.language = code;
@@ -198,6 +221,7 @@ namespace RelicFu.Tests
         {
             var english = Read("en", menu);
             Assert.IsNotEmpty(english, screen + " drew nothing");
+            foreach (var label in english) StringAssert.DoesNotContain("Relic Fu", label.Text, screen);
             foreach (string code in LanguageFileTests.Translated) CompareWith(code, screen, menu, sizes, english);
         }
 
@@ -208,6 +232,7 @@ namespace RelicFu.Tests
             var other = Read(code, menu);
             Words.Missing = null;
             Assert.IsEmpty(string.Join(" | ", missing.Distinct()), $"{screen} has no {code} for these");
+            foreach (var label in other) StringAssert.DoesNotContain("Relic Fu", label.Text, $"{screen} ({code})");
             if (!sizes) return;
             Assert.AreEqual(english.Count, other.Count, $"{screen} draws other things in {code}");
             for (int i = 0; i < other.Count; i++)
@@ -222,6 +247,10 @@ namespace RelicFu.Tests
         {
             foreach (var slot in Match.Slots) Match.Remove(slot);
             Compare("the empty lobby", Ui);
+            var lobbyTitle = Read("en", Ui).FirstOrDefault(l => l.Text == "Relic Rumble");
+            Assert.AreEqual("Relic Rumble", lobbyTitle.Text, "the lobby did not show Relic Rumble");
+            Assert.AreEqual(lobbyTitle.Wanted, lobbyTitle.Size, "the lobby title shrank");
+            Assert.IsTrue(lobbyTitle.Fits, "the lobby title did not fit");
             Match.ToggleSlotMode(0);
             Match.ToggleSlotMode(1);
             Match.ToggleSlotMode(2);
@@ -269,8 +298,19 @@ namespace RelicFu.Tests
             {
                 Ui.OpenLegal(page);
                 Compare("legal: " + page, Ui, false);
+                if (page == PartyHudUI.LegalPage.Credits)
+                    Assert.IsTrue(Read("en", Ui).Any(l => l.Text == "Relic Rumble"), "Credits did not show Relic Rumble");
             }
             Set(Ui, "_legalOpen", false);
+
+            Match.OpenMenu();
+            yield return Frames(3);
+            Set(Ui, "_titleTime", 6f);
+            yield return Frames(2);
+            var titleLabels = Read("en", Ui);
+            Assert.IsTrue(titleLabels.Any(l => l.Text == "Relic Rumble"), "the title screen did not show Relic Rumble");
+            foreach (var label in titleLabels) StringAssert.DoesNotContain("Relic Fu", label.Text, "the title screen");
+            Match.OpenLobby();
             yield return null;
         }
 

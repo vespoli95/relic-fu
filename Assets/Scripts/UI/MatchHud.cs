@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     public partial class PartyHudUI
     {
@@ -568,7 +568,7 @@ namespace RelicFu.UI
         {
             // It would cover the drawbridge.
             if ((mm.State!=MatchState.Playing && mm.State!=MatchState.Countdown) || mm.EntranceRemaining>0) return;
-            var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicFu.Net.OnlineRoom.LocalSeat);
+            var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicRumble.Net.OnlineRoom.LocalSeat);
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
             string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for 5 damage!" : cls.AbilityShortHint;

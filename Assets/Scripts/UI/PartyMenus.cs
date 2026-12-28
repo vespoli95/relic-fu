@@ -1,13 +1,13 @@
 using System;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // The lobby, arena picker and phone room. exportUnityMenus.mjs renders the empty
     // art from the web stylesheet. Positions here follow the web layout at 1280x720.
@@ -89,8 +89,8 @@ namespace RelicFu.UI
                 _focusedSlotIndex = focus.SlotIndex;
             }
             Backdrop("Lobby");
-            Text(new Rect(107,12,200,74),Words.Raw("Relic Fu"),48,new Color32(27,13,4,255),TextAnchor.MiddleLeft,_grenze);
-            Text(new Rect(106,10,200,74),Words.Raw("Relic Fu"),48,new Color32(236,196,108,255),TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(107,12,320,74),Words.Raw("Relic Rumble"),48,new Color32(27,13,4,255),TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(106,10,320,74),Words.Raw("Relic Rumble"),48,new Color32(236,196,108,255),TextAnchor.MiddleLeft,_grenze);
             DrawTopActions(room);
             DrawRules();
             DrawSpotlight(focus);

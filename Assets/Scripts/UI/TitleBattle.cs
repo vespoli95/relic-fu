@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using RelicFu.Classes;
-using RelicFu.Core;
+using RelicRumble.Classes;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // Draws the title brawl with the match fighters in front of the citadel painting.
     // It has its own stage and camera, far from the arena, and exists only during the title.

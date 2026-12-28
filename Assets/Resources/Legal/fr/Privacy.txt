@@ -1,6 +1,6 @@
 # En bref
 
-Relic Fu n’a ni compte ni publicité. Il envoie des rapports de plantage et d’erreur à Unity, même en partie locale. Les parties en ligne ont aussi besoin des serveurs d’Unity, qui voient ton adresse IP.
+Relic Rumble n’a ni compte ni publicité. Il envoie des rapports de plantage et d’erreur à Unity, même en partie locale. Les parties en ligne ont aussi besoin des serveurs d’Unity, qui voient ton adresse IP.
 
 Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespolidev@gmail.com pour toute question sur tes données.
 

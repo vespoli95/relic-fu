@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     /// <summary>
     /// Controls a player or AI bot fighter with class-specific basic attacks (no boomerangs!):

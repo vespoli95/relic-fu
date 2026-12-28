@@ -1,11 +1,11 @@
 ## Project Focus: Unity Only
 
-- **Relic Fu is now developed only as the Unity desktop game** (`Assets/`, `Packages/`, `ProjectSettings/`). Build every feature, fix and balance change there.
+- **Relic Rumble is now developed only as the Unity desktop game** (`Assets/`, `Packages/`, `ProjectSettings/`). Build every feature, fix and balance change there.
 - **Ignore `web/`.** Never read, edit or run anything in it, including its export scripts, which would overwrite files in `Assets/`.
 
 ## Branching & CI/CD Tracks
 
-- **Dev track (`dev` branch)**: Default branch for all agent work. Start from the latest `dev` (`git fetch origin && git checkout dev && git pull --ff-only origin dev`). Pushes and pull requests to `dev` build the Unity Windows executable, upload it as the `RelicFu-Windows-x64-Dev` artifact, then run a headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`). The unit tests run at the same time.
+- **Dev track (`dev` branch)**: Default branch for all agent work. Start from the latest `dev` (`git fetch origin && git checkout dev && git pull --ff-only origin dev`). Pushes and pull requests to `dev` build the Unity Windows executable, upload it as the `RelicRumble-Windows-x64-Dev` artifact, then run a headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`). The unit tests run at the same time.
 - **Prod track (`main` branch)**: Manual-only promotion and release. **NEVER** push directly to `main`, **NEVER** merge `dev` into `main`, and **NEVER** trigger `prod-track.yml`. The user playtests the current `dev` build, records a verdict in each feature's spec, then merges and publishes prod manually.
 
 ## Agent Workflow Rules

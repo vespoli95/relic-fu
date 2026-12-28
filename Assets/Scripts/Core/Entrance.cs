@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Combat;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// Before the first round, the fighters walk over the drawbridge two by two and spread out to where they start. Whoever has

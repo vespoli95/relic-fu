@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Net;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Net;
 using UnityEngine;
 using UnityEngine.Identifiers;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     // Credits, privacy and licences, and the short notice before someone's first online game.
     // The texts are in Assets/Resources/Legal. Privacy.txt has to match what the game really sends.
@@ -116,7 +116,7 @@ namespace RelicFu.UI
 
             if (_legalPage != LegalPage.Privacy)
             {
-                Text(new Rect(159,620,500,28),Words.Raw($"Relic Fu {Application.version}"),15,InkMid,TextAnchor.MiddleLeft,_italic);
+                Text(new Rect(159,620,500,28),Words.Raw($"Relic Rumble {Application.version}"),15,InkMid,TextAnchor.MiddleLeft,_italic);
                 return;
             }
             // Unity needs these to find or delete someone's data.

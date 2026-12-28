@@ -1,10 +1,10 @@
 using System.Collections;
 using System.IO;
-using RelicFu.Config;
-using RelicFu.Classes;
-using RelicFu.Core;
-using RelicFu.Net;
-using RelicFu.UI;
+using RelicRumble.Config;
+using RelicRumble.Classes;
+using RelicRumble.Core;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 public class LocalGraphicsProbe : MonoBehaviour
 {

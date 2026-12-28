@@ -1294,8 +1294,8 @@ Templariusz
 That game didn't answer. Check the code and your connection.
 Gra nie odpowiada. Sprawdź kod i połączenie.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-Ta gra działa w innej wersji Relic Fu. Wszyscy muszą mieć tę samą.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+Ta gra działa w innej wersji Relic Rumble. Wszyscy muszą mieć tę samą.
 
 That game is full.
 Ta gra jest pełna.

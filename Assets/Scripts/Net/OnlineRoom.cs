@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     public enum OnlineStatus { Off, Creating, Hosting, Joining, Guest }
 
@@ -92,7 +92,7 @@ namespace RelicFu.Net
 
         public static string Explain(string reason) => reason switch
         {
-            "build" => "That game is a different version of Relic Fu. Everyone needs the same build.",
+            "build" => "That game is a different version of Relic Rumble. Everyone needs the same build.",
             "full" => "That game is full.",
             "started" => "That match has already started. Join when it ends.",
             _ => "The host didn't let you in."
@@ -192,7 +192,7 @@ namespace RelicFu.Net
         private void Fail(int attempt, Exception e)
         {
             if (attempt != _attempt) return;
-            if (!(e is OnlineException)) Debug.LogWarning($"[RelicFu] Online play: {e.Message}");
+            if (!(e is OnlineException)) Debug.LogWarning($"[RelicRumble] Online play: {e.Message}");
             Leave(e is OnlineException ? e.Message : Trouble);
         }
 

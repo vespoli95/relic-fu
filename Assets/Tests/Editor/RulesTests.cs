@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.AI;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Net;
+using RelicRumble.AI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>Rules that need no running game: settings, scoring, codes, bot routes and online messages.</summary>
     public class RulesTests

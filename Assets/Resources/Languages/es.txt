@@ -1294,8 +1294,8 @@ Templario
 That game didn't answer. Check the code and your connection.
 La partida no respondió. Revisa el código y tu conexión.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-Esa partida usa otra versión de Relic Fu. Todos necesitan la misma.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+Esa partida usa otra versión de Relic Rumble. Todos necesitan la misma.
 
 That game is full.
 Esa partida está llena.

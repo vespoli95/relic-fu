@@ -1,8 +1,8 @@
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RelicFu.Platform
+namespace RelicRumble.Platform
 {
     /// <summary>
     /// Nintendo Switch & Couch-Party Platform Helper.

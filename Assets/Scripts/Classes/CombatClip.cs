@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Core;
+using RelicRumble.Arena;
+using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Classes
+namespace RelicRumble.Classes
 {
     // Local 3D tracks from the web simulation, sampled at 30 Hz. Keep the
     // geometry shared and transform every piece in the actual arena camera.

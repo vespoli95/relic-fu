@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     /// <summary>
     /// Renders the animated match rigs into transparent textures for the lobby.

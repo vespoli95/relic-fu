@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     // QR version 3-L, byte mode, mask 0. One block fits a 53-byte LAN URL.
     public static class RoomCode

@@ -1294,8 +1294,8 @@ Templar
 That game didn't answer. Check the code and your connection.
 Игра не ответила. Проверь код и соединение.
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-Там другая версия Relic Fu. Всем нужна одинаковая.
+That game is a different version of Relic Rumble. Everyone needs the same build.
+Там другая версия Relic Rumble. Всем нужна одинаковая.
 
 That game is full.
 В этой игре нет мест.

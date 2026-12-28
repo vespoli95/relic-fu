@@ -1,14 +1,14 @@
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
+using RelicRumble.Net;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RelicFu.UI
+namespace RelicRumble.UI
 {
     /// <summary>
     /// Resolution-independent (720p Switch handheld & 1080p docked/desktop) UI for:

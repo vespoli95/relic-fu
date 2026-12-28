@@ -26,7 +26,7 @@ if failure_lines:
 junit_summary = None
 junit_files = sorted(folder.rglob("junit-shard-*.xml"))
 if junit_files:
-    merged = ET.Element("testsuites", {"name": "RelicFu.UnitTests"})
+    merged = ET.Element("testsuites", {"name": "RelicRumble.UnitTests"})
     total_tests = 0
     total_failures = 0
     total_time = 0.0

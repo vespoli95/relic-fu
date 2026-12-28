@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     // Walking in over the drawbridge, before the first round. See Entrance.
     public partial class FighterController

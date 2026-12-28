@@ -1,8 +1,8 @@
-using RelicFu.Combat;
+using RelicRumble.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RelicFu.Input
+namespace RelicRumble.Input
 {
     public struct FighterInputFrame
     {

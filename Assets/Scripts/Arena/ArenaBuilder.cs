@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     public class ArenaBuilder : MonoBehaviour
     {

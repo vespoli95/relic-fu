@@ -9,7 +9,7 @@ using Unity.Networking.Transport.Relay;
 using Unity.Networking.Transport.Utilities;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>Where an online game lives: behind a Unity Relay server, or on this PC for tests.</summary>
     public sealed class OnlineRoute
@@ -94,7 +94,7 @@ namespace RelicFu.Net
         public void Send(int peer, byte[] bytes)
         {
             if (!_peers.TryGetValue(peer, out var to)) return;
-            if (bytes.Length > MaxMessage - 64) Debug.LogError($"[RelicFu] Online message too long: {bytes.Length} bytes");
+            if (bytes.Length > MaxMessage - 64) Debug.LogError($"[RelicRumble] Online message too long: {bytes.Length} bytes");
             else to.Outbox.Enqueue(bytes);
         }
 

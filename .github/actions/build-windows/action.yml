@@ -9,7 +9,7 @@ inputs:
   build-name:
     description: 'Output executable name without .exe'
     required: false
-    default: 'RelicFu'
+    default: 'RelicRumble'
   artifact-name:
     description: 'Uploaded GitHub Actions artifact name'
     required: true
@@ -85,7 +85,7 @@ runs:
         version: ${{ steps.version.outputs.version }}
         buildName: ${{ inputs.build-name }}
         buildsPath: build
-        buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
+        buildMethod: RelicRumble.EditorTools.WindowsBuildTools.BuildWindowsFromCli
 
     - name: Fix permissions and verify Windows build
       shell: bash

@@ -1,9 +1,9 @@
 using NUnit.Framework;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.EditorTools;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.EditorTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>How the balance playtest judges its duels. The duels themselves run on GitHub when a character changes.</summary>
     public class BalanceTests

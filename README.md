@@ -1,4 +1,4 @@
-# Relic Fu
+# Relic Rumble
 
 A fast-paced couch party brawler set in mystical medieval lore, built as a **Unity desktop** game for Windows. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
@@ -103,14 +103,14 @@ See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROL
 
 ### Prerequisites
 - **Unity Hub** + **Unity `6000.7.0f1`** as pinned in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) with the **Windows Build Support** module installed.
-- If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-fu`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
+- If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-rumble`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
 
-### Option 1: One-Click Build & Play (`RelicFu.exe`)
+### Option 1: One-Click Build & Play (`RelicRumble.exe`)
 Double-click **`run-windows.bat`** (or run in PowerShell):
 ```powershell
 .\setup-windows.ps1 -Run
 ```
-This auto-detects Unity, configures Windows player/shader settings, builds `Builds\Windows\RelicFu.exe` if needed, and launches the game.
+This auto-detects Unity, configures Windows player/shader settings, builds `Builds\Windows\RelicRumble.exe` if needed, and launches the game.
 
 Useful flags for `setup-windows.ps1`:
 - `.\setup-windows.ps1 -CheckOnly` — verify Unity Hub, Unity Editor, and Windows Build Support are detected.
@@ -120,14 +120,14 @@ Useful flags for `setup-windows.ps1`:
 
 ### Option 2: Play in the Unity Editor
 Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
-1. Open **Unity Hub** → **Add project from disk** → select the `relic-fu` folder.
+1. Open **Unity Hub** → **Add project from disk** → select the `relic-rumble` folder.
 2. Open `Assets/Scenes/Arena.unity` (or even a blank scene — `GameBootstrap` auto-initializes on Play).
 3. Press **Play**.
 4. Press **Enter** for a quick match or [set up a party](#playing-in-unity) for up to eight players.
 
 ### Option 3: Build `.exe` from Inside Unity Editor
-- **`Tools → RelicFu → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
-- **`Tools → RelicFu → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
+- **`Tools → RelicRumble → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
+- **`Tools → RelicRumble → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
 
 ### Windows Shortcuts
 - Use **F11** or the lobby button to switch between fullscreen and a 1280×720 window.
@@ -144,9 +144,9 @@ npm run test:coverage
 `npm run test:coverage` enforces at least **50% coverage** across statements, branches, functions, and lines in `web/src/**/*.ts` (configured in [`web/vitest.config.ts`](web/vitest.config.ts)).
 
 ### Automated CI/CD Pipelines (Dev & Prod Tracks + Windows)
-- **Dev Track — Unity Windows Build ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Builds the Unity Windows x64 `.exe` bundle via `game-ci/unity-builder@v6` and uploads it as **`RelicFu-Windows-x64-Dev`**. It does not test, build or deploy the browser version.
-- **Prod Track — Unity Windows Build & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Builds the same Windows bundle on `pull_request` / `push` to `main` and uploads it as **`RelicFu-Windows-x64-Prod`**. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen store or host).
-- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v6`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
+- **Dev Track — Unity Windows Build ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Builds the Unity Windows x64 `.exe` bundle via `game-ci/unity-builder@v6` and uploads it as **`RelicRumble-Windows-x64-Dev`**. It does not test, build or deploy the browser version.
+- **Prod Track — Unity Windows Build & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Builds the same Windows bundle on `pull_request` / `push` to `main` and uploads it as **`RelicRumble-Windows-x64-Prod`**. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen store or host).
+- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v6`, it builds a runnable Windows x64 bundle (`RelicRumble.exe`, `RelicRumble_Data/`, and runtime DLLs) and uploads **`RelicRumble-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
 
 #### One-Time GitHub Secrets Setup (Unity Personal License)
 All three workflows need two repository secrets under **Settings → Secrets and variables → Actions**. A free Unity Personal account is enough:
@@ -154,9 +154,9 @@ All three workflows need two repository secrets under **Settings → Secrets and
 - **`UNITY_PASSWORD`**: Your Unity account password.
 
 #### Downloading & Running the CI Build on Windows
-1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicFu-Windows-x64-Dev`** (dev track), **`RelicFu-Windows-x64-Prod`** (prod track) or **`RelicFu-Windows-x64`** (manual build or release).
-2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
-3. Double-click **`RelicFu.exe`** to play.
+1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicRumble-Windows-x64-Dev`** (dev track), **`RelicRumble-Windows-x64-Prod`** (prod track) or **`RelicRumble-Windows-x64`** (manual build or release).
+2. Extract the **entire** zip archive to a folder on Windows (keep `RelicRumble.exe`, `RelicRumble_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
+3. Double-click **`RelicRumble.exe`** to play.
 
 ## Playing in Unity
 
@@ -204,11 +204,11 @@ For remote phones, **Online play (WebRTC bridge)** opens a tab in the host's bro
 
 ### Tuning and port checks
 
-Use **F1** or **Tab** for live sliders and presets (the **Tuning** page of Settings), or **Tools → RelicFu → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
+Use **F1** or **Tab** for live sliders and presets (the **Tuning** page of Settings), or **Tools → RelicRumble → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
 
-- Run **Tools → RelicFu → Validate port** to check imported fighter packs, arena data, audio and shaders.
-- Enter Play Mode with an empty lobby, choose **Tools → RelicFu → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
-- **Tools → RelicFu → Capture every screen** works the same way. It steps through the lobby, menus, arenas, sudden death and results and saves each one to `screenshots/unity/`.
+- Run **Tools → RelicRumble → Validate port** to check imported fighter packs, arena data, audio and shaders.
+- Enter Play Mode with an empty lobby, choose **Tools → RelicRumble → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
+- **Tools → RelicRumble → Capture every screen** works the same way. It steps through the lobby, menus, arenas, sudden death and results and saves each one to `screenshots/unity/`.
 - The Unity resources are checked in. After changing the [art](web/src/art/README.md), models, arena layouts, [sound bank](web/src/audio/AUDIO.md) or phone controller, regenerate the affected resources and run the consistency tests.
 
 ```bash

@@ -1,8 +1,8 @@
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 在手柄顶部向上滑动。如果Safari的地址栏仍然显示，请点按地址栏中的页面菜单，再点“隐藏工具栏”（某些版本在…里）。想要全屏手柄，请选择“共享”→“添加到主屏幕”，并从那里打开。
 
-Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
-Relic Fu的手柄需要横屏双拇指操作：左边摇杆，右边按键。
+Relic Rumble’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Relic Rumble的手柄需要横屏双拇指操作：左边摇杆，右边按键。
 
 {0} Open the scanned link directly in Chrome and allow local network access if prompted.
 {0} 请直接在Chrome中打开扫描到的链接，如有提示请允许访问本地网络。

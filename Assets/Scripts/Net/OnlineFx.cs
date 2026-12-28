@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>
     /// Sparks, sounds, callouts and camera shakes for online guests. The host's game makes them as usual and keeps a

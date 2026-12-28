@@ -1,4 +1,4 @@
-Shader "RelicFu/Water"
+Shader "RelicRumble/Water"
 {
     Properties {
         _Color ("Tint", Color) = (1,1,1,1)

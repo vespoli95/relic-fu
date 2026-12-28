@@ -37,7 +37,7 @@ on:
       build_name:
         description: 'Output executable name without .exe'
         required: false
-        default: 'RelicFu'
+        default: 'RelicRumble'
         type: string
 
 permissions:
@@ -52,8 +52,8 @@ jobs:
     secrets: inherit
     with:
       unity_version: ${{ inputs.unity_version || 'auto' }}
-      build_name: ${{ inputs.build_name || 'RelicFu' }}
-      artifact_name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-Dev
+      build_name: ${{ inputs.build_name || 'RelicRumble' }}
+      artifact_name: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64-Dev
       retention_days: ${{ github.event_name == 'pull_request' && 2 || 7 }}
       concurrency_prefix: dev
       cancel_in_progress: true

@@ -1,11 +1,11 @@
-using RelicFu.Config;
+using RelicRumble.Config;
 using System.Collections.Generic;
-using RelicFu.Combat;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Combat;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// Paired Runic Portal that teleports both Fighters and airborne Boomerangs across the arena!

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// The moat around an arena that doesn't stand in the sea. It keeps its width in every size of arena, and goes around the

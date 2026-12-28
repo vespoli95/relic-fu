@@ -1,8 +1,8 @@
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 コントローラーの上部を上へスワイプしてください。Safariのアドレスバーが残るときは、アドレスバーのページメニューから「ツールバーを非表示」をタップします（バージョンによっては…の中）。全画面で使うには「共有」→「ホーム画面に追加」を選び、そこから開いてください。
 
-Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
-Relic Fuのコントローラーは横向きで両手の親指を使います。左がスティック、右がボタンです。
+Relic Rumble’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Relic Rumbleのコントローラーは横向きで両手の親指を使います。左がスティック、右がボタンです。
 
 {0} Open the scanned link directly in Chrome and allow local network access if prompted.
 {0} 読み取ったリンクをChromeで直接開き、確認が出たらローカルネットワークへのアクセスを許可してください。

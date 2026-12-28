@@ -1,6 +1,6 @@
 # Em resumo
 
-Relic Fu não tem conta nem anúncios. Ele envia relatórios de falhas e erros à Unity, mesmo nas partidas locais. As partidas online também precisam dos servidores da Unity, que veem o seu endereço IP.
+Relic Rumble não tem conta nem anúncios. Ele envia relatórios de falhas e erros à Unity, mesmo nas partidas locais. As partidas online também precisam dos servidores da Unity, que veem o seu endereço IP.
 
 Esta página foi alterada pela última vez em 25 de dezembro de 2026. Anthony Vespoli é responsável pelo jogo e pelo que está escrito aqui. Escreva para antvespolidev@gmail.com se tiver qualquer pergunta sobre os seus dados.
 

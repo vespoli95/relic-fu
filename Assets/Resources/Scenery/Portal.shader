@@ -1,4 +1,4 @@
-Shader "RelicFu/Portal"
+Shader "RelicRumble/Portal"
 {
     Properties {
         _Color ("Tint", Color) = (1,1,1,1)

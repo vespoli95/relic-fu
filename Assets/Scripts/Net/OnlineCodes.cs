@@ -1,13 +1,13 @@
 using System;
 using System.Threading.Tasks;
-using RelicFu.Config;
+using RelicRumble.Config;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>A problem to show the player, in words meant for them.</summary>
     public sealed class OnlineException : Exception

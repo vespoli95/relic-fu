@@ -1,4 +1,4 @@
-Shader "RelicFu/Surface"
+Shader "RelicRumble/Surface"
 {
     Properties {
         _MainTex ("Artwork", 2D) = "white" {}

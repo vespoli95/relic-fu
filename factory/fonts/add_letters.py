@@ -45,7 +45,7 @@ opened = {}
 
 def source(file, weight):
     if (file, weight) not in opened:
-        saved = pathlib.Path(tempfile.gettempdir()) / "relic-fu-fonts" / file.replace("/", "-")
+        saved = pathlib.Path(tempfile.gettempdir()) / "relic-rumble-fonts" / file.replace("/", "-")
         if not saved.exists():
             print("  getting", file)
             data = urllib.request.urlopen(GOOGLE + file).read()

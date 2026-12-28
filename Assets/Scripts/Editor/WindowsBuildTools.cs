@@ -7,16 +7,16 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.EngineDiagnostics;
 using UnityEngine;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>
-    /// Editor menu items and CLI entry points to configure and build Relic Fu for Windows x64.
+    /// Editor menu items and CLI entry points to configure and build Relic Rumble for Windows x64.
     /// </summary>
     public static class WindowsBuildTools
     {
         private const string ArenaScenePath = "Assets/Scenes/Arena.unity";
-        private const string DefaultExeRelativePath = "Builds/Windows/RelicFu.exe";
-        private const string DefaultExeName = "RelicFu";
+        private const string DefaultExeRelativePath = "Builds/Windows/RelicRumble.exe";
+        private const string DefaultExeName = "RelicRumble";
 
         private static readonly string[] RequiredRuntimeShaders =
         {
@@ -26,14 +26,14 @@ namespace RelicFu.EditorTools
             "Legacy Shaders/Diffuse"
         };
 
-        [MenuItem("Tools/RelicFu/Configure Windows Settings")]
+        [MenuItem("Tools/RelicRumble/Configure Windows Settings")]
         public static void ConfigureWindowsSettingsMenu()
         {
             ConfigureWindowsPlayerSettings();
-            UnityEngine.Debug.Log("[RelicFu] Windows PlayerSettings, build scenes, and runtime shaders configured.");
+            UnityEngine.Debug.Log("[RelicRumble] Windows PlayerSettings, build scenes, and runtime shaders configured.");
         }
 
-        [MenuItem("Tools/RelicFu/Build Windows x64 (.exe)")]
+        [MenuItem("Tools/RelicRumble/Build Windows x64 (.exe)")]
         public static void BuildWindowsMenu()
         {
             if (BuildWindowsInternal(GetDefaultOutputPath(), out string exePath))
@@ -42,7 +42,7 @@ namespace RelicFu.EditorTools
             }
         }
 
-        [MenuItem("Tools/RelicFu/Build and Run Windows x64")]
+        [MenuItem("Tools/RelicRumble/Build and Run Windows x64")]
         public static void BuildAndRunWindowsMenu()
         {
             if (BuildWindowsInternal(GetDefaultOutputPath(), out string exePath) && File.Exists(exePath))
@@ -71,7 +71,7 @@ namespace RelicFu.EditorTools
                 }
 
                 string outputPath = ResolveCliOutputPath();
-                UnityEngine.Debug.Log($"[RelicFu] CLI target output path: {outputPath}");
+                UnityEngine.Debug.Log($"[RelicRumble] CLI target output path: {outputPath}");
 
                 bool ok = BuildWindowsInternal(outputPath, out _);
                 if (!ok)
@@ -88,8 +88,8 @@ namespace RelicFu.EditorTools
 
         public static void ConfigureWindowsPlayerSettings()
         {
-            PlayerSettings.companyName = "RelicFu";
-            PlayerSettings.productName = "Relic Fu";
+            PlayerSettings.companyName = "RelicRumble";
+            PlayerSettings.productName = "Relic Rumble";
             PlayerSettings.defaultIsNativeResolution = false;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
@@ -102,7 +102,7 @@ namespace RelicFu.EditorTools
             // Unity collects crash and error reports from players. The choice is kept in Library/, which GitHub doesn't
             // have, so every build sets it here. The privacy page has to say the same.
             EngineDiagnosticsSettings.enabled = true;
-            UnityEngine.Debug.Log($"[RelicFu] Unity diagnostics: {(EngineDiagnosticsSettings.enabled ? "on" : "off")}");
+            UnityEngine.Debug.Log($"[RelicRumble] Unity diagnostics: {(EngineDiagnosticsSettings.enabled ? "on" : "off")}");
 
             EnsureArenaSceneInBuildSettings();
             EnsureRuntimeShadersIncluded();
@@ -123,7 +123,7 @@ namespace RelicFu.EditorTools
             string[] scenes = GetEnabledScenePaths();
             if (scenes.Length == 0)
             {
-                UnityEngine.Debug.LogError("[RelicFu] No enabled scenes found in EditorBuildSettings.");
+                UnityEngine.Debug.LogError("[RelicRumble] No enabled scenes found in EditorBuildSettings.");
                 return false;
             }
 
@@ -138,11 +138,11 @@ namespace RelicFu.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
             {
-                UnityEngine.Debug.LogError($"[RelicFu] Windows x64 build failed: {report.summary.result} ({report.summary.totalErrors} error(s)).");
+                UnityEngine.Debug.LogError($"[RelicRumble] Windows x64 build failed: {report.summary.result} ({report.summary.totalErrors} error(s)).");
                 return false;
             }
 
-            UnityEngine.Debug.Log($"[RelicFu] Windows x64 build succeeded: {resolvedExePath} ({report.summary.totalSize / (1024f * 1024f):0.0} MB)");
+            UnityEngine.Debug.Log($"[RelicRumble] Windows x64 build succeeded: {resolvedExePath} ({report.summary.totalSize / (1024f * 1024f):0.0} MB)");
             return true;
         }
 
@@ -182,7 +182,7 @@ namespace RelicFu.EditorTools
             Object[] graphicsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
             if (graphicsAssets == null || graphicsAssets.Length == 0 || graphicsAssets[0] == null)
             {
-                UnityEngine.Debug.LogWarning("[RelicFu] Could not load ProjectSettings/GraphicsSettings.asset to register AlwaysIncludedShaders.");
+                UnityEngine.Debug.LogWarning("[RelicRumble] Could not load ProjectSettings/GraphicsSettings.asset to register AlwaysIncludedShaders.");
                 return;
             }
 
@@ -190,7 +190,7 @@ namespace RelicFu.EditorTools
             SerializedProperty alwaysIncluded = serialized.FindProperty("m_AlwaysIncludedShaders");
             if (alwaysIncluded == null || !alwaysIncluded.isArray)
             {
-                UnityEngine.Debug.LogWarning("[RelicFu] m_AlwaysIncludedShaders property not found in GraphicsSettings.asset.");
+                UnityEngine.Debug.LogWarning("[RelicRumble] m_AlwaysIncludedShaders property not found in GraphicsSettings.asset.");
                 return;
             }
 

@@ -1,5 +1,5 @@
 // Marks on the ground, drawn in square tiles. Sizes are in meters from the middle of the object.
-Shader "RelicFu/InkGround"
+Shader "RelicRumble/InkGround"
 {
     Properties {
         _Color ("Ink", Color) = (1,1,1,1)

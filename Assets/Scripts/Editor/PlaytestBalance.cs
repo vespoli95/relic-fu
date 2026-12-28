@@ -4,20 +4,20 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.EditorTools
+namespace RelicRumble.EditorTools
 {
     /// <summary>
     /// The balance playtest. Every character fights every other one four times, bot against bot, in a random arena from random
     /// places. It fails when a character wins too many or too few duels. GitHub runs it when the characters change.
-    /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunBalanceFromCli (without -quit)
+    /// Unity -batchmode -projectPath . -executeMethod RelicRumble.EditorTools.Playtest.RunBalanceFromCli (without -quit)
     /// </summary>
     public static partial class Playtest
     {

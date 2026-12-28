@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     /// <summary>
     /// Shows a guest the host's fight, slightly late so that uneven connections still look smooth, and sends their controls.

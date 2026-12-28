@@ -2,18 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
-using RelicFu.Input;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
+using RelicRumble.Input;
+using RelicRumble.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>A hero and a rival with scripted hands, in a clear lane of arena 1.</summary>
     public abstract class DuelTest : GameTest
@@ -302,7 +302,7 @@ namespace RelicFu.Tests
         {
             Assert.AreEqual(.55f, Config.match.botDifficulty, "this is about the difficulty players start with");
             Fight(ClassId.Ranger);
-            Playtest.Control(Hero, new RelicFu.AI.BotInputSource());
+            Playtest.Control(Hero, new RelicRumble.AI.BotInputSource());
             yield return Until(() =>
             {
                 while (Rival.CurrentHealth < Rival.MaxHealth) Rival.Heal();

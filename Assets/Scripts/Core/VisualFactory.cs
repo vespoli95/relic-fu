@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using RelicFu.Net;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// Creates shared runtime materials, simple shapes, and lightweight procedural VFX bursts for hits, clashes, slashes, and abilities.

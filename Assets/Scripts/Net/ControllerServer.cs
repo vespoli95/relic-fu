@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace RelicFu.Net
+namespace RelicRumble.Net
 {
     // No Unity calls on the networking threads. Only two embedded HTML pages
     // are served, and the optional WebRTC host page is local to this machine.

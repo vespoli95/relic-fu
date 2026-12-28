@@ -1,9 +1,9 @@
 using System;
 using System.Threading.Tasks;
-using RelicFu.Config;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// Procedural 44.1 kHz acoustic medieval soundtrack engine using Karplus-Strong physical string modeling
@@ -92,8 +92,8 @@ namespace RelicFu.Core
                  MatchManager.Instance.State == MatchState.Playing ||
                  MatchManager.Instance.State == MatchState.RoundOver);
             bool onTitle = MatchManager.Instance == null || MatchManager.Instance.State == MatchState.Title;
-            TakeTheme(ref _lobbyMix, _lobbySource, "RelicFu_LobbyTheme_MedievalHarp", !onTitle);
-            TakeTheme(ref _battleMix, _battleSource, "RelicFu_BattleTheme_MedievalTourney", inBattle);
+            TakeTheme(ref _lobbyMix, _lobbySource, "RelicRumble_LobbyTheme_MedievalHarp", !onTitle);
+            TakeTheme(ref _battleMix, _battleSource, "RelicRumble_BattleTheme_MedievalTourney", inBattle);
 
             if (inBattle && !_wasInBattle)
             {

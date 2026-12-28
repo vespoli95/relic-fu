@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace RelicFu.Config
+namespace RelicRumble.Config
 {
     /// <summary>
     /// Loads, hot-reloads, applies presets, and saves game_config.json so designers can tune sliders
@@ -90,7 +90,7 @@ namespace RelicFu.Config
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[RelicFu] Failed to parse {_activeConfigPath}, using defaults. Error: {ex.Message}");
+                Debug.LogWarning($"[RelicRumble] Failed to parse {_activeConfigPath}, using defaults. Error: {ex.Message}");
             }
 
             if (loaded == null)
@@ -152,7 +152,7 @@ namespace RelicFu.Config
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[RelicFu] Failed to save config to {targetPath}: {ex.Message}");
+                Debug.LogError($"[RelicRumble] Failed to save config to {targetPath}: {ex.Message}");
             }
         }
 

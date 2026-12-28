@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     /// <summary>
     /// Makes an arena look like a castle: battlements along its walls, towers on its corners, a gatehouse and the buildings its layout

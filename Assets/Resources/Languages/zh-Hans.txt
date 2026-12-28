@@ -1294,8 +1294,8 @@ Templar
 That game didn't answer. Check the code and your connection.
 那场游戏没有回应。请检查代码和网络。
 
-That game is a different version of Relic Fu. Everyone needs the same build.
-那场游戏的Relic Fu版本不同。大家需要使用同一版本。
+That game is a different version of Relic Rumble. Everyone needs the same build.
+那场游戏的Relic Rumble版本不同。大家需要使用同一版本。
 
 That game is full.
 那场游戏已满。

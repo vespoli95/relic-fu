@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 
-namespace RelicFu.Arena
+namespace RelicRumble.Arena
 {
     public enum RelicKind { None, SilverArm, BloodPhial, Thorn, GoldenSkull, GoldenFoot, Angel }
 

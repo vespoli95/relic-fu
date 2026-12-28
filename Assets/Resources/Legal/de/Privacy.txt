@@ -1,6 +1,6 @@
 # Kurz gesagt
 
-Relic Fu hat kein Konto und keine Werbung. Es sendet Absturz- und Fehlerberichte an Unity, auch bei lokalen Spielen. Online-Spiele brauchen außerdem die Server von Unity, die deine IP-Adresse sehen.
+Relic Rumble hat kein Konto und keine Werbung. Es sendet Absturz- und Fehlerberichte an Unity, auch bei lokalen Spielen. Online-Spiele brauchen außerdem die Server von Unity, die deine IP-Adresse sehen.
 
 Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespolidev@gmail.com.
 

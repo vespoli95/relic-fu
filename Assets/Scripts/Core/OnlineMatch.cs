@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Net;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     // Online: the host describes its match, and a guest's match follows it instead of running its own.
     public partial class MatchManager

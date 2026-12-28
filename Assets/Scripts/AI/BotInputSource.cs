@@ -1,11 +1,11 @@
-using RelicFu.Arena;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
+using RelicRumble.Arena;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
 using UnityEngine;
 
-namespace RelicFu.AI
+namespace RelicRumble.AI
 {
     /// <summary>
     /// Archetype-aware party AI bot with human-like reaction timers, aim tracking lag,

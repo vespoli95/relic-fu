@@ -1,6 +1,6 @@
 # In short
 
-Relic Fu has no account and no ads. It sends crash and error reports to Unity, even in local games. Online games also need Unity's servers, which see your IP address.
+Relic Rumble has no account and no ads. It sends crash and error reports to Unity, even in local games. Online games also need Unity's servers, which see your IP address.
 
 This page was last changed on 25 December 2026. Anthony Vespoli is responsible for the game and for what is written here. Write to antvespolidev@gmail.com with any question about your data.
 

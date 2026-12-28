@@ -1,8 +1,8 @@
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Scorri verso l’alto sull’intestazione del gamepad. Se in Safari la barra degli indirizzi resta visibile, tocca il menu della pagina e poi «Nascondi barra degli strumenti» (sotto … in alcune versioni). Per il gamepad a schermo intero, scegli Condividi → Aggiungi alla schermata Home e aprilo da lì.
 
-Relic Fu’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
-Il gamepad di Relic Fu si usa in orizzontale con due pollici: levetta a sinistra, tasti a destra.
+Relic Rumble’s gamepad is built for two-thumb landscape grip (Left Stick + Right Action Cluster).
+Il gamepad di Relic Rumble si usa in orizzontale con due pollici: levetta a sinistra, tasti a destra.
 
 {0} Open the scanned link directly in Chrome and allow local network access if prompted.
 {0} Apri il link scansionato direttamente in Chrome e consenti l’accesso alla rete locale se richiesto.

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Config;
+using RelicRumble.Arena;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     public enum SfxType
     {

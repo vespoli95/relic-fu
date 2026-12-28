@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>A flat mark on the ground, drawn in tiles at its true size in meters whatever it is attached to.</summary>
     public sealed class InkRing : MonoBehaviour

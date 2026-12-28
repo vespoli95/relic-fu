@@ -2,16 +2,16 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.EditorTools;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.EditorTools;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace RelicFu.Tests
+namespace RelicRumble.Tests
 {
     /// <summary>Seats, rounds, scores and how a match ends.</summary>
     public class MatchTests : DuelTest
@@ -355,7 +355,7 @@ namespace RelicFu.Tests
         {
             Config.match.enableRelicShrines = true;
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
-            foreach (var fighter in Match.Fighters) Playtest.Control(fighter, new RelicFu.Input.HumanInputSource(-1));
+            foreach (var fighter in Match.Fighters) Playtest.Control(fighter, new RelicRumble.Input.HumanInputSource(-1));
             float start = Match.RoundTimerRemaining;
             yield return Until(() => Object.FindAnyObjectByType<RelicShrine>() != null, "no relic appeared", 30);
             Assert.Less(start - Match.RoundTimerRemaining, 5, "the first relic came too late to matter");

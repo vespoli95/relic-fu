@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Config;
+using RelicRumble.Arena;
+using RelicRumble.Config;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace RelicFu.Classes
+namespace RelicRumble.Classes
 {
     // Every surface in the browser rig has a model-space track. The outline
     // follows the same transform, including bow flex and cloth movement.
