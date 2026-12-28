@@ -2,14 +2,16 @@
 
 **Version:** v0, workbench. **Status:** first feature on `dev`.
 
-A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec, looks at or listens to every art and audio change before it is pushed, and playtests `dev` before anything goes to `main`.
+A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec whose brief left something open, looks at or listens to every art and audio change before it is pushed, and playtests `dev` before anything goes to `main`.
 
 ## The loop
 
 ```mermaid
 flowchart LR
   A[Brief] --> B[Spec]
-  B --> C{Anthony approves?}
+  B --> Q{Clear brief?}
+  Q -- yes --> D
+  Q -- no --> C{Anthony approves?}
   C -- no --> B
   C -- yes --> D[Build on dev]
   D --> T{Changes any text?}
@@ -30,7 +32,11 @@ flowchart LR
 
 1. **Brief.** Anthony describes the feature to the agent in a paragraph, for example: *"New feature: ..."*. No file or template to fill in.
 2. **Spec.** The agent reads the relevant code, creates `factory/specs/<short-name>.md`, fills it in and pastes the part above the line in chat, with nothing added. That part is 80 words at most, not counting Anthony's own words, and takes 20 seconds to read. If it's longer, cut it before showing it. It writes no game code yet.
-3. **Gate 1.** Anthony replies with changes or *"approved"*. The agent updates the spec and sets its status.
+3. **Gate 1, is the brief clear?** The brief is clear when two people would build the same thing from it: it says what changes, the spec has no questions, and the agent chose no default Anthony might disagree with.
+   - **Clear:** no approval needed. The agent adds one line under the pasted spec, *"Clear brief, building it now"*, sets the status to `approved (clear brief)` and builds.
+   - **Not clear, or in doubt:** the agent stops. Anthony replies with changes or *"approved"*, and the agent updates the spec and sets its status.
+
+   This skips only the spec approval. Gates 2 and 3 always apply.
 4. **Build.** The agent builds the approved spec and its tests on the latest `dev` and fills in the notes.
 5. **Translate.** Only if the change adds, rewords or removes text players can see, in the game, on phones, or in the credits or privacy page. The agent updates every language the game has, in the same push. A fix that changes the text again repeats this step. The rules are in `AGENTS.md`.
 6. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. For text, it lists the new English next to the French and shows the screen in English and in the language with the tightest fit. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
@@ -120,3 +126,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-25 | Unit tests have to run at least 90% of the game's code | Anthony asked for it. All game code counts, except two test tools that only run inside the `.exe` |
 | 2026-12-25 | Unit tests don't repeat what the playtest already runs | Both run on every push, so a second copy only makes the run longer |
 | 2026-12-25 | Translate every text change in the same push, before look and listen | Untranslated text shows in English, and in Quebec the French version can't lag behind the English one |
+| 2026-12-28 | A clear brief skips the spec approval | Anthony asked for it. The spec is still written and shown, so he can still step in |

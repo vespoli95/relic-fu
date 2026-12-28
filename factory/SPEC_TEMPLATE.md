@@ -1,6 +1,6 @@
 # <Feature name>
 
-**Status:** draft | approved | on dev | shipped | dropped
+**Status:** draft | approved | approved (clear brief) | on dev | shipped | dropped
 
 > Anthony's words, unedited.
 
