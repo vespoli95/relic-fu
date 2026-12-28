@@ -9,6 +9,11 @@ on:
       - main
   workflow_dispatch:
     inputs:
+      version_tag:
+        description: 'Optional release tag (e.g. v1.0.0; defaults to v<bundleVersion>.<run_number>)'
+        required: false
+        default: ''
+        type: string
       release_notes:
         description: 'Optional release notes for this manual production publish'
         required: false
@@ -23,103 +28,72 @@ permissions:
   contents: read
 
 jobs:
-  build-windows:
-    name: Build Windows x64 (.exe)
+  preflight:
+    name: Preflight branch check
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
+    timeout-minutes: 5
     steps:
-      - name: Check Unity account secrets
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      - name: Enforce main branch for manual production publish
         run: |
-          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
-            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
-            exit 1
-          fi
-
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Cache Unity Library
-        uses: actions/cache@v6
-        with:
-          path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
-          restore-keys: |
-            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
-            Library-StandaloneWindows64-
-
-      - name: Build Windows x64 (RelicFu.exe)
-        # v6 or later is required: v4 only looks for "-3" editor images, and Unity 6000.7 ships as "-4".
-        # Personal licenses activate with the email and password. UNITY_SERIAL is only for Unity Pro.
-        uses: game-ci/unity-builder@v6
-        env:
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: StandaloneWindows64
-          unityVersion: auto
-          cliVersion: 'v0.1.86'
-          buildName: RelicFu
-          buildsPath: build
-          buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
-
-      - name: Fix permissions and verify Windows build
-        env:
-          BUILD_NAME: RelicFu
-        run: |
-          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
-
-          rm -rf build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip \
-                 build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
-
-          OUT_DIR="build/StandaloneWindows64"
-          MISSING=0
-          for req in \
-            "${OUT_DIR}/${BUILD_NAME}.exe" \
-            "${OUT_DIR}/${BUILD_NAME}_Data" \
-            "${OUT_DIR}/${BUILD_NAME}_Data/StreamingAssets/game_config.json" \
-            "${OUT_DIR}/UnityPlayer.dll"
-          do
-            if [ ! -e "$req" ]; then
-              echo "::error::Expected Windows build output is missing: $req"
-              MISSING=1
-            fi
-          done
-
-          ls -lah "$OUT_DIR"
-          if [ "$MISSING" -ne 0 ]; then
-            exit 1
-          fi
-
-      - name: Upload production Windows build artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: RelicFu-Windows-x64-Prod
-          path: build/StandaloneWindows64
-          if-no-files-found: error
-          retention-days: 90
-
-  publish-prod:
-    name: Publish Production Release (Manual Only)
-    needs: build-windows
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: production
-
-    steps:
-      - name: Enforce main branch for production publish
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::Production publish can only be triggered manually from branch 'main' (got '$GITHUB_REF')."
             exit 1
           fi
+
+  verify:
+    needs: preflight
+    uses: ./.github/workflows/_verify-and-build.yml
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    with:
+      unity_version: 'auto'
+      build_name: 'RelicFu'
+      artifact_name: RelicFu-Windows-x64-Prod
+      retention_days: 90
+      concurrency_prefix: prod
+      cancel_in_progress: false
+      run_balance: true
+
+  publish-prod:
+    name: Publish Production Release (Manual Only)
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: write
+
+    steps:
+      - name: Read project version metadata
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: ProjectSettings/ProjectSettings.asset
+          sparse-checkout-cone-mode: false
+
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.version_tag }}
+        run: |
+          TAG="$(printf '%s' "$INPUT_TAG" | tr -d '[:space:]')"
+          if [ -z "$TAG" ]; then
+            BUNDLE_VERSION="$(sed -n 's/^  bundleVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' ProjectSettings/ProjectSettings.asset | head -n 1)"
+            if [ -z "$BUNDLE_VERSION" ]; then
+              BUNDLE_VERSION="1.0"
+            fi
+            TAG="v${BUNDLE_VERSION}.${GITHUB_RUN_NUMBER}"
+          elif [ "${TAG#v}" = "$TAG" ]; then
+            TAG="v${TAG}"
+          fi
+          if ! printf '%s' "$TAG" | grep -qE '^v[A-Za-z0-9._-]+$'; then
+            echo "::error::Invalid release tag '$TAG'."
+            exit 1
+          fi
+          echo "Release tag: $TAG"
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Download verified Windows build
         uses: actions/download-artifact@v8
@@ -129,7 +103,12 @@ jobs:
 
       - name: Verify Windows build contents
         run: |
-          for req in prod-dist/RelicFu.exe prod-dist/RelicFu_Data prod-dist/UnityPlayer.dll; do
+          for req in \
+            prod-dist/RelicFu.exe \
+            prod-dist/RelicFu_Data \
+            prod-dist/RelicFu_Data/StreamingAssets/game_config.json \
+            prod-dist/UnityPlayer.dll
+          do
             if [ ! -e "$req" ]; then
               echo "::error::Missing expected Windows build file: $req"
               exit 1
@@ -137,12 +116,19 @@ jobs:
           done
           ls -lh prod-dist
 
-      - name: Production deploy placeholder
+      - name: Package production ZIP
         env:
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          TAG_NAME: ${{ steps.tag.outputs.tag_name }}
         run: |
-          echo "TODO: Plug in chosen production deploy step here (e.g. GitHub Releases, itch.io or Steam)."
-          echo "Verified Windows build is ready in prod-dist/."
-          if [ -n "$RELEASE_NOTES" ]; then
-            echo "Release notes: $RELEASE_NOTES"
-          fi
+          ZIP_PATH="${GITHUB_WORKSPACE}/RelicFu-Windows-x64-${TAG_NAME}.zip"
+          (cd prod-dist && zip -r "$ZIP_PATH" .)
+          ls -lh "$ZIP_PATH"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          name: Relic Fu ${{ steps.tag.outputs.tag_name }}
+          files: RelicFu-Windows-x64-${{ steps.tag.outputs.tag_name }}.zip
+          body: ${{ inputs.release_notes }}
+          generate_release_notes: true

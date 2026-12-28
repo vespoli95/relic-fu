@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-windows:
@@ -44,79 +44,43 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Cache Unity Library
-        uses: actions/cache@v6
+      - name: Build and upload Windows x64 executable
+        uses: ./.github/actions/build-windows
         with:
-          path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
-          restore-keys: |
-            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
-            Library-StandaloneWindows64-
+          unity-version: ${{ inputs.unity_version || 'auto' }}
+          build-name: ${{ inputs.build_name || 'RelicFu' }}
+          artifact-name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64
+          retention-days: 30
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+          unity-serial: ${{ secrets.UNITY_SERIAL }}
 
-      - name: Build Windows x64 (RelicFu.exe)
-        # v6 or later is required: v4 only looks for "-3" editor images, and Unity 6000.7 ships as "-4".
-        # Personal licenses activate with the email and password. UNITY_SERIAL is only for Unity Pro.
-        uses: game-ci/unity-builder@v6
-        env:
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: StandaloneWindows64
-          unityVersion: ${{ inputs.unity_version || 'auto' }}
-          cliVersion: 'v0.1.86'
-          buildName: ${{ inputs.build_name || 'RelicFu' }}
-          buildsPath: build
-          buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
+  release:
+    name: Publish GitHub Release (tags only)
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
 
-      - name: Fix permissions and verify Windows build
-        env:
-          BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
-        run: |
-          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
-
-          rm -rf build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip \
-                 build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
-
-          OUT_DIR="build/StandaloneWindows64"
-          MISSING=0
-          for req in \
-            "${OUT_DIR}/${BUILD_NAME}.exe" \
-            "${OUT_DIR}/${BUILD_NAME}_Data" \
-            "${OUT_DIR}/${BUILD_NAME}_Data/StreamingAssets/game_config.json" \
-            "${OUT_DIR}/UnityPlayer.dll"
-          do
-            if [ ! -e "$req" ]; then
-              echo "::error::Expected Windows build output is missing: $req"
-              MISSING=1
-            fi
-          done
-
-          ls -lah "$OUT_DIR"
-          if [ "$MISSING" -ne 0 ]; then
-            exit 1
-          fi
-
-      - name: Upload Windows build artifact
-        uses: actions/upload-artifact@v7
+    steps:
+      - name: Download built Windows package
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64
-          path: build/StandaloneWindows64
-          if-no-files-found: error
-          retention-days: 30
+          path: dist
 
-      - name: Package release ZIP (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Package release ZIP
         env:
           BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
           ZIP_PATH="${GITHUB_WORKSPACE}/${BUILD_NAME}-Windows-x64-${TAG_NAME}.zip"
-          (cd build/StandaloneWindows64 && zip -r "$ZIP_PATH" .)
+          (cd dist && zip -r "$ZIP_PATH" .)
           ls -lh "$ZIP_PATH"
 
-      - name: Publish GitHub Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           files: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-${{ github.ref_name }}.zip
