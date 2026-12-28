@@ -36,14 +36,46 @@ function Wait-File($name, $seconds) {
     }
 }
 
+function Test-HostFailed {
+    $attempt = if ($env:GITHUB_RUN_ATTEMPT) { $env:GITHUB_RUN_ATTEMPT } else { '1' }
+    $raw = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$attempt/jobs?per_page=100" 2>$null
+    if (-not $raw) { return $null }
+    try {
+        $jobs = ($raw | ConvertFrom-Json).jobs
+        $hostJob = $jobs | Where-Object { $_.name -eq 'Internet match (host)' } | Select-Object -First 1
+        if ($hostJob -and $hostJob.status -eq 'completed' -and $hostJob.conclusion -ne 'success') {
+            return $hostJob.conclusion
+        }
+    } catch { }
+    return $null
+}
+
 # The other computer shares its files through this run on GitHub.
 function Get-Shared($artifact, $name, $seconds) {
     for ($end = (Get-Date).AddSeconds($seconds); -not (Test-Path "$folder\$name"); Start-Sleep 4) {
         if ((Get-Date) -gt $end) { Stop-Test "The host's computer never shared $name." }
         $from = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid())
         gh run download $env:GITHUB_RUN_ID -R $env:GITHUB_REPOSITORY -n $artifact -D $from 2>$null
-        if (Test-Path "$from\$name") { Copy-Item "$from\$name" $folder }
-        elseif (Test-Path "$from\error.txt") { Copy-Item "$from\error.txt" $folder; Stop-Test 'The host failed.' }
+        if (Test-Path "$from\$name") {
+            Copy-Item "$from\$name" $folder
+            Remove-Item $from -Recurse -Force -ErrorAction SilentlyContinue
+            return
+        }
+        elseif (Test-Path "$from\error.txt") {
+            Copy-Item "$from\error.txt" $folder
+            Remove-Item $from -Recurse -Force -ErrorAction SilentlyContinue
+            Stop-Test 'The host failed.'
+        }
+        Remove-Item $from -Recurse -Force -ErrorAction SilentlyContinue
+
+        $hostFailed = Test-HostFailed
+        if ($hostFailed) {
+            $hostLogs = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid())
+            gh run download $env:GITHUB_RUN_ID -R $env:GITHUB_REPOSITORY -n online-host -D $hostLogs 2>$null
+            if (Test-Path "$hostLogs\error.txt") { Copy-Item "$hostLogs\error.txt" $folder }
+            Remove-Item $hostLogs -Recurse -Force -ErrorAction SilentlyContinue
+            Stop-Test "The host job ended ($hostFailed) without sharing $name."
+        }
     }
 }
 

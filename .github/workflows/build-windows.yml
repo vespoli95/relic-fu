@@ -40,17 +40,17 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
           restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
       - name: Build Windows x64 (RelicFu.exe)
@@ -64,6 +64,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version || 'auto' }}
+          cliVersion: 'v0.1.86'
           buildName: ${{ inputs.build_name || 'RelicFu' }}
           buildsPath: build
           buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
@@ -97,7 +98,7 @@ jobs:
           fi
 
       - name: Upload Windows build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64
           path: build/StandaloneWindows64
@@ -116,7 +117,7 @@ jobs:
 
       - name: Publish GitHub Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-${{ github.ref_name }}.zip
           generate_release_notes: true

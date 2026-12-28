@@ -40,17 +40,17 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
           restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
       - name: Build Windows x64 (RelicFu.exe)
@@ -64,6 +64,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: auto
+          cliVersion: 'v0.1.86'
           buildName: RelicFu
           buildsPath: build
           buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
@@ -97,7 +98,7 @@ jobs:
           fi
 
       - name: Upload production Windows build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: RelicFu-Windows-x64-Prod
           path: build/StandaloneWindows64
@@ -115,13 +116,13 @@ jobs:
     steps:
       - name: Enforce main branch for production publish
         run: |
-          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
-            echo "::error::Production publish can only be triggered manually from branch 'main' (got '${{ github.ref }}')."
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production publish can only be triggered manually from branch 'main' (got '$GITHUB_REF')."
             exit 1
           fi
 
       - name: Download verified Windows build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: RelicFu-Windows-x64-Prod
           path: prod-dist

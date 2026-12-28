@@ -4,9 +4,19 @@ on:
   push:
     branches:
       - dev
+    paths-ignore:
+      - '**.md'
+      - 'factory/specs/**'
+      - 'screenshots/**'
+      - 'web/**'
   pull_request:
     branches:
       - dev
+    paths-ignore:
+      - '**.md'
+      - 'factory/specs/**'
+      - 'screenshots/**'
+      - 'web/**'
   workflow_dispatch:
     inputs:
       unity_version:
@@ -46,10 +56,9 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          lfs: true
 
       - name: Check for a Unity Cloud link
         id: link
@@ -61,11 +70,12 @@ jobs:
           fi
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
           restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
       - name: Build Windows x64 (RelicFu.exe)
@@ -79,6 +89,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version || 'auto' }}
+          cliVersion: 'v0.1.86'
           buildName: ${{ inputs.build_name || 'RelicFu' }}
           buildsPath: build
           buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
@@ -112,18 +123,18 @@ jobs:
           fi
 
       - name: Upload dev Windows build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-Dev
           path: build/StandaloneWindows64
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Playtest every character's combat
         # Reuses the Unity image and Library from the build above, so it only adds the time Unity needs to start and play.
         # It runs after the upload, so a failed playtest still leaves a .exe to try.
         uses: game-ci/unity-builder@v6
-        timeout-minutes: 4
+        timeout-minutes: 8
         env:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -131,10 +142,15 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version || 'auto' }}
+          cliVersion: 'v0.1.86'
           buildMethod: RelicFu.EditorTools.Playtest.RunFromCli
           manualExit: true
           versioning: None
           allowDirtyBuild: true
+
+      - name: Fix Library permissions
+        if: ${{ !cancelled() }}
+        run: sudo chown -R "$(id -u):$(id -g)" Library 2>/dev/null || true
 
   # Runs beside the build, so it adds little waiting. A failure here turns the run red but still leaves a .exe to try.
   unit-tests:
@@ -148,18 +164,28 @@ jobs:
       # The lowest share of the game's code that the tests have to run, in percent. Raise it, never lower it.
       LOWEST_COVERAGE: 90
     steps:
+      - name: Check Unity account secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          lfs: true
+        uses: actions/checkout@v7
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
-          key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
           restore-keys: |
+            Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-UnitTests-
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
       - name: Run the unit tests
@@ -172,6 +198,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version || 'auto' }}
+          cliVersion: 'v0.1.86'
           buildMethod: RelicFu.Tests.UnitTestRun.RunFromCli
           manualExit: true
           versioning: None
@@ -180,6 +207,10 @@ jobs:
           customParameters: >-
             -enableCodeCoverage -debugCodeOptimization -coverageResultsPath coverage
             -coverageOptions "generateAdditionalReports;assemblyFilters:+Assembly-CSharp;pathFilters:-**/OnlineProbe.cs,-**/LocalGraphicsProbe.cs"
+
+      - name: Fix Library permissions
+        if: ${{ !cancelled() }}
+        run: sudo chown -R "$(id -u):$(id -g)" Library coverage 2>/dev/null || true
 
       - name: Check the coverage
         if: ${{ !cancelled() }}
@@ -196,9 +227,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          lfs: true
+        uses: actions/checkout@v7
 
       - name: Fingerprint the characters
         id: characters
@@ -209,19 +238,31 @@ jobs:
 
       - name: Look for an earlier pass
         id: passed
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: balance-passed.txt
           key: ${{ steps.characters.outputs.key }}
           lookup-only: true
 
+      - name: Check Unity account secrets
+        if: steps.passed.outputs.cache-hit != 'true'
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
       - name: Restore Unity Library
         if: steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
           restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
       - name: Every character fights every other one
@@ -235,6 +276,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version || 'auto' }}
+          cliVersion: 'v0.1.86'
           buildMethod: RelicFu.EditorTools.Playtest.RunBalanceFromCli
           manualExit: true
           versioning: None
@@ -246,7 +288,7 @@ jobs:
 
       - name: Record the pass
         if: steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: balance-passed.txt
           key: ${{ steps.characters.outputs.key }}
@@ -257,15 +299,18 @@ jobs:
     needs: build-windows
     runs-on: windows-latest
     timeout-minutes: 12
+    concurrency:
+      group: dev-online-local-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - &script
         name: Get the test script
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
       - &game
         name: Get the game
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-Dev
           path: game
@@ -273,7 +318,7 @@ jobs:
         run: .github/scripts/online-test.ps1 both
       - name: Keep the logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: online-one-computer
           path: online
@@ -285,13 +330,16 @@ jobs:
     if: needs.build-windows.outputs.linked == 'true'
     runs-on: windows-latest
     timeout-minutes: 12
+    concurrency:
+      group: dev-internet-host-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - *script
       - *game
       - name: Create a private game
         run: .github/scripts/online-test.ps1 host
       - name: Share the invite code
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: online-code
           path: online/code.txt
@@ -301,7 +349,7 @@ jobs:
         run: .github/scripts/online-test.ps1 finish-host
       - name: Share the result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: online-host
           path: online
@@ -314,6 +362,9 @@ jobs:
     if: needs.build-windows.outputs.linked == 'true'
     runs-on: windows-latest
     timeout-minutes: 12
+    concurrency:
+      group: dev-internet-guest-${{ github.ref }}
+      cancel-in-progress: true
     permissions:
       contents: read
       actions: read
@@ -326,7 +377,7 @@ jobs:
         run: .github/scripts/online-test.ps1 guest
       - name: Keep the logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: online-guest
           path: online
