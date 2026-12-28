@@ -121,6 +121,9 @@ AMBUSH!
 Ambush (5 dmg)
 奇襲（5ダメージ）
 
+Again
+もう一度
+
 ARENA
 アリーナ
 
@@ -463,6 +466,9 @@ EnterかNum 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+どのファイターにも一つある。使うと回復に時間がかかる。
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 選んだ名前はゲームの全員に見えます。本名は使わないでください。
 
@@ -486,6 +492,9 @@ FAULT LINE!
 
 FIRST TO
 目標
+
+For a moment, nothing can hurt you.
+ほんの一瞬、何も当たらなくなる。
 
 FPS counter
 FPS表示
@@ -583,6 +592,9 @@ Gamepad vibration
 Gamepad {0}
 パッド{0}
 
+Get close and face it. It won't fight back yet.
+近づいて相手のほうを向こう。まだ反撃してこない。
+
 Gravelord
 墓場の主
 
@@ -591,6 +603,9 @@ HALF TIME
 
 HIGH TIDE
 満ち潮
+
+Hit the training bot
+練習用ボットを攻撃しよう
 
 HOLY BOLTS • HASTE
 光弾 • 加速
@@ -649,6 +664,9 @@ Ice Lance
 Invite code
 招待コード
 
+It takes you over low walls.
+低い壁を飛び越えられる。
+
 Jackal Vault
 ジャッカルの墓所
 
@@ -687,6 +705,15 @@ Keyboard 1
 
 Keyboard 2
 キーボード2
+
+Leave tutorial
+チュートリアルを終える
+
+Left click
+左クリック
+
+Left stick
+左スティック
 
 LINE BREAK • PUSH
 地割れ • 押し出し
@@ -756,6 +783,9 @@ Longbow Arrow
 
 MAIN MENU
 メニュー
+
+Main menu
+メインメニュー
 
 MATCH RULES
 ルール
@@ -894,6 +924,9 @@ PHONE QR (UP TO 8)
 
 PHONES {0}/8  •  {1}
 スマホ {0}/8  •  {1}
+
+Play a local game
+ローカルで遊ぶ
 
 PRIMARY MELEE
 近接攻撃
@@ -1099,6 +1132,9 @@ Round Time (s)
 SAVE CONFIG
 保存
 
+Send the bot flying
+ボットを吹き飛ばそう
+
 SETTINGS
 設定
 
@@ -1131,6 +1167,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 隠密 • 奇襲
+
+Step {0} of {1}
+ステップ {0} / {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 サドンデス — ルーンの輪から出るな！
@@ -1264,6 +1303,9 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 森の射手
 
+Take the relic
+レリックを取ろう
+
 TEAMS (SUN vs MOON)
 チーム（太陽 対 月）
 
@@ -1303,6 +1345,9 @@ That game is full.
 That match has already started. Join when it ends.
 対戦はもう始まっています。終わってから参加してください。
 
+That's you, the Templar.
+あなたはテンプル騎士。
+
 The Arena felled {0} ({1})
 アリーナが{0}を倒した（{1}）
 
@@ -1321,6 +1366,9 @@ The host paused the match
 The host removed you from the game.
 ホストがあなたをゲームから外しました。
 
+The last one standing wins the round.
+最後まで立っていた人がラウンドに勝つ。
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 残り火の鍛冶場の最後の鍛冶師。槌の一打ちは攻城の鐘のように響く。
 
@@ -1332,6 +1380,9 @@ The room is closed.
 
 The title, lobby and battle themes.
 タイトル、ロビー、戦闘の曲。
+
+There are eight fighters and six relics to try.
+8人のファイターと6つのレリックを試してみよう。
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 アカウントも広告もありません。14歳未満の人は、先に保護者に聞いてください。
@@ -1348,6 +1399,9 @@ Top button or right trigger
 Tuning
 調整
 
+Tutorial
+チュートリアル
+
 Twin Dagger Slash
 双剣斬り
 
@@ -1356,6 +1410,9 @@ Twin Steel Daggers
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 最大8人のスマホが横向きのコントローラーに — アプリは不要です。
+
+Use your ability
+アビリティを使おう
 
 Used when V-Sync is off.
 垂直同期がオフのときに使います。
@@ -1372,6 +1429,12 @@ Violet seals instantly recharge your special ability.
 WAITING FOR THE HOST
 ホストを待っています
 
+Walk around
+歩いてみよう
+
+Walk into it. Relics make you stronger until the round ends.
+歩いて触れるだけ。ラウンドが終わるまで強くなれる。
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ WEAPON
 
 Whoever hits you gets hurt
 攻撃してきた敵が傷つく
+
+Win the fight
+戦いに勝とう
 
 WINDOWED
 ウィンドウ
@@ -1405,11 +1471,17 @@ Winter Hex
 Witch
 魔女
 
+With the Silver Arm, your hits throw rivals far.
+銀の腕があれば、攻撃で敵を遠くへ吹き飛ばせる。
+
 Wraith Bomb
 亡霊弾
 
 YOU
 あなた
+
+You're ready!
+準備完了！
 
 Your dash hurts rivals
 ダッシュで敵を傷つける

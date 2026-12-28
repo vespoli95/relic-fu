@@ -38,6 +38,7 @@ namespace RelicRumble.Config
         public bool teamMarks;
 
         public int privacySeen;
+        public bool tutorialShown; // Its button in the main menu lights up only the first time.
         public string onlineId = ""; // Unity's ID for this player, so they can ask about their data.
 
         /// <summary>For tests: keeps the file somewhere else.</summary>

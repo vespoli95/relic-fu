@@ -356,6 +356,37 @@ namespace RelicRumble.Tests
             }
         }
 
+        [UnityTest] public IEnumerator TheTutorialIsTranslatedAndFits() => Play(Lessons());
+        private IEnumerator Lessons()
+        {
+            Match.OpenMenu();
+            yield return Frames(3);
+            Set(Ui, "_titleTime", 6f);
+            Set(Ui, "_menuOpen", true);
+            Set(Ui, "_menuTime", 1f);
+            Compare("the main menu", Ui);
+            Set(Ui, "_menuOpen", false);
+            foreach (bool onPad in new[] { false, true })
+            {
+                Match.StartTutorial(onPad);
+                yield return Frames(3);
+                foreach (Lesson lesson in Enum.GetValues(typeof(Lesson)))
+                {
+                    typeof(Tutorial).GetProperty("Lesson").SetValue(Match.Tutorial, lesson);
+                    Compare($"lesson {lesson}, gamepad: {onPad}", Ui);
+                }
+                Match.Pause(true);
+                Compare("the tutorial's pause", Ui);
+                Match.Pause(false);
+                // It still teaches the last lesson, so this knockout ends it.
+                Match.Tutorial.Bot.ReceiveLethalHit(Match.Tutorial.Player, Vector3.left, "Fireball");
+                yield return Until(() => Match.IsTutorialOver, "the tutorial did not end");
+                Compare("the tutorial's end", Ui);
+                Match.ReturnToLobby();
+                Match.OpenMenu();
+            }
+        }
+
         [UnityTest] public IEnumerator HostAndGuestEachReadTheirOwnLanguage() => Play(TwoLanguages());
         private IEnumerator TwoLanguages()
         {

@@ -66,6 +66,7 @@ namespace RelicRumble.UI
                 return;
             }
             if (_battle != null) Destroy(_battle.gameObject);
+            if (UpdateTutorial()) return;
 
             if (UpdateOnline()) return;
             // Guests keep their own settings but can't tune the host's rules.

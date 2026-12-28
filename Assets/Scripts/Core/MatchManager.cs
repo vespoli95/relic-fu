@@ -122,6 +122,7 @@ namespace RelicRumble.Core
         private void OnDestroy()
         {
             ConfigManager.OnConfigChanged -= HandleConfigChanged;
+            CloseTutorial();
             Time.timeScale = 1f;
         }
 
@@ -334,6 +335,7 @@ namespace RelicRumble.Core
 
         public void ReturnToLobby()
         {
+            CloseTutorial();
             IsPaused = false;
             _checkRound = false;
             AutoStart = 0;
@@ -449,13 +451,13 @@ namespace RelicRumble.Core
                 slot.KnockoutFrame = int.MaxValue;
                 slot.Phone?.Reset();
                 slot.Online?.Input.Reset();
-                IInputSource input = slot.Phone != null ? (IInputSource)slot.Phone : slot.Online != null ? slot.Online.Input : slot.IsBot
+                IInputSource input = Tutorial != null ? Tutorial.InputFor(i) : slot.Phone != null ? (IInputSource)slot.Phone : slot.Online != null ? slot.Online.Input : slot.IsBot
                     ? (IInputSource)new BotInputSource()
                     // One player per PC online, so the first gamepad works without joining.
                     : IsOnline ? new HumanInputSource(0, 0)
                     : new HumanInputSource(slot.Pad >= 0 ? -1 : slot.SlotIndex, slot.Pad);
 
-                Vector3 spawn = ArenaBuilder.Instance != null
+                Vector3 spawn = Tutorial != null ? Tutorial.SpawnFor(i) : ArenaBuilder.Instance != null
                     ? ArenaBuilder.Instance.GetSpawnPoint(spawnCursor)
                     : new Vector3(spawnCursor * 3f - 4f, 0f, 0f);
                 spawnCursor++;
@@ -545,7 +547,8 @@ namespace RelicRumble.Core
             // Finish the whole simulation frame before resolving simultaneous knockouts.
             if (!_checkRound) return;
             _checkRound = false;
-            CheckRoundEndCondition();
+            if (Tutorial != null) EndTutorialFight();
+            else CheckRoundEndCondition();
         }
 
         private void CheckRoundEndCondition()
@@ -771,6 +774,7 @@ namespace RelicRumble.Core
 
             if (!IsGameplayActive) return;
             if (TitleRemaining > 0f) TitleRemaining = Mathf.Max(0f, TitleRemaining - Time.unscaledDeltaTime);
+            if (Tutorial != null) { Tutorial.Update(Time.deltaTime); return; }
 
             var matchCfg = ConfigManager.Current.match;
 

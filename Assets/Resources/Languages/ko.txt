@@ -121,6 +121,9 @@ AMBUSH!
 Ambush (5 dmg)
 기습 (피해 5)
 
+Again
+다시 하기
+
 ARENA
 아레나
 
@@ -463,6 +466,9 @@ Enter 또는 Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+모든 전사에게 하나씩 있어요. 다시 쓰려면 시간이 걸려요.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 게임에 있는 모두가 내가 고른 이름을 봐요. 실명은 쓰지 마세요.
 
@@ -486,6 +492,9 @@ FAULT LINE!
 
 FIRST TO
 목표
+
+For a moment, nothing can hurt you.
+잠깐 동안 아무 피해도 받지 않아요.
 
 FPS counter
 FPS 표시
@@ -583,6 +592,9 @@ Gamepad vibration
 Gamepad {0}
 게임패드 {0}
 
+Get close and face it. It won't fight back yet.
+가까이 가서 마주 보세요. 아직은 반격하지 않아요.
+
 Gravelord
 무덤의 군주
 
@@ -591,6 +603,9 @@ HALF TIME
 
 HIGH TIDE
 밀물
+
+Hit the training bot
+훈련용 봇을 때려 보세요
 
 HOLY BOLTS • HASTE
 빛줄기 • 가속
@@ -649,6 +664,9 @@ Ice Lance
 Invite code
 초대 코드
 
+It takes you over low walls.
+낮은 벽을 뛰어넘을 수 있어요.
+
 Jackal Vault
 자칼의 묘실
 
@@ -687,6 +705,15 @@ Keyboard 1
 
 Keyboard 2
 키보드 2
+
+Leave tutorial
+튜토리얼 나가기
+
+Left click
+왼쪽 클릭
+
+Left stick
+왼쪽 스틱
 
 LINE BREAK • PUSH
 균열 • 밀쳐내기
@@ -755,6 +782,9 @@ Longbow Arrow
 장궁 화살
 
 MAIN MENU
+메인 메뉴
+
+Main menu
 메인 메뉴
 
 MATCH RULES
@@ -894,6 +924,9 @@ PHONE QR (UP TO 8)
 
 PHONES {0}/8  •  {1}
 휴대폰 {0}/8  •  {1}
+
+Play a local game
+로컬 게임 하기
 
 PRIMARY MELEE
 근접 공격
@@ -1099,6 +1132,9 @@ Round Time (s)
 SAVE CONFIG
 저장
 
+Send the bot flying
+봇을 날려 보내세요
+
 SETTINGS
 설정
 
@@ -1131,6 +1167,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 은신 • 기습
+
+Step {0} of {1}
+{1}단계 중 {0}단계
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 서든 데스 — 룬 고리 안에 머무르세요!
@@ -1264,6 +1303,9 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 숲의 명사수
 
+Take the relic
+유물을 가지세요
+
 TEAMS (SUN vs MOON)
 팀전 (해 대 달)
 
@@ -1303,6 +1345,9 @@ That game is full.
 That match has already started. Join when it ends.
 대전이 이미 시작됐어요. 끝나면 참가하세요.
 
+That's you, the Templar.
+템플 기사가 바로 나예요.
+
 The Arena felled {0} ({1})
 아레나: {0} 처치 ({1})
 
@@ -1321,6 +1366,9 @@ The host paused the match
 The host removed you from the game.
 호스트가 게임에서 내보냈어요.
 
+The last one standing wins the round.
+마지막까지 서 있으면 라운드를 이겨요.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 잿불 대장간의 마지막 대장장이. 망치질마다 공성의 종처럼 울려요.
 
@@ -1332,6 +1380,9 @@ The room is closed.
 
 The title, lobby and battle themes.
 타이틀, 로비, 전투 음악.
+
+There are eight fighters and six relics to try.
+전사 여덟 명과 유물 여섯 개가 기다려요.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 계정도 광고도 없어요. 14세 미만이면 먼저 부모님께 물어보세요.
@@ -1348,6 +1399,9 @@ Top button or right trigger
 Tuning
 조정
 
+Tutorial
+튜토리얼
+
 Twin Dagger Slash
 쌍단검 베기
 
@@ -1356,6 +1410,9 @@ Twin Steel Daggers
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 친구 8명까지 휴대폰을 가로로 눕혀 컨트롤러로 써요 — 앱 설치는 필요 없어요.
+
+Use your ability
+기술을 써 보세요
 
 Used when V-Sync is off.
 수직 동기화가 꺼져 있을 때 써요.
@@ -1372,6 +1429,12 @@ Violet seals instantly recharge your special ability.
 WAITING FOR THE HOST
 호스트를 기다리는 중
 
+Walk around
+걸어 다녀 보세요
+
+Walk into it. Relics make you stronger until the round ends.
+걸어가서 닿으면 돼요. 라운드가 끝날 때까지 강해져요.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ WEAPON
 
 Whoever hits you gets hurt
 나를 치는 상대가 다쳐요
+
+Win the fight
+싸움에서 이기세요
 
 WINDOWED
 창 모드
@@ -1405,11 +1471,17 @@ Winter Hex
 Witch
 마녀
 
+With the Silver Arm, your hits throw rivals far.
+은빛 팔이 있으면 공격으로 상대를 멀리 날려요.
+
 Wraith Bomb
 망령 폭탄
 
 YOU
 나
+
+You're ready!
+준비됐어요!
 
 Your dash hurts rivals
 대시로 상대를 다치게 해요

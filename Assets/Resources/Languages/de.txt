@@ -121,6 +121,9 @@ HINTERHALT!
 Ambush (5 dmg)
 Hinterhalt (5 Schaden)
 
+Again
+Nochmal
+
 ARENA
 ARENA
 
@@ -463,6 +466,9 @@ Enter oder Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+Jeder Kämpfer hat eine. Sie braucht Zeit zum Aufladen.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Alle im Spiel sehen den Namen, den du wählst. Nimm bitte nicht deinen echten Namen.
 
@@ -486,6 +492,9 @@ ERDSPALTE!
 
 FIRST TO
 ZIEL
+
+For a moment, nothing can hurt you.
+Einen Moment lang kann dich nichts verletzen.
 
 FPS counter
 FPS-Anzeige
@@ -583,6 +592,9 @@ Gamepad-Vibration
 Gamepad {0}
 Gamepad {0}
 
+Get close and face it. It won't fight back yet.
+Geh nah ran und schau ihn an. Noch wehrt er sich nicht.
+
 Gravelord
 Herr der Gräber
 
@@ -591,6 +603,9 @@ HALBE ZEIT
 
 HIGH TIDE
 FLUT
+
+Hit the training bot
+Triff den Trainingsbot
 
 HOLY BOLTS • HASTE
 LICHT • TEMPO
@@ -649,6 +664,9 @@ Eislanze
 Invite code
 Einladungscode
 
+It takes you over low walls.
+So kommst du über niedrige Mauern.
+
 Jackal Vault
 Schakalgruft
 
@@ -687,6 +705,15 @@ Tastatur 1
 
 Keyboard 2
 Tastatur 2
+
+Leave tutorial
+Tutorial verlassen
+
+Left click
+Linksklick
+
+Left stick
+Linker Stick
 
 LINE BREAK • PUSH
 SPALTE • STOSS
@@ -756,6 +783,9 @@ Langbogenpfeil
 
 MAIN MENU
 HAUPTMENÜ
+
+Main menu
+Hauptmenü
 
 MATCH RULES
 REGELN
@@ -894,6 +924,9 @@ HANDY-QR (BIS ZU 8)
 
 PHONES {0}/8  •  {1}
 HANDYS {0}/8  •  {1}
+
+Play a local game
+Lokal spielen
 
 PRIMARY MELEE
 NAHKAMPF
@@ -1099,6 +1132,9 @@ Rundenzeit (s)
 SAVE CONFIG
 SPEICHERN
 
+Send the bot flying
+Schleudere den Bot weg
+
 SETTINGS
 OPTIONEN
 
@@ -1131,6 +1167,9 @@ JETZT STARTEN ({0} s)
 
 STEALTH • AMBUSH
 TARNUNG • FALLE
+
+Step {0} of {1}
+Schritt {0} von {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 SUDDEN DEATH — BLEIBT IM RUNENRING!
@@ -1264,6 +1303,9 @@ Eingeschworener Wächter der Sonnenzitadelle. Bricht mit Großschwert und Schild
 Sylvan Marksman
 Schütze der Wälder
 
+Take the relic
+Nimm das Relikt
+
 TEAMS (SUN vs MOON)
 TEAMS (SONNE – MOND)
 
@@ -1303,6 +1345,9 @@ Das Spiel ist voll.
 That match has already started. Join when it ends.
 Der Kampf hat schon begonnen. Tritt danach bei.
 
+That's you, the Templar.
+Das bist du, der Templer.
+
 The Arena felled {0} ({1})
 Die Arena besiegt {0} ({1})
 
@@ -1321,6 +1366,9 @@ Der Host hat pausiert
 The host removed you from the game.
 Der Host hat dich aus dem Spiel entfernt.
 
+The last one standing wins the round.
+Wer als Letzter steht, gewinnt die Runde.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Letzter Schmied der Glutschmiede. Jeder Schlag dröhnt wie eine Sturmglocke.
 
@@ -1332,6 +1380,9 @@ Der Raum ist geschlossen.
 
 The title, lobby and battle themes.
 Die Themen von Titel, Lobby und Kampf.
+
+There are eight fighters and six relics to try.
+Acht Kämpfer und sechs Relikte warten auf dich.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 Es gibt kein Konto und keine Werbung. Wenn du unter 14 bist, frag zuerst deine Eltern.
@@ -1348,6 +1399,9 @@ Obere Taste oder rechter Trigger
 Tuning
 Werte
 
+Tutorial
+Tutorial
+
 Twin Dagger Slash
 Doppelter Dolchhieb
 
@@ -1356,6 +1410,9 @@ Zwei Stahldolche
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Bis zu 8 Handys werden quer gehalten zu Controllern — ganz ohne App.
+
+Use your ability
+Setz deine Fähigkeit ein
 
 Used when V-Sync is off.
 Gilt, wenn V-Sync aus ist.
@@ -1372,6 +1429,12 @@ Violette Siegel laden deine Spezialfähigkeit sofort auf.
 WAITING FOR THE HOST
 WARTEN AUF DEN HOST
 
+Walk around
+Lauf umher
+
+Walk into it. Relics make you stronger until the round ends.
+Lauf hinein. Relikte stärken dich bis zum Ende der Runde.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ WAFFE
 
 Whoever hits you gets hurt
 Wer dich trifft, wird verletzt
+
+Win the fight
+Gewinne den Kampf
 
 WINDOWED
 FENSTER
@@ -1405,11 +1471,17 @@ Winterfluch
 Witch
 Hexe
 
+With the Silver Arm, your hits throw rivals far.
+Mit dem Silberarm schleudern deine Treffer Rivalen weit weg.
+
 Wraith Bomb
 Geisterbombe
 
 YOU
 DU
+
+You're ready!
+Du bist bereit!
 
 Your dash hurts rivals
 Dein Sprint verletzt Rivalen

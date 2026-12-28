@@ -603,17 +603,18 @@ namespace RelicRumble.Tests
             yield return Press(keyboard, Key.RightArrow);
             Assert.AreEqual(1, Get<int>(Ui, "_menuPick"));
             yield return Press(keyboard, Key.DownArrow);
-            Assert.AreEqual(2, Get<int>(Ui, "_menuPick"));
+            Assert.AreEqual(2, Get<int>(Ui, "_menuPick")); // Tutorial
             yield return Press(keyboard, Key.UpArrow);
             yield return Press(keyboard, Key.LeftArrow);
             Assert.AreEqual(0, Get<int>(Ui, "_menuPick"));
             yield return Press(keyboard, Key.DownArrow);
+            yield return Press(keyboard, Key.RightArrow);
             yield return Press(keyboard, Key.Enter);
             var settings = Object.FindAnyObjectByType<SettingsMenu>();
             Assert.IsTrue(settings.IsOpen, "Settings did not open from the main menu");
             yield return Press(keyboard, Key.Escape);
             Assert.IsTrue(!settings.IsOpen && Get<bool>(Ui, "_menuOpen"));
-            Click(Ui, 640, 660); // Credits & legal
+            Click(Ui, 727, 660); // Credits & legal
             Assert.IsTrue(Get<bool>(Ui, "_legalOpen"));
             yield return Frames(2);
             yield return Press(keyboard, Key.Escape);

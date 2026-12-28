@@ -10,6 +10,7 @@ namespace RelicRumble.UI
         public int HeldX, HeldY; // Still down
         public int Page;         // Shoulder buttons, or Q and E
         public bool Confirm, Back;
+        public bool OnPad;       // A gamepad confirmed
 
         public static MenuInput Read()
         {
@@ -42,9 +43,10 @@ namespace RelicRumble.UI
                 if (pad.dpad.up.isPressed || pad.leftStick.up.isPressed) input.HeldY = 1;
                 if (pad.leftShoulder.wasPressedThisFrame) input.Page = -1;
                 if (pad.rightShoulder.wasPressedThisFrame) input.Page = 1;
-                input.Confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
+                input.OnPad |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
                 input.Back |= pad.buttonEast.wasPressedThisFrame;
             }
+            input.Confirm |= input.OnPad;
             return input;
         }
 

@@ -121,6 +121,9 @@ AMBUSH!
 Ambush (5 dmg)
 Emboscada (5 de daño)
 
+Again
+Otra vez
+
 ARENA
 ARENA
 
@@ -463,6 +466,9 @@ Intro o Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+Cada luchador tiene una. Tarda un poco en recargarse.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Todos en la partida ven el nombre que elijas. No uses tu nombre real, por favor.
 
@@ -486,6 +492,9 @@ FAULT LINE!
 
 FIRST TO
 META
+
+For a moment, nothing can hurt you.
+Por un momento, nada puede herirte.
 
 FPS counter
 Contador de FPS
@@ -583,6 +592,9 @@ Vibración del mando
 Gamepad {0}
 Mando {0}
 
+Get close and face it. It won't fight back yet.
+Acércate y míralo de frente. Aún no se defenderá.
+
 Gravelord
 Señor de las Tumbas
 
@@ -591,6 +603,9 @@ MITAD DE TIEMPO
 
 HIGH TIDE
 MAREA ALTA
+
+Hit the training bot
+Golpea al bot de práctica
 
 HOLY BOLTS • HASTE
 LUZ • PRISA
@@ -649,6 +664,9 @@ Lanza de hielo
 Invite code
 Código de invitación
 
+It takes you over low walls.
+Así pasas por encima de los muros bajos.
+
 Jackal Vault
 Cripta del Chacal
 
@@ -687,6 +705,15 @@ Teclado 1
 
 Keyboard 2
 Teclado 2
+
+Leave tutorial
+Salir del tutorial
+
+Left click
+Clic izquierdo
+
+Left stick
+Palanca izquierda
 
 LINE BREAK • PUSH
 GRIETA • EMPUJE
@@ -756,6 +783,9 @@ Flecha de arco largo
 
 MAIN MENU
 MENÚ
+
+Main menu
+Menú principal
 
 MATCH RULES
 REGLAS
@@ -894,6 +924,9 @@ QR MÓVIL (HASTA 8)
 
 PHONES {0}/8  •  {1}
 MÓVILES {0}/8  •  {1}
+
+Play a local game
+Jugar en local
 
 PRIMARY MELEE
 CUERPO A CUERPO
@@ -1099,6 +1132,9 @@ Tiempo de ronda (s)
 SAVE CONFIG
 GUARDAR
 
+Send the bot flying
+Lanza al bot por los aires
+
 SETTINGS
 AJUSTES
 
@@ -1131,6 +1167,9 @@ EMPEZAR YA ({0} s)
 
 STEALTH • AMBUSH
 SIGILO • ACECHO
+
+Step {0} of {1}
+Paso {0} de {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MUERTE SÚBITA — ¡NO SALGAS DEL ANILLO DE RUNAS!
@@ -1264,6 +1303,9 @@ Guardián jurado de la Ciudadela del Sol. Rompe las filas enemigas con mandoble 
 Sylvan Marksman
 Tirador Silvano
 
+Take the relic
+Toma la reliquia
+
 TEAMS (SUN vs MOON)
 EQUIPOS (SOL / LUNA)
 
@@ -1303,6 +1345,9 @@ Esa partida está llena.
 That match has already started. Join when it ends.
 Esa partida ya ha empezado. Únete cuando termine.
 
+That's you, the Templar.
+Ese eres tú, el Templario.
+
 The Arena felled {0} ({1})
 La arena derribó a {0} ({1})
 
@@ -1321,6 +1366,9 @@ El anfitrión pausó la partida
 The host removed you from the game.
 El anfitrión te expulsó de la partida.
 
+The last one standing wins the round.
+El último en pie gana la ronda.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 El último herrero de la Forja de Cenizas. Cada martillazo suena como campana de asedio.
 
@@ -1332,6 +1380,9 @@ La sala está cerrada.
 
 The title, lobby and battle themes.
 Los temas del título, la sala y el combate.
+
+There are eight fighters and six relics to try.
+Hay ocho luchadores y seis reliquias por probar.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 No hay cuentas ni anuncios. Si tienes menos de 14 años, pregunta antes a tus padres.
@@ -1348,6 +1399,9 @@ Botón superior o gatillo der.
 Tuning
 Valores
 
+Tutorial
+Tutorial
+
 Twin Dagger Slash
 Dagas gemelas
 
@@ -1356,6 +1410,9 @@ Dagas gemelas de acero
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Hasta 8 amigos usan el móvil en horizontal como mando — sin instalar nada.
+
+Use your ability
+Usa tu habilidad
 
 Used when V-Sync is off.
 Se usa con la sincronización vertical desactivada.
@@ -1372,6 +1429,12 @@ Los sellos violetas recargan al instante tu habilidad especial.
 WAITING FOR THE HOST
 ESPERANDO AL ANFITRIÓN
 
+Walk around
+Muévete
+
+Walk into it. Relics make you stronger until the round ends.
+Camina hasta ella. Las reliquias te hacen más fuerte hasta que acaba la ronda.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ ARMA
 
 Whoever hits you gets hurt
 Quien te golpea sale herido
+
+Win the fight
+Gana la pelea
 
 WINDOWED
 VENTANA
@@ -1405,11 +1471,17 @@ Hechizo Invernal
 Witch
 Bruja
 
+With the Silver Arm, your hits throw rivals far.
+Con el Brazo de plata, tus golpes lanzan lejos a los rivales.
+
 Wraith Bomb
 Bomba espectral
 
 YOU
 TÚ
+
+You're ready!
+¡Todo listo!
 
 Your dash hurts rivals
 Tu embestida hiere a los rivales

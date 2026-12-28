@@ -121,6 +121,9 @@ EMBUSCADE !
 Ambush (5 dmg)
 Embuscade (5 dégâts)
 
+Again
+Recommencer
+
 ARENA
 ARÈNE
 
@@ -463,6 +466,9 @@ Entrée ou Num 0
 Esc
 Échap
 
+Every fighter has one. It needs time to recharge.
+Chaque combattant en a un. Il met un moment à se recharger.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Tous les joueurs voient le nom que tu choisis. Évite ton vrai nom.
 
@@ -486,6 +492,9 @@ FAILLE !
 
 FIRST TO
 OBJECTIF
+
+For a moment, nothing can hurt you.
+Pendant un instant, rien ne peut te blesser.
 
 FPS counter
 Compteur de FPS
@@ -583,6 +592,9 @@ Vibration de la manette
 Gamepad {0}
 Manette {0}
 
+Get close and face it. It won't fight back yet.
+Approche-toi et tourne-toi vers lui. Il ne se défend pas encore.
+
 Gravelord
 Seigneur des Tombes
 
@@ -591,6 +603,9 @@ TEMPS DIVISÉ
 
 HIGH TIDE
 MARÉE HAUTE
+
+Hit the training bot
+Frappe le bot d’entraînement
 
 HOLY BOLTS • HASTE
 LUMIÈRE • HÂTE
@@ -649,6 +664,9 @@ Lance de glace
 Invite code
 Code d’invitation
 
+It takes you over low walls.
+Tu passes par-dessus les murets.
+
 Jackal Vault
 Caveau du Chacal
 
@@ -687,6 +705,15 @@ Clavier 1
 
 Keyboard 2
 Clavier 2
+
+Leave tutorial
+Quitter le tutoriel
+
+Left click
+Clic gauche
+
+Left stick
+Stick gauche
 
 LINE BREAK • PUSH
 FAILLE • POUSSÉE
@@ -756,6 +783,9 @@ Flèche d’arc long
 
 MAIN MENU
 MENU
+
+Main menu
+Menu principal
 
 MATCH RULES
 RÈGLES
@@ -894,6 +924,9 @@ QR TÉL. (JUSQU’À 8)
 
 PHONES {0}/8  •  {1}
 TÉL. {0}/8  •  {1}
+
+Play a local game
+Jouer en local
 
 PRIMARY MELEE
 MÊLÉE
@@ -1099,6 +1132,9 @@ Durée d’une manche (s)
 SAVE CONFIG
 ENREGISTRER
 
+Send the bot flying
+Envoie voler le bot
+
 SETTINGS
 RÉGLAGES
 
@@ -1131,6 +1167,9 @@ COMMENCER ({0} s)
 
 STEALTH • AMBUSH
 OMBRE • EMBUSCADE
+
+Step {0} of {1}
+Étape {0} sur {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MORT SUBITE — RESTE DANS L’ANNEAU DE RUNES !
@@ -1264,6 +1303,9 @@ Gardien juré de la Citadelle du Soleil. Perce les lignes ennemies avec espadon 
 Sylvan Marksman
 Tireur Sylvestre
 
+Take the relic
+Prends la relique
+
 TEAMS (SUN vs MOON)
 ÉQUIPES (SOLEIL / LUNE)
 
@@ -1303,6 +1345,9 @@ Cette partie est complète.
 That match has already started. Join when it ends.
 Ce match a déjà commencé. Rejoins-le quand il sera fini.
 
+That's you, the Templar.
+C’est toi, le Templier.
+
 The Arena felled {0} ({1})
 L’arène a terrassé {0} ({1})
 
@@ -1321,6 +1366,9 @@ L’hôte a mis en pause
 The host removed you from the game.
 L’hôte t’a retiré de la partie.
 
+The last one standing wins the round.
+Le dernier debout gagne la manche.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Dernier forgeron de la Forge des Braises. Chaque coup sonne comme un tocsin.
 
@@ -1332,6 +1380,9 @@ Le salon est fermé.
 
 The title, lobby and battle themes.
 Les thèmes du titre, du salon et des combats.
+
+There are eight fighters and six relics to try.
+Il y a huit combattants et six reliques à essayer.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 Pas de compte ni de publicité. Si tu as moins de 14 ans, demande d’abord à un parent.
@@ -1348,6 +1399,9 @@ Bouton du haut ou gâchette droite
 Tuning
 Équilibrage
 
+Tutorial
+Tutoriel
+
 Twin Dagger Slash
 Dagues jumelles
 
@@ -1356,6 +1410,9 @@ Deux dagues d’acier
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Jusqu’à 8 amis jouent avec leur téléphone à l’horizontale — sans rien installer.
+
+Use your ability
+Utilise ton pouvoir
 
 Used when V-Sync is off.
 Sert quand la V-Sync est désactivée.
@@ -1372,6 +1429,12 @@ Les sceaux violets rechargent aussitôt ton pouvoir.
 WAITING FOR THE HOST
 EN ATTENTE DE L’HÔTE
 
+Walk around
+Déplace-toi
+
+Walk into it. Relics make you stronger until the round ends.
+Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ ARME
 
 Whoever hits you gets hurt
 Qui te frappe se blesse
+
+Win the fight
+Gagne le combat
 
 WINDOWED
 FENÊTRE
@@ -1405,11 +1471,17 @@ Maléfice d’Hiver
 Witch
 Sorcière
 
+With the Silver Arm, your hits throw rivals far.
+Avec le Bras d’argent, tes coups projettent tes rivaux au loin.
+
 Wraith Bomb
 Bombe spectrale
 
 YOU
 TOI
+
+You're ready!
+Tout est prêt !
 
 Your dash hurts rivals
 Ta ruée blesse les rivaux

@@ -121,6 +121,9 @@ AMBUSH!
 Ambush (5 dmg)
 伏击（5点伤害）
 
+Again
+再来一次
+
 ARENA
 竞技场
 
@@ -463,6 +466,9 @@ Enter or Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+每位战士都有一个技能，用过后需要时间恢复。
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 游戏中的所有人都会看到你选的名字。请不要使用真名。
 
@@ -486,6 +492,9 @@ FAULT LINE!
 
 FIRST TO
 目标
+
+For a moment, nothing can hurt you.
+在这一瞬间，什么都伤不到你。
 
 FPS counter
 显示FPS
@@ -583,6 +592,9 @@ Gamepad vibration
 Gamepad {0}
 手柄{0}
 
+Get close and face it. It won't fight back yet.
+靠近并面向它。它现在还不会还手。
+
 Gravelord
 墓穴领主
 
@@ -591,6 +603,9 @@ HALF TIME
 
 HIGH TIDE
 涨潮
+
+Hit the training bot
+攻击陪练电脑
 
 HOLY BOLTS • HASTE
 光弹 • 加速
@@ -649,6 +664,9 @@ Ice Lance
 Invite code
 邀请代码
 
+It takes you over low walls.
+可以越过矮墙。
+
 Jackal Vault
 胡狼墓窟
 
@@ -687,6 +705,15 @@ Keyboard 1
 
 Keyboard 2
 键盘2
+
+Leave tutorial
+退出教程
+
+Left click
+鼠标左键
+
+Left stick
+左摇杆
 
 LINE BREAK • PUSH
 裂地 • 击退
@@ -755,6 +782,9 @@ Longbow Arrow
 长弓之箭
 
 MAIN MENU
+主菜单
+
+Main menu
 主菜单
 
 MATCH RULES
@@ -894,6 +924,9 @@ PHONE QR (UP TO 8)
 
 PHONES {0}/8  •  {1}
 手机 {0}/8  •  {1}
+
+Play a local game
+玩本地游戏
 
 PRIMARY MELEE
 近战攻击
@@ -1099,6 +1132,9 @@ Round Time (s)
 SAVE CONFIG
 保存
 
+Send the bot flying
+把电脑击飞
+
 SETTINGS
 设置
 
@@ -1131,6 +1167,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 隐身 • 伏击
+
+Step {0} of {1}
+第{0}步，共{1}步
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 突然死亡 — 留在符文圈内！
@@ -1264,6 +1303,9 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 森林神射手
 
+Take the relic
+拿起遗物
+
 TEAMS (SUN vs MOON)
 组队（太阳对月亮）
 
@@ -1303,6 +1345,9 @@ That game is full.
 That match has already started. Join when it ends.
 对战已经开始，请等结束后再加入。
 
+That's you, the Templar.
+这就是你：圣殿骑士。
+
 The Arena felled {0} ({1})
 竞技场击倒了{0}（{1}）
 
@@ -1321,6 +1366,9 @@ The host paused the match
 The host removed you from the game.
 房主把你移出了游戏。
 
+The last one standing wins the round.
+最后站着的人赢得回合。
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 余烬熔炉最后的铁匠，每一锤都如攻城的钟声。
 
@@ -1332,6 +1380,9 @@ The room is closed.
 
 The title, lobby and battle themes.
 标题、大厅和战斗的音乐。
+
+There are eight fighters and six relics to try.
+还有八位战士和六件遗物等你尝试。
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 没有账号，也没有广告。如果你未满14岁，请先问问家长。
@@ -1348,6 +1399,9 @@ Top button or right trigger
 Tuning
 数值
 
+Tutorial
+教程
+
 Twin Dagger Slash
 双匕斩
 
@@ -1356,6 +1410,9 @@ Twin Steel Daggers
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 最多8位朋友可以把手机横过来当手柄 — 无需安装应用。
+
+Use your ability
+使用你的技能
 
 Used when V-Sync is off.
 垂直同步关闭时生效。
@@ -1372,6 +1429,12 @@ Violet seals instantly recharge your special ability.
 WAITING FOR THE HOST
 等待房主
 
+Walk around
+四处走走
+
+Walk into it. Relics make you stronger until the round ends.
+走过去就能拿到。遗物会让你变强，直到回合结束。
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ WEAPON
 
 Whoever hits you gets hurt
 击中你的人会受伤
+
+Win the fight
+赢下这场战斗
 
 WINDOWED
 窗口
@@ -1405,11 +1471,17 @@ Winter Hex
 Witch
 女巫
 
+With the Silver Arm, your hits throw rivals far.
+有了银臂，你的攻击会把对手击飞很远。
+
 Wraith Bomb
 幽灵弹
 
 YOU
 你
+
+You're ready!
+准备好了！
 
 Your dash hurts rivals
 你的冲刺会伤害对手

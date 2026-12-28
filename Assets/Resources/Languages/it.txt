@@ -121,6 +121,9 @@ IMBOSCATA!
 Ambush (5 dmg)
 Imboscata (5 danni)
 
+Again
+Ancora
+
 ARENA
 ARENA
 
@@ -463,6 +466,9 @@ Invio o Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+Ogni combattente ne ha una. Le serve tempo per ricaricarsi.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Tutti nella partita vedono il nome che scegli. Per favore, non usare il tuo vero nome.
 
@@ -486,6 +492,9 @@ FAGLIA!
 
 FIRST TO
 OBIETTIVO
+
+For a moment, nothing can hurt you.
+Per un attimo niente può ferirti.
 
 FPS counter
 Contatore FPS
@@ -583,6 +592,9 @@ Vibrazione del gamepad
 Gamepad {0}
 Gamepad {0}
 
+Get close and face it. It won't fight back yet.
+Avvicinati e guardalo. Per ora non si difende.
+
 Gravelord
 Signore delle Tombe
 
@@ -591,6 +603,9 @@ TEMPO DIMEZZATO
 
 HIGH TIDE
 ALTA MAREA
+
+Hit the training bot
+Colpisci il bot di prova
 
 HOLY BOLTS • HASTE
 LUCE • RAPIDITÀ
@@ -649,6 +664,9 @@ Lancia di ghiaccio
 Invite code
 Codice d’invito
 
+It takes you over low walls.
+Ti porta oltre i muretti.
+
 Jackal Vault
 Cripta dello Sciacallo
 
@@ -687,6 +705,15 @@ Tastiera 1
 
 Keyboard 2
 Tastiera 2
+
+Leave tutorial
+Esci dal tutorial
+
+Left click
+Clic sinistro
+
+Left stick
+Levetta sinistra
 
 LINE BREAK • PUSH
 CREPA • SPINTA
@@ -756,6 +783,9 @@ Freccia d’arco lungo
 
 MAIN MENU
 MENU
+
+Main menu
+Menu principale
 
 MATCH RULES
 REGOLE
@@ -894,6 +924,9 @@ QR TELEFONI (MAX 8)
 
 PHONES {0}/8  •  {1}
 TELEFONI {0}/8  •  {1}
+
+Play a local game
+Gioca in locale
 
 PRIMARY MELEE
 MISCHIA
@@ -1099,6 +1132,9 @@ Durata del round (s)
 SAVE CONFIG
 SALVA
 
+Send the bot flying
+Fai volare via il bot
+
 SETTINGS
 OPZIONI
 
@@ -1131,6 +1167,9 @@ INIZIA ORA ({0} s)
 
 STEALTH • AMBUSH
 OMBRA • IMBOSCATA
+
+Step {0} of {1}
+Passo {0} di {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MORTE IMPROVVISA — RESTA NELL’ANELLO DI RUNE!
@@ -1264,6 +1303,9 @@ Guardiano giurato della Cittadella del Sole. Sfonda le linee nemiche con spadone
 Sylvan Marksman
 Tiratore Silvano
 
+Take the relic
+Prendi la reliquia
+
 TEAMS (SUN vs MOON)
 SQUADRE (SOLE / LUNA)
 
@@ -1303,6 +1345,9 @@ Quella partita è piena.
 That match has already started. Join when it ends.
 La partita è già iniziata. Unisciti quando finisce.
 
+That's you, the Templar.
+Quello sei tu, il Templare.
+
 The Arena felled {0} ({1})
 L’arena ha abbattuto {0} ({1})
 
@@ -1321,6 +1366,9 @@ L’host ha messo in pausa
 The host removed you from the game.
 L’host ti ha rimosso dalla partita.
 
+The last one standing wins the round.
+L’ultimo in piedi vince il round.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 L’ultimo fabbro della Forgia delle Braci. Ogni colpo rintocca come una campana d’assedio.
 
@@ -1332,6 +1380,9 @@ La stanza è chiusa.
 
 The title, lobby and battle themes.
 I temi di titolo, lobby e battaglia.
+
+There are eight fighters and six relics to try.
+Ci sono otto combattenti e sei reliquie da provare.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 Nessun account e nessuna pubblicità. Se hai meno di 14 anni, chiedi prima a un genitore.
@@ -1348,6 +1399,9 @@ Tasto in alto o grilletto dx
 Tuning
 Parametri
 
+Tutorial
+Tutorial
+
 Twin Dagger Slash
 Fendente dei due pugnali
 
@@ -1356,6 +1410,9 @@ Due pugnali d’acciaio
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Fino a 8 amici usano il telefono in orizzontale come gamepad — senza installare nulla.
+
+Use your ability
+Usa la tua abilità
 
 Used when V-Sync is off.
 Vale quando il V-Sync è disattivato.
@@ -1372,6 +1429,12 @@ I sigilli viola ricaricano subito la tua abilità speciale.
 WAITING FOR THE HOST
 IN ATTESA DELL’HOST
 
+Walk around
+Muoviti
+
+Walk into it. Relics make you stronger until the round ends.
+Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ ARMA
 
 Whoever hits you gets hurt
 Chi ti colpisce si ferisce
+
+Win the fight
+Vinci lo scontro
 
 WINDOWED
 FINESTRA
@@ -1405,11 +1471,17 @@ Maleficio d’Inverno
 Witch
 Strega
 
+With the Silver Arm, your hits throw rivals far.
+Con il Braccio d’argento i tuoi colpi scagliano lontano i rivali.
+
 Wraith Bomb
 Bomba spettrale
 
 YOU
 TU
+
+You're ready!
+Tutto pronto!
 
 Your dash hurts rivals
 Il tuo scatto ferisce i rivali

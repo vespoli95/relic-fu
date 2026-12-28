@@ -74,6 +74,7 @@ namespace RelicRumble.UI
             if (_whiteTex != null) Destroy(_whiteTex);
             if (_sun != null) Destroy(_sun);
             if (_moon != null) Destroy(_moon);
+            if (_tick != null) Destroy(_tick);
         }
 
         /// <summary>A picture in Scenery/Hud, or in another folder of Scenery if the name has one.</summary>
@@ -174,6 +175,7 @@ namespace RelicRumble.UI
             Text(new Rect(390,220,500,42),IsOnlineGuest ? "The host paused the match" : "Paused",36,Rubric,font:_grenze);
             Text(new Rect(392,259,496,28),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
             if (IsOnlineGuest) return;
+            if (MatchManager.Instance.Tutorial != null) { DrawTutorialPause(); return; }
             if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
             if (ActionButton(new Rect(536,384,208,44),"Settings")) OpenSettings();
             if (ActionButton(new Rect(536,437,208,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
@@ -194,6 +196,12 @@ namespace RelicRumble.UI
                 if (f==null) continue;
                 var r = new Rect(16+i*(width+gap),12,width,compact ? 72 : 68);
                 DrawCard(r,f,mm.Slots[f.SlotIndex],compact);
+            }
+            if (mm.Tutorial != null)
+            {
+                DrawTutorial(mm);
+                DrawFps();
+                return;
             }
 
             Frame("Clock",new Rect(1042,12,222,48));
@@ -253,6 +261,11 @@ namespace RelicRumble.UI
                 Text(r,Words.Raw(mm.KillFeedText),15,Cream);
                 GUI.matrix = hud;
             }
+            DrawFps();
+        }
+
+        private void DrawFps()
+        {
             if (_lastFrame!=Time.frameCount)
             {
                 _lastFrame = Time.frameCount;
@@ -457,7 +470,7 @@ namespace RelicRumble.UI
                 }
                 _healthLabels[used++] = r;
                 _labelCount = used;
-                DrawTag(r,f.IsBot ? "BOT" : !IsOnline ? "P"+(f.SlotIndex+1) : f.SlotIndex==Online.OwnSeat ? "YOU" : Words.Name(mm.Slots[f.SlotIndex].Name),
+                DrawTag(r,f.IsBot ? "BOT" : mm.Tutorial != null ? "YOU" : !IsOnline ? "P"+(f.SlotIndex+1) : f.SlotIndex==Online.OwnSeat ? "YOU" : Words.Name(mm.Slots[f.SlotIndex].Name),
                     f.ClassDef.AccentColor,f.IsBot ? Brass : f.ClassDef.AccentColor,f.CurrentHealth,f.MaxHealth,f.TeamIndex);
             }
         }
@@ -534,11 +547,11 @@ namespace RelicRumble.UI
         /// <summary>A symbol made of square tiles, with a dark tile around every edge.</summary>
         private static Texture2D TileMark(string[] tiles, Color ink)
         {
-            int n = tiles.Length;
-            bool Filled(int x, int y) => x >= 0 && y >= 0 && x < n && y < n && tiles[y][x] == '#';
-            var mark = new Texture2D(n+2,n+2,TextureFormat.RGBA32,false) {filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp};
+            int n = tiles.Length, wide = tiles[0].Length;
+            bool Filled(int x, int y) => x >= 0 && y >= 0 && x < wide && y < n && tiles[y][x] == '#';
+            var mark = new Texture2D(wide+2,n+2,TextureFormat.RGBA32,false) {filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp};
             for (int y=-1;y<=n;y++)
-            for (int x=-1;x<=n;x++)
+            for (int x=-1;x<=wide;x++)
             {
                 bool near = false;
                 for (int i=0;i<9;i++) near |= Filled(x+i%3-1,y+i/3-1);

@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace RelicRumble.UI
 {
-    // The main menu: a local game or an online one. It opens over the title brawl after "Press any button",
+    // The main menu: a local game, an online one or the tutorial. It opens over the title brawl after "Press any button",
     // and again when players leave the lobby or an online game.
     public partial class PartyHudUI
     {
-        private const int PickLocal = 0, PickOnline = 1, PickSettings = 2, PickLegal = 3, PickQuit = 4, PickLanguage = 5;
+        private const int PickLocal = 0, PickOnline = 1, PickTutorial = 2, PickSettings = 3, PickLegal = 4, PickQuit = 5, PickLanguage = 6;
         private const float MenuFade = .25f;
 
-        private bool _menuOpen, _menuReturning, _wantsOnline;
+        private bool _menuOpen, _menuReturning, _wantsOnline, _wantsTutorial, _onPad;
         private int _menuPick;
         private float _menuTime;
 
@@ -20,6 +20,10 @@ namespace RelicRumble.UI
         {
             _menuOpen = true;
             _menuTime = 0;
+            if (PersonalSettings.Current.tutorialShown) return;
+            _tutorialGlows = true;
+            PersonalSettings.Current.tutorialShown = true;
+            PersonalSettings.Save();
         }
 
         /// <summary>Goes from the lobby back to the main menu. Online games have to be left first.</summary>
@@ -42,17 +46,19 @@ namespace RelicRumble.UI
             // The press that opened the menu must not also choose something.
             if (_menuTime < MenuFade) return;
             var input = MenuInput.Read();
-            bool bottom = _menuPick >= PickSettings;
-            if (input.Y < 0 && !bottom) _menuPick = PickSettings;
+            bool bottom = _menuPick >= PickTutorial;
+            if (input.Y < 0 && !bottom) _menuPick = PickTutorial;
             else if (input.Y > 0 && bottom) _menuPick = PickLocal;
             else if (input.X != 0 && bottom) _menuPick = NextLink(input.X);
             else if (input.X != 0) _menuPick = input.X < 0 ? PickLocal : PickOnline;
+            _onPad = input.OnPad;
             if (input.Confirm) ChooseFromMenu(_menuPick);
+            _onPad = false;
         }
 
         private int NextLink(int step)
         {
-            int next = Mathf.Clamp(_menuPick+step,PickSettings,PickLanguage);
+            int next = Mathf.Clamp(_menuPick+step,PickTutorial,PickLanguage);
 #if !UNITY_STANDALONE
             if (next == PickQuit) next += step;
 #endif
@@ -67,6 +73,9 @@ namespace RelicRumble.UI
             if (pick == PickLanguage) { OpenSettings(SettingsMenu.Page.Screen); return; }
             if (pick == PickLegal) { OpenLegal(LegalPage.Credits); return; }
             _wantsOnline = pick == PickOnline;
+            _wantsTutorial = pick == PickTutorial;
+            if (_wantsTutorial) _tutorialGlows = false;
+            _tutorialOnPad = _onPad;
             _titleFade = 0;
         }
 
@@ -74,6 +83,12 @@ namespace RelicRumble.UI
         private void LeaveMainMenu()
         {
             _menuOpen = false;
+            if (_wantsTutorial)
+            {
+                _wantsTutorial = false;
+                MatchManager.Instance.StartTutorial(_tutorialOnPad);
+                return;
+            }
             MatchManager.Instance.OpenLobby();
             if (_wantsOnline && Online != null) OpenOnlinePanel();
             _wantsOnline = false;
@@ -88,10 +103,13 @@ namespace RelicRumble.UI
             GUI.enabled = shown >= 1 && _titleFade < 0;
             MenuCard(PickLocal,new Rect(226,244,400,172),"Local game","Everyone on this PC, with keyboards, gamepads, phones and bots.");
             MenuCard(PickOnline,new Rect(654,244,400,172),"Play online","Each friend on their own PC. Create a private game or enter a code.");
-            MenuLink(PickSettings,386,"Settings");
-            MenuLink(PickLegal,560,"Credits & legal");
+            if (_tutorialGlows) DrawTutorialGlow(LinkAt(299),false);
+            MenuLink(PickTutorial,299,"Tutorial");
+            if (_tutorialGlows) DrawTutorialGlow(LinkAt(299),true);
+            MenuLink(PickSettings,473,"Settings");
+            MenuLink(PickLegal,647,"Credits & legal");
 #if UNITY_STANDALONE
-            MenuLink(PickQuit,734,"Quit");
+            MenuLink(PickQuit,821,"Quit");
 #endif
             // Under its own name, so people can find it in any language.
             MenuLink(PickLanguage,1096,Words.Raw(Words.Languages[Words.Index].Name));
@@ -102,9 +120,11 @@ namespace RelicRumble.UI
             else _menuReturning = false;
         }
 
+        private static Rect LinkAt(float x) => new(x,640,160,40);
+
         private void MenuLink(int pick, float x, string label)
         {
-            var r = new Rect(x,640,160,40);
+            var r = LinkAt(x);
             Hover(pick,r);
             if (ActionButton(r,label)) ChooseFromMenu(pick);
             if (_menuPick == pick) Outline(r,Gold,2);

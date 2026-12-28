@@ -80,7 +80,9 @@ namespace RelicRumble.UI
 
         private static PersonalSettings Mine => PersonalSettings.Current;
         // An online host's rules apply to every guest, so guests have nothing to tune.
-        private static int PageCount => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest ? 4 : 5;
+        private static bool IsGuest => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest;
+        // The tutorial has fixed rules too.
+        private static int PageCount => IsGuest || MatchManager.Instance?.Tutorial != null ? 4 : 5;
         private bool Tuning => Current == Page.Tuning;
 
         // ---- What can be set ----
@@ -245,7 +247,7 @@ namespace RelicRumble.UI
             else if (_saveIn >= 0) SaveMine();
             IsOpen = open;
             // A guest's fight goes on.
-            MatchManager.Instance?.SetTuningMenuOpen(open && PageCount == 5);
+            MatchManager.Instance?.SetTuningMenuOpen(open && !IsGuest);
         }
 
         private void ShowPage(Page page)

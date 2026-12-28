@@ -121,6 +121,9 @@ ZASADZKA!
 Ambush (5 dmg)
 Zasadzka (5 obr.)
 
+Again
+Jeszcze raz
+
 ARENA
 ARENA
 
@@ -463,6 +466,9 @@ Enter lub Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+Każdy wojownik ma własną. Odnawia się po chwili.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Wszyscy w grze widzą wybraną przez ciebie nazwę. Nie używaj prawdziwego imienia i nazwiska.
 
@@ -486,6 +492,9 @@ USKOK!
 
 FIRST TO
 DO
+
+For a moment, nothing can hurt you.
+Przez chwilę nic nie może cię zranić.
 
 FPS counter
 Licznik FPS
@@ -583,6 +592,9 @@ Wibracje pada
 Gamepad {0}
 Pad {0}
 
+Get close and face it. It won't fight back yet.
+Podejdź i zwróć się w jego stronę. Na razie nie odda.
+
 Gravelord
 Pan Grobów
 
@@ -591,6 +603,9 @@ PÓŁ CZASU
 
 HIGH TIDE
 PRZYPŁYW
+
+Hit the training bot
+Uderz bota treningowego
 
 HOLY BOLTS • HASTE
 ŚWIATŁO • PĘD
@@ -649,6 +664,9 @@ Lodowa lanca
 Invite code
 Kod zaproszenia
 
+It takes you over low walls.
+Tak pokonasz niskie mury.
+
 Jackal Vault
 Krypta Szakala
 
@@ -687,6 +705,15 @@ Klawiatura 1
 
 Keyboard 2
 Klawiatura 2
+
+Leave tutorial
+Opuść samouczek
+
+Left click
+Lewy przycisk
+
+Left stick
+Lewa gałka
 
 LINE BREAK • PUSH
 PĘKNIĘCIE • ODRZUT
@@ -756,6 +783,9 @@ Strzała z długiego łuku
 
 MAIN MENU
 MENU
+
+Main menu
+Menu główne
 
 MATCH RULES
 ZASADY
@@ -894,6 +924,9 @@ QR TELEFONU (DO 8)
 
 PHONES {0}/8  •  {1}
 TELEFONY {0}/8  •  {1}
+
+Play a local game
+Zagraj lokalnie
 
 PRIMARY MELEE
 WRĘCZ
@@ -1099,6 +1132,9 @@ Czas rundy (s)
 SAVE CONFIG
 ZAPISZ
 
+Send the bot flying
+Odrzuć bota daleko
+
 SETTINGS
 OPCJE
 
@@ -1131,6 +1167,9 @@ ZACZNIJ TERAZ ({0} s)
 
 STEALTH • AMBUSH
 UKRYCIE • ZASADZKA
+
+Step {0} of {1}
+Krok {0} z {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 NAGŁA ŚMIERĆ — ZOSTAŃ W KRĘGU RUN!
@@ -1264,6 +1303,9 @@ Zaprzysiężony obrońca Słonecznej Cytadeli. Przełamuje szeregi wroga mieczem
 Sylvan Marksman
 Leśny Strzelec
 
+Take the relic
+Weź relikwię
+
 TEAMS (SUN vs MOON)
 DRUŻYNY (SŁOŃCE / KSIĘŻYC)
 
@@ -1303,6 +1345,9 @@ Ta gra jest pełna.
 That match has already started. Join when it ends.
 Ten mecz już się zaczął. Dołącz, gdy się skończy.
 
+That's you, the Templar.
+To ty, Templariusz.
+
 The Arena felled {0} ({1})
 Arena pokonuje: {0} ({1})
 
@@ -1321,6 +1366,9 @@ Host zatrzymał grę
 The host removed you from the game.
 Host usunął cię z gry.
 
+The last one standing wins the round.
+Ostatni na nogach wygrywa rundę.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Ostatni kowal Kuźni Żaru. Każdy cios młota brzmi jak dzwon na trwogę.
 
@@ -1332,6 +1380,9 @@ Pokój jest zamknięty.
 
 The title, lobby and battle themes.
 Motywy tytułu, lobby i walki.
+
+There are eight fighters and six relics to try.
+Czeka ośmiu wojowników i sześć relikwii.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 Nie ma kont ani reklam. Jeśli masz mniej niż 14 lat, zapytaj najpierw rodzica.
@@ -1348,6 +1399,9 @@ Górny przycisk lub prawy spust
 Tuning
 Parametry
 
+Tutorial
+Samouczek
+
 Twin Dagger Slash
 Cięcie dwoma sztyletami
 
@@ -1356,6 +1410,9 @@ Dwa stalowe sztylety
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Do 8 osób gra telefonem trzymanym poziomo — bez instalowania aplikacji.
+
+Use your ability
+Użyj swojej mocy
 
 Used when V-Sync is off.
 Działa, gdy V-Sync jest wyłączony.
@@ -1372,6 +1429,12 @@ Fioletowe pieczęcie od razu odnawiają twoją moc.
 WAITING FOR THE HOST
 CZEKAMY NA HOSTA
 
+Walk around
+Pochodź trochę
+
+Walk into it. Relics make you stronger until the round ends.
+Wejdź na nią. Relikwie wzmacniają cię do końca rundy.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ BROŃ
 
 Whoever hits you gets hurt
 Kto cię trafi, ten się zrani
+
+Win the fight
+Wygraj walkę
 
 WINDOWED
 OKNO
@@ -1405,11 +1471,17 @@ Zimowa Klątwa
 Witch
 Wiedźma
 
+With the Silver Arm, your hits throw rivals far.
+Ze Srebrnym ramieniem twoje ciosy odrzucają rywali daleko.
+
 Wraith Bomb
 Widmowa bomba
 
 YOU
 TY
+
+You're ready!
+Wszystko gotowe!
 
 Your dash hurts rivals
 Twój zryw rani rywali

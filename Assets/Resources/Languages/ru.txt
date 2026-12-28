@@ -121,6 +121,9 @@ AMBUSH!
 Ambush (5 dmg)
 Засада (урон 5)
 
+Again
+Ещё раз
+
 ARENA
 АРЕНА
 
@@ -463,6 +466,9 @@ Enter или Num 0
 Esc
 Esc
 
+Every fighter has one. It needs time to recharge.
+Оно есть у каждого бойца. Ему нужно время на перезарядку.
+
 Everyone in the game sees the name you choose. Please don't use your real name.
 Все в игре видят выбранное тобой имя. Пожалуйста, не указывай настоящее.
 
@@ -486,6 +492,9 @@ FAULT LINE!
 
 FIRST TO
 ДО
+
+For a moment, nothing can hurt you.
+На миг ничто не может тебя ранить.
 
 FPS counter
 Счётчик FPS
@@ -583,6 +592,9 @@ Gamepad vibration
 Gamepad {0}
 Геймпад {0}
 
+Get close and face it. It won't fight back yet.
+Подойди и повернись к нему. Пока он не отвечает.
+
 Gravelord
 Владыка Могил
 
@@ -591,6 +603,9 @@ HALF TIME
 
 HIGH TIDE
 ПРИЛИВ
+
+Hit the training bot
+Ударь учебного бота
 
 HOLY BOLTS • HASTE
 СВЕТ • УСКОРЕНИЕ
@@ -649,6 +664,9 @@ Ice Lance
 Invite code
 Код приглашения
 
+It takes you over low walls.
+Так ты перелетишь низкие стены.
+
 Jackal Vault
 Склеп Шакала
 
@@ -687,6 +705,15 @@ Keyboard 1
 
 Keyboard 2
 Клавиатура 2
+
+Leave tutorial
+Выйти из обучения
+
+Left click
+Левый щелчок
+
+Left stick
+Левый стик
 
 LINE BREAK • PUSH
 РАЗЛОМ • ОТБРОС
@@ -756,6 +783,9 @@ Longbow Arrow
 
 MAIN MENU
 МЕНЮ
+
+Main menu
+Главное меню
 
 MATCH RULES
 ПРАВИЛА
@@ -894,6 +924,9 @@ QR ДЛЯ ТЕЛЕФОНОВ (ДО 8)
 
 PHONES {0}/8  •  {1}
 ТЕЛЕФОНЫ {0}/8  •  {1}
+
+Play a local game
+Местная игра
 
 PRIMARY MELEE
 БЛИЖНИЙ БОЙ
@@ -1099,6 +1132,9 @@ Round Time (s)
 SAVE CONFIG
 СОХРАНИТЬ
 
+Send the bot flying
+Отбрось бота подальше
+
 SETTINGS
 НАСТРОЙКИ
 
@@ -1131,6 +1167,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 СКРЫТНОСТЬ • ЗАСАДА
+
+Step {0} of {1}
+Шаг {0} из {1}
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 ВНЕЗАПНАЯ СМЕРТЬ — ОСТАВАЙСЯ В КРУГЕ РУН!
@@ -1264,6 +1303,9 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 Лесной стрелок
 
+Take the relic
+Возьми реликвию
+
 TEAMS (SUN vs MOON)
 КОМАНДЫ (СОЛНЦЕ / ЛУНА)
 
@@ -1303,6 +1345,9 @@ That game is full.
 That match has already started. Join when it ends.
 Этот матч уже начался. Входи, когда он закончится.
 
+That's you, the Templar.
+Это ты, Храмовник.
+
 The Arena felled {0} ({1})
 Арена одолевает: {0} ({1})
 
@@ -1321,6 +1366,9 @@ The host paused the match
 The host removed you from the game.
 Хост удалил тебя из игры.
 
+The last one standing wins the round.
+Последний, кто устоит, выигрывает раунд.
+
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Последний кузнец Кузницы Жара. Каждый удар молота гудит, как набат.
 
@@ -1332,6 +1380,9 @@ The room is closed.
 
 The title, lobby and battle themes.
 Темы заставки, лобби и боя.
+
+There are eight fighters and six relics to try.
+Тебя ждут восемь бойцов и шесть реликвий.
 
 There is no account, and no ads. If you're under 14, ask a parent first.
 Нет ни аккаунта, ни рекламы. Если тебе нет 14, сначала спроси родителей.
@@ -1348,6 +1399,9 @@ Top button or right trigger
 Tuning
 Баланс
 
+Tutorial
+Обучение
+
 Twin Dagger Slash
 Удар двух кинжалов
 
@@ -1356,6 +1410,9 @@ Twin Steel Daggers
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 До 8 друзей играют с телефона, повернув его набок, — ничего не нужно устанавливать.
+
+Use your ability
+Примени умение
 
 Used when V-Sync is off.
 Действует, когда V-Sync выключен.
@@ -1372,6 +1429,12 @@ Violet seals instantly recharge your special ability.
 WAITING FOR THE HOST
 ЖДЁМ ХОСТА
 
+Walk around
+Походи вокруг
+
+Walk into it. Relics make you stronger until the round ends.
+Подойди к ней вплотную. Реликвии усиливают тебя до конца раунда.
+
 WASD
 WASD
 
@@ -1380,6 +1443,9 @@ WEAPON
 
 Whoever hits you gets hurt
 Кто ударит тебя, ранит себя
+
+Win the fight
+Победи в бою
 
 WINDOWED
 В ОКНЕ
@@ -1405,11 +1471,17 @@ Winter Hex
 Witch
 Ведьма
 
+With the Silver Arm, your hits throw rivals far.
+С Рукой из серебра твои удары отбрасывают соперников далеко.
+
 Wraith Bomb
 Призрачная бомба
 
 YOU
 ТЫ
+
+You're ready!
+Всё готово!
 
 Your dash hurts rivals
 Твой рывок ранит врагов
