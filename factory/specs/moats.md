@@ -34,7 +34,7 @@
   - The moving water doesn't draw the eye away from the fighters.
   - The moat isn't mistaken for a pool you can swim in.
 - **After building:** Ant gave the go-ahead ("Yes") on 2026-12-28, from mockups, not captures: the game's own arena code ran against stand-ins for Unity, and was drawn with its models, textures and shader formulas, without fighters. The score cards come from an older capture.
-  - The checks in the new unit test passed there for all ten arenas at both sizes. The test itself, and Unity's compiler, only run on GitHub.
+  - GitHub's build, playtest, unit tests (97.1% coverage) and online matches (one computer and the internet) passed that day, with every arena at both sizes. Not yet seen in the running game.
   - 11,000 to 18,000 triangles per moat. The frame rate has not been measured.
   - Small Brass loses the big clock in its bottom notch to below the action dock.
 - **Playtest verdict** (Ant, before merging to main):
