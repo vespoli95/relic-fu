@@ -52,4 +52,12 @@
   - The Blood Phial heals every 2 s, not every second. At one second, bots who picked it up first won 84% of their duels. Now it is 70%.
   - In 1,800 bot duels outside Unity, whoever picked up a relic first won: Thorn 73%, Phial 70%, Foot 68%, Angel 66%, Skull 65%, Silver Arm 47%. So the Silver Arm hardly helps a bot.
   - New relics keep away from fountains and seals, and prefer spots far from everyone. The lobby's "SHRINES" switch is now called "RELICS".
+  - On `dev` as `81c9c45`. GitHub passed everything on the first try: build, unit tests (97% of the code), combat playtest, online matches and character balance.
+  - Win rates in GitHub's 112 duels, last measured run before (`d96489f`) and after. No character's own numbers changed. Each fights only 28 duels, so several points are luck, but the Pyromancer is close to the 25% limit.
+
+| | Templar | Priest | Bandit | Ranger | Warlord | Pyromancer | Witch | Necromancer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 71% | 57% | 54% | 46% | 46% | 44% | 41% | 39% |
+| After | 61% | 64% | 46% | 46% | 54% | 29% | 39% | 61% |
+
 - **Playtest verdict** (Ant, before merging to main):
