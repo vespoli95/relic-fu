@@ -140,7 +140,16 @@ namespace RelicFu.Arena
             var inks = ArenaProps.Apply(transform, bp.Id, _paints);
             if (inks == null) return;
             ArenaCastle.Build(transform, stretched, bp, width, depth, inks);
+            ArenaMoat.Build(this, stretched, bp, width, depth, inks);
             Drawbridge.Build(transform, stretched, ArenaBuilder.GateOf(bp, width, depth), bp.Id, inks);
+        }
+
+        /// <summary>Moves a part and, if it floats, the place it floats around.</summary>
+        internal void Move(Transform part, Vector3 by)
+        {
+            part.localPosition += by;
+            for (int i=0; i<_moving.Count; i++)
+                if (_moving[i].pivot == part) _moving[i] = (part, _moving[i].start + by, _moving[i].rotation, _moving[i].motion);
         }
 
         /// <summary>

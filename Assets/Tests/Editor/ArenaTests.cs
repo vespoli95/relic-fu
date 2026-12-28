@@ -119,6 +119,76 @@ namespace RelicFu.Tests
             }
         }
 
+        [UnityTest] public IEnumerator AMoatGoesAroundEveryArenaOnLand([ValueSource(nameof(Arenas))] int arena) => Play(Moated(arena));
+        private IEnumerator Moated(int id)
+        {
+            Fight(ClassId.Ranger, arena: id);
+            var bp = ArenaThemeBlueprints.Get(id);
+            foreach (int small in new[] { 0, 8 })
+            {
+                Config.arena.smallMaxFighters = small;
+                ArenaBuilder.Instance.BuildArena();
+                yield return null;
+                yield return null; // What floats has moved to where it floats now.
+                string place = $"{bp.Name}, {ArenaBuilder.Width} m wide: ";
+                var arena = ArenaBuilder.Instance;
+                var moat = arena.GetComponentInChildren<ArenaMoat>();
+                if (id == 2 || id == 6)
+                {
+                    Assert.IsNull(moat, place + "it already stands in the sea");
+                    continue;
+                }
+                Assert.IsNotNull(moat, place + "there is no moat");
+                Assert.IsEmpty(moat.GetComponentsInChildren<Collider>(), place + "the moat is only for show");
+                foreach (string part in new[] { "Ground", "Banks", "Water" })
+                    Assert.Greater(moat.transform.Find(part).GetComponent<MeshFilter>().sharedMesh.vertexCount, 100, place + "the moat has no " + part);
+
+                // The water stays off the floor and below it.
+                var water = moat.transform.Find("Water").GetComponent<MeshFilter>().sharedMesh;
+                var points = water.vertices;
+                foreach (var at in points)
+                    Assert.IsTrue(at.y < -.3f && !Physics.Raycast(new Vector3(at.x, 5, at.z), Vector3.down, 10, 1 << 1), $"{place}there is water on the floor at {at}");
+                // Whichever way you leave, you come to the water.
+                var triangles = water.triangles;
+                bool Wet(Vector2 at)
+                {
+                    for (int i = 0; i < triangles.Length; i += 3)
+                    {
+                        float Side(int a, int b) => (points[triangles[i + b]].x - points[triangles[i + a]].x) * (at.y - points[triangles[i + a]].z) -
+                            (points[triangles[i + b]].z - points[triangles[i + a]].z) * (at.x - points[triangles[i + a]].x);
+                        if (Side(0, 1) <= .001f && Side(1, 2) <= .001f && Side(2, 0) <= .001f) return true;
+                    }
+                    return false;
+                }
+                for (int angle = 0; angle < 360; angle += 3)
+                {
+                    var way = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+                    float far = 0;
+                    while (far < 60 && moat.Beyond(way.x * far, way.y * far) < ArenaMoat.Width * .5f) far += .1f;
+                    Assert.IsTrue(far < 60 && Wet(way * far), $"{place}the moat has a gap at {way * far}");
+                }
+                // The lowered bridge lies on both banks.
+                foreach (float x in new[] { -1.4f, 0, 1.4f })
+                {
+                    float hinge = arena.Gate.z - Drawbridge.Hinge;
+                    Assert.LessOrEqual(moat.Beyond(arena.Gate.x + x, hinge), 0, place + "the drawbridge starts in the water");
+                    Assert.GreaterOrEqual(moat.Beyond(arena.Gate.x + x, hinge - Drawbridge.Length), ArenaMoat.Width, place + "the drawbridge is too short");
+                }
+                // It goes around the buildings, and nothing else is left standing in it.
+                foreach (var part in bp.Castle.Where(p => p.Model != "barbican" && p.Model != "bartizan"))
+                {
+                    var at = ArenaCastle.PlaceOf(part, ArenaBuilder.Width, ArenaBuilder.Depth);
+                    Assert.Less(moat.Beyond(at.x, at.z), 0, $"{place}the {part.Model} stands in the water");
+                }
+                foreach (var t in arena.GetComponentsInChildren<Transform>())
+                {
+                    Assert.IsFalse(t.name is "CastleTerraceStep" or "RuinMossTerrace" or "HarborSeaWallBase" or "SanctumPlinth" or "LeylineHaloOuter", $"{place}the old {t.name} is still there");
+                    if (t.parent != null && t.parent.name == "Stretched" && ArenaCastle.Outside.Any(o => t.name.StartsWith(o)))
+                        Assert.Greater(moat.Beyond(t.position.x, t.position.z), ArenaMoat.Width, $"{place}{t.name} stands in the water");
+                }
+            }
+        }
+
         [UnityTest] public IEnumerator AnArenaThatComesBackLooksNew() => Play(ComesBack());
         private IEnumerator ComesBack()
         {

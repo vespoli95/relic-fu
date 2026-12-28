@@ -680,11 +680,6 @@ def road_planks(p, ink, joint):
 def road(style):
     """From the end of the lowered bridge at 0, away from the arena along -Z. Its top is level with the floor."""
     p = Prop()
-    if style.get('ditch'):                      # Where the arena stands on dry land, so that the bridge has something to cross.
-        p.box((0, -.42, .72), (9.4, .2, 2.1), style['frame'], line=.03)
-        p.box((0, -.4, .72), (8.9, .2, 1.6), 'teal', line=0)
-        for x, z, w in ((-3.6, .3, .8), (-2.6, 1.1, .6), (-3.2, .8, .4), (2.7, .5, .7), (3.6, 1.0, .9), (2.4, 1.2, .4)):
-            p.box((x, -.295, z), (w, .02, .07), 'ivory', line=0)
     (road_planks if style['road'] == 'planks' else road_stones)(p, style['deck'] if style['road'] == 'planks' else style['stone'], style['frame'])
     return p
 
@@ -731,14 +726,14 @@ def chain():
     return p
 
 
-GATES = {1: dict(stone='oak', deck='ivory', frame='oak', trim='gold', roof='ember', road='stones', ditch=True),
+GATES = {1: dict(stone='oak', deck='ivory', frame='oak', trim='gold', roof='ember', road='stones'),
          2: dict(stone='oak', deck='oak', frame='iron', trim='ivory', roof='teal', road='planks'),
          3: dict(stone='iron', deck='violet', frame='iron', trim='gold', roof='violet', road='stones'),
-         4: dict(stone='oak', deck='oak', frame='leaf', trim='ember', roof='leaf', road='planks', ditch=True),
+         4: dict(stone='oak', deck='oak', frame='leaf', trim='ember', roof='leaf', road='planks'),
          5: dict(stone='iron', deck='iron', frame='ember', trim='gold', roof='ember', road='stones'),
          6: dict(stone='ice', deck='oak', frame='teal', trim='ivory', roof='teal', road='planks'),
-         7: dict(stone='gold', deck='oak', frame='teal', trim='ivory', roof='teal', road='stones', ditch=True),
-         8: dict(stone='oak', deck='oak', frame='ember', trim='gold', roof='ember', road='planks', ditch=True),
+         7: dict(stone='gold', deck='oak', frame='teal', trim='ivory', roof='teal', road='stones'),
+         8: dict(stone='oak', deck='oak', frame='ember', trim='gold', roof='ember', road='planks'),
          9: dict(stone='iron', deck='gold', frame='iron', trim='ember', roof='gold', road='planks'),
          10: dict(stone='iron', deck='teal', frame='iron', trim='gold', roof='teal', road='stones')}
 

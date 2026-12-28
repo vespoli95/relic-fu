@@ -118,6 +118,17 @@ namespace RelicFu.Arena
         public float Turn;
     }
 
+    /// <summary>
+    /// What fills the moat around the arena, in linear colours. Deep is its colour away from the banks. An arena without one, whose
+    /// Speed is 0, already stands in the sea.
+    /// </summary>
+    [System.Serializable]
+    public struct MoatFilling
+    {
+        public Color Water, Deep, Glow, Foam;
+        public float Speed;
+    }
+
     [System.Serializable]
     public struct FoliagePlacement
     {
@@ -136,6 +147,7 @@ namespace RelicFu.Arena
         /// <summary>Where the drawbridge is, on one of the bottom walls and clear of what stands inside.</summary>
         public Vector2 Gate;
         public CastlePlacement[] Castle;
+        public MoatFilling Moat;
         public int[] Triangles;
         public float[] PillarScale;
         public ArenaAtmosphereSpec Atmosphere;

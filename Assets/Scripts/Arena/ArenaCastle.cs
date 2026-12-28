@@ -21,7 +21,7 @@ namespace RelicFu.Arena
         private static readonly string[] OldGatehouse = { "GateRecess", "CrestOuter", "CrestInner", "Roof_", "Druid" };
         private static readonly string[] Walls = { "Wall_Edge_", "WallCornice_" };
         private static readonly string[] Ornaments = { "Battlements", "Relief_", "WallDraping_", "Brazier", "Standard" };
-        private static readonly string[] Outside = { "Horizon_", "OuterTree_", "AncientOak_", "Flowers_", "OuterShroom", "CoastalReef_", "FloatingIsland_",
+        internal static readonly string[] Outside = { "Horizon_", "OuterTree_", "AncientOak_", "Flowers_", "OuterShroom", "CoastalReef_", "FloatingIsland_",
             "TimberPier_", "PierPiling_", "HarborBuoy_" };
 
         internal static Vector3 PlaceOf(CastlePlacement part, float w, float d) => new(part.Nx * w + part.X, 0, -part.Nz * d + part.Z);
