@@ -41,6 +41,7 @@
   - The bot is a Warlord. It walks back to its place after each hit. The Tuning page stays closed during the tutorial.
   - A finished step plays the sword clash the game already has. No new sounds.
   - Checked outside Unity: the code compiles against the engine's own libraries, and the game's real code ran on a stand-in for the engine. A scripted keyboard player and a gamepad player each finished in about 35 seconds. The new tests, the title tests and the language tests passed there.
-  - Not tested: the running game, real hands, a real gamepad.
+  - On `dev` as `119f2f8`. GitHub's build, combat playtest, balance and online checks passed. Two of the new tests failed at first, because of the tests themselves: the scripted player never pointed the mouse at the bot, and a wait ran on game time. Fixed in the next push, and then everything passed (97.1% coverage). In Unity, both scripted players finish the tutorial.
+  - Not tested: how it looks in the running game, real hands, a real gamepad.
   - Shown to Ant on 2026-12-28: a clip of the glow and the whole round, the menu before and after, every step, French and Russian. All mockups, drawn from the game's own code, models and shader formulas, not captures. He gave the go-ahead ("Yes push") the same day.
 - **Playtest verdict** (Anthony, before merging to main):
