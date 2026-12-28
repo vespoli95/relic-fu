@@ -215,7 +215,7 @@ jobs:
     name: Unit test coverage (90%)
     needs: unit-tests
     if: ${{ !cancelled() && needs.unit-tests.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     env:
       # The lowest share of the game's code that the tests have to run, in percent. Raise it, never lower it.

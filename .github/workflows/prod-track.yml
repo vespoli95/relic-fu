@@ -30,7 +30,7 @@ permissions:
 jobs:
   preflight:
     name: Preflight branch check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - name: Enforce main branch for manual production publish
@@ -60,7 +60,7 @@ jobs:
     name: Publish Production Release (Manual Only)
     needs: verify
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     environment: production
     permissions:
