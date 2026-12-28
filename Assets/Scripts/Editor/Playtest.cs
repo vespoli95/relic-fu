@@ -26,39 +26,43 @@ namespace RelicFu.EditorTools
     /// end the same way for the host and the guest, also with lag and lost messages.
     /// Unity -batchmode -projectPath . -executeMethod RelicFu.EditorTools.Playtest.RunFromCli (without -quit)
     /// </summary>
-    public static class Playtest
+    public static partial class Playtest
     {
-        private const string RequestKey = "RelicFu.Playtest";
+        private const string RequestKey = "RelicFu.Playtest", BalanceKey = "RelicFu.BalancePlaytest";
         // A clear lane in arena 1, away from the fountain, pools, platforms and sun seals.
         private static readonly Vector3 Near = new(6.5f, 0f, 3.5f), Far = new(9f, 0f, 3.5f), Mark = new(4f, 0f, 3.5f);
         private static readonly List<string> Results = new(), Failures = new();
         private static string _gameException;
 
-        public static void RunFromCli()
+        public static void RunFromCli() => EnterGame(RequestKey);
+
+        private static void EnterGame(string key)
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Arena.unity");
             // Entering play mode reloads scripts, so leave a note for the hook below.
-            SessionState.SetBool(RequestKey, true);
+            SessionState.SetBool(key, true);
             EditorApplication.EnterPlaymode();
         }
 
         [InitializeOnLoadMethod]
         private static void Hook()
         {
-            if (SessionState.GetBool(RequestKey, false)) EditorApplication.update += Begin;
+            if (SessionState.GetBool(RequestKey, false) || SessionState.GetBool(BalanceKey, false)) EditorApplication.update += Begin;
         }
 
         private static void Begin()
         {
             if (!Application.isPlaying || MatchManager.Instance == null) return;
             EditorApplication.update -= Begin;
+            bool balance = SessionState.GetBool(BalanceKey, false);
             SessionState.EraseBool(RequestKey);
+            SessionState.EraseBool(BalanceKey);
             Application.logMessageReceived += (message, stack, type) =>
             {
                 // The Editor logs harmless exceptions of its own when it runs headless.
                 if (type == LogType.Exception && stack.Contains("RelicFu.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
             };
-            MatchManager.Instance.StartCoroutine(RunAll(MatchManager.Instance));
+            MatchManager.Instance.StartCoroutine(balance ? RunBalance(MatchManager.Instance) : RunAll(MatchManager.Instance));
         }
 
         private static IEnumerator RunAll(MatchManager match)

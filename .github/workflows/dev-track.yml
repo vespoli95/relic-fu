@@ -185,6 +185,72 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 .github/scripts/coverage.py coverage "$LOWEST_COVERAGE"
 
+  # Bots fight 112 duels. This runs unless the same characters already passed, so one that failed or was cancelled is
+  # checked again on the next push, whatever that push changes.
+  balance:
+    name: Character balance
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: dev-balance-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Fingerprint the characters
+        id: characters
+        run: |
+          mark="$(python3 .github/scripts/characters.py)"
+          echo "$mark" > balance-passed.txt
+          echo "key=balance-passed-$mark" >> "$GITHUB_OUTPUT"
+
+      - name: Look for an earlier pass
+        id: passed
+        uses: actions/cache/restore@v4
+        with:
+          path: balance-passed.txt
+          key: ${{ steps.characters.outputs.key }}
+          lookup-only: true
+
+      - name: Restore Unity Library
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-StandaloneWindows64-
+
+      - name: Every character fights every other one
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: game-ci/unity-builder@v6
+        timeout-minutes: 25
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version || 'auto' }}
+          buildMethod: RelicFu.EditorTools.Playtest.RunBalanceFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Show the win rates
+        if: ${{ !cancelled() && steps.passed.outputs.cache-hit != 'true' }}
+        run: if [ -f Logs/balance.md ]; then cat Logs/balance.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Record the pass
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: balance-passed.txt
+          key: ${{ steps.characters.outputs.key }}
+
   # These jobs run the uploaded game itself, so a failure here still leaves a .exe to try.
   online-one-computer:
     name: Online match on one computer

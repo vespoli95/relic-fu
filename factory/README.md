@@ -24,7 +24,11 @@ flowchart LR
   R -- yes --> P
   P --> E{GitHub build and playtest pass?}
   E -- no --> D
-  E -- yes --> F{Prod track playtest: ship it?}
+  E -- yes --> W{Characters changed?}
+  W -- no --> F
+  W -- yes --> Z{Everyone wins 25% to 75% of bot duels?}
+  Z -- no, adjust them --> D
+  Z -- yes --> F{Prod track playtest: ship it?}
   F -- fix --> D
   F -- not fun --> B
   F -- yes --> G[Anthony merges to main]
@@ -36,13 +40,17 @@ flowchart LR
    - **Clear:** no approval needed. The agent adds one line under the pasted spec, *"Clear brief, building it now"*, sets the status to `approved (clear brief)` and builds.
    - **Not clear, or in doubt:** the agent stops. Anthony replies with changes or *"approved"*, and the agent updates the spec and sets its status.
 
-   This skips only the spec approval. Gates 2 and 3 always apply.
+   This skips only the spec approval. The other gates still apply.
 4. **Build.** The agent builds the approved spec and its tests on the latest `dev` and fills in the notes.
 5. **Translate.** Only if the change adds, rewords or removes text players can see, in the game, on phones, or in the credits or privacy page. The agent updates every language the game has, in the same push. A fix that changes the text again repeats this step. The rules are in `AGENTS.md`.
 6. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. For text, it lists the new English next to the French and shows the screen in English and in the language with the tightest fit. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
 7. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
-8. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
-9. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
+8. **Balance gate.** Only when the characters changed. GitHub runs it by itself on the same push: bots fight 112 duels, every character against every other one four times, each in a random arena from random places. Anyone who wins more than 75% or less than 25% of their duels fails it.
+   - The agent then adjusts the characters outside the limits, in small steps, and pushes again until it passes. It never changes the limits, the duels or the bots to get there.
+   - It tells Anthony each number it changed, and the win rates before and after. If a text mentions the number, steps 5 and 6 apply.
+   - After three tries without a pass, it stops and asks him.
+9. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
+10. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
 
 Work on one feature at a time. Unity can't open the same project folder twice.
 
@@ -76,9 +84,11 @@ GitHub's build on `dev` proves that the C# compiles and the Windows game builds.
 
 After the upload, two copies of the real `.exe` also play each other online on one computer. Once the game is linked to Unity Cloud, two computers do the same over the internet. The host and guest have to end with the same result.
 
-It checks that combat works, not that it looks right, feels good or is balanced. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
+It checks that combat works, not that it looks right or feels good. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
 
 Each feature adds the tests in its spec to the same playtest, in the same push as the feature. Together they have to fit in the step's 4-minute limit.
+
+**Balance playtest** (`Assets/Scripts/Editor/PlaytestBalance.cs`): the duels of the balance gate, in their own job beside the build. It runs unless the same characters already passed. `.github/scripts/characters.py` lists what counts as a character change: their code, and the class, combat and movement numbers in `game_config.json`. The run's page shows who beat whom. Each character has only 28 duels, so a result near a limit is partly luck, and bots don't play like people.
 
 Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
 
@@ -127,3 +137,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-25 | Unit tests don't repeat what the playtest already runs | Both run on every push, so a second copy only makes the run longer |
 | 2026-12-25 | Translate every text change in the same push, before look and listen | Untranslated text shows in English, and in Quebec the French version can't lag behind the English one |
 | 2026-12-28 | A clear brief skips the spec approval | Anthony asked for it. The spec is still written and shown, so he can still step in |
+| 2026-12-28 | Balance gate: bot duels when the characters change, and nobody wins more than 75% or less than 25% | Anthony asked for it. He chose about 100 duels from random places to keep it quick |
