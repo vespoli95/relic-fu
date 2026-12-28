@@ -2,8 +2,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 using RelicFu.Arena;
 using RelicFu.Classes;
@@ -32,6 +34,8 @@ namespace RelicFu.EditorTools
         // A clear lane in arena 1, away from the fountain, pools, platforms and sun seals.
         private static readonly Vector3 Near = new(6.5f, 0f, 3.5f), Far = new(9f, 0f, 3.5f), Mark = new(4f, 0f, 3.5f);
         private static readonly List<string> Results = new(), Failures = new();
+        private static readonly List<(string Name, bool Passed, float Seconds, string Detail)> Outcomes = new();
+        private static string PlaytestReport => Path.Combine(Application.dataPath, "..", "Logs", "playtest.md");
         private static string _gameException;
 
         public static void RunFromCli() => EnterGame(RequestKey);
@@ -67,6 +71,9 @@ namespace RelicFu.EditorTools
 
         private static IEnumerator RunAll(MatchManager match)
         {
+            Results.Clear();
+            Failures.Clear();
+            Outcomes.Clear();
             // Fixed steps run as fast as the machine allows and play out the same on a slow one.
             Time.captureDeltaTime = 1f / 30f;
             UnityEngine.Random.InitState(1);
@@ -130,10 +137,36 @@ namespace RelicFu.EditorTools
             CloseOnline();
             OnlineLink.TestLine = null;
 
+            WritePlaytestReport();
             // GitHub turns these lines into notes on the run's page.
             foreach (string failure in Failures) Debug.Log("::error title=Playtest failed::" + failure);
             if (Failures.Count == 0) Debug.Log("::notice title=Playtest passed::" + string.Join(" | ", Results));
             EditorApplication.Exit(Failures.Count == 0 ? 0 : 1);
+        }
+
+        private static void WritePlaytestReport()
+        {
+            try
+            {
+                int passed = Outcomes.Count(o => o.Passed);
+                float total = Outcomes.Sum(o => o.Seconds);
+                var md = new StringBuilder();
+                md.AppendLine($"## Playtest: {passed}/{Outcomes.Count} checks passed in {total:0.0}s");
+                md.AppendLine();
+                md.AppendLine("| Check | Result | Time | Details |");
+                md.AppendLine("| --- | --- | ---: | --- |");
+                foreach (var (name, ok, seconds, detail) in Outcomes)
+                {
+                    string safeDetail = (detail ?? "").Replace("\r", " ").Replace("\n", " ").Replace("|", "\\|");
+                    md.AppendLine($"| {name} | {(ok ? "Pass" : "Fail")} | {seconds:0.0}s | {safeDetail} |");
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(PlaytestReport));
+                File.WriteAllText(PlaytestReport, md.ToString());
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Could not write playtest report: " + e.Message);
+            }
         }
 
         /// <summary>Runs one test. A failed check or a game exception fails it, and the next one still runs.</summary>
@@ -141,6 +174,9 @@ namespace RelicFu.EditorTools
         {
             _gameException = null;
             _checkTheme = false;
+            int resultsBefore = Results.Count;
+            float started = Time.realtimeSinceStartup;
+            string failure = null;
             var steps = new Stack<IEnumerator>();
             steps.Push(test);
             while (steps.Count > 0)
@@ -151,6 +187,7 @@ namespace RelicFu.EditorTools
                 catch (Exception e) { error = e.Message; }
                 if (error != null)
                 {
+                    failure = error;
                     Failures.Add($"{name}: {error}");
                     break;
                 }
@@ -158,6 +195,9 @@ namespace RelicFu.EditorTools
                 else if (steps.Peek().Current is IEnumerator inner) steps.Push(inner);
                 else yield return null;
             }
+            float elapsed = Time.realtimeSinceStartup - started;
+            if (failure != null) Outcomes.Add((name, false, elapsed, failure));
+            else Outcomes.Add((name, true, elapsed, string.Join("; ", Results.Skip(resultsBefore))));
             match.ReturnToLobby();
             yield return null;
         }

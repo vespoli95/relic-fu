@@ -277,8 +277,8 @@ namespace RelicFu.Tests
         [UnityTest] public IEnumerator EveryFightIsTranslatedAndFits() => Play(Fights());
         private IEnumerator Fights()
         {
-            Config.match.battleTitleSeconds = .4f;
-            Config.match.roundStartCountdown = 1;
+            Config.match.battleTitleSeconds = .25f;
+            Config.match.roundStartCountdown = .35f;
             Config.match.roundEndDelay = .2f;
             Config.match.pointsToWin = 2;
             foreach (var def in ClassCatalog.All)

@@ -366,5 +366,8 @@ namespace RelicFu.Tests
         [Test]
         public void BotsWithNowhereToWalkHeadStraightThere() =>
             Assert.AreEqual(new Vector3(3, 0, 1), new ArenaRoutes(6, 6, _ => false).Next(Vector3.zero, new Vector3(3, 2, 1)));
+
+        [Test]
+        public void AllPortAssetsLoadCleanly() => PortChecks.ValidateAssets(checkShaderSupport: false);
     }
 }

@@ -19,7 +19,9 @@ namespace RelicFu.EditorTools
         }
 
         [MenuItem("Tools/RelicFu/Validate port")]
-        public static void Validate()
+        public static void Validate() => ValidateAssets(true);
+
+        public static void ValidateAssets(bool checkShaderSupport = true)
         {
             var config = JsonUtility.FromJson<GameConfigData>(
                 File.ReadAllText(Path.Combine(Application.streamingAssetsPath, ConfigManager.ConfigFileName)));
@@ -48,7 +50,7 @@ namespace RelicFu.EditorTools
             foreach (string name in new[] { "Fighters/Portrait", "Elemental", "Scenery/Surface", "Scenery/Water", "Scenery/Portal" })
             {
                 var shader = Resources.Load<Shader>(name);
-                Check(shader != null && shader.isSupported, name + " shader");
+                Check(shader != null && (!checkShaderSupport || shader.isSupported), name + " shader");
             }
 
             Check(ArenaThemeBlueprints.Count == 10, "arena count");

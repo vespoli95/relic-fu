@@ -1,4 +1,4 @@
-"""Checks that the unit tests run enough of the game's code. Used by _verify-and-build.yml.
+"""Checks that the unit tests run enough of the game's code and merges shard JUnit XML reports. Used by _verify-and-build.yml.
 
 python3 coverage.py <report folder> <lowest percentage> [expected reports]
 """
@@ -22,6 +22,56 @@ if failure_lines:
     for line in failure_lines:
         print(line)
     print("::endgroup::")
+
+junit_summary = None
+junit_files = sorted(folder.rglob("junit-shard-*.xml"))
+if junit_files:
+    merged = ET.Element("testsuites", {"name": "RelicFu.UnitTests"})
+    total_tests = 0
+    total_failures = 0
+    total_time = 0.0
+    failed_cases = []
+    timings = []
+    for path in junit_files:
+        root = ET.parse(path).getroot()
+        suites = list(root.findall("testsuite")) if root.tag == "testsuites" else [root]
+        for suite in suites:
+            merged.append(suite)
+            for tc in suite.findall("testcase"):
+                total_tests += 1
+                duration = float(tc.get("time", "0") or 0)
+                total_time += duration
+                cls = tc.get("classname", "")
+                name = tc.get("name", "")
+                label = f"{cls}.{name}" if cls else name
+                timings.append((duration, label))
+                failure = tc.find("failure")
+                if failure is not None:
+                    total_failures += 1
+                    failed_cases.append((label, failure.get("message", "Failed")))
+    merged.set("tests", str(total_tests))
+    merged.set("failures", str(total_failures))
+    merged.set("time", f"{total_time:.3f}")
+    folder.mkdir(parents=True, exist_ok=True)
+    ET.ElementTree(merged).write(folder / "junit-merged.xml", encoding="utf-8", xml_declaration=True)
+    timings.sort(reverse=True)
+    junit_summary = (total_tests - total_failures, total_failures, total_time, len(junit_files), failed_cases, timings[:10])
+
+summary = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary and junit_summary:
+    passed, failed, elapsed, shard_count, failed_cases, slowest = junit_summary
+    with open(summary, "a", encoding="utf-8") as out:
+        out.write(f"## Unit test results\n\n{passed} passed, {failed} failed in {elapsed:.1f}s (across {shard_count} shard{'s' if shard_count != 1 else ''}).\n\n")
+        if failed_cases:
+            out.write("### Failed tests\n\n")
+            for label, message in failed_cases:
+                out.write(f"- `{label}`: {message}\n")
+            out.write("\n")
+        if slowest:
+            out.write("<details><summary>Top 10 slowest tests</summary>\n\n| Test | Time |\n| --- | ---: |\n")
+            for duration, label in slowest:
+                out.write(f"| `{label}` | {duration:.1f}s |\n")
+            out.write("\n</details>\n\n")
 
 reports = sorted(folder.rglob("Cobertura.xml"))
 if not reports:
@@ -67,7 +117,6 @@ for count, name, size, missed in rows:
         print(f"{100 * (size - count) / size:5.1f}%  {name}: {ranges(missed)}")
 print("::endgroup::")
 
-summary = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary:
     shard_note = f" (merged from {len(reports)} shards)" if len(reports) > 1 else ""
     with open(summary, "a", encoding="utf-8") as out:

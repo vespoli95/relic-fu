@@ -63,9 +63,7 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build and upload Windows x64 executable
         id: build
@@ -99,10 +97,10 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore Unity Library
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
@@ -111,7 +109,7 @@ jobs:
             Library-StandaloneWindows64-
 
       - name: Playtest every character's combat
-        uses: game-ci/unity-builder@v6
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         timeout-minutes: 8
         env:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
@@ -125,6 +123,10 @@ jobs:
           manualExit: true
           versioning: None
           allowDirtyBuild: true
+
+      - name: Show playtest summary
+        if: ${{ !cancelled() }}
+        run: if [ -f Logs/playtest.md ]; then cat Logs/playtest.md >> "$GITHUB_STEP_SUMMARY"; fi
 
   # Runs beside the build across 3 deterministic shards. Coverage is merged and checked after all shards finish.
   unit-tests:
@@ -150,12 +152,12 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Only shard 1 saves the cache so parallel shards do not race uploading identical Library archives.
       - name: Cache Unity Library
         if: matrix.shard == 1
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Library
           key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
@@ -167,7 +169,7 @@ jobs:
 
       - name: Restore Unity Library
         if: matrix.shard != 1
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Library
           key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
@@ -178,7 +180,7 @@ jobs:
             Library-StandaloneWindows64-
 
       - name: Run unit tests (shard ${{ matrix.shard }}/3)
-        uses: game-ci/unity-builder@v6
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         timeout-minutes: 15
         env:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
@@ -203,7 +205,7 @@ jobs:
 
       - name: Upload shard coverage & test log
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-coverage-shard-${{ matrix.shard }}
           path: coverage
@@ -222,18 +224,30 @@ jobs:
       LOWEST_COVERAGE: 90
     steps:
       - name: Get the coverage script
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts
 
       - name: Download shard coverage reports
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: unit-test-coverage-shard-*
           path: coverage
 
       - name: Check merged coverage
         run: python3 .github/scripts/coverage.py coverage "$LOWEST_COVERAGE" 3
+
+      - name: Upload merged unit test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-reports
+          path: |
+            coverage/junit-merged.xml
+            coverage/**/unit-tests-shard-*.txt
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
 
   # Bots fight 112 duels. This runs unless the same characters already passed, so one that failed or was cancelled is
   # checked again on the next push, whatever that push changes.
@@ -247,7 +261,7 @@ jobs:
       cancel-in-progress: ${{ inputs.cancel_in_progress }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Fingerprint the characters
         id: characters
@@ -258,7 +272,7 @@ jobs:
 
       - name: Look for an earlier pass
         id: passed
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: balance-passed.txt
           key: ${{ steps.characters.outputs.key }}
@@ -277,7 +291,7 @@ jobs:
 
       - name: Restore Unity Library
         if: steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
@@ -287,7 +301,7 @@ jobs:
 
       - name: Every character fights every other one
         if: steps.passed.outputs.cache-hit != 'true'
-        uses: game-ci/unity-builder@v6
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         timeout-minutes: 25
         env:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
@@ -308,7 +322,7 @@ jobs:
 
       - name: Record the pass
         if: steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: balance-passed.txt
           key: ${{ steps.characters.outputs.key }}
@@ -325,12 +339,12 @@ jobs:
     steps:
       - &script
         name: Get the test script
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts
       - &game
         name: Get the game
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ inputs.artifact_name }}
           path: game
@@ -338,7 +352,7 @@ jobs:
         run: .github/scripts/online-test.ps1 both
       - name: Keep the logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: online-one-computer
           path: online
@@ -359,7 +373,7 @@ jobs:
       - name: Create a private game
         run: .github/scripts/online-test.ps1 host
       - name: Share the invite code
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: online-code
           path: online/code.txt
@@ -369,7 +383,7 @@ jobs:
         run: .github/scripts/online-test.ps1 finish-host
       - name: Share the result
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: online-host
           path: online
@@ -397,7 +411,7 @@ jobs:
         run: .github/scripts/online-test.ps1 guest
       - name: Keep the logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: online-guest
           path: online

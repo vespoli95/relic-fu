@@ -42,7 +42,15 @@ function Test-HostFailed {
     if (-not $raw) { return $null }
     try {
         $jobs = ($raw | ConvertFrom-Json).jobs
-        $hostJob = $jobs | Where-Object { $_.name -eq 'Internet match (host)' } | Select-Object -First 1
+        $hostJob = $jobs | Where-Object { $_.name -eq 'Internet match (host)' -or $_.name -like '*/ Internet match (host)' } | Select-Object -First 1
+        if ([int]$attempt -gt 1) {
+            if (-not $hostJob) {
+                return "missing in attempt $attempt (re-run all jobs instead of only failed jobs)"
+            }
+            if ($hostJob.run_attempt -and [int]$hostJob.run_attempt -lt [int]$attempt -and $hostJob.status -eq 'completed') {
+                return "did not re-run in attempt $attempt (re-run all jobs instead of only failed jobs)"
+            }
+        }
         if ($hostJob -and $hostJob.status -eq 'completed' -and $hostJob.conclusion -ne 'success') {
             return $hostJob.conclusion
         }

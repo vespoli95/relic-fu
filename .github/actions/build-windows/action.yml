@@ -1,5 +1,5 @@
 name: Build Windows x64 (Unity)
-description: Check Unity Cloud link, cache Library, build Windows x64 executable, verify outputs, and upload artifact.
+description: Check Unity Cloud link, cache Library, resolve version, build Windows x64 executable, verify outputs, and upload artifact.
 
 inputs:
   unity-version:
@@ -46,8 +46,22 @@ runs:
           echo "::notice title=Internet test skipped::Link the game to Unity Cloud (Edit > Project Settings > Services) to turn it on."
         fi
 
+    - name: Resolve build version
+      id: version
+      shell: bash
+      run: |
+        if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          VERSION="${GITHUB_REF#refs/tags/v}"
+        else
+          BUNDLE_VERSION="$(sed -n 's/^  bundleVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' ProjectSettings/ProjectSettings.asset | head -n 1)"
+          BUNDLE_VERSION="${BUNDLE_VERSION:-1.0}"
+          VERSION="${BUNDLE_VERSION}.${GITHUB_RUN_NUMBER}"
+        fi
+        echo "Resolved build version: $VERSION"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
     - name: Cache Unity Library
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: Library
         key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
@@ -58,7 +72,7 @@ runs:
     - name: Build Windows x64 (${{ inputs.build-name }}.exe)
       # v6 or later is required: v4 only looks for "-3" editor images, and Unity 6000.7 ships as "-4".
       # Personal licenses activate with the email and password. UNITY_SERIAL is only for Unity Pro.
-      uses: game-ci/unity-builder@v6
+      uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
       env:
         UNITY_SERIAL: ${{ inputs.unity-serial }}
         UNITY_EMAIL: ${{ inputs.unity-email }}
@@ -67,6 +81,8 @@ runs:
         targetPlatform: StandaloneWindows64
         unityVersion: ${{ inputs.unity-version }}
         cliVersion: 'v0.1.86'
+        versioning: Custom
+        version: ${{ steps.version.outputs.version }}
         buildName: ${{ inputs.build-name }}
         buildsPath: build
         buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
@@ -101,7 +117,7 @@ runs:
         fi
 
     - name: Upload Windows build artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact-name }}
         path: build/StandaloneWindows64

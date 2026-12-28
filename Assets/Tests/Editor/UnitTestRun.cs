@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
@@ -17,6 +19,28 @@ namespace RelicFu.Tests
     public static class UnitTestRun
     {
         private const string TestAssembly = "Assembly-CSharp-Editor";
+
+        internal readonly struct TestCaseRecord
+        {
+            public readonly string FullName;
+            public readonly string ClassName;
+            public readonly string Name;
+            public readonly double Duration;
+            public readonly bool Failed;
+            public readonly string Message;
+            public readonly string StackTrace;
+
+            public TestCaseRecord(string fullName, string className, string name, double duration, bool failed, string message, string stackTrace)
+            {
+                FullName = fullName;
+                ClassName = className;
+                Name = name;
+                Duration = duration;
+                Failed = failed;
+                Message = message;
+                StackTrace = stackTrace;
+            }
+        }
 
         public static void RunFromCli()
         {
@@ -116,6 +140,44 @@ namespace RelicFu.Tests
             return chosen.ToArray();
         }
 
+        internal static string BuildJUnitXml(int shard, int total, IReadOnlyList<TestCaseRecord> cases, double totalDuration)
+        {
+            IReadOnlyList<TestCaseRecord> list = cases ?? Array.Empty<TestCaseRecord>();
+            int failures = list.Count(c => c.Failed);
+            var suite = new XElement("testsuite",
+                new XAttribute("name", $"RelicFu.UnitTests.Shard{shard}"),
+                new XAttribute("tests", list.Count),
+                new XAttribute("failures", failures),
+                new XAttribute("time", totalDuration.ToString("0.000", CultureInfo.InvariantCulture)));
+            suite.Add(new XAttribute("properties", $"{shard}/{total}"));
+
+            foreach (TestCaseRecord c in list)
+            {
+                var node = new XElement("testcase",
+                    new XAttribute("classname", c.ClassName ?? ""),
+                    new XAttribute("name", c.Name ?? c.FullName ?? ""),
+                    new XAttribute("time", c.Duration.ToString("0.000", CultureInfo.InvariantCulture)));
+                if (c.Failed)
+                {
+                    node.Add(new XElement("failure",
+                        new XAttribute("message", c.Message ?? "Failed"),
+                        c.StackTrace ?? ""));
+                }
+                suite.Add(node);
+            }
+            return new XDocument(suite).ToString();
+        }
+
+        private static (string className, string methodName) SplitTestName(string fullName, string fallbackName)
+        {
+            if (string.IsNullOrEmpty(fullName)) return (TestAssembly, fallbackName ?? "");
+            int paren = fullName.IndexOf('(');
+            string head = paren >= 0 ? fullName.Substring(0, paren) : fullName;
+            int dot = head.LastIndexOf('.');
+            if (dot <= 0) return (TestAssembly, fullName);
+            return (head.Substring(0, dot), fullName.Substring(dot + 1));
+        }
+
         private static void CollectLeafTests(ITestAdaptor node, bool inAssembly, List<string> names)
         {
             if (node == null) return;
@@ -149,6 +211,7 @@ namespace RelicFu.Tests
             private readonly int _total;
             private readonly string _reportDir;
             private readonly List<string> _failures = new();
+            private readonly List<TestCaseRecord> _cases = new();
 
             public Report(int shard, int total, string reportDir)
             {
@@ -164,10 +227,14 @@ namespace RelicFu.Tests
             {
                 if (result.HasChildren) return;
                 Debug.Log($"UNIT {result.TestStatus} {result.Duration:0.0}s {result.FullName}");
+                bool failed = result.TestStatus == TestStatus.Failed;
+                string message = result.Message?.Trim().Replace("\n", " ");
+                var (className, methodName) = SplitTestName(result.FullName, result.Name);
+                _cases.Add(new TestCaseRecord(result.FullName, className, methodName, result.Duration, failed, message, result.StackTrace));
+
                 // GitHub turns this line into a note on the run's page.
-                if (result.TestStatus == TestStatus.Failed)
+                if (failed)
                 {
-                    string message = result.Message?.Trim().Replace("\n", " ");
                     Debug.Log($"::error title=Unit test failed::{result.Name}: {message}\n{result.StackTrace}");
                     _failures.Add($"FAIL {result.FullName}: {message}\n{result.StackTrace}".TrimEnd());
                 }
@@ -184,6 +251,9 @@ namespace RelicFu.Tests
                     var lines = new List<string> { summary };
                     lines.AddRange(_failures);
                     File.WriteAllLines(logPath, lines);
+
+                    string junitPath = Path.Combine(_reportDir, $"junit-shard-{_shard}.xml");
+                    File.WriteAllText(junitPath, BuildJUnitXml(_shard, _total, _cases, result.Duration));
                 }
                 catch (Exception e)
                 {
@@ -245,6 +315,32 @@ namespace RelicFu.Tests
             }
             CollectionAssert.AreEquivalent(new[] { "T1", "T2", "T3", "T4", "T5", "T6", "T7" }, combined);
             Assert.AreEqual(7, combined.Count);
+        }
+
+        [Test]
+        public void BuildJUnitXmlIncludesPassedAndFailedCases()
+        {
+            var cases = new[]
+            {
+                new UnitTestRun.TestCaseRecord("RelicFu.Tests.A.Pass", "RelicFu.Tests.A", "Pass", 1.25, false, null, null),
+                new UnitTestRun.TestCaseRecord("RelicFu.Tests.B.Fail", "RelicFu.Tests.B", "Fail", 0.5, true, "expected 1", "at Line 42"),
+            };
+            string xml = UnitTestRun.BuildJUnitXml(2, 3, cases, 1.75);
+            XDocument doc = XDocument.Parse(xml);
+            XElement suite = doc.Root;
+            Assert.IsNotNull(suite);
+            Assert.AreEqual("testsuite", suite.Name.LocalName);
+            Assert.AreEqual("2", suite.Attribute("tests")?.Value);
+            Assert.AreEqual("1", suite.Attribute("failures")?.Value);
+            Assert.AreEqual("1.750", suite.Attribute("time")?.Value);
+
+            var nodes = suite.Elements("testcase").ToList();
+            Assert.AreEqual(2, nodes.Count);
+            Assert.IsNull(nodes[0].Element("failure"));
+            XElement failure = nodes[1].Element("failure");
+            Assert.IsNotNull(failure);
+            Assert.AreEqual("expected 1", failure.Attribute("message")?.Value);
+            Assert.AreEqual("at Line 42", failure.Value);
         }
     }
 }

@@ -341,11 +341,12 @@ namespace RelicFu.Tests
         [UnityTest] public IEnumerator TheMatchScreensShowEveryClassAndCanPause() => Play(MatchScreens());
         private IEnumerator MatchScreens()
         {
-            Config.match.entranceSeconds = 4;
-            Config.match.battleTitleSeconds = .5f;
-            Config.match.roundStartCountdown = .5f;
+            Config.match.battleTitleSeconds = .25f;
+            Config.match.roundStartCountdown = .25f;
             foreach (var def in ClassCatalog.All)
             {
+                // Keep the full drawbridge/walk-in entrance on the first class; the others still draw and transition cleanly.
+                Config.match.entranceSeconds = def.Id == ClassCatalog.All[0].Id ? 4f : .4f;
                 // The person at this PC has the first seat.
                 Playtest.Seat(Match, def.Id, ClassId.Templar);
                 Match.Slots[0].IsBot = false;
