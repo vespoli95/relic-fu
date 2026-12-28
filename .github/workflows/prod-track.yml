@@ -4,9 +4,29 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'factory/**'
+      - 'screenshots/**'
+      - 'web/**'
+      - '.gitignore'
+      - '.vsconfig'
+      - 'open-unity.bat'
+      - 'run-windows.bat'
+      - 'setup-windows.ps1'
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'factory/**'
+      - 'screenshots/**'
+      - 'web/**'
+      - '.gitignore'
+      - '.vsconfig'
+      - 'open-unity.bat'
+      - 'run-windows.bat'
+      - 'setup-windows.ps1'
   workflow_dispatch:
     inputs:
       version_tag:
