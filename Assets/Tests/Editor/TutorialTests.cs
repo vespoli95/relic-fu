@@ -26,6 +26,7 @@ namespace RelicRumble.Tests
 
         private Keyboard _keys;
         private Gamepad _pad;
+        private Mouse _mouse;
 
         /// <summary>Holds a direction on the ground, and maybe one button.</summary>
         private void Hold(Vector3 way, Key key = Key.None, GamepadButton? button = null)
@@ -68,9 +69,15 @@ namespace RelicRumble.Tests
             {
                 if (done()) return true;
                 Vector3 at = Player.transform.position, way = Bot.transform.position - at;
-                bool close = way.magnitude < 2f, swing = close && Time.frameCount % 20 < 4;
+                bool swing = way.magnitude < 2f && Time.frameCount % 20 < 4;
+                if (_mouse != null)
+                {
+                    // Fighters face the mouse, so point at the bot like a player would.
+                    var aim = new MouseState { position = Camera.main.WorldToScreenPoint(Bot.transform.position) };
+                    InputSystem.QueueStateEvent(_mouse, swing ? aim.WithButton(MouseButton.Left) : aim);
+                }
                 if (way.magnitude > 2.4f) way = ArenaBuilder.Instance.Routes.Next(at, Bot.transform.position) - at;
-                Hold(way, swing ? Key.J : Key.None, swing ? GamepadButton.South : null);
+                Hold(way, Key.None, swing ? GamepadButton.South : null);
                 return false;
             }, failure, 60);
             Hold(Vector3.zero);
@@ -137,6 +144,13 @@ namespace RelicRumble.Tests
             Draw(Ui);
         }
 
+        /// <summary>The last screen ignores buttons for a moment, by the clock on the wall.</summary>
+        private static IEnumerator RealWait(float seconds)
+        {
+            float from = Time.unscaledTime;
+            yield return Until(() => Time.unscaledTime - from > seconds, "time stood still", 5);
+        }
+
         private static string Lobby() => string.Join("|", Match.Slots.Select(s =>
             $"{s.IsJoined} {s.IsBot} {s.Name} {s.TeamIndex} {s.SelectedClass} {s.Pad}")) + JsonUtility.ToJson(Config);
 
@@ -186,12 +200,13 @@ namespace RelicRumble.Tests
         {
             string before = ChangeTheLobby();
             _keys = Plug<Keyboard>();
+            _mouse = Plug<Mouse>();
             Match.StartTutorial();
             yield return PlayThrough();
             Assert.IsFalse(Tutorial.OnPad);
             yield return Press(_keys, Key.Enter);
             Assert.IsTrue(Match.IsTutorialOver, "the last blow also chose a button");
-            yield return Wait(2);
+            yield return RealWait(1.6f);
             yield return Press(_keys, Key.RightArrow);
             yield return Press(_keys, Key.Enter);
             Assert.IsTrue(Match.State == MatchState.Playing && Tutorial.Lesson == Lesson.Move, "Again did not start over");
@@ -215,7 +230,7 @@ namespace RelicRumble.Tests
             yield return Until(() => Tutorial != null, "the gamepad did not open the tutorial");
             Assert.IsTrue(Tutorial.OnPad, "it shows keys to someone with a gamepad");
             yield return PlayThrough();
-            yield return Wait(2);
+            yield return RealWait(1.6f);
             yield return Press(_pad, GamepadButton.South);
             Assert.AreEqual(MatchState.Lobby, Match.State, "Play a local game did not open the lobby");
             Assert.AreEqual(before, Lobby(), "the lobby is not as it was");
