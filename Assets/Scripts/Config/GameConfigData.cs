@@ -30,6 +30,7 @@ namespace RelicFu.Config
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
+        public RelicsConfig relics = new RelicsConfig();
         public ArenaConfig arena = new ArenaConfig();
         public TitleConfig title = new TitleConfig();
         public OnlineConfig online = new OnlineConfig();
@@ -291,6 +292,21 @@ namespace RelicFu.Config
         public float soulBoltCooldown = 0.5f;
         public float soulBoltTurnRate = 2.6f;
         public float soulBoltRange = 20f;
+    }
+
+    /// <summary>What each relic does. The texts players read name none of these numbers.</summary>
+    [Serializable]
+    public class RelicsConfig
+    {
+        public float armDistance = 3f; // Hits throw rivals this many times as far.
+        public float phialSeconds = 2f; // A hit heals 1, but not more often than this.
+        public int thornDamage = 1;
+        public int skullHealth = 3; // What is left after the knockout it prevents.
+        public int footDamage = 2;
+        public float footReach = 1.5f; // From the middle of the fighter. Two of them touch at 1.04.
+        public float angelSeconds = 5f;
+        public float angelRange = 6f;
+        public int angelDamage = 1;
     }
 
     [Serializable]

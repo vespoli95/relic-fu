@@ -358,7 +358,10 @@ namespace RelicFu.Tests
                 Draw(Ui); // A number
                 yield return Until(() => Match.IsGameplayActive, "the match did not start");
                 Draw(Ui); // BATTLE!
-                Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
+                var relic = Relics.All[(int)def.Id % Relics.All.Length];
+                RelicShrine.Spawn(Vector3.zero, relic);
+                Draw(Ui); // Its picture
+                Match.Fighters[0].TakeRelic(relic);
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
                 Draw(Ui);

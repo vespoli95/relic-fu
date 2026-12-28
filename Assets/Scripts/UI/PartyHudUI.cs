@@ -13,7 +13,7 @@ namespace RelicFu.UI
     /// <summary>
     /// Resolution-independent (720p Switch handheld & 1080p docked/desktop) UI for:
     /// - 8-Slot Couch Party Class Selection Lobby with FFA/Teams, Arena Picker & Shrine Toggle
-    /// - Live Round HUD (score pips, active Relic Blessing badge, ability & dash bars, kill feed)
+    /// - Live Round HUD (score pips, the relic each fighter has, ability & dash bars, kill feed)
     /// - Match Victory overlay with Party Awards & instant rematch
     /// </summary>
     public partial class PartyHudUI : MonoBehaviour

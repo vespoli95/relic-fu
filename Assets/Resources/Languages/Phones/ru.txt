@@ -160,8 +160,23 @@ TAP WHEN READY
 {0}/{1} phones ready
 Готовые телефоны: {0}/{1}
 
-★ PhantomBlade
-★ Призрачный удар
+★ Silver Arm
+★ Рука из серебра
+
+★ Blood Phial
+★ Сосуд с кровью
+
+★ Thorn
+★ Шип
+
+★ Golden Skull
+★ Золотой череп
+
+★ Golden Foot
+★ Золотая стопа
+
+★ Angel
+★ Ангел
 
 CONNECTING...
 СОЕДИНЕНИЕ...
@@ -184,20 +199,11 @@ Disconnected
 MATCH PAUSED
 МАТЧ НА ПАУЗЕ
 
-★ GiantRelic
-★ Сила титана
-
-★ SplitRelic
-★ Руна залпа
-
 Pause match
 Пауза
 
 Player Name
 Имя игрока
-
-★ HasteRune
-★ Руна ускорения
 
 ELIMINATED
 ТЫ ВЫБЫЛ

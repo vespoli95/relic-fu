@@ -14,7 +14,7 @@ namespace RelicFu.Combat
     /// Controls a player or AI bot fighter with class-specific basic attacks (no boomerangs!):
     /// - Templar cleaves, Bandit ambushes from stealth, and Priest sweeps with a mace.
     /// - Ranged fighters use arrows, fireballs, homing bolts and ice lances.
-    /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and Relic Shrines.
+    /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and relics.
     /// </summary>
     public partial class FighterController : MonoBehaviour
     {
@@ -28,7 +28,6 @@ namespace RelicFu.Combat
         public bool IsBot { get; private set; }
         public ClassDefinition ClassDef { get; private set; }
         public ClassTuning Tuning => ConfigManager.Current.GetClassTuning(ClassDef.Id);
-        public RelicBlessingType ActiveBlessing { get; private set; } = RelicBlessingType.None;
 
         public int MaxHealth { get; private set; } = 5;
         public int CurrentHealth { get; private set; } = 5;
@@ -43,7 +42,7 @@ namespace RelicFu.Combat
         public bool HasCursorTarget { get; private set; }
         public Vector3 CursorTargetWorldPos { get; private set; }
 
-        public float DashCooldownNormalized => Mathf.Clamp01(_dashCooldownTimer / Mathf.Max(0.01f, EffectiveDashCooldown()));
+        public float DashCooldownNormalized => Mathf.Clamp01(_dashCooldownTimer / Mathf.Max(0.01f, ConfigManager.Current.movement.dashRecoveryDelay));
         public float PrimaryCooldownNormalized => Mathf.Clamp01(_primaryCooldownTimer / Mathf.Max(0.01f, _lastPrimaryCooldownMax));
         public float AbilityCooldownNormalized => Mathf.Clamp01(_abilityCooldownTimer / Mathf.Max(0.01f, Tuning.abilityCooldown));
         public float AbilityCooldownSecondsRemaining => Mathf.Max(0f, _abilityCooldownTimer);
@@ -157,7 +156,6 @@ namespace RelicFu.Combat
             _abilityRunner.Initialize(this);
 
             _shieldCharges = Mathf.Max(0, Tuning.startingShieldCharges);
-            ActiveBlessing = RelicBlessingType.None;
             IsAlive = true;
         }
 
@@ -169,19 +167,7 @@ namespace RelicFu.Combat
             return TeamIndex >= 0 && TeamIndex == other.TeamIndex;
         }
 
-        private float EffectiveDashCooldown()
-        {
-            float cd = ConfigManager.Current.movement.dashRecoveryDelay;
-            if (ActiveBlessing == RelicBlessingType.HasteRune) cd *= 0.5f;
-            return cd;
-        }
-
-        private float EffectiveAttackCooldown(float baseCd)
-        {
-            float mult = Mathf.Max(0.4f, Tuning.attackSpeedMultiplier);
-            if (ActiveBlessing == RelicBlessingType.HasteRune) mult *= 1.35f;
-            return baseCd / mult;
-        }
+        private float EffectiveAttackCooldown(float baseCd) => baseCd / Mathf.Max(0.4f, Tuning.attackSpeedMultiplier);
 
         private void BuildFighterVisuals()
         {
@@ -310,7 +296,9 @@ namespace RelicFu.Combat
             HandleJumpInput(frame);
             HandleAbilityInput(frame);
             HandlePrimaryAttackInput(frame, dt);
+            Vector3 before = transform.position;
             UpdateMovement(frame, dt);
+            UseRelic(dt, before);
             UpdateVisualStates(dt);
         }
 
@@ -365,7 +353,8 @@ namespace RelicFu.Combat
             _dashDir = dir;
             (_input as Net.PhoneInput)?.Haptic("dash");
             _dashTimer = moveCfg.dashDuration;
-            _dashCooldownTimer = EffectiveDashCooldown();
+            _dashCooldownTimer = moveCfg.dashRecoveryDelay;
+            _kicked.Clear();
             _invulnTimer = Mathf.Max(_invulnTimer, moveCfg.dashInvulnDuration);
             _isDrawingBow = false;
 
@@ -459,7 +448,6 @@ namespace RelicFu.Combat
                 if (ClassDef.Id == ClassId.Warlord) reach *= 1.18f;
                 if (ClassDef.Id == ClassId.Bandit) reach *= .88f;
                 if (IsAmbushReady) reach *= 1.3f;
-                if (ActiveBlessing == RelicBlessingType.GiantRelic) reach *= 1.38f;
                 return reach;
             }
         }
@@ -486,10 +474,6 @@ namespace RelicFu.Combat
             _knockbackVel += _facing * (lungeDist * 7.2f);
 
             float halfArc = cCfg.meleeArcDegrees * (isTemplar ? 0.95f : isPriest ? 1.18f : 0.78f) * 0.5f;
-            bool split = ActiveBlessing == RelicBlessingType.SplitRelic;
-            // Spectral Strike reaches through cover, like the shots of ranged fighters.
-            bool spectral = ActiveBlessing == RelicBlessingType.PhantomBlade;
-            if (split && !isTemplar) halfArc += 10f;
 
             SoundFX.Voice(ClassDef.Id, "Attack", transform.position.x);
             SoundFX.Play(heavy ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92f);
@@ -503,10 +487,6 @@ namespace RelicFu.Combat
             {
                 CombatClip.Play("Slash", null, transform.position, _facing, new Vector3(FighterScale,FighterScale,reach*1.1f));
                 FloatingTextOverlay.Spawn(transform.position, "AMBUSH!", slashCol);
-            }
-            if (split && isTemplar)
-            {
-                CombatProjectile.Spawn(this, ProjectileKind.Arrow, MuzzleWorldPosition, _facing, 20f, 8f, 1, "Relic Wave");
             }
 
             SmashCratesInSphere(slashCenter + Vector3.up * (0.75f * FighterScale), reach * 0.65f);
@@ -527,7 +507,7 @@ namespace RelicFu.Combat
                 {
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
                     if (angle > halfArc) continue;
-                    if (!spectral && ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
+                    if (ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
                     other.ReceiveHit(this, _facing, empoweredLunge ? AmbushDamage : 2, attackLabel);
                 }
             }
@@ -600,18 +580,7 @@ namespace RelicFu.Combat
         {
             SoundFX.Voice(ClassDef.Id, "Attack", transform.position.x);
             BreakStealth();
-            Vector3 origin = MuzzleWorldPosition;
-            if (ActiveBlessing == RelicBlessingType.SplitRelic)
-            {
-                Vector3 dirL = Quaternion.Euler(0f, -10f, 0f) * _facing;
-                Vector3 dirR = Quaternion.Euler(0f, 10f, 0f) * _facing;
-                CombatProjectile.Spawn(this, kind, origin, dirL, speed, range, damage, label);
-                CombatProjectile.Spawn(this, kind, origin, dirR, speed, range, damage, label);
-            }
-            else
-            {
-                CombatProjectile.Spawn(this, kind, origin, _facing, speed, range, damage, label);
-            }
+            CombatProjectile.Spawn(this, kind, MuzzleWorldPosition, _facing, speed, range, damage, label);
         }
 
         public void SmashCratesInSphere(Vector3 center, float radius)
@@ -646,7 +615,6 @@ namespace RelicFu.Combat
                 if (inputDir.magnitude > 1f) inputDir.Normalize();
 
                 float speed = moveCfg.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
-                if (ActiveBlessing == RelicBlessingType.HasteRune) speed *= 1.3f;
                 if (IsSwimming) speed *= 0.5f;
                 if (_isDrawingBow) speed *= 0.85f;
                 if (IsStealthed) speed *= 1.48f;
@@ -813,13 +781,6 @@ namespace RelicFu.Combat
             }
         }
 
-        public void GrantRoundBlessing(RelicBlessingType blessing)
-        {
-            if (_puppet) return;
-            ActiveBlessing = blessing;
-            FloatingTextOverlay.Spawn(transform.position, Words.Pack("{0}!", RelicShrine.GetBlessingDisplayName(blessing)), Color.yellow, 1.25f);
-        }
-
         public void RecordDeflect()
         {
             (_input as Net.PhoneInput)?.Haptic("deflect");
@@ -872,23 +833,28 @@ namespace RelicFu.Combat
             }
 
             int appliedDmg = isLethalOneShot ? CurrentHealth : Mathf.Max(1, damage);
-            CurrentHealth = Mathf.Max(0, CurrentHealth - appliedDmg);
+            // The Golden Skull saves its fighter once, but not from sudden death.
+            bool saved = !isLethalOneShot && appliedDmg >= CurrentHealth && ActiveRelic == RelicKind.GoldenSkull;
+            CurrentHealth = saved ? Mathf.Clamp(RelicRules.skullHealth, 1, MaxHealth) : Mathf.Max(0, CurrentHealth - appliedDmg);
 
             SoundFX.Voice(ClassDef.Id, CurrentHealth > 0 ? "Hurt" : "Death", transform.position.x);
             (_input as Net.PhoneInput)?.Haptic(CurrentHealth > 0 ? "hit" : "ko");
             if (CurrentHealth > 0)
             {
                 _invulnTimer = Mathf.Max(_invulnTimer, ConfigManager.Current.combat.hitInvulnDuration);
-                ApplyKnockback(hitDir.normalized * (ConfigManager.Current.movement.knockbackForce * 0.75f));
+                ApplyKnockback(hitDir.normalized * (attacker != null ? attacker.HitPush : ConfigManager.Current.movement.knockbackForce * 0.75f));
                 TriggerHitFlash();
 
                 string dmgText = $"-{appliedDmg}";
                 Color dmgCol = appliedDmg >= 2 ? new Color(1f, 0.88f, 0.25f) : new Color(1f, 0.42f, 0.35f);
-                FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
+                if (saved) BreakSkull();
+                else FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
                 VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.85f * FighterScale), ClassDef.AccentColor, 10, 7f, 0.28f, 0.16f);
                 SoundFX.Play(SfxType.HitDamage, 0.88f);
                 CameraRig.Instance?.AddShake(0.45f, 0.10f);
                 MatchManager.Instance?.TriggerHitStop(0.55f);
+                if (attacker != null && attacker != this) attacker.OnHitLanded(this);
+                PrickBack(attacker);
                 return;
             }
 
@@ -901,6 +867,8 @@ namespace RelicFu.Combat
             CameraRig.Instance?.AddShake(1.05f, 0.2f);
             MatchManager.Instance?.TriggerHitStop(1.0f);
 
+            if (attacker != null && attacker != this) attacker.OnHitLanded(this);
+            DropRelic();
             MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
         }
 

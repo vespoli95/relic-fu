@@ -160,8 +160,23 @@ TOUCHE QUAND TU ES PRÊT
 {0}/{1} phones ready
 {0}/{1} téléphones prêts
 
-★ PhantomBlade
-★ Frappe spectrale
+★ Silver Arm
+★ Bras d’argent
+
+★ Blood Phial
+★ Fiole de sang
+
+★ Thorn
+★ Épine
+
+★ Golden Skull
+★ Crâne d’or
+
+★ Golden Foot
+★ Pied d’or
+
+★ Angel
+★ Ange
 
 CONNECTING...
 CONNEXION...
@@ -184,20 +199,11 @@ Déconnecté
 MATCH PAUSED
 MATCH EN PAUSE
 
-★ GiantRelic
-★ Force du titan
-
-★ SplitRelic
-★ Tir multiple
-
 Pause match
 Mettre en pause
 
 Player Name
 Nom du joueur
-
-★ HasteRune
-★ Rune de hâte
 
 ELIMINATED
 ÉLIMINÉ

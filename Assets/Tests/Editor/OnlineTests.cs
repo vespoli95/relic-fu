@@ -39,10 +39,10 @@ namespace RelicFu.Tests
         public void FramesSurviveTheTripAndDamagedOnesAreDropped()
         {
             var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Entrance = 4.4f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011, Walls = 0x90000006 };
-            sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Blessing = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
-            sent.Shots.Add(new ThingFrame { Id = 900, Kind = 103, Owner = 5, Position = Vector3.one, Yaw = 90 });
+            sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Relic = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
+            sent.Shots.Add(new ThingFrame { Id = 900, Kind = 3, Owner = 5, Position = Vector3.one, Yaw = 90 });
             sent.Zones.Add(new ThingFrame { Id = 65535, Kind = 1, Owner = -1, Radius = 1.45f, Duration = 3, Elapsed = 1 });
-            sent.Shrines.Add(new ThingFrame { Id = 1, Kind = 4, Owner = -1 });
+            sent.Shrines.Add(new ThingFrame { Id = 1, Kind = 104, Owner = -1 });
             sent.Barrels.Add(new BarrelFrame { Alive = true, Ignited = true, Position = new Vector3(3, 0, 4), Fuse = .4f });
             sent.Runes.Add(5);
             var bytes = sent.Write();
@@ -51,13 +51,13 @@ namespace RelicFu.Tests
             Assert.AreEqual(33.25f, got.RoundTimer, .01f);
             Assert.AreEqual(4.4f, got.Entrance, .03f);
             var fighter = got.Fighters.Single();
-            Assert.AreEqual((5, 3, 2, 4), (fighter.Slot, fighter.Health, fighter.Blessing, fighter.Pose));
+            Assert.AreEqual((5, 3, 2, 4), (fighter.Slot, fighter.Health, fighter.Relic, fighter.Pose));
             Assert.IsTrue(fighter.Has(FighterFlags.Ward) && !fighter.Has(FighterFlags.Stealth));
             Assert.AreEqual(270, fighter.Yaw, .1f);
             Assert.Less((fighter.Position - new Vector3(1.5f, .25f, -8)).magnitude, .01f);
-            Assert.AreEqual((900, 103, 5), (got.Shots[0].Id, got.Shots[0].Kind, got.Shots[0].Owner));
+            Assert.AreEqual((900, 3, 5), (got.Shots[0].Id, got.Shots[0].Kind, got.Shots[0].Owner));
             Assert.AreEqual(1.45f, got.Zones[0].Radius, .03f);
-            Assert.AreEqual(-1, got.Shrines[0].Owner);
+            Assert.AreEqual((104, -1), (got.Shrines[0].Kind, got.Shrines[0].Owner));
             Assert.IsTrue(got.Barrels[0].Alive && got.Barrels[0].Ignited);
             Assert.AreEqual(5, got.Runes[0], .1f);
             for (int length = 1; length < bytes.Length; length += 5) Assert.IsNull(OnlineFrame.Read(bytes.Take(length).ToArray()), $"cut off at {length}");

@@ -160,8 +160,23 @@ TAP WHEN READY
 {0}/{1} phones ready
 {0}/{1}部手机就绪
 
-★ PhantomBlade
-★ 幽魂打击
+★ Silver Arm
+★ 银臂
+
+★ Blood Phial
+★ 圣血瓶
+
+★ Thorn
+★ 荆棘
+
+★ Golden Skull
+★ 金颅骨
+
+★ Golden Foot
+★ 金足
+
+★ Angel
+★ 天使
 
 CONNECTING...
 连接中...
@@ -184,20 +199,11 @@ Disconnected
 MATCH PAUSED
 对战已暂停
 
-★ GiantRelic
-★ 泰坦之力
-
-★ SplitRelic
-★ 多重射击
-
 Pause match
 暂停对战
 
 Player Name
 玩家名字
-
-★ HasteRune
-★ 加速符文
 
 ELIMINATED
 已被淘汰

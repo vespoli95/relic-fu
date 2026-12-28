@@ -102,11 +102,12 @@ class Prop:
 
     def triangles(self): return sum(len(f)-2 for f, _ in self.faces)
 
-    def save(self, folder, name):
+    def save(self, folder, name, shades=SHADES):
+        """shades: the names of the colours after the inks, in the order of the colour image."""
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, name+'.obj'), 'w', newline='\n') as out:
             out.write('# Made by factory/props/make_props.py\n')
-            names = NAMES+SHADES if any(ink in SHADES for _, ink in self.faces) else NAMES
+            names = NAMES+shades if any(ink in shades for _, ink in self.faces) else NAMES
             for i in range(len(names)): out.write(f'vt {(i+.5)/16:.5f} 0.5\n')
             v = 1
             for k, (f, ink) in enumerate(self.faces):
@@ -121,9 +122,12 @@ class Prop:
 def inks_of(arena): return {**INKS, **dict(zip(SHADES, CASTLES[arena]['shades']))}
 
 
-def inks(path, arena):
+def inks(path, arena): colour_image(path, inks_of(arena).values())
+
+
+def colour_image(path, colours):
     """One 16 pixel square for each ink and then for each of the arena's shades, in a row."""
-    rgb = [bytes.fromhex(ink) for ink in inks_of(arena).values()]
+    rgb = [bytes.fromhex(ink) for ink in colours]
     row = b'\0'+b''.join(c*16 for c in rgb)
     chunk = lambda k, d: struct.pack('>I', len(d))+k+d+struct.pack('>I', zlib.crc32(k+d))
     open(path, 'wb').write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', struct.pack('>IIBBBBB', 256, 16, 8, 2, 0, 0, 0))+chunk(b'IDAT', zlib.compress(row*16, 9))+chunk(b'IEND', b''))

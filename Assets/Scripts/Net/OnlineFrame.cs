@@ -16,14 +16,14 @@ namespace RelicFu.Net
 
     public struct FighterFrame
     {
-        public int Slot, Health, Pose, Blessing;
+        public int Slot, Health, Pose, Relic;
         public Vector3 Position;
         public float Ground, Yaw, Progress, Primary, Ability, Dash, Charge, ActiveSeconds;
         public FighterFlags Flags;
         public bool Has(FighterFlags flag) => (Flags & flag) != 0;
     }
 
-    /// <summary>A projectile, a fire pool, a wraith or a shrine. The ID tells guests when one appears and goes.</summary>
+    /// <summary>A projectile, a fire pool, a wraith or a relic. The ID tells guests when one appears and goes.</summary>
     public struct ThingFrame
     {
         public int Id, Kind, Owner;
@@ -83,7 +83,7 @@ namespace RelicFu.Net
             to.Write((byte)Fighters.Count);
             foreach (var f in Fighters)
             {
-                to.Write((byte)f.Slot); to.Write((ushort)f.Flags); to.Write((byte)f.Health); to.Write((byte)f.Blessing);
+                to.Write((byte)f.Slot); to.Write((ushort)f.Flags); to.Write((byte)f.Health); to.Write((byte)f.Relic);
                 to.Point(f.Position); to.Meters(f.Ground); to.Angle(f.Yaw); to.Write((byte)f.Pose); to.Small(f.Progress, 255);
                 to.Small(f.Primary, 255); to.Small(f.Ability, 255); to.Small(f.Dash, 255); to.Small(f.Charge, 255); to.Small(f.ActiveSeconds, 10);
             }
@@ -112,7 +112,7 @@ namespace RelicFu.Net
                 };
                 for (int i = from.ReadByte(); i > 0; i--)
                     frame.Fighters.Add(new FighterFrame {
-                        Slot = from.ReadByte(), Flags = (FighterFlags)from.ReadUInt16(), Health = from.ReadByte(), Blessing = from.ReadByte(),
+                        Slot = from.ReadByte(), Flags = (FighterFlags)from.ReadUInt16(), Health = from.ReadByte(), Relic = from.ReadByte(),
                         Position = from.Point(), Ground = from.Meters(), Yaw = from.Angle(), Pose = from.ReadByte(), Progress = from.Small(255),
                         Primary = from.Small(255), Ability = from.Small(255), Dash = from.Small(255), Charge = from.Small(255), ActiveSeconds = from.Small(10)
                     });

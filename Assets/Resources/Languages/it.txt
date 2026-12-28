@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Angelo
+
+A relic appears!
+Appare una reliquia!
+
+Blood Phial
+Ampolla di sangue
+
+Golden Foot
+Piede d’oro
+
+Golden Skull
+Teschio d’oro
+
+It strikes nearby rivals
+Colpisce i rivali vicini
+
+RELICS
+RELIQUIE
+
+SAVED!
+IN SALVO!
+
+Silver Arm
+Braccio d’argento
+
 + Slot {0} — Add Bot
 + Posto {0} — Aggiungi bot
 
@@ -39,9 +66,6 @@ Anello di fuoco di 4,8 m: 2 danni, forte spinta e 6 pozze di fuoco.
 
 5-ARROW BARRAGE
 5 FRECCE
-
-A Mystical Relic Shrine has manifested!
-È apparso un mistico santuario delle reliquie!
 
 A bot will fight for you. Code {0} lets you back in.
 Un bot combatterà al posto tuo. Con il codice {0} puoi rientrare.
@@ -565,9 +589,6 @@ Signore delle Tombe
 HALF TIME
 TEMPO DIMEZZATO
 
-HASTE RUNE
-RUNA RAPIDA
-
 HIGH TIDE
 ALTA MAREA
 
@@ -759,9 +780,6 @@ LUNA
 
 MOON TEAM (AZURE)
 SQUADRA LUNA (AZZURRO)
-
-MULTISHOT RUNE
-TIRO MULTIPLO
 
 Mace Sweep
 Spazzata di mazza
@@ -1033,9 +1051,6 @@ Meno lampeggi
 Relic Shrines Enabled
 Santuari delle reliquie
 
-Relic Wave
-Onda della reliquia
-
 Reloaded game_config.json!
 game_config.json ricaricato!
 
@@ -1090,9 +1105,6 @@ OPZIONI
 SHOCKWAVE • SHIELD
 ONDA • SCUDO
 
-SHRINES
-SANTUARI
-
 SMOKE BOMB! (AMBUSH READY)
 BOMBA FUMOGENA! (IMBOSCATA PRONTA)
 
@@ -1104,9 +1116,6 @@ GUARDIA SOLARE!
 
 SOUL BLINK!
 BALZO D’ANIMA!
-
-SPECTRAL STRIKE
-COLPO SPETTRALE
 
 SPEED
 VELOCITÀ
@@ -1137,6 +1146,9 @@ GUARDIA DEL SOLE
 
 SUN TEAM (GOLD)
 SQUADRA SOLE (ORO)
+
+Survive one knockout
+Sopravvivi a un KO
 
 SWITCH NETWORK
 CAMBIA RETE
@@ -1258,9 +1270,6 @@ SQUADRE (SOLE / LUNA)
 TEST IN BROWSER
 PROVA NEL BROWSER
 
-TITAN FORCE
-FORZA DEL TITANO
-
 Tactical Duel
 Duello tattico
 
@@ -1327,6 +1336,9 @@ I temi di titolo, lobby e battaglia.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Nessun account e nessuna pubblicità. Se hai meno di 14 anni, chiedi prima a un genitore.
 
+Thorn
+Spina
+
 Thorn Pod
 Baccello di spine
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 ARMA
 
+Whoever hits you gets hurt
+Chi ti colpisce si ferisce
+
 WINDOWED
 FINESTRA
 
@@ -1395,6 +1410,15 @@ Bomba spettrale
 
 YOU
 TU
+
+Your dash hurts rivals
+Il tuo scatto ferisce i rivali
+
+Your hits heal you
+I tuoi colpi ti curano
+
+Your hits throw rivals far
+I tuoi colpi scagliano lontano
 
 YOUR NAME
 IL TUO NOME
@@ -1437,6 +1461,12 @@ o scansiona il QR
 
 or share the code
 o condividi il codice
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+Ce l’ha {0}!
 
 {0}  FPS
 {0}  FPS

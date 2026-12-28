@@ -210,6 +210,7 @@ namespace RelicFu.Config
             if (cfg.match == null) cfg.match = new MatchConfig();
             if (cfg.movement == null) cfg.movement = new MovementConfig();
             if (cfg.combat == null) cfg.combat = new CombatConfig();
+            if (cfg.relics == null) cfg.relics = new RelicsConfig();
             if (cfg.arena == null) cfg.arena = new ArenaConfig();
             if (cfg.title == null) cfg.title = new TitleConfig();
             if (cfg.online == null) cfg.online = new OnlineConfig();
@@ -291,6 +292,10 @@ namespace RelicFu.Config
             cfg.combat.arrowMaxSpeed = Mathf.Clamp(cfg.combat.arrowMaxSpeed, cfg.combat.arrowMinSpeed, 48f);
             cfg.combat.fireballSpeed = Mathf.Clamp(cfg.combat.fireballSpeed, 6f, 32f);
             cfg.combat.soulBoltSpeed = Mathf.Clamp(cfg.combat.soulBoltSpeed, 6f, 30f);
+
+            cfg.relics.armDistance = Mathf.Clamp(cfg.relics.armDistance, 1f, 9f);
+            cfg.relics.phialSeconds = Mathf.Clamp(cfg.relics.phialSeconds, 0f, 10f);
+            cfg.relics.angelSeconds = Mathf.Clamp(cfg.relics.angelSeconds, 1f, 30f);
 
             cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, 10);
             cfg.arena.arenaWidth = Mathf.Clamp(cfg.arena.arenaWidth, 14f, 52f);

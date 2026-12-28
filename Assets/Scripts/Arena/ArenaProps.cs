@@ -16,8 +16,10 @@ namespace RelicFu.Arena
         private static readonly Color[] WallInks =
             { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal };
 
-        internal static Mesh Model(int arena, string name) =>
-            Resources.Load<GameObject>($"Props/{arena}/{name}").GetComponentInChildren<MeshFilter>(true).sharedMesh;
+        internal static Mesh Model(int arena, string name) => Model(arena.ToString(), name);
+
+        internal static Mesh Model(string folder, string name) =>
+            Resources.Load<GameObject>($"Props/{folder}/{name}").GetComponentInChildren<MeshFilter>(true).sharedMesh;
 
         private static bool Has(int arena, out Texture2D inks) => (inks = Resources.Load<Texture2D>($"Props/{arena}/inks")) != null;
 

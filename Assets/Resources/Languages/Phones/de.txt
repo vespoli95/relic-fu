@@ -160,8 +160,23 @@ TIPPE, WENN DU BEREIT BIST
 {0}/{1} phones ready
 {0}/{1} Handys bereit
 
-★ PhantomBlade
-★ Geisterhieb
+★ Silver Arm
+★ Silberarm
+
+★ Blood Phial
+★ Blutphiole
+
+★ Thorn
+★ Dorn
+
+★ Golden Skull
+★ Goldschädel
+
+★ Golden Foot
+★ Goldfuß
+
+★ Angel
+★ Engel
 
 CONNECTING...
 VERBINDE...
@@ -184,20 +199,11 @@ Getrennt
 MATCH PAUSED
 KAMPF PAUSIERT
 
-★ GiantRelic
-★ Titanenkraft
-
-★ SplitRelic
-★ Mehrfachschuss
-
 Pause match
 Kampf pausieren
 
 Player Name
 Spielername
-
-★ HasteRune
-★ Temporune
 
 ELIMINATED
 AUSGESCHIEDEN

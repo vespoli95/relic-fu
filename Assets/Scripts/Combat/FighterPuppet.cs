@@ -28,7 +28,7 @@ namespace RelicFu.Combat
                 (IsDashing ? FighterFlags.Dashing : 0) | (IsAirborne ? FighterFlags.Airborne : 0) | (_isDrawingBow ? FighterFlags.Drawing : 0) |
                 (_primaryCooldownTimer <= .1f ? FighterFlags.Nocked : 0) | (IsBot ? FighterFlags.Bot : 0);
             return new FighterFrame {
-                Slot = SlotIndex, Health = CurrentHealth, Blessing = (int)ActiveBlessing, Flags = flags,
+                Slot = SlotIndex, Health = CurrentHealth, Relic = (int)ActiveRelic, Flags = flags,
                 Position = transform.position, Ground = _groundY, Yaw = transform.eulerAngles.y,
                 Pose = Mathf.Max(0, System.Array.IndexOf(Poses, _pose)), Progress = _poseProgress,
                 Primary = PrimaryCooldownNormalized, Ability = AbilityCooldownNormalized, Dash = DashCooldownNormalized,
@@ -55,9 +55,9 @@ namespace RelicFu.Combat
 
             bool hurt = from.Health < CurrentHealth;
             CurrentHealth = Mathf.Min(from.Health, MaxHealth);
-            ActiveBlessing = (RelicBlessingType)from.Blessing;
+            ShowRelic((RelicKind)Mathf.Min(from.Relic, (int)RelicKind.Angel));
             _abilityCooldownTimer = from.Ability * Tuning.abilityCooldown;
-            _dashCooldownTimer = from.Dash * EffectiveDashCooldown();
+            _dashCooldownTimer = from.Dash * ConfigManager.Current.movement.dashRecoveryDelay;
             _primaryCooldownTimer = from.Has(FighterFlags.Nocked) ? 0 : Mathf.Max(.11f, from.Primary * _lastPrimaryCooldownMax);
             _dashTimer = from.Has(FighterFlags.Dashing) ? .05f : 0;
             _isAirborne = from.Has(FighterFlags.Airborne);

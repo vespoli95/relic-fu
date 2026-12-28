@@ -27,6 +27,8 @@ namespace RelicFu.AI
         private bool _chargingBow;
         private float _chargeElapsed;
         private float _strafeSign = 1f;
+        private RelicShrine _considered;
+        private bool _wantsIt;
 
         public FighterInputFrame PollInput(FighterController self)
         {
@@ -109,7 +111,16 @@ namespace RelicFu.AI
             // 3. Movement tailored to Melee vs Ranged
             Vector3 strafe = Vector3.Cross(Vector3.up, dirToTarget) * _strafeSign;
             Vector3 move = Vector3.zero;
-            if (_hesitationTimer <= 0f)
+            // Go for a relic, unless a rival is close enough to fight.
+            var relic = distToTarget > 2.8f ? FindRelic(self, diff) : null;
+            Vector3 goal = relic != null ? relic.transform.position : target.transform.position;
+            if (_hesitationTimer <= 0f && relic != null)
+            {
+                move = goal - self.transform.position;
+                move.y = 0f;
+                move.Normalize();
+            }
+            else if (_hesitationTimer <= 0f)
             {
                 if (self.ClassDef.IsMelee)
                 {
@@ -125,6 +136,12 @@ namespace RelicFu.AI
                     if (distToTarget > 10.5f) move += dirToTarget * 0.72f;
                     else if (distToTarget < 3.4f) move -= dirToTarget * 0.60f;
                 }
+                // With the Golden Foot, a dash is an attack.
+                if (decisionTick && self.ActiveRelic == RelicKind.GoldenFoot && distToTarget < 3.2f && self.DashCooldownNormalized <= 0f && Random.value < diff)
+                {
+                    move = dirToTarget;
+                    frame.DashPressed = true;
+                }
             }
 
             // Route around the cutouts in the arenas and jump onto high ground.
@@ -132,18 +149,19 @@ namespace RelicFu.AI
             if (_routeTimer <= 0 && Arena.ArenaBuilder.Instance != null)
             {
                 _routeTimer = .18f + Random.value * .08f;
-                Vector3 start = self.transform.position;
-                _detour = Classes.ClassAbilityRunner.IsBlocked(start, target.transform.position, self.FighterScale) ||
-                    Physics.SphereCast(start + Vector3.up * .55f, self.FighterScale * .47f, dirToTarget,
-                        out _, Mathf.Min(distToTarget, 1.6f), 1 << 0, QueryTriggerInteraction.Ignore);
-                if (_detour) _waypoint = Arena.ArenaBuilder.Instance.Routes.Next(start, target.transform.position);
+                Vector3 start = self.transform.position, toGoal = goal - start;
+                toGoal.y = 0f;
+                _detour = Classes.ClassAbilityRunner.IsBlocked(start, goal, self.FighterScale) ||
+                    Physics.SphereCast(start + Vector3.up * .55f, self.FighterScale * .47f, toGoal.sqrMagnitude > .0001f ? toGoal.normalized : Vector3.forward,
+                        out _, Mathf.Min(toGoal.magnitude, 1.6f), 1 << 0, QueryTriggerInteraction.Ignore);
+                if (_detour) _waypoint = Arena.ArenaBuilder.Instance.Routes.Next(start, goal);
             }
             if (_detour)
             {
                 var turn = _waypoint - self.transform.position;
                 turn.y = 0;
                 if (turn.sqrMagnitude > .08f) move = turn.normalized;
-                if (target.transform.position.y > .8f && distToTarget < 4.5f) frame.JumpPressed = true;
+                if (goal.y > .8f && (goal - self.transform.position).magnitude < 4.5f) frame.JumpPressed = true;
             }
 
             // Stay inside sudden death ring
@@ -300,6 +318,31 @@ namespace RelicFu.AI
         /// <summary>The wait before the next attack. Quick classes attack more often, like they do for players.</summary>
         private static float AttackPause(FighterController self, float diff) =>
             (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f) / Mathf.Max(0.4f, self.Tuning.attackSpeedMultiplier);
+
+        /// <summary>The closest relic this bot wants. It makes up its mind once for each, and better bots want them more often.</summary>
+        private RelicShrine FindRelic(FighterController self, float diff)
+        {
+            if (self.ActiveRelic != RelicKind.None) return null;
+            RelicShrine best = null;
+            float bestDist = 16f;
+            foreach (var shrine in RelicShrine.Active)
+            {
+                if (shrine == null) continue;
+                Vector3 at = shrine.transform.position;
+                if (new Vector2(at.x, at.z).magnitude > MatchManager.Instance.CurrentSuddenDeathRadius - 1.8f) continue;
+                float d = Vector3.Distance(self.transform.position, at);
+                if (d >= bestDist) continue;
+                bestDist = d;
+                best = shrine;
+            }
+            if (best == null) return null;
+            if (best != _considered)
+            {
+                _considered = best;
+                _wantsIt = Random.value < .4f + diff * .5f;
+            }
+            return _wantsIt ? best : null;
+        }
 
         private FighterController FindTarget(FighterController self)
         {

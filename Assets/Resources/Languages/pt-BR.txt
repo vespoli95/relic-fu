@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Anjo
+
+A relic appears!
+Uma relíquia apareceu!
+
+Blood Phial
+Frasco de sangue
+
+Golden Foot
+Pé de ouro
+
+Golden Skull
+Crânio de ouro
+
+It strikes nearby rivals
+Ele ataca os rivais próximos
+
+RELICS
+RELÍQUIAS
+
+SAVED!
+SALVO!
+
+Silver Arm
+Braço de prata
+
 + Slot {0} — Add Bot
 + Vaga {0} — Adicionar bot
 
@@ -39,9 +66,6 @@ Anel de fogo de 4,8 m: 2 de dano, forte empurrão e 6 poças de fogo.
 
 5-ARROW BARRAGE
 5 FLECHAS
-
-A Mystical Relic Shrine has manifested!
-Um santuário místico de relíquias surgiu!
 
 A bot will fight for you. Code {0} lets you back in.
 Um bot vai lutar por você. O código {0} permite voltar.
@@ -565,9 +589,6 @@ Senhor das Tumbas
 HALF TIME
 METADE DO TEMPO
 
-HASTE RUNE
-RUNA DE RAPIDEZ
-
 HIGH TIDE
 MARÉ ALTA
 
@@ -759,9 +780,6 @@ LUA
 
 MOON TEAM (AZURE)
 EQUIPE LUA (AZUL)
-
-MULTISHOT RUNE
-TIRO MÚLTIPLO
 
 Mace Sweep
 Varredura de maça
@@ -1033,9 +1051,6 @@ Menos piscadas
 Relic Shrines Enabled
 Santuários de relíquias
 
-Relic Wave
-Onda de relíquia
-
 Reloaded game_config.json!
 game_config.json recarregado!
 
@@ -1090,9 +1105,6 @@ OPÇÕES
 SHOCKWAVE • SHIELD
 ONDA • ESCUDO
 
-SHRINES
-SANTUÁRIOS
-
 SMOKE BOMB! (AMBUSH READY)
 BOMBA DE FUMAÇA! (EMBOSCADA PRONTA)
 
@@ -1104,9 +1116,6 @@ GUARDA SOLAR!
 
 SOUL BLINK!
 SALTO DA ALMA!
-
-SPECTRAL STRIKE
-GOLPE ESPECTRAL
 
 SPEED
 VELOCIDADE
@@ -1137,6 +1146,9 @@ GUARDA DO SOL
 
 SUN TEAM (GOLD)
 EQUIPE SOL (OURO)
+
+Survive one knockout
+Você sobrevive a um nocaute
 
 SWITCH NETWORK
 TROCAR DE REDE
@@ -1258,9 +1270,6 @@ EQUIPES (SOL / LUA)
 TEST IN BROWSER
 TESTAR AQUI
 
-TITAN FORCE
-FORÇA DE TITÃ
-
 Tactical Duel
 Duelo tático
 
@@ -1327,6 +1336,9 @@ Os temas do título, da sala e do combate.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Não há conta nem anúncios. Se você tem menos de 14 anos, pergunte antes a um dos seus pais.
 
+Thorn
+Espinho
+
 Thorn Pod
 Vagem de espinhos
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 ARMA
 
+Whoever hits you gets hurt
+Quem acerta você se fere
+
 WINDOWED
 JANELA
 
@@ -1395,6 +1410,15 @@ Bomba espectral
 
 YOU
 VOCÊ
+
+Your dash hurts rivals
+Sua arrancada fere os rivais
+
+Your hits heal you
+Seus golpes curam você
+
+Your hits throw rivals far
+Seus golpes lançam longe
 
 YOUR NAME
 SEU NOME
@@ -1437,6 +1461,12 @@ ou escaneie o QR
 
 or share the code
 ou compartilhe o código
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+{0} pegou!
 
 {0}  FPS
 {0}  FPS

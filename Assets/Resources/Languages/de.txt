@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Engel
+
+A relic appears!
+Ein Relikt erscheint!
+
+Blood Phial
+Blutphiole
+
+Golden Foot
+Goldfuß
+
+Golden Skull
+Goldschädel
+
+It strikes nearby rivals
+Er schlägt nahe Rivalen
+
+RELICS
+RELIKTE
+
+SAVED!
+GERETTET!
+
+Silver Arm
+Silberarm
+
 + Slot {0} — Add Bot
 + Platz {0} — Bot hinzufügen
 
@@ -39,9 +66,6 @@ Feuerring (4,8 m): 2 Schaden, starker Rückstoß und 6 Feuerstellen.
 
 5-ARROW BARRAGE
 5 PFEILE
-
-A Mystical Relic Shrine has manifested!
-Ein mystischer Reliktschrein ist erschienen!
 
 A bot will fight for you. Code {0} lets you back in.
 Ein Bot kämpft für dich weiter. Mit dem Code {0} kommst du zurück.
@@ -565,9 +589,6 @@ Herr der Gräber
 HALF TIME
 HALBE ZEIT
 
-HASTE RUNE
-TEMPORUNE
-
 HIGH TIDE
 FLUT
 
@@ -759,9 +780,6 @@ MOND
 
 MOON TEAM (AZURE)
 TEAM MOND (BLAU)
-
-MULTISHOT RUNE
-MEHRFACHSCHUSS
 
 Mace Sweep
 Kolbenschwung
@@ -1033,9 +1051,6 @@ Weniger Blinken
 Relic Shrines Enabled
 Reliktschreine
 
-Relic Wave
-Reliktwelle
-
 Reloaded game_config.json!
 game_config.json neu geladen!
 
@@ -1090,9 +1105,6 @@ OPTIONEN
 SHOCKWAVE • SHIELD
 WELLE • SCHILD
 
-SHRINES
-SCHREINE
-
 SMOKE BOMB! (AMBUSH READY)
 RAUCHBOMBE! (HINTERHALT BEREIT)
 
@@ -1104,9 +1116,6 @@ SONNENSCHILD!
 
 SOUL BLINK!
 SEELENSPRUNG!
-
-SPECTRAL STRIKE
-GEISTERHIEB
 
 SPEED
 TEMPO
@@ -1137,6 +1146,9 @@ SONNENWACHE
 
 SUN TEAM (GOLD)
 TEAM SONNE (GOLD)
+
+Survive one knockout
+Du überstehst einen K. o.
 
 SWITCH NETWORK
 NETZ WECHSELN
@@ -1258,9 +1270,6 @@ TEAMS (SONNE – MOND)
 TEST IN BROWSER
 IM BROWSER TESTEN
 
-TITAN FORCE
-TITANENKRAFT
-
 Tactical Duel
 Duell
 
@@ -1327,6 +1336,9 @@ Die Themen von Titel, Lobby und Kampf.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Es gibt kein Konto und keine Werbung. Wenn du unter 14 bist, frag zuerst deine Eltern.
 
+Thorn
+Dorn
+
 Thorn Pod
 Dornenkapsel
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 WAFFE
 
+Whoever hits you gets hurt
+Wer dich trifft, wird verletzt
+
 WINDOWED
 FENSTER
 
@@ -1395,6 +1410,15 @@ Geisterbombe
 
 YOU
 DU
+
+Your dash hurts rivals
+Dein Sprint verletzt Rivalen
+
+Your hits heal you
+Deine Treffer heilen dich
+
+Your hits throw rivals far
+Schleudert Rivalen weit weg
 
 YOUR NAME
 DEIN NAME
@@ -1437,6 +1461,12 @@ oder QR-Code scannen
 
 or share the code
 oder den Code teilen
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+{0} hat es!
 
 {0}  FPS
 {0}  FPS

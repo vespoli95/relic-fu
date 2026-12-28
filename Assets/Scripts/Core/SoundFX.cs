@@ -32,7 +32,14 @@ namespace RelicFu.Core
         Footstep,
         BridgeStep,
         RoundWin,
-        BattleHorns
+        BattleHorns,
+        RelicAppears,
+        RelicArm,
+        RelicPhial,
+        RelicThorn,
+        RelicSkull,
+        RelicFoot,
+        RelicAngel
     }
 
     /// <summary>
@@ -217,6 +224,14 @@ namespace RelicFu.Core
             _clips[SfxType.Drawbridge] = SynthDrawbridge("Drawbridge", 302);
             _clips[SfxType.BridgeStep] = SynthWoodStep("BridgeStep", 0.09f, 303);
             _clips[SfxType.RoundWin] = SynthHarpArpeggio("RoundWin", 0.65f, new[] { 392f, 493.88f, 587.33f, 783.99f }, 0.075f, 0.28f);
+            // Each strike is a list of partials: frequency, loudness, and how fast it fades.
+            _clips[SfxType.RelicAppears] = SynthStruck("RelicAppears", 2.6f, .30f, 0f, ChurchBell(293.66f), 401);
+            _clips[SfxType.RelicArm] = SynthStruck("RelicArm", .5f, .5f, .5f, new[] { (92f, 1f, 9f), (187f, .5f, 14f), (1244f, .22f, 11f), (1967f, .15f, 15f), (3120f, .08f, 20f) }, 402);
+            _clips[SfxType.RelicPhial] = SynthHarpArpeggio("RelicPhial", .42f, new[] { 1174.66f, 1479.98f, 1760f }, .05f, .2f);
+            _clips[SfxType.RelicThorn] = SynthStruck("RelicThorn", .22f, .4f, .9f, new[] { (2210f, .6f, 38f), (3480f, .4f, 46f), (1130f, .4f, 30f) }, 403);
+            _clips[SfxType.RelicSkull] = SynthChoir("RelicSkull", 1.5f, new[] { 293.66f, 369.99f, 440f, 587.33f }, .3f);
+            _clips[SfxType.RelicFoot] = SynthStruck("RelicFoot", .36f, .6f, .8f, new[] { (70f, 1f, 12f), (128f, .6f, 18f), (880f, .16f, 24f) }, 404);
+            _clips[SfxType.RelicAngel] = SynthHarpArpeggio("RelicAngel", .6f, new[] { 1760f, 1318.51f, 1108.73f, 880f }, .04f, .22f);
             // Recorded French horns and trombone: three uneven blasts, a lone horn climbing over a held D, then a full close on D.
             _clips[SfxType.BattleHorns] = Resources.Load<AudioClip>("Media/horns");
         }
@@ -485,6 +500,60 @@ namespace RelicFu.Core
                     + Mathf.Sin(2f * Mathf.PI * 212f * after) * 0.3f * Mathf.Exp(-after * 26f) + grit * 3.2f * Mathf.Exp(-after * 22f));
             }
             for (int i = 0; i < 400; i++) data[len - 1 - i] *= i / 400f;
+            return MakeClip(name, data);
+        }
+
+        // The partials of a cast bell: a hum an octave down, the strike note, a minor third, a fifth, the octave and more on top.
+        private static (float hz, float loud, float fade)[] ChurchBell(float note) => new[]
+        {
+            (note * .5f, .55f, 1.1f), (note, 1f, 1.7f), (note * 1.19f, .7f, 2.1f), (note * 1.5f, .35f, 2.9f), (note * 2f, .6f, 2.6f),
+            (note * 2.51f, .22f, 4.5f), (note * 3.01f, .2f, 5.5f), (note * 4.1f, .12f, 8f), (note * 5.4f, .06f, 11f)
+        };
+
+        // Something struck once: the partials ring on, over the short noise of the blow.
+        private static AudioClip SynthStruck(string name, float duration, float amp, float knock, (float hz, float loud, float fade)[] partials, int seed)
+        {
+            int len = Mathf.RoundToInt(SampleRate * duration);
+            float[] data = new float[len];
+            var rng = new System.Random(seed);
+            float blow = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float time = i / (float)SampleRate, sum = 0f;
+                foreach (var (hz, loud, fade) in partials) sum += Mathf.Sin(2f * Mathf.PI * hz * time) * loud * Mathf.Exp(-time * fade);
+                blow += .3f * ((float)(rng.NextDouble() * 2.0 - 1.0) - blow);
+                sum = sum * Mathf.Clamp01(time / .003f) + blow * knock * 2f * Mathf.Exp(-time * 55f);
+                data[i] = sum * amp * Mathf.Clamp01((duration - time) / (duration * .15f));
+            }
+            return MakeClip(name, data);
+        }
+
+        // Voices on "ah": each note is a few slightly different singers, and only the overtones of the vowel come through.
+        private static AudioClip SynthChoir(string name, float duration, float[] notes, float amp)
+        {
+            int len = Mathf.RoundToInt(SampleRate * duration);
+            float[] data = new float[len];
+            for (int n = 0; n < notes.Length; n++)
+            for (int singer = 0; singer < 3; singer++)
+            {
+                float hz = notes[n] * (1f + (singer - 1) * .004f), wobble = 4.7f + singer * .6f + n * .3f;
+                for (int overtone = 1; overtone <= 8 && hz * overtone < 3400f; overtone++)
+                {
+                    float f = hz * overtone;
+                    float vowel = Mathf.Exp(-Mathf.Pow((f - 750f) / 380f, 2f)) + .55f * Mathf.Exp(-Mathf.Pow((f - 1250f) / 260f, 2f)) + .12f * Mathf.Exp(-Mathf.Pow((f - 2700f) / 450f, 2f)) + .08f;
+                    float phase = n * 1.7f + singer * 2.3f + overtone;
+                    for (int i = 0; i < len; i++)
+                    {
+                        float time = i / (float)SampleRate;
+                        data[i] += vowel * Mathf.Sin(2f * Mathf.PI * f * time + phase + overtone * .05f * Mathf.Sin(2f * Mathf.PI * wobble * time));
+                    }
+                }
+            }
+            for (int i = 0; i < len; i++)
+            {
+                float time = i / (float)SampleRate;
+                data[i] *= amp * .18f * Mathf.Clamp01(time / .06f) * Mathf.Exp(-time * 1.1f) * Mathf.Clamp01((duration - time) / .4f);
+            }
             return MakeClip(name, data);
         }
 

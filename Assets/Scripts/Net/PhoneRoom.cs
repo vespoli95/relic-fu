@@ -243,7 +243,7 @@ namespace RelicFu.Net
             state.arenaName = Words.Show(ArenaBuilder.Instance.CurrentArenaName);
             state.banner = mm.StatusBanner;
             state.name = Shown(slot.Name);
-            state.blessing = fighter?.ActiveBlessing.ToString() ?? "";
+            state.blessing = fighter != null ? Relics.Name(fighter.ActiveRelic) : "";
             state.teamMode = ConfigManager.Current.match.teamMode;
             state.ready = slot.Phone.Ready;
             state.paused = mm.IsFrozen;

@@ -1,6 +1,33 @@
 + ADD BOT
 + БОТ
 
+Angel
+Ангел
+
+A relic appears!
+Появилась реликвия!
+
+Blood Phial
+Сосуд с кровью
+
+Golden Foot
+Золотая стопа
+
+Golden Skull
+Золотой череп
+
+It strikes nearby rivals
+Он бьёт врагов рядом
+
+RELICS
+РЕЛИКВИИ
+
+SAVED!
+СПАСЕНИЕ!
+
+Silver Arm
+Рука из серебра
+
 + Slot {0} — Add Bot
 + Место {0} — добавить бота
 
@@ -39,9 +66,6 @@
 
 5-ARROW BARRAGE
 5 СТРЕЛ
-
-A Mystical Relic Shrine has manifested!
-Появился таинственный алтарь реликвий!
 
 A bot will fight for you. Code {0} lets you back in.
 За тебя сражается бот. Вернуться можно по коду {0}.
@@ -565,9 +589,6 @@ Gravelord
 HALF TIME
 ВРЕМЯ ПОПОЛАМ
 
-HASTE RUNE
-РУНА УСКОРЕНИЯ
-
 HIGH TIDE
 ПРИЛИВ
 
@@ -759,9 +780,6 @@ MOON
 
 MOON TEAM (AZURE)
 КОМАНДА ЛУНЫ (СИНИЕ)
-
-MULTISHOT RUNE
-РУНА ЗАЛПА
 
 Mace Sweep
 Взмах булавой
@@ -1033,9 +1051,6 @@ Reduced flashing
 Relic Shrines Enabled
 Алтари реликвий
 
-Relic Wave
-Волна реликвии
-
 Reloaded game_config.json!
 game_config.json загружен!
 
@@ -1090,9 +1105,6 @@ SETTINGS
 SHOCKWAVE • SHIELD
 ВОЛНА • ЩИТ
 
-SHRINES
-АЛТАРИ
-
 SMOKE BOMB! (AMBUSH READY)
 ДЫМ! (ЗАСАДА ГОТОВА)
 
@@ -1104,9 +1116,6 @@ SOLAR WARD!
 
 SOUL BLINK!
 СКАЧОК ДУШИ!
-
-SPECTRAL STRIKE
-ПРИЗРАЧНЫЙ УДАР
 
 SPEED
 СКОРОСТЬ
@@ -1137,6 +1146,9 @@ SUN GUARD
 
 SUN TEAM (GOLD)
 КОМАНДА СОЛНЦА (ЗОЛОТО)
+
+Survive one knockout
+Ты переживёшь один КО
 
 SWITCH NETWORK
 ДРУГАЯ СЕТЬ
@@ -1258,9 +1270,6 @@ TEAMS (SUN vs MOON)
 TEST IN BROWSER
 ТЕСТ НА ПК
 
-TITAN FORCE
-СИЛА ТИТАНА
-
 Tactical Duel
 Дуэль
 
@@ -1327,6 +1336,9 @@ The title, lobby and battle themes.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Нет ни аккаунта, ни рекламы. Если тебе нет 14, сначала спроси родителей.
 
+Thorn
+Шип
+
 Thorn Pod
 Шипастый стручок
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 ОРУЖИЕ
 
+Whoever hits you gets hurt
+Кто ударит тебя, ранит себя
+
 WINDOWED
 В ОКНЕ
 
@@ -1395,6 +1410,15 @@ Wraith Bomb
 
 YOU
 ТЫ
+
+Your dash hurts rivals
+Твой рывок ранит врагов
+
+Your hits heal you
+Твои удары лечат тебя
+
+Your hits throw rivals far
+Удар отбрасывает далеко
 
 YOUR NAME
 ТВОЁ ИМЯ
@@ -1437,6 +1461,12 @@ or Scan Phone QR
 
 or share the code
 или передай код
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+Реликвия у {0}!
 
 {0}  FPS
 {0}  FPS

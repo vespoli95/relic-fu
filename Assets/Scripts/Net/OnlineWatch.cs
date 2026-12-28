@@ -92,7 +92,7 @@ namespace RelicFu.Net
                 if (_shots[shot.Id] != null) _shots[shot.Id].Follow(shot, next >= 0 ? to.Shots[next] : shot, t);
             }
             Sync(_zones, from.Zones, thing => HazardZone.SpawnPuppet(thing, Owner(thing.Owner)));
-            Sync(_shrines, from.Shrines, thing => RelicShrine.Spawn(thing.Position, (RelicBlessingType)thing.Kind));
+            Sync(_shrines, from.Shrines, RelicShrine.SpawnPuppet);
             DestructibleCrate.Follow(from.Crates);
             BreakableWall.Follow(from.Walls);
             AlchemistBarrel.Follow(from.Barrels, to.Barrels, t);

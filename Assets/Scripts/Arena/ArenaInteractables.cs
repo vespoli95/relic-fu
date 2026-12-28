@@ -7,15 +7,6 @@ using UnityEngine;
 
 namespace RelicFu.Arena
 {
-    public enum RelicBlessingType
-    {
-        None = 0,
-        SplitRelic = 1,
-        PhantomBlade = 2,
-        GiantRelic = 3,
-        HasteRune = 4
-    }
-
     /// <summary>
     /// Paired Runic Portal that teleports both Fighters and airborne Boomerangs across the arena!
     /// </summary>
@@ -233,6 +224,9 @@ namespace RelicFu.Arena
         private static SunstoneFountain _placed;
         private void OnEnable() => _placed = this;
         private void OnDisable() { if (_placed == this) _placed = null; }
+
+        internal static bool IsNear(Vector3 spot, float distance) =>
+            _placed != null && (_placed.transform.position - spot).sqrMagnitude < distance * distance;
 
         internal static void Capture(out float charge, out float cooldown)
         {
@@ -769,137 +763,6 @@ namespace RelicFu.Arena
 
             if (_swayGroup != null)
                 _swayGroup.localRotation = Quaternion.Euler(_tiltX * Mathf.Rad2Deg, 0f, _tiltZ * Mathf.Rad2Deg);
-        }
-    }
-
-    /// <summary>
-    /// Temporary round-only Relic Shrine pickup (toggleable in game_config.json).
-    /// </summary>
-    public class RelicShrine : MonoBehaviour
-    {
-        private static readonly List<RelicShrine> _active = new List<RelicShrine>();
-
-        // One symbol for each blessing. See CombatShapes.Symbol for the letters.
-        private static readonly string[] Arrows = {
-            ".L...L...L.", "LWL.LWL.LWL", ".O...O...O.", ".O...O...O.", ".O...O...O.", ".O...O...O.", "LOL.LOL.LOL", "L.L.L.L.L.L" };
-        private static readonly string[] Dagger = {
-            "...W...", "..VWV..", "..VWV..", "..VWV..", "..VWV..", "..VWV..", "GGGGGGG", "...O...", "...O...", "..GGG.." };
-        private static readonly string[] Crown = {
-            "G...G...G", "GG.GGG.GG", "GGGGGGGGG", "GWGGEGGWG", "GGGGGGGGG", ".GGGGGGG." };
-        private static readonly string[] Wing = {
-            "TT.......", "TWTT.....", ".TWWTTT..", "TTWWWWWTT", ".TTWWWWWT", "..TTTWWT.", "....TTT.." };
-
-        public RelicBlessingType Blessing { get; private set; }
-        private Transform _orb;
-        private Color _color;
-        private static int _spawned;
-        private int _id;
-
-        internal static void Capture(List<Net.ThingFrame> into)
-        {
-            foreach (var shrine in _active)
-                if (shrine != null) into.Add(new Net.ThingFrame { Id = shrine._id, Kind = (int)shrine.Blessing, Owner = -1, Position = shrine.transform.position });
-        }
-
-        public static void ClearAll()
-        {
-            for (int i = _active.Count - 1; i >= 0; i--)
-            {
-                if (_active[i] != null) Destroy(_active[i].gameObject);
-            }
-            _active.Clear();
-        }
-
-        public static string GetBlessingDisplayName(RelicBlessingType type)
-        {
-            switch (type)
-            {
-                case RelicBlessingType.SplitRelic: return "MULTISHOT RUNE";
-                case RelicBlessingType.PhantomBlade: return "SPECTRAL STRIKE";
-                case RelicBlessingType.GiantRelic: return "TITAN FORCE";
-                case RelicBlessingType.HasteRune: return "HASTE RUNE";
-                default: return "";
-            }
-        }
-
-        public static RelicShrine SpawnRandom(Vector3 pos)
-        {
-            RelicBlessingType[] pool =
-            {
-                RelicBlessingType.SplitRelic,
-                RelicBlessingType.PhantomBlade,
-                RelicBlessingType.GiantRelic,
-                RelicBlessingType.HasteRune
-            };
-            var pick = pool[Random.Range(0, pool.Length)];
-            return Spawn(pos, pick);
-        }
-
-        public static RelicShrine Spawn(Vector3 pos, RelicBlessingType blessing)
-        {
-            Color col = blessing switch
-            {
-                RelicBlessingType.SplitRelic => Inks.Leaf,
-                RelicBlessingType.PhantomBlade => Inks.Violet,
-                RelicBlessingType.GiantRelic => Inks.Gold,
-                _ => Inks.Teal
-            };
-
-            var go = new GameObject($"RelicShrine_{blessing}");
-            go.transform.position = new Vector3(pos.x, 0f, pos.z);
-
-            CombatShapes.Block(go.transform, "Base", new Vector3(0f, 0.14f, 0f), new Vector3(1.05f, 0.28f, 1.05f), Inks.Iron);
-            CombatShapes.Block(go.transform, "Plinth", new Vector3(0f, 0.4f, 0f), new Vector3(0.74f, 0.24f, 0.74f), Inks.Iron);
-            var symbol = CombatShapes.Symbol(go.transform, "RelicSymbol", blessing switch
-            {
-                RelicBlessingType.SplitRelic => Arrows,
-                RelicBlessingType.PhantomBlade => Dagger,
-                RelicBlessingType.GiantRelic => Crown,
-                _ => Wing
-            }, .13f);
-            VisualFactory.SpawnRingPulse(pos, col, 0.2f, 2.0f, 0.4f);
-
-            var shrine = go.AddComponent<RelicShrine>();
-            shrine.Blessing = blessing;
-            shrine._orb = symbol;
-            shrine._color = col;
-            shrine._id = _spawned = (_spawned + 1) & 0xffff;
-            _active.Add(shrine);
-            return shrine;
-        }
-
-        private void Update()
-        {
-            if (_orb != null)
-            {
-                _orb.localPosition = new Vector3(0f, 1.25f + Mathf.Sin(Inks.Step(Time.time) * 4f) * 0.12f, 0f);
-            }
-
-            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive || Net.OnlineRoom.IsWatching) return;
-
-            var fighters = MatchManager.Instance.Fighters;
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive) continue;
-
-                Vector3 diff = f.transform.position - transform.position;
-                diff.y = 0f;
-                if (diff.magnitude <= 1.25f)
-                {
-                    f.GrantRoundBlessing(Blessing);
-                    VisualFactory.SpawnBurst(transform.position + Vector3.up * 0.9f, _color, 14, 8f, 0.35f, 0.22f);
-                    VisualFactory.SpawnRingPulse(transform.position, _color, 0.3f, 2.6f, 0.32f);
-                    SoundFX.Play(SfxType.ShrinePickup, 0.9f);
-                    Destroy(gameObject);
-                    return;
-                }
-            }
-        }
-
-        private void OnDestroy()
-        {
-            _active.Remove(this);
         }
     }
 }

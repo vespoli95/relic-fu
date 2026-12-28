@@ -172,11 +172,6 @@ namespace RelicFu.Tests
             Assert.Greater(Hero.PrimaryCooldownNormalized, 0);
             Rival.Heal();
             Assert.AreEqual(Rival.MaxHealth - 1, Rival.CurrentHealth);
-
-            // The reach depends on the class and the blessing.
-            float reach = Hero.MeleeReach;
-            Hero.GrantRoundBlessing(RelicBlessingType.GiantRelic);
-            Assert.AreEqual(reach * 1.38f, Hero.MeleeReach, .01f);
         }
 
         [UnityTest] public IEnumerator AWardBlocksOneHitAndSendsShotsBack() => Play(Ward());
@@ -220,40 +215,6 @@ namespace RelicFu.Tests
             Mine.Frame.ThrowHeld = false;
             yield return Until(() => Rival.CurrentHealth < Rival.MaxHealth, "a full draw missed", 2);
             Assert.AreEqual(Rival.MaxHealth - 2, Rival.CurrentHealth);
-        }
-
-        [UnityTest] public IEnumerator BlessingsChangeAttacks() => Play(Blessings());
-        private IEnumerator Blessings()
-        {
-            Fight(ClassId.Pyromancer);
-            Rival.TeleportTo(new Vector3(-9, 0, -6));
-            yield return Settle();
-            RelicShrine.Spawn(Here, RelicBlessingType.SplitRelic);
-            yield return Until(() => Hero.ActiveBlessing == RelicBlessingType.SplitRelic, "the shrine was not picked up", 1);
-            Mine.Frame.ThrowPressed = true;
-            yield return Frames(2);
-            Assert.AreEqual(2, CombatProjectile.AllActive.Count, "a Multishot Rune should fire two");
-
-            CombatProjectile.ClearAll();
-            Hero.GrantRoundBlessing(RelicBlessingType.HasteRune);
-            Hero.TeleportTo(Here);
-            Mine.Frame.Move = Vector2.right;
-            yield return Wait(.3f);
-            float quick = (Hero.transform.position - Here).magnitude;
-            Hero.GrantRoundBlessing(RelicBlessingType.None);
-            Mine.Frame.Move = default;
-            yield return Wait(.5f);
-            Hero.TeleportTo(Here);
-            Mine.Frame.Move = Vector2.right;
-            yield return Wait(.3f);
-            Assert.Greater(quick, (Hero.transform.position - Here).magnitude * 1.1f, "a Haste Rune should be faster");
-
-            Fight(ClassId.Templar);
-            Hero.GrantRoundBlessing(RelicBlessingType.SplitRelic);
-            yield return Settle();
-            Mine.Frame.ThrowPressed = true;
-            yield return Frames(2);
-            Assert.AreEqual(1, CombatProjectile.AllActive.Count, "a Templar with a Multishot Rune should send a wave");
         }
 
         [UnityTest] public IEnumerator AnAmbushHitsHardAndEndsStealth() => Play(Ambush());
@@ -347,29 +308,6 @@ namespace RelicFu.Tests
                 while (Rival.CurrentHealth < Rival.MaxHealth) Rival.Heal();
                 return CombatProjectile.AllActive.Any(shot => Get<string>(shot, "_sourceLabel") == "Power Arrow");
             }, "a Ranger bot never drew its bow fully", 30);
-        }
-
-        [UnityTest] public IEnumerator SpectralStrikeReachesThroughCover() => Play(Spectral());
-        private IEnumerator Spectral()
-        {
-            Fight(ClassId.Templar, walls: 4);
-            var wall = Playtest.FreeWall();
-            Assert.IsNotNull(wall);
-            Vector3 at = wall.transform.position, across = wall.transform.forward;
-            Hero.TeleportTo(at - across * 1.1f);
-            Rival.TeleportTo(at + across * 1.1f);
-            Mine.Frame.Aim = new Vector2(across.x, across.z);
-            yield return Settle();
-            Mine.Frame.ThrowPressed = true;
-            yield return Frames(3);
-            Assert.AreEqual(Rival.MaxHealth, Rival.CurrentHealth, "a swing went through a wall");
-            yield return Wait(1.2f);
-            Hero.GrantRoundBlessing(RelicBlessingType.PhantomBlade);
-            Hero.TeleportTo(at - across * 1.1f);
-            yield return Settle();
-            Mine.Frame.ThrowPressed = true;
-            yield return Frames(3);
-            Assert.AreEqual(Rival.MaxHealth - 2, Rival.CurrentHealth, "Spectral Strike did nothing for a melee fighter");
         }
 
         [UnityTest] public IEnumerator TeammatesCantHurtEachOther() => Play(Teammates());

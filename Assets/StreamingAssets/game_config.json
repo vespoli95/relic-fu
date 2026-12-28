@@ -51,6 +51,17 @@
         "soulBoltTurnRate": 2.6,
         "soulBoltRange": 20.0
     },
+    "relics": {
+        "armDistance": 3.0,
+        "phialSeconds": 2.0,
+        "thornDamage": 1,
+        "skullHealth": 3,
+        "footDamage": 2,
+        "footReach": 1.5,
+        "angelSeconds": 5.0,
+        "angelRange": 6.0,
+        "angelDamage": 1
+    },
     "arena": {
         "arenaPreset": 0,
         "arenaWidth": 47.0,

@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Ange
+
+A relic appears!
+Une relique apparaît !
+
+Blood Phial
+Fiole de sang
+
+Golden Foot
+Pied d’or
+
+Golden Skull
+Crâne d’or
+
+It strikes nearby rivals
+Il frappe les rivaux proches
+
+RELICS
+RELIQUES
+
+SAVED!
+SAUVÉ !
+
+Silver Arm
+Bras d’argent
+
 + Slot {0} — Add Bot
 + Place {0} — Ajouter un bot
 
@@ -39,9 +66,6 @@ Anneau de feu de 4,8 m : 2 dégâts, fort recul et 6 flaques de feu.
 
 5-ARROW BARRAGE
 5 FLÈCHES
-
-A Mystical Relic Shrine has manifested!
-Un sanctuaire mystique est apparu !
 
 A bot will fight for you. Code {0} lets you back in.
 Un bot combattra à ta place. Le code {0} te permet de revenir.
@@ -565,9 +589,6 @@ Seigneur des Tombes
 HALF TIME
 TEMPS DIVISÉ
 
-HASTE RUNE
-RUNE DE HÂTE
-
 HIGH TIDE
 MARÉE HAUTE
 
@@ -759,9 +780,6 @@ LUNE
 
 MOON TEAM (AZURE)
 ÉQUIPE LUNE (AZUR)
-
-MULTISHOT RUNE
-TIR MULTIPLE
 
 Mace Sweep
 Balayage de masse
@@ -1033,9 +1051,6 @@ Moins de clignotement
 Relic Shrines Enabled
 Sanctuaires de reliques
 
-Relic Wave
-Onde de relique
-
 Reloaded game_config.json!
 game_config.json rechargé !
 
@@ -1090,9 +1105,6 @@ RÉGLAGES
 SHOCKWAVE • SHIELD
 ONDE • BOUCLIER
 
-SHRINES
-SANCTUAIRES
-
 SMOKE BOMB! (AMBUSH READY)
 FUMIGÈNE ! (EMBUSCADE PRÊTE)
 
@@ -1104,9 +1116,6 @@ GARDE SOLAIRE !
 
 SOUL BLINK!
 SAUT D’ÂME !
-
-SPECTRAL STRIKE
-FRAPPE SPECTRALE
 
 SPEED
 VITESSE
@@ -1137,6 +1146,9 @@ GARDE DU SOLEIL
 
 SUN TEAM (GOLD)
 ÉQUIPE SOLEIL (OR)
+
+Survive one knockout
+Tu survis à un K.-O.
 
 SWITCH NETWORK
 CHANGER DE RÉSEAU
@@ -1258,9 +1270,6 @@ TEAMS (SUN vs MOON)
 TEST IN BROWSER
 TESTER ICI
 
-TITAN FORCE
-FORCE DU TITAN
-
 Tactical Duel
 Duel tactique
 
@@ -1327,6 +1336,9 @@ Les thèmes du titre, du salon et des combats.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Pas de compte ni de publicité. Si tu as moins de 14 ans, demande d’abord à un parent.
 
+Thorn
+Épine
+
 Thorn Pod
 Cosse d’épines
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 ARME
 
+Whoever hits you gets hurt
+Qui te frappe se blesse
+
 WINDOWED
 FENÊTRE
 
@@ -1395,6 +1410,15 @@ Bombe spectrale
 
 YOU
 TOI
+
+Your dash hurts rivals
+Ta ruée blesse les rivaux
+
+Your hits heal you
+Tes coups te soignent
+
+Your hits throw rivals far
+Tes coups projettent au loin
 
 YOUR NAME
 TON NOM
@@ -1437,6 +1461,12 @@ ou scanne le QR
 
 or share the code
 ou partage le code
+
+{0}: {1}
+{0} : {1}
+
+{0} has it!
+{0} l’a prise !
 
 {0}  FPS
 {0}  FPS

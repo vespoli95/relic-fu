@@ -12,10 +12,11 @@ CODE = [
     "Assets/Scripts/Classes/ClassCatalog.cs",
     "Assets/Scripts/Combat/CombatProjectile.cs",
     "Assets/Scripts/Combat/FighterController.cs",
+    "Assets/Scripts/Combat/FighterRelic.cs",
     "Assets/Scripts/Combat/HazardZone.cs",
     "Assets/Scripts/Editor/PlaytestBalance.cs",  # The duels and the limits themselves
 ]
-SETTINGS = ["classes", "combat", "movement"]
+SETTINGS = ["classes", "combat", "movement", "relics"]
 
 
 def numbers(value):

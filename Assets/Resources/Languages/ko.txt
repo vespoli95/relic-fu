@@ -1,6 +1,33 @@
 + ADD BOT
 + 봇
 
+Angel
+천사
+
+A relic appears!
+유물이 나타났어요!
+
+Blood Phial
+성혈 유리병
+
+Golden Foot
+황금 발
+
+Golden Skull
+황금 해골
+
+It strikes nearby rivals
+가까운 상대를 공격해요
+
+RELICS
+유물
+
+SAVED!
+살았다!
+
+Silver Arm
+은빛 팔
+
 + Slot {0} — Add Bot
 + {0}번 자리 — 봇 추가
 
@@ -39,9 +66,6 @@
 
 5-ARROW BARRAGE
 화살 5발
-
-A Mystical Relic Shrine has manifested!
-신비한 유물 제단이 나타났어요!
 
 A bot will fight for you. Code {0} lets you back in.
 봇이 대신 싸워요. 코드 {0}(으)로 돌아올 수 있어요.
@@ -565,9 +589,6 @@ Gravelord
 HALF TIME
 시간 절반
 
-HASTE RUNE
-가속의 룬
-
 HIGH TIDE
 밀물
 
@@ -759,9 +780,6 @@ MOON
 
 MOON TEAM (AZURE)
 달 팀 (파랑)
-
-MULTISHOT RUNE
-다중 사격의 룬
 
 Mace Sweep
 철퇴 휘두르기
@@ -1033,9 +1051,6 @@ Reduced flashing
 Relic Shrines Enabled
 유물 제단
 
-Relic Wave
-유물의 파동
-
 Reloaded game_config.json!
 game_config.json을 불러왔어요!
 
@@ -1090,9 +1105,6 @@ SETTINGS
 SHOCKWAVE • SHIELD
 충격파 • 방패
 
-SHRINES
-제단
-
 SMOKE BOMB! (AMBUSH READY)
 연막탄! (기습 준비 완료)
 
@@ -1104,9 +1116,6 @@ SOLAR WARD!
 
 SOUL BLINK!
 영혼 도약!
-
-SPECTRAL STRIKE
-유령의 일격
 
 SPEED
 속도
@@ -1137,6 +1146,9 @@ SUN GUARD
 
 SUN TEAM (GOLD)
 해 팀 (금색)
+
+Survive one knockout
+KO를 한 번 버텨요
 
 SWITCH NETWORK
 네트워크 바꾸기
@@ -1258,9 +1270,6 @@ TEAMS (SUN vs MOON)
 TEST IN BROWSER
 브라우저로 시험
 
-TITAN FORCE
-거인의 힘
-
 Tactical Duel
 전술 결투
 
@@ -1327,6 +1336,9 @@ The title, lobby and battle themes.
 There is no account, and no ads. If you're under 14, ask a parent first.
 계정도 광고도 없어요. 14세 미만이면 먼저 부모님께 물어보세요.
 
+Thorn
+가시
+
 Thorn Pod
 가시 꼬투리
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 무기
 
+Whoever hits you gets hurt
+나를 치는 상대가 다쳐요
+
 WINDOWED
 창 모드
 
@@ -1395,6 +1410,15 @@ Wraith Bomb
 
 YOU
 나
+
+Your dash hurts rivals
+대시로 상대를 다치게 해요
+
+Your hits heal you
+공격이 맞으면 회복돼요
+
+Your hits throw rivals far
+공격하면 상대가 멀리 날아가요
 
 YOUR NAME
 내 이름
@@ -1437,6 +1461,12 @@ or Scan Phone QR
 
 or share the code
 또는 코드 공유
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+{0}, 유물 획득!
 
 {0}  FPS
 {0}  FPS

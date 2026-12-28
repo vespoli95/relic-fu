@@ -299,8 +299,7 @@ namespace RelicFu.Classes
                 if (!other.IsAlive || other.CurrentHealth == health) continue;
                 // Stop at the hex center, accounting for the impulse already applied on hit.
                 float speed = Mathf.Sqrt(2f * FighterController.KnockbackDeceleration * distance) * tuning.abilityPower;
-                float hitSpeed = ConfigManager.Current.movement.knockbackForce * .75f;
-                other.ApplyKnockback(direction * (speed - hitSpeed));
+                other.ApplyKnockback(direction * (speed - _fighter.HitPush));
                 other.ApplySlow(.42f, tuning.abilityDuration);
             }
         }

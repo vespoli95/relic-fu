@@ -292,7 +292,10 @@ namespace RelicFu.Tests
                 yield return Frames(2);
                 Compare("BATTLE!", Ui);
                 yield return Until(() => Match.TitleRemaining <= 0, "BATTLE! never went");
-                Match.Fighters[0].GrantRoundBlessing(RelicBlessingType.HasteRune);
+                var relic = Relics.All[(int)def.Id % Relics.All.Length];
+                RelicShrine.Spawn(new Vector3(-4, 0, -4), relic);
+                Compare("a new relic", Ui);
+                Match.Fighters[0].TakeRelic(relic);
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
                 Compare("a fight with " + def.Id, Ui);

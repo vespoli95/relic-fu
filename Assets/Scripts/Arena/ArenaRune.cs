@@ -21,6 +21,9 @@ namespace RelicFu.Arena
         private void OnEnable() => Placed.Add(this);
         private void OnDisable() => Placed.Remove(this);
 
+        internal static bool IsNear(Vector3 spot, float distance) =>
+            Placed.Exists(rune => rune != null && (rune.transform.position - spot).sqrMagnitude < distance * distance);
+
         internal static void Capture(List<float> into)
         {
             foreach (var rune in Placed) into.Add(rune._remaining);

@@ -1,6 +1,33 @@
 + ADD BOT
 + ボット
 
+Angel
+天使
+
+A relic appears!
+レリックが現れた！
+
+Blood Phial
+聖血の小瓶
+
+Golden Foot
+黄金の足
+
+Golden Skull
+黄金の髑髏
+
+It strikes nearby rivals
+近くの敵を攻撃する
+
+RELICS
+レリック
+
+SAVED!
+助かった！
+
+Silver Arm
+銀の腕
+
 + Slot {0} — Add Bot
 + 枠{0} — ボットを追加
 
@@ -39,9 +66,6 @@
 
 5-ARROW BARRAGE
 5本の矢
-
-A Mystical Relic Shrine has manifested!
-神秘のレリックの祠が現れた！
 
 A bot will fight for you. Code {0} lets you back in.
 ボットが代わりに戦います。コード{0}で戻れます。
@@ -565,9 +589,6 @@ Gravelord
 HALF TIME
 時間半減
 
-HASTE RUNE
-加速のルーン
-
 HIGH TIDE
 満ち潮
 
@@ -759,9 +780,6 @@ MOON
 
 MOON TEAM (AZURE)
 月チーム（青）
-
-MULTISHOT RUNE
-連射のルーン
 
 Mace Sweep
 メイス払い
@@ -1033,9 +1051,6 @@ Reduced flashing
 Relic Shrines Enabled
 レリックの祠
 
-Relic Wave
-レリックの波動
-
 Reloaded game_config.json!
 game_config.jsonを読み込みました！
 
@@ -1090,9 +1105,6 @@ SETTINGS
 SHOCKWAVE • SHIELD
 衝撃波 • 盾
 
-SHRINES
-祠
-
 SMOKE BOMB! (AMBUSH READY)
 煙玉！（奇襲準備完了）
 
@@ -1104,9 +1116,6 @@ SOLAR WARD!
 
 SOUL BLINK!
 魂の跳躍！
-
-SPECTRAL STRIKE
-幽霊の一撃
 
 SPEED
 速さ
@@ -1137,6 +1146,9 @@ SUN GUARD
 
 SUN TEAM (GOLD)
 太陽チーム（金）
+
+Survive one knockout
+一度だけKOに耐える
 
 SWITCH NETWORK
 ネットワーク変更
@@ -1258,9 +1270,6 @@ TEAMS (SUN vs MOON)
 TEST IN BROWSER
 ブラウザで試す
 
-TITAN FORCE
-巨人の力
-
 Tactical Duel
 一騎打ち
 
@@ -1327,6 +1336,9 @@ The title, lobby and battle themes.
 There is no account, and no ads. If you're under 14, ask a parent first.
 アカウントも広告もありません。14歳未満の人は、先に保護者に聞いてください。
 
+Thorn
+茨の棘
+
 Thorn Pod
 茨のさや
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 武器
 
+Whoever hits you gets hurt
+攻撃してきた敵が傷つく
+
 WINDOWED
 ウィンドウ
 
@@ -1395,6 +1410,15 @@ Wraith Bomb
 
 YOU
 あなた
+
+Your dash hurts rivals
+ダッシュで敵を傷つける
+
+Your hits heal you
+攻撃が当たると回復する
+
+Your hits throw rivals far
+攻撃で敵を遠くへ吹き飛ばす
 
 YOUR NAME
 あなたの名前
@@ -1437,6 +1461,12 @@ or Scan Phone QR
 
 or share the code
 またはコードを共有
+
+{0}: {1}
+{0}：{1}
+
+{0} has it!
+{0}が手に入れた！
 
 {0}  FPS
 {0}  FPS

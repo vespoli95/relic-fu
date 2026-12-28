@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Anioł
+
+A relic appears!
+Pojawia się relikwia!
+
+Blood Phial
+Fiolka krwi
+
+Golden Foot
+Złota stopa
+
+Golden Skull
+Złota czaszka
+
+It strikes nearby rivals
+Razi pobliskich rywali
+
+RELICS
+RELIKWIE
+
+SAVED!
+OCALENIE!
+
+Silver Arm
+Srebrne ramię
+
 + Slot {0} — Add Bot
 + Miejsce {0} — Dodaj bota
 
@@ -39,9 +66,6 @@ Pierścień ognia (4,8 m): 2 obrażenia, silny odrzut i 6 kałuż ognia.
 
 5-ARROW BARRAGE
 5 STRZAŁ
-
-A Mystical Relic Shrine has manifested!
-Pojawiła się mistyczna kapliczka z relikwią!
 
 A bot will fight for you. Code {0} lets you back in.
 Bot będzie walczył za ciebie. Kod {0} pozwoli ci wrócić.
@@ -565,9 +589,6 @@ Pan Grobów
 HALF TIME
 PÓŁ CZASU
 
-HASTE RUNE
-RUNA PĘDU
-
 HIGH TIDE
 PRZYPŁYW
 
@@ -759,9 +780,6 @@ KSIĘŻYC
 
 MOON TEAM (AZURE)
 DRUŻYNA KSIĘŻYCA (BŁĘKIT)
-
-MULTISHOT RUNE
-WIELOSTRZAŁ
 
 Mace Sweep
 Zamach buławą
@@ -1033,9 +1051,6 @@ Mniej migania
 Relic Shrines Enabled
 Kapliczki z relikwiami
 
-Relic Wave
-Fala relikwii
-
 Reloaded game_config.json!
 Wczytano game_config.json!
 
@@ -1090,9 +1105,6 @@ OPCJE
 SHOCKWAVE • SHIELD
 FALA • TARCZA
 
-SHRINES
-KAPLICZKI
-
 SMOKE BOMB! (AMBUSH READY)
 BOMBA DYMNA! (ZASADZKA GOTOWA)
 
@@ -1104,9 +1116,6 @@ OSŁONA SŁONECZNA!
 
 SOUL BLINK!
 SKOK DUSZY!
-
-SPECTRAL STRIKE
-WIDMOWY CIOS
 
 SPEED
 SZYBKOŚĆ
@@ -1137,6 +1146,9 @@ STRAŻ SŁOŃCA
 
 SUN TEAM (GOLD)
 DRUŻYNA SŁOŃCA (ZŁOTO)
+
+Survive one knockout
+Przetrwasz jedno KO
 
 SWITCH NETWORK
 ZMIEŃ SIEĆ
@@ -1258,9 +1270,6 @@ DRUŻYNY (SŁOŃCE / KSIĘŻYC)
 TEST IN BROWSER
 TEST NA PC
 
-TITAN FORCE
-SIŁA TYTANA
-
 Tactical Duel
 Pojedynek
 
@@ -1327,6 +1336,9 @@ Motywy tytułu, lobby i walki.
 There is no account, and no ads. If you're under 14, ask a parent first.
 Nie ma kont ani reklam. Jeśli masz mniej niż 14 lat, zapytaj najpierw rodzica.
 
+Thorn
+Cierń
+
 Thorn Pod
 Ciernisty strąk
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 BROŃ
 
+Whoever hits you gets hurt
+Kto cię trafi, ten się zrani
+
 WINDOWED
 OKNO
 
@@ -1395,6 +1410,15 @@ Widmowa bomba
 
 YOU
 TY
+
+Your dash hurts rivals
+Twój zryw rani rywali
+
+Your hits heal you
+Twoje ciosy cię leczą
+
+Your hits throw rivals far
+Twoje ciosy odrzucają daleko
 
 YOUR NAME
 TWOJA NAZWA
@@ -1437,6 +1461,12 @@ lub zeskanuj QR
 
 or share the code
 lub podaj kod
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+{0} ją ma!
 
 {0}  FPS
 {0}  FPS

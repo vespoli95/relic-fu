@@ -217,6 +217,8 @@ namespace RelicFu.UI
             if (leave) { mm.ReturnToLobby(); return; }
 
             DrawWorldHealthBars(mm);
+            DrawRelicLabels(mm);
+            DrawRelicNews(mm);
             var hud = GUI.matrix;
             Grow(640,708);
             DrawPlayerActionDock(mm);
@@ -227,6 +229,8 @@ namespace RelicFu.UI
                 bool intro = mm.State==MatchState.Countdown;
                 float w = intro ? 540 : 690;
                 float y = compact ? 92 : 86;
+                // Below the relics on the score cards.
+                if (mm.Fighters.Exists(f=>f!=null && f.ActiveRelic!=RelicKind.None)) y += RelicTagHeight;
                 Grow(640,y);
                 Frame("Scroll",new Rect(640-w/2,y,w,intro ? 78 : 64));
                 Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),Words.Raw(mm.StatusBanner),28,Rubric,font:_grenze);
@@ -354,11 +358,69 @@ namespace RelicFu.UI
             float bottom = r.yMax;
             Meter(new Rect(x,bottom-22,w,7),1-f.AbilityCooldownNormalized,cls.AccentColor);
             Meter(new Rect(x,bottom-11,w,4),1-f.DashCooldownNormalized,Cream);
-            if (f.ActiveBlessing!=RelicBlessingType.None)
+            if (f.ActiveRelic!=RelicKind.None)
             {
-                var tag = new Rect(r.x+5,bottom,r.width-6,16);
+                // What it does matters more here than its name, and the picture tells which one it is.
+                var tag = new Rect(r.x+5,bottom,r.width-6,RelicTagHeight);
                 DrawRect(tag,Track);
-                Text(tag,RelicShrine.GetBlessingDisplayName(f.ActiveBlessing),11,Gold);
+                DrawRect(new Rect(tag.x,tag.y,2,tag.height),Relics.Ink(f.ActiveRelic));
+                GUI.DrawTexture(new Rect(tag.x+4,tag.y+1,30,30),RelicPicture(f.ActiveRelic));
+                Text(new Rect(tag.x+36,tag.y+1,tag.width-39,tag.height-2),Relics.Effect(f.ActiveRelic),12,Relics.Ink(f.ActiveRelic),TextAnchor.MiddleLeft,wrap:true);
+            }
+        }
+
+        // ---- Relics ----
+
+        private const float RelicTagHeight = 32, RelicNewsSeconds = 3.5f;
+
+        private Texture2D RelicPicture(RelicKind kind) => Art("Relics/"+kind);
+
+        /// <summary>A large picture of the relic that has just appeared or been picked up, and what it does.</summary>
+        private void DrawRelicNews(MatchManager mm)
+        {
+            if (Relics.NewsAge>RelicNewsSeconds || !mm.IsGameplayActive) return;
+            float shown = Mathf.Min(1,Mathf.Min(Relics.NewsAge/.18f,(RelicNewsSeconds-Relics.NewsAge)/.35f));
+            var hud = GUI.matrix;
+            // It slides in from the edge.
+            GUI.matrix = hud*Matrix4x4.Translate(new Vector3(270*(1-shown)*(1-shown),0,0));
+            var r = new Rect(1012,104,252,112);
+            DrawRect(r,Brass);
+            DrawRect(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color(.09f,.047f,.025f,.96f));
+            DrawRect(new Rect(r.x+1,r.y+1,3,r.height-2),Relics.Ink(Relics.NewsOf));
+            GUI.DrawTexture(new Rect(r.x+8,r.y+7,98,98),RelicPicture(Relics.NewsOf));
+            float x = r.x+110, w = r.width-116;
+            string headline = Relics.NewsFor<0 ? "A relic appears!" : Words.Pack("{0} has it!",Words.Name(mm.Slots[Relics.NewsFor].Name));
+            Text(new Rect(x,r.y+7,w,18),headline,12,Muted,TextAnchor.MiddleLeft,_italic);
+            Text(new Rect(x,r.y+24,w,30),Relics.Name(Relics.NewsOf),20,Relics.Ink(Relics.NewsOf),TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(x,r.y+54,w,52),Relics.Effect(Relics.NewsOf),Sized(14),Relics.Ink(Relics.NewsOf),TextAnchor.UpperLeft,wrap:true);
+            GUI.matrix = hud;
+        }
+
+        /// <summary>The name and effect of every relic that lies in the arena.</summary>
+        private void DrawRelicLabels(MatchManager mm)
+        {
+            var cam = Camera.main;
+            if (cam==null || !mm.IsGameplayActive) return;
+            foreach (var relic in RelicShrine.Active)
+            {
+                if (relic==null) continue;
+                var p = cam.WorldToViewportPoint(relic.Top);
+                if (p.z<=0) continue;
+                string name = Relics.Name(relic.Kind), effect = Relics.Effect(relic.Kind);
+                float s = TextScale;
+                float wide = Mathf.Max(Measure(Words.Show(name),Sized(15),_grenze).x,Measure(Words.Show(effect),Sized(13)).x)+18*s, high = 38*s;
+                var r = new Rect(Mathf.Clamp(p.x*RefWidth-wide/2,2,1278-wide),Mathf.Clamp((1-p.y)*RefHeight-high,99,610-high),wide,high);
+                // Above the fighters who stand in front of it.
+                for (int i=0;i<_labelCount;i++)
+                {
+                    if (r.y<=101 || !r.Overlaps(_healthLabels[i])) continue;
+                    r.y = Mathf.Max(99,_healthLabels[i].y-high-2);
+                    i = -1;
+                }
+                DrawRect(r,Relics.Ink(relic.Kind));
+                DrawRect(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color(.09f,.047f,.025f,.94f));
+                Text(new Rect(r.x+3,r.y+1*s,r.width-6,19*s),name,Sized(15),Relics.Ink(relic.Kind),font:_grenze);
+                Text(new Rect(r.x+3,r.y+18*s,r.width-6,18*s),effect,Sized(13),Relics.Ink(relic.Kind));
             }
         }
 

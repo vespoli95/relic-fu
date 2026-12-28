@@ -7,7 +7,7 @@ using UnityEngine;
 namespace RelicFu.UI
 {
     /// <summary>
-    /// Crisp world-to-screen floating combat callouts (DEFLECTED!, CLASH!, AEGIS BLOCK!, SPLIT RELIC!)
+    /// Crisp world-to-screen floating combat callouts (DEFLECTED!, CLASH!, AEGIS BLOCK!, SAVED!)
     /// that rise and fade above the action without cluttering the HUD.
     /// </summary>
     [DefaultExecutionOrder(100)]

@@ -160,8 +160,23 @@ TOCCA QUANDO SEI PRONTO
 {0}/{1} phones ready
 {0}/{1} telefoni pronti
 
-★ PhantomBlade
-★ Colpo spettrale
+★ Silver Arm
+★ Braccio d’argento
+
+★ Blood Phial
+★ Ampolla di sangue
+
+★ Thorn
+★ Spina
+
+★ Golden Skull
+★ Teschio d’oro
+
+★ Golden Foot
+★ Piede d’oro
+
+★ Angel
+★ Angelo
 
 CONNECTING...
 CONNESSIONE...
@@ -184,20 +199,11 @@ Disconnesso
 MATCH PAUSED
 PARTITA IN PAUSA
 
-★ GiantRelic
-★ Forza del titano
-
-★ SplitRelic
-★ Tiro multiplo
-
 Pause match
 Metti in pausa
 
 Player Name
 Nome del giocatore
-
-★ HasteRune
-★ Runa rapida
 
 ELIMINATED
 ELIMINATO

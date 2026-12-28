@@ -1,6 +1,33 @@
 + ADD BOT
 + BOT
 
+Angel
+Ángel
+
+A relic appears!
+¡Aparece una reliquia!
+
+Blood Phial
+Ampolla de sangre
+
+Golden Foot
+Pie de oro
+
+Golden Skull
+Cráneo de oro
+
+It strikes nearby rivals
+Ataca a los rivales cercanos
+
+RELICS
+RELIQUIAS
+
+SAVED!
+¡A SALVO!
+
+Silver Arm
+Brazo de plata
+
 + Slot {0} — Add Bot
 + Puesto {0} — Añadir bot
 
@@ -39,9 +66,6 @@ Anillo de fuego de 4,8 m: 2 de daño, gran empujón y 6 charcos de fuego.
 
 5-ARROW BARRAGE
 5 FLECHAS
-
-A Mystical Relic Shrine has manifested!
-¡Ha aparecido un santuario místico de reliquias!
 
 A bot will fight for you. Code {0} lets you back in.
 Un bot luchará por ti. Con el código {0} puedes volver.
@@ -565,9 +589,6 @@ Señor de las Tumbas
 HALF TIME
 MITAD DE TIEMPO
 
-HASTE RUNE
-RUNA DE PRISA
-
 HIGH TIDE
 MAREA ALTA
 
@@ -759,9 +780,6 @@ LUNA
 
 MOON TEAM (AZURE)
 EQUIPO LUNA (AZUL)
-
-MULTISHOT RUNE
-DISPARO MÚLTIPLE
 
 Mace Sweep
 Barrido de maza
@@ -1033,9 +1051,6 @@ Menos parpadeo
 Relic Shrines Enabled
 Santuarios de reliquias
 
-Relic Wave
-Onda de reliquia
-
 Reloaded game_config.json!
 ¡game_config.json recargado!
 
@@ -1090,9 +1105,6 @@ AJUSTES
 SHOCKWAVE • SHIELD
 ONDA • ESCUDO
 
-SHRINES
-SANTUARIOS
-
 SMOKE BOMB! (AMBUSH READY)
 ¡BOMBA DE HUMO! (EMBOSCADA LISTA)
 
@@ -1104,9 +1116,6 @@ SOLAR WARD!
 
 SOUL BLINK!
 ¡SALTO DE ALMA!
-
-SPECTRAL STRIKE
-GOLPE ESPECTRAL
 
 SPEED
 VELOCIDAD
@@ -1137,6 +1146,9 @@ GUARDIA DEL SOL
 
 SUN TEAM (GOLD)
 EQUIPO SOL (ORO)
+
+Survive one knockout
+Sobrevives a un KO
 
 SWITCH NETWORK
 CAMBIAR DE RED
@@ -1258,9 +1270,6 @@ EQUIPOS (SOL / LUNA)
 TEST IN BROWSER
 PROBAR AQUÍ
 
-TITAN FORCE
-FUERZA DE TITÁN
-
 Tactical Duel
 Duelo táctico
 
@@ -1327,6 +1336,9 @@ Los temas del título, la sala y el combate.
 There is no account, and no ads. If you're under 14, ask a parent first.
 No hay cuentas ni anuncios. Si tienes menos de 14 años, pregunta antes a tus padres.
 
+Thorn
+Espina
+
 Thorn Pod
 Vaina de espinas
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 ARMA
 
+Whoever hits you gets hurt
+Quien te golpea sale herido
+
 WINDOWED
 VENTANA
 
@@ -1395,6 +1410,15 @@ Bomba espectral
 
 YOU
 TÚ
+
+Your dash hurts rivals
+Tu embestida hiere a los rivales
+
+Your hits heal you
+Tus golpes te curan
+
+Your hits throw rivals far
+Tus golpes lanzan lejos
 
 YOUR NAME
 TU NOMBRE
@@ -1437,6 +1461,12 @@ o escanea el QR
 
 or share the code
 o comparte el código
+
+{0}: {1}
+{0}: {1}
+
+{0} has it!
+¡La tiene {0}!
 
 {0}  FPS
 {0}  FPS

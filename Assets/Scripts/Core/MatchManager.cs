@@ -47,7 +47,7 @@ namespace RelicFu.Core
     /// Orchestrates the fast-paced couch party loop:
     /// - Up to 8 fighters (Humans + AI Bots)
     /// - Free-For-All OR Team Mode (Sun vs Moon)
-    /// - Rotating Medieval Arenas + Mid-Round Relic Shrines
+    /// - Rotating Medieval Arenas + Mid-Round Relics
     /// - Dramatic Final-Kill Slow-Mo Cam + Post-Match Party Awards
     /// - Live game_config.json hot-reloading
     /// </summary>
@@ -468,6 +468,28 @@ namespace RelicFu.Core
             CameraRig.Instance?.SetTargets(Fighters);
         }
 
+        /// <summary>Somewhere everyone has to walk to: the spot whose closest fighter is the farthest away, out of a few.</summary>
+        private bool TryFindRelicSpot(out Vector3 best)
+        {
+            best = Vector3.zero;
+            float far = -1f;
+            for (int i = 0; i < 12 && ArenaBuilder.Instance != null; i++)
+            {
+                Vector3 spot = ArenaBuilder.Instance.GetRandomSafeInteriorPoint();
+                // In sudden death, not where the ring is about to be.
+                if (new Vector2(spot.x, spot.z).magnitude > CurrentSuddenDeathRadius - 4f) continue;
+                // A fountain or a seal would hide under the altar.
+                if (SunstoneFountain.IsNear(spot, 3.4f) || ArenaRune.IsNear(spot, 2.8f)) continue;
+                float near = float.MaxValue;
+                foreach (var f in Fighters)
+                    if (f != null && f.IsAlive) near = Mathf.Min(near, Vector3.Distance(f.transform.position, spot));
+                if (near <= far) continue;
+                far = near;
+                best = spot;
+            }
+            return far >= 0f;
+        }
+
         private void ClearRoundEntities()
         {
             CombatProjectile.ClearAll();
@@ -752,19 +774,14 @@ namespace RelicFu.Core
 
             var matchCfg = ConfigManager.Current.match;
 
-            // Mid-round Relic Shrine spawner
-            if (matchCfg.enableRelicShrines)
+            // One relic waits at a time. The next one comes a while after someone took it.
+            if (matchCfg.enableRelicShrines && !RelicShrine.IsOneWaiting)
             {
                 _shrineSpawnTimer -= Time.deltaTime;
-                if (_shrineSpawnTimer <= 0f)
+                if (_shrineSpawnTimer <= 0f && TryFindRelicSpot(out var spot))
                 {
                     _shrineSpawnTimer = matchCfg.shrineSpawnInterval;
-                    Vector3 spot = ArenaBuilder.Instance != null
-                        ? ArenaBuilder.Instance.GetRandomSafeInteriorPoint()
-                        : Vector3.zero;
                     RelicShrine.SpawnRandom(spot);
-                    _killFeed = "A Mystical Relic Shrine has manifested!";
-                    _killFeedTimer = 2.2f;
                 }
             }
 

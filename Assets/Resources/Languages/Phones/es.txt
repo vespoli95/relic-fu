@@ -160,8 +160,23 @@ TOCA CUANDO ESTÉS LISTO
 {0}/{1} phones ready
 {0}/{1} móviles listos
 
-★ PhantomBlade
-★ Golpe espectral
+★ Silver Arm
+★ Brazo de plata
+
+★ Blood Phial
+★ Ampolla de sangre
+
+★ Thorn
+★ Espina
+
+★ Golden Skull
+★ Cráneo de oro
+
+★ Golden Foot
+★ Pie de oro
+
+★ Angel
+★ Ángel
 
 CONNECTING...
 CONECTANDO...
@@ -184,20 +199,11 @@ Desconectado
 MATCH PAUSED
 PARTIDA EN PAUSA
 
-★ GiantRelic
-★ Fuerza de titán
-
-★ SplitRelic
-★ Disparo múltiple
-
 Pause match
 Pausar la partida
 
 Player Name
 Nombre del jugador
-
-★ HasteRune
-★ Runa de prisa
 
 ELIMINATED
 ELIMINADO

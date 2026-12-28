@@ -160,8 +160,23 @@ TAP WHEN READY
 {0}/{1} phones ready
 {0}/{1}台が準備OK
 
-★ PhantomBlade
-★ 幽霊の一撃
+★ Silver Arm
+★ 銀の腕
+
+★ Blood Phial
+★ 聖血の小瓶
+
+★ Thorn
+★ 茨の棘
+
+★ Golden Skull
+★ 黄金の髑髏
+
+★ Golden Foot
+★ 黄金の足
+
+★ Angel
+★ 天使
 
 CONNECTING...
 接続中...
@@ -184,20 +199,11 @@ Disconnected
 MATCH PAUSED
 ポーズ中
 
-★ GiantRelic
-★ 巨人の力
-
-★ SplitRelic
-★ 連射のルーン
-
 Pause match
 対戦をポーズ
 
 Player Name
 プレイヤー名
-
-★ HasteRune
-★ 加速のルーン
 
 ELIMINATED
 脱落

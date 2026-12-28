@@ -136,7 +136,7 @@ namespace RelicFu.UI
                 ("MODE",cfg.match.teamMode ? "TEAMS (SUN vs MOON)" : "FREE-FOR-ALL"),
                 ("ARENA",cfg.arena.arenaPreset == 0 ? Words.Pack("ROTATE ALL {0}",ArenaThemeBlueprints.Count) :
                     Words.Upper(ArenaBuilder.GetThemeName(cfg.arena.arenaPreset))),
-                ("SHRINES",cfg.match.enableRelicShrines ? "ON" : "OFF"),
+                ("RELICS",cfg.match.enableRelicShrines ? "ON" : "OFF"),
                 ("FIRST TO",cfg.match.pointsToWin == 1 ? "1 WIN" : Words.Pack("{0} WINS",cfg.match.pointsToWin))
             };
             var widths = new float[rules.Length];

@@ -19,7 +19,7 @@ namespace RelicFu.Net
         public enum Mode { Normal, Record, Mute }
         public static Mode Now { get; private set; }
 
-        private enum Kind : byte { Burst, Ring, Sound, Voice, Clip, Text, Shake, Tether, Nova }
+        private enum Kind : byte { Burst, Ring, Sound, Voice, Clip, Text, Shake, Tether, Nova, Angel }
         private static readonly string[] Voices = { "Attack", "Ability", "Hurt", "Death", "Victory" };
         private static readonly string[] Clips = { "0", "1", "2", "3", "4", "5", "6", "7", "Slam", "Slash", "Volley" };
         private const int MaxBytes = 12000, MaxText = 120;
@@ -123,6 +123,12 @@ namespace RelicFu.Net
             return Here;
         }
 
+        /// <summary>The flight of a fighter's angel. Unlike the others, it is only for guests: the host's game shows it by itself.</summary>
+        public static void Angel(int slot, Vector3 at)
+        {
+            if (Start(Kind.Angel)) { Out.Write((byte)slot); Out.Point(at); }
+        }
+
         /// <summary>Plays effects recorded by the host.</summary>
         public static void Replay(byte[] bytes, List<FighterController> fighters)
         {
@@ -175,6 +181,14 @@ namespace RelicFu.Net
                 }
                 case Kind.Tether: AbilityVisuals.SpawnSoulBlinkTether(from.Point(), from.Point(), from.Meters()); break;
                 case Kind.Nova: AbilityVisuals.SpawnCinderNovaBurst(from.Point(), from.Meters()); break;
+                case Kind.Angel:
+                {
+                    int slot = from.ReadByte();
+                    var at = from.Point();
+                    var owner = fighters.Find(f => f != null && f.SlotIndex == slot);
+                    if (owner != null) owner.StrikeWithAngel(at);
+                    break;
+                }
                 default: throw new EndOfStreamException();
             }
         }

@@ -160,8 +160,23 @@ DOTKNIJ, GDY JESTEŚ GOTÓW
 {0}/{1} phones ready
 Gotowe telefony: {0}/{1}
 
-★ PhantomBlade
-★ Widmowy cios
+★ Silver Arm
+★ Srebrne ramię
+
+★ Blood Phial
+★ Fiolka krwi
+
+★ Thorn
+★ Cierń
+
+★ Golden Skull
+★ Złota czaszka
+
+★ Golden Foot
+★ Złota stopa
+
+★ Angel
+★ Anioł
 
 CONNECTING...
 ŁĄCZENIE...
@@ -184,20 +199,11 @@ Rozłączono
 MATCH PAUSED
 MECZ WSTRZYMANY
 
-★ GiantRelic
-★ Siła tytana
-
-★ SplitRelic
-★ Wielostrzał
-
 Pause match
 Zatrzymaj mecz
 
 Player Name
 Nazwa gracza
-
-★ HasteRune
-★ Runa pędu
 
 ELIMINATED
 WYELIMINOWANY

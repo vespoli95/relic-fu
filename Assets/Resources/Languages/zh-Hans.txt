@@ -1,6 +1,33 @@
 + ADD BOT
 + 电脑
 
+Angel
+天使
+
+A relic appears!
+遗物出现了！
+
+Blood Phial
+圣血瓶
+
+Golden Foot
+金足
+
+Golden Skull
+金颅骨
+
+It strikes nearby rivals
+它会攻击附近的对手
+
+RELICS
+遗物
+
+SAVED!
+得救了！
+
+Silver Arm
+银臂
+
 + Slot {0} — Add Bot
 + {0}号位 — 添加电脑
 
@@ -39,9 +66,6 @@
 
 5-ARROW BARRAGE
 五箭齐发
-
-A Mystical Relic Shrine has manifested!
-神秘的遗物祭坛出现了！
 
 A bot will fight for you. Code {0} lets you back in.
 电脑会替你战斗。用代码{0}可以回来。
@@ -565,9 +589,6 @@ Gravelord
 HALF TIME
 时间减半
 
-HASTE RUNE
-加速符文
-
 HIGH TIDE
 涨潮
 
@@ -759,9 +780,6 @@ MOON
 
 MOON TEAM (AZURE)
 月亮队（蓝）
-
-MULTISHOT RUNE
-多重射击符文
 
 Mace Sweep
 战锤横扫
@@ -1033,9 +1051,6 @@ Reduced flashing
 Relic Shrines Enabled
 遗物祭坛
 
-Relic Wave
-遗物波动
-
 Reloaded game_config.json!
 已加载game_config.json！
 
@@ -1090,9 +1105,6 @@ SETTINGS
 SHOCKWAVE • SHIELD
 冲击波 • 护盾
 
-SHRINES
-祭坛
-
 SMOKE BOMB! (AMBUSH READY)
 烟雾弹！（伏击就绪）
 
@@ -1104,9 +1116,6 @@ SOLAR WARD!
 
 SOUL BLINK!
 灵魂闪现！
-
-SPECTRAL STRIKE
-幽魂打击
 
 SPEED
 速度
@@ -1137,6 +1146,9 @@ SUN GUARD
 
 SUN TEAM (GOLD)
 太阳队（金）
+
+Survive one knockout
+可挺过一次击倒
 
 SWITCH NETWORK
 切换网络
@@ -1258,9 +1270,6 @@ TEAMS (SUN vs MOON)
 TEST IN BROWSER
 在浏览器中测试
 
-TITAN FORCE
-泰坦之力
-
 Tactical Duel
 战术对决
 
@@ -1327,6 +1336,9 @@ The title, lobby and battle themes.
 There is no account, and no ads. If you're under 14, ask a parent first.
 没有账号，也没有广告。如果你未满14岁，请先问问家长。
 
+Thorn
+荆棘
+
 Thorn Pod
 荆棘荚
 
@@ -1366,6 +1378,9 @@ WASD
 WEAPON
 武器
 
+Whoever hits you gets hurt
+击中你的人会受伤
+
 WINDOWED
 窗口
 
@@ -1395,6 +1410,15 @@ Wraith Bomb
 
 YOU
 你
+
+Your dash hurts rivals
+你的冲刺会伤害对手
+
+Your hits heal you
+你的攻击会治疗你
+
+Your hits throw rivals far
+你的攻击会把对手击飞很远
 
 YOUR NAME
 你的名字
@@ -1437,6 +1461,12 @@ or Scan Phone QR
 
 or share the code
 或分享代码
+
+{0}: {1}
+{0}：{1}
+
+{0} has it!
+{0}拿到了！
 
 {0}  FPS
 {0}  FPS

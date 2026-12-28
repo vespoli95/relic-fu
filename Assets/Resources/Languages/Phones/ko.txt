@@ -160,8 +160,23 @@ TAP WHEN READY
 {0}/{1} phones ready
 휴대폰 {0}/{1} 준비 완료
 
-★ PhantomBlade
-★ 유령의 일격
+★ Silver Arm
+★ 은빛 팔
+
+★ Blood Phial
+★ 성혈 유리병
+
+★ Thorn
+★ 가시
+
+★ Golden Skull
+★ 황금 해골
+
+★ Golden Foot
+★ 황금 발
+
+★ Angel
+★ 천사
 
 CONNECTING...
 연결 중...
@@ -184,20 +199,11 @@ Disconnected
 MATCH PAUSED
 대전 일시 정지
 
-★ GiantRelic
-★ 거인의 힘
-
-★ SplitRelic
-★ 다중 사격
-
 Pause match
 대전 멈추기
 
 Player Name
 플레이어 이름
-
-★ HasteRune
-★ 가속의 룬
 
 ELIMINATED
 탈락

@@ -19,7 +19,7 @@ namespace RelicFu.Combat
 
     /// <summary>
     /// Class-specific ranged projectiles and spell volleys.
-    /// Supports Runic Portal warping, crate shattering, Aegis/Parry deflection, and shrine blessings.
+    /// Supports Runic Portal warping, crate shattering, and Aegis/Parry deflection.
     /// </summary>
     public class CombatProjectile : MonoBehaviour
     {
@@ -41,8 +41,6 @@ namespace RelicFu.Combat
         private float _hitRadius;
         private float _splashRadius;
         private float _turnRate;
-        private bool _isGiant;
-        private bool _isPhantom;
         private bool _pierceCrates;
         private string _sourceLabel;
         private Color _accentColor;
@@ -56,17 +54,16 @@ namespace RelicFu.Combat
         private int _id;
 
         internal Net.ThingFrame Capture() => new() {
-            Id = _id, Kind = (int)Kind + (_isGiant ? 100 : 0), Owner = Owner != null ? Owner.SlotIndex : -1,
+            Id = _id, Kind = (int)Kind, Owner = Owner != null ? Owner.SlotIndex : -1,
             Position = transform.position, Yaw = transform.eulerAngles.y
         };
 
         internal static CombatProjectile SpawnPuppet(Net.ThingFrame thing, FighterController owner)
         {
-            var kind = (ProjectileKind)Mathf.Min(thing.Kind % 100, (int)ProjectileKind.HolyBolt);
+            var kind = (ProjectileKind)Mathf.Min(thing.Kind, (int)ProjectileKind.HolyBolt);
             var go = new GameObject($"Online_{kind}_{thing.Id}");
             var proj = go.AddComponent<CombatProjectile>();
             proj._puppet = true;
-            proj._forceGiant = thing.Kind >= 100;
             proj.Initialize(owner, kind, thing.Position, Quaternion.Euler(0, thing.Yaw, 0) * Vector3.forward, .1f, 4f, 1, "");
             proj.Follow(thing, thing, 0);
             return proj;
@@ -79,8 +76,6 @@ namespace RelicFu.Combat
             transform.SetPositionAndRotation(jumped ? from.Position : Vector3.Lerp(from.Position, to.Position, t),
                 Quaternion.Euler(0, Mathf.LerpAngle(from.Yaw, to.Yaw, t), 0));
         }
-
-        private bool _forceGiant;
 
         public static void ClearAll()
         {
@@ -137,8 +132,6 @@ namespace RelicFu.Combat
             _baseScale = owner != null ? owner.FighterScale : Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.45f, 1.4f);
             _spawnHeight = Mathf.Max(0.85f * _baseScale, origin.y);
             _id = _spawned = (_spawned + 1) & 0xffff;
-            _isGiant = _puppet ? _forceGiant : owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
-            _isPhantom = owner != null && owner.ActiveBlessing == RelicBlessingType.PhantomBlade;
 
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.001f) direction = Vector3.forward;
@@ -171,7 +164,7 @@ namespace RelicFu.Combat
                 case ProjectileKind.Fireball:
                     _accentColor = new Color(1.0f, 0.46f, 0.10f);
                     _hitRadius = 0.72f;
-                    _splashRadius = combatCfg.fireballSplashRadius * (_isGiant ? 1.35f : 1.0f);
+                    _splashRadius = combatCfg.fireballSplashRadius;
                     break;
                 case ProjectileKind.Ice:
                 case ProjectileKind.HolyBolt:
@@ -193,7 +186,7 @@ namespace RelicFu.Combat
         {
             _visualRoot = new GameObject("Visual").transform;
             _visualRoot.SetParent(transform, false);
-            float scale = _baseScale * (_isGiant ? 1.55f : 1.0f);
+            float scale = _baseScale;
             _visualRoot.localScale = Vector3.one * scale;
 
             switch (Kind)
@@ -394,7 +387,7 @@ namespace RelicFu.Combat
 
         private bool CheckObstacleHit(Vector3 step, float stepDist)
         {
-            float castR = (_isGiant ? 0.36f : 0.24f) * _baseScale;
+            float castR = 0.24f * _baseScale;
             if (Physics.SphereCast(transform.position, castR, step.normalized, out RaycastHit hit, stepDist, 1 << 0))
             {
                 if (hit.collider != null)
@@ -421,12 +414,6 @@ namespace RelicFu.Combat
                         Destroy(gameObject);
                         return true;
                     }
-
-                    // Phantom blessing phases through interior pillars
-                    if (_isPhantom && !hit.collider.gameObject.name.StartsWith("Wall_"))
-                    {
-                        return false;
-                    }
                 }
 
                 if (Kind == ProjectileKind.Fireball)
@@ -442,7 +429,7 @@ namespace RelicFu.Combat
                 return true;
             }
 
-            if (!_isPhantom && ArenaBuilder.Instance != null &&
+            if (ArenaBuilder.Instance != null &&
                 ArenaBuilder.Instance.SweepElevatedWalls(transform.position, transform.position + step, castR, FlightHeight, out Vector3 wallHit))
             {
                 if (Kind == ProjectileKind.Fireball)
@@ -465,7 +452,7 @@ namespace RelicFu.Combat
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return false;
 
-            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f) * (_isGiant ? 1.45f : 1.0f);
+            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f);
 
             for (int i = 0; i < fighters.Count; i++)
             {
