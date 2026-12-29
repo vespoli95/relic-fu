@@ -104,7 +104,11 @@ namespace RelicRumble.Tests
             yield return Press(pad, GamepadButton.South);
             yield return Press(pad, GamepadButton.East);
             yield return Press(pad, GamepadButton.LeftShoulder);
-            yield return Press(pad, GamepadButton.LeftTrigger);
+            InputSystem.QueueStateEvent(pad, new GamepadState { leftTrigger = 1 }); // Triggers aren't buttons in the state.
+            yield return Frames(2);
+            Assert.IsTrue(pad.leftTrigger.isPressed);
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            yield return Frames(2);
             Assert.IsFalse(ears.Heard.LeapPressed, "an old dash button still does something");
             yield return Press(pad, GamepadButton.West);
             yield return Press(pad, GamepadButton.North);
