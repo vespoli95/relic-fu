@@ -1,23 +1,25 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     public enum ProjectileKind
     {
         Arrow,
         ChargedArrow,
         Fireball,
-        SoulBolt
+        SoulBolt,
+        Ice,
+        HolyBolt
     }
 
     /// <summary>
-    /// Class-specific ranged projectiles (Ranger Arrows, Pyromancer Fireballs, Necromancer Soul Bolts).
-    /// Supports Runic Portal warping, crate shattering, Aegis/Parry deflection, and shrine blessings.
+    /// Class-specific ranged projectiles and spell volleys.
+    /// Supports Runic Portal warping, crate shattering, and Aegis/Parry deflection.
     /// </summary>
     public class CombatProjectile : MonoBehaviour
     {
@@ -32,21 +34,47 @@ namespace RelicFu.Combat
 
         private Vector3 _velocity;
         private float _spawnHeight = 0.85f;
-        private float _initialSpeed;
         private int _damage;
         private float _remainingDistance;
         private float _baseScale = 1f;
         private float _hitRadius;
         private float _splashRadius;
         private float _turnRate;
-        private bool _isGiant;
-        private bool _isPhantom;
         private bool _pierceCrates;
         private string _sourceLabel;
         private Color _accentColor;
         private Transform _visualRoot;
-        private Transform _spinPart;
+        private static readonly Dictionary<ProjectileKind, Mesh> Trails = new();
         private float _age;
+        // The tip of a weapon can already be past a rival who stands close, so the first check starts at the shooter.
+        private Vector3? _shooter;
+        private bool _puppet; // Online: placed by the host's messages, with no rules of its own.
+        private static int _spawned;
+        private int _id;
+
+        internal Net.ThingFrame Capture() => new() {
+            Id = _id, Kind = (int)Kind, Owner = Owner != null ? Owner.SlotIndex : -1,
+            Position = transform.position, Yaw = transform.eulerAngles.y
+        };
+
+        internal static CombatProjectile SpawnPuppet(Net.ThingFrame thing, FighterController owner)
+        {
+            var kind = (ProjectileKind)Mathf.Min(thing.Kind, (int)ProjectileKind.HolyBolt);
+            var go = new GameObject($"Online_{kind}_{thing.Id}");
+            var proj = go.AddComponent<CombatProjectile>();
+            proj._puppet = true;
+            proj.Initialize(owner, kind, thing.Position, Quaternion.Euler(0, thing.Yaw, 0) * Vector3.forward, .1f, 4f, 1, "");
+            proj.Follow(thing, thing, 0);
+            return proj;
+        }
+
+        internal void Follow(Net.ThingFrame from, Net.ThingFrame to, float t)
+        {
+            // A portal moves a shot across the arena at once.
+            bool jumped = (to.Position - from.Position).sqrMagnitude > 16;
+            transform.SetPositionAndRotation(jumped ? from.Position : Vector3.Lerp(from.Position, to.Position, t),
+                Quaternion.Euler(0, Mathf.LerpAngle(from.Yaw, to.Yaw, t), 0));
+        }
 
         public static void ClearAll()
         {
@@ -65,11 +93,12 @@ namespace RelicFu.Combat
             float speed,
             float maxRange,
             int damage,
-            string sourceLabel)
+            string sourceLabel, bool pierceCrates = false)
         {
             var go = new GameObject($"Proj_{kind}_P{(owner != null ? owner.SlotIndex + 1 : 0)}");
             var proj = go.AddComponent<CombatProjectile>();
             proj.Initialize(owner, kind, origin, direction, speed, maxRange, damage, sourceLabel);
+            if (pierceCrates) proj._pierceCrates = true;
             return proj;
         }
 
@@ -101,8 +130,7 @@ namespace RelicFu.Combat
             _sourceLabel = sourceLabel;
             _baseScale = owner != null ? owner.FighterScale : Mathf.Clamp(ConfigManager.Current.arena.fighterScale, 0.45f, 1.4f);
             _spawnHeight = Mathf.Max(0.85f * _baseScale, origin.y);
-            _isGiant = owner != null && owner.ActiveBlessing == RelicBlessingType.GiantRelic;
-            _isPhantom = owner != null && owner.ActiveBlessing == RelicBlessingType.PhantomBlade;
+            _id = _spawned = (_spawned + 1) & 0xffff;
 
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.001f) direction = Vector3.forward;
@@ -110,7 +138,12 @@ namespace RelicFu.Combat
 
             transform.position = new Vector3(origin.x, FlightHeight, origin.z);
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-            _initialSpeed = Mathf.Max(0.1f, speed);
+            if (owner != null)
+            {
+                var from = owner.transform.position;
+                from.y = FlightHeight;
+                if ((from - transform.position).magnitude < 2f) _shooter = from;
+            }
             _velocity = direction * speed;
 
             var combatCfg = ConfigManager.Current.combat;
@@ -129,7 +162,13 @@ namespace RelicFu.Combat
                 case ProjectileKind.Fireball:
                     _accentColor = new Color(1.0f, 0.46f, 0.10f);
                     _hitRadius = 0.72f;
-                    _splashRadius = combatCfg.fireballSplashRadius * (_isGiant ? 1.35f : 1.0f);
+                    _splashRadius = combatCfg.fireballSplashRadius;
+                    break;
+                case ProjectileKind.Ice:
+                case ProjectileKind.HolyBolt:
+                    _accentColor = kind == ProjectileKind.Ice ? new Color(.35f, .92f, 1f) : new Color(1f, .72f, .15f);
+                    _hitRadius = .59f;
+                    _pierceCrates = kind == ProjectileKind.Ice;
                     break;
                 case ProjectileKind.SoulBolt:
                     _accentColor = new Color(0.70f, 0.36f, 1.0f);
@@ -145,78 +184,84 @@ namespace RelicFu.Combat
         {
             _visualRoot = new GameObject("Visual").transform;
             _visualRoot.SetParent(transform, false);
-            float scale = _baseScale * (_isGiant ? 1.55f : 1.0f);
+            float scale = _baseScale;
             _visualRoot.localScale = Vector3.one * scale;
 
             switch (Kind)
             {
-                case ProjectileKind.Arrow:
-                case ProjectileKind.ChargedArrow:
-                {
-                    bool charged = Kind == ProjectileKind.ChargedArrow;
-                    var woodMat = VisualFactory.CreateLitMaterial(new Color(0.48f, 0.30f, 0.15f), 0.1f, 0.3f);
-                    var tipMat = VisualFactory.CreateLitMaterial(_accentColor, 0.45f, 0.85f, _accentColor * (charged ? 1.8f : 1.1f));
-                    var fletchMat = VisualFactory.CreateLitMaterial(charged ? Color.white : _accentColor, 0.1f, 0.5f, _accentColor * 0.6f);
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Shaft", Vector3.zero, new Vector3(0.08f, 0.08f, 1.15f), woodMat);
-                    var head = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Arrowhead", new Vector3(0f, 0f, 0.62f), new Vector3(0.24f, 0.09f, 0.30f), tipMat);
-                    head.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchH", new Vector3(0f, 0f, -0.48f), new Vector3(0.26f, 0.05f, 0.24f), fletchMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FletchV", new Vector3(0f, 0f, -0.48f), new Vector3(0.05f, 0.22f, 0.24f), fletchMat);
-
-                    AddTrail(charged ? 0.28f : 0.16f, charged ? 0.24f : 0.16f, new Color(_accentColor.r, _accentColor.g, _accentColor.b, charged ? 0.80f : 0.55f), scale);
-                    break;
-                }
-
                 case ProjectileKind.Fireball:
+                    FireVisual.Attach(_visualRoot, FireVisual.Kind.Fireball);
+                    break;
+                case ProjectileKind.Arrow:
+                    CombatShapes.Symbol(_visualRoot, "Arrow", Arrow, .09f, true);
+                    AddTrail(Inks.Leaf, .7f, 3);
+                    break;
+                case ProjectileKind.ChargedArrow:
+                    CombatShapes.Symbol(_visualRoot, "Arrow", ChargedArrow, .1f, true);
+                    AddTrail(Inks.Gold, .8f, 5);
+                    break;
+                case ProjectileKind.Ice:
+                    CombatShapes.Symbol(_visualRoot, "Ice Lance", IceLance, .1f, true);
+                    AddTrail(Inks.Ice, .8f, 3);
+                    break;
+                case ProjectileKind.HolyBolt:
                 {
-                    var coreMat = VisualFactory.CreateLitMaterial(new Color(1.0f, 0.92f, 0.42f), 0.1f, 0.9f, new Color(1.0f, 0.72f, 0.15f) * 1.9f);
-                    var shellMat = VisualFactory.CreateTransparentMaterial(new Color(1.0f, 0.35f, 0.06f, 0.72f));
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "FireCore", Vector3.zero, Vector3.one * 0.64f, coreMat);
-                    _spinPart = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "FlameShell", Vector3.zero, Vector3.one * 0.72f, shellMat).transform;
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "OuterGlow", Vector3.zero, Vector3.one * 0.92f, shellMat);
-
-                    AddTrail(0.46f, 0.24f, new Color(1.0f, 0.42f, 0.08f, 0.72f), scale);
+                    // Kept as a glowing bolt with smooth light, outside the ink theme, because Ant prefers it.
+                    var mat = VisualFactory.CreateLitMaterial(_accentColor, .28f, .7f, _accentColor);
+                    var core = VisualFactory.CreateLitMaterial(Color.white, .2f, .8f, _accentColor * 1.6f);
+                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "Holy Bolt",
+                        Vector3.zero, new Vector3(.39f, .39f, .73f), core);
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        var ray = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot, "Ray",
+                            Vector3.zero, new Vector3(.11f, .83f, .12f), mat);
+                        ray.transform.localRotation = Quaternion.Euler(0, 0, sign * 45);
+                    }
+                    var trail = gameObject.AddComponent<TrailRenderer>();
+                    trail.time = .15f;
+                    trail.startWidth = .19f * scale;
+                    trail.endWidth = 0.02f;
+                    trail.sharedMaterial = VisualFactory.SharedTransparentMaterial(_accentColor);
                     break;
                 }
-
                 case ProjectileKind.SoulBolt:
-                {
-                    var coreMat = VisualFactory.CreateLitMaterial(new Color(0.90f, 0.76f, 1.0f), 0.2f, 0.9f, new Color(0.74f, 0.38f, 1.0f) * 1.8f);
-                    var auraMat = VisualFactory.CreateTransparentMaterial(new Color(0.55f, 0.22f, 0.95f, 0.62f));
-
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulCore", Vector3.zero, Vector3.one * 0.54f, coreMat);
-                    var ring = new GameObject("SoulRing").transform;
-                    ring.SetParent(_visualRoot, false);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbA", new Vector3(0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, ring, "OrbB", new Vector3(-0.44f, 0f, 0f), Vector3.one * 0.22f, auraMat);
-                    VisualFactory.CreatePrimitiveVisual(PrimitiveType.Sphere, _visualRoot, "SoulTail", new Vector3(0f, 0f, -0.34f), new Vector3(0.38f, 0.38f, 0.62f), auraMat);
-                    _spinPart = ring;
-
-                    AddTrail(0.36f, 0.28f, new Color(0.68f, 0.34f, 1.0f, 0.68f), scale);
+                    CombatShapes.Symbol(_visualRoot, "Soul Skull", SoulSkull, .1f);
+                    AddTrail(Inks.Violet, .65f, 4);
                     break;
-                }
             }
         }
 
-        private void AddTrail(float width, float time, Color color, float scale)
-        {
-            var trail = gameObject.AddComponent<TrailRenderer>();
-            trail.time = time;
-            trail.startWidth = width * scale;
-            trail.endWidth = 0.02f;
-            trail.material = VisualFactory.CreateTransparentMaterial(color);
-        }
+        // Seen from above with the point forward. See CombatShapes.Symbol for the letters.
+        private static readonly string[] Arrow = {
+            "..N..", ".NNN.", ".N.N.", "..O..", "..O..", "..O..", "..O..", "..O..", "..O..", "L.O.L", "LLOLL", "LL.LL", "L...L" };
+        private static readonly string[] ChargedArrow = {
+            "..W..", ".WGW.", "GGGGG", "G.G.G", "..O..", "..O..", "..O..", "..O..", "..O..", "G.O.G", "GGOGG", "GG.GG", "G...G" };
+        private static readonly string[] IceLance = {
+            "..W..", "..W..", ".WWI.", ".WII.", "WWIIT", "WIIIT", "WIITT", ".IIT.", ".IIT.", ".IT..", "..T..", "..T.." };
+        // This one faces the camera.
+        private static readonly string[] SoulSkull = {
+            ".VVVVV.", "VWWVVVV", "VWVVVVV", "V##V##V", "V##V##V", "VVV#VVV", ".VVVVV.", ".V#V#V." };
 
-        public void BoostSpeed(float multiplier)
+        /// <summary>A short row of shrinking tiles behind the shot.</summary>
+        private void AddTrail(Color ink, float start, int count)
         {
-            float curSpeed = _velocity.magnitude;
-            if (curSpeed < 0.01f) return;
-            float maxSpeed = _initialSpeed * 1.8f;
-            float nextSpeed = Mathf.Min(maxSpeed, curSpeed * multiplier);
-            _velocity = _velocity.normalized * nextSpeed;
-            _remainingDistance += 3.5f;
+            if (!Trails.TryGetValue(Kind, out var mesh) || mesh == null)
+            {
+                var tiles = new CombatShapes.TileMesh();
+                for (int i = 0; i < count; i++)
+                {
+                    float half = Mathf.Lerp(.12f, .06f, i / (count - 1f));
+                    tiles.Add(Vector3.back * (start + i * .36f), Vector2.zero, half, ink, false, Mathf.Max(.5f, 1 - .035f / half));
+                }
+                Trails[Kind] = mesh = tiles.Build();
+            }
+            var trail = new GameObject("Trail");
+            trail.transform.SetParent(_visualRoot, false);
+            trail.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = trail.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = Inks.Tiles;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         public void Deflect(FighterController deflector, Vector3 reflectDir, float speedBoost = 1.3f)
@@ -229,6 +274,7 @@ namespace RelicFu.Combat
             _velocity = reflectDir * newSpeed;
             LethalAttacker = deflector;
             Owner = deflector;
+            _shooter = null;
             _remainingDistance = Mathf.Max(_remainingDistance, 14f);
             transform.rotation = Quaternion.LookRotation(reflectDir, Vector3.up);
 
@@ -247,10 +293,7 @@ namespace RelicFu.Combat
             float dt = Time.deltaTime;
             _age += dt;
 
-            if (_spinPart != null)
-            {
-                _spinPart.Rotate(240f * dt, 420f * dt, 180f * dt, Space.Self);
-            }
+            if (_puppet) return;
 
             // Necromancer Soul Bolt gently curves toward the nearest enemy ahead
             if (Kind == ProjectileKind.SoulBolt && _turnRate > 0.01f && _age > 0.06f)
@@ -258,6 +301,8 @@ namespace RelicFu.Combat
                 ApplySoftHoming(dt);
             }
 
+            Vector3 from = _shooter ?? transform.position;
+            _shooter = null;
             Vector3 step = _velocity * dt;
             float stepDist = step.magnitude;
             if (stepDist > 0.0001f)
@@ -272,7 +317,7 @@ namespace RelicFu.Combat
                 _remainingDistance -= stepDist;
             }
 
-            if (CheckFighterHits())
+            if (CheckFighterHits(from))
                 return;
 
             if (_remainingDistance <= 0f)
@@ -330,7 +375,7 @@ namespace RelicFu.Combat
 
         private bool CheckObstacleHit(Vector3 step, float stepDist)
         {
-            float castR = (_isGiant ? 0.36f : 0.24f) * _baseScale;
+            float castR = 0.24f * _baseScale;
             if (Physics.SphereCast(transform.position, castR, step.normalized, out RaycastHit hit, stepDist, 1 << 0))
             {
                 if (hit.collider != null)
@@ -357,12 +402,6 @@ namespace RelicFu.Combat
                         Destroy(gameObject);
                         return true;
                     }
-
-                    // Phantom blessing phases through interior pillars
-                    if (_isPhantom && !hit.collider.gameObject.name.StartsWith("Wall_"))
-                    {
-                        return false;
-                    }
                 }
 
                 if (Kind == ProjectileKind.Fireball)
@@ -378,13 +417,14 @@ namespace RelicFu.Combat
                 return true;
             }
 
-            if (!_isPhantom && ArenaBuilder.Instance != null &&
+            if (ArenaBuilder.Instance != null &&
                 ArenaBuilder.Instance.SweepElevatedWalls(transform.position, transform.position + step, castR, FlightHeight, out Vector3 wallHit))
             {
                 if (Kind == ProjectileKind.Fireball)
                     ExplodeFireball(wallHit);
                 else
                 {
+                    BreakableWall.HitNear(wallHit, castR * 1.5f);
                     VisualFactory.SpawnBurst(wallHit, _accentColor, 6, 5f, 0.20f, 0.12f);
                     SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
                 }
@@ -394,12 +434,13 @@ namespace RelicFu.Combat
             return false;
         }
 
-        private bool CheckFighterHits()
+        /// <summary>Hits a fighter anywhere on the way from the last position to this one.</summary>
+        private bool CheckFighterHits(Vector3 from)
         {
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return false;
 
-            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f) * (_isGiant ? 1.45f : 1.0f);
+            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f);
 
             for (int i = 0; i < fighters.Count; i++)
             {
@@ -408,8 +449,11 @@ namespace RelicFu.Combat
                 if (target == LethalAttacker) continue;
                 if (LethalAttacker != null && LethalAttacker.IsProtectedAlly(target)) continue;
 
-                Vector3 diff = target.transform.position - transform.position;
-                diff.y = 0f;
+                float height = transform.position.y - target.transform.position.y;
+                if (height < -.35f || height > 2.4f) continue;
+                Vector3 path = transform.position - from, diff = target.transform.position - from;
+                path.y = diff.y = 0f;
+                if (path.sqrMagnitude > 0.0001f) diff -= path * Mathf.Clamp01(Vector3.Dot(diff, path) / path.sqrMagnitude);
                 if (diff.magnitude <= radius)
                 {
                     if (target.TryDeflectProjectile(this))
@@ -442,6 +486,7 @@ namespace RelicFu.Combat
             CameraRig.Instance?.AddShake(0.45f, 0.10f);
 
             // Smash crates & ignite barrels inside splash
+            BreakableWall.HitNear(center + Vector3.up * 0.5f, r * 0.85f);
             Collider[] cols = Physics.OverlapSphere(center + Vector3.up * 0.5f, r * 0.85f, 1 << 0);
             for (int i = 0; i < cols.Length; i++)
             {
@@ -469,7 +514,7 @@ namespace RelicFu.Combat
 
                 Vector3 diff = f.transform.position - center;
                 diff.y = 0f;
-                if (f == directTarget || diff.magnitude <= r)
+                if (f == directTarget || (diff.magnitude <= r && !Classes.ClassAbilityRunner.IsBlocked(center, f.transform.position, f.FighterScale)))
                 {
                     Vector3 pushDir = diff.sqrMagnitude > 0.01f ? diff.normalized : _velocity.normalized;
                     f.ReceiveHit(LethalAttacker, pushDir, _damage, _sourceLabel);

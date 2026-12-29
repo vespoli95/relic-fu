@@ -1,0 +1,389 @@
+{
+  "cues": [
+    {
+      "name": "blade",
+      "ms": 40,
+      "length": 393
+    },
+    {
+      "name": "blade",
+      "ms": 453,
+      "length": 478
+    },
+    {
+      "name": "steel",
+      "ms": 951,
+      "length": 249
+    },
+    {
+      "name": "steel",
+      "ms": 1220,
+      "length": 248
+    },
+    {
+      "name": "hit",
+      "ms": 1488,
+      "length": 218
+    },
+    {
+      "name": "hit",
+      "ms": 1726,
+      "length": 190
+    },
+    {
+      "name": "hit",
+      "ms": 1936,
+      "length": 279
+    },
+    {
+      "name": "cloth",
+      "ms": 2235,
+      "length": 363
+    },
+    {
+      "name": "cloth",
+      "ms": 2618,
+      "length": 424
+    },
+    {
+      "name": "step",
+      "ms": 3062,
+      "length": 255
+    },
+    {
+      "name": "step",
+      "ms": 3337,
+      "length": 331
+    },
+    {
+      "name": "step",
+      "ms": 3688,
+      "length": 207
+    },
+    {
+      "name": "splash",
+      "ms": 3915,
+      "length": 622
+    },
+    {
+      "name": "splash",
+      "ms": 4557,
+      "length": 644
+    },
+    {
+      "name": "bow",
+      "ms": 5221,
+      "length": 265
+    },
+    {
+      "name": "bow",
+      "ms": 5506,
+      "length": 364
+    },
+    {
+      "name": "wood",
+      "ms": 5890,
+      "length": 352
+    },
+    {
+      "name": "wood",
+      "ms": 6262,
+      "length": 311
+    },
+    {
+      "name": "ward",
+      "ms": 6593,
+      "length": 685
+    },
+    {
+      "name": "blast",
+      "ms": 7298,
+      "length": 535
+    },
+    {
+      "name": "fire",
+      "ms": 7853,
+      "length": 560
+    },
+    {
+      "name": "warp",
+      "ms": 8433,
+      "length": 678
+    },
+    {
+      "name": "templarAttack",
+      "ms": 9131,
+      "length": 400
+    },
+    {
+      "name": "templarAttack",
+      "ms": 9551,
+      "length": 400
+    },
+    {
+      "name": "templarAbility",
+      "ms": 9971,
+      "length": 894
+    },
+    {
+      "name": "templarAbility",
+      "ms": 10885,
+      "length": 779
+    },
+    {
+      "name": "templarHurt",
+      "ms": 11684,
+      "length": 605
+    },
+    {
+      "name": "templarHurt",
+      "ms": 12309,
+      "length": 614
+    },
+    {
+      "name": "templarDeath",
+      "ms": 12943,
+      "length": 1387
+    },
+    {
+      "name": "templarDeath",
+      "ms": 14350,
+      "length": 1272
+    },
+    {
+      "name": "templarDeath",
+      "ms": 15642,
+      "length": 1551
+    },
+    {
+      "name": "templarVictory",
+      "ms": 17213,
+      "length": 840
+    },
+    {
+      "name": "templarVictory",
+      "ms": 18073,
+      "length": 884
+    },
+    {
+      "name": "rangerAttack",
+      "ms": 18977,
+      "length": 400
+    },
+    {
+      "name": "rangerAttack",
+      "ms": 19397,
+      "length": 400
+    },
+    {
+      "name": "rangerAbility",
+      "ms": 19817,
+      "length": 690
+    },
+    {
+      "name": "rangerAbility",
+      "ms": 20527,
+      "length": 754
+    },
+    {
+      "name": "rangerHurt",
+      "ms": 21301,
+      "length": 606
+    },
+    {
+      "name": "rangerHurt",
+      "ms": 21927,
+      "length": 434
+    },
+    {
+      "name": "rangerDeath",
+      "ms": 22381,
+      "length": 1108
+    },
+    {
+      "name": "rangerDeath",
+      "ms": 23509,
+      "length": 860
+    },
+    {
+      "name": "rangerDeath",
+      "ms": 24389,
+      "length": 835
+    },
+    {
+      "name": "rangerVictory",
+      "ms": 25244,
+      "length": 871
+    },
+    {
+      "name": "rangerVictory",
+      "ms": 26135,
+      "length": 812
+    },
+    {
+      "name": "necroAttack",
+      "ms": 26967,
+      "length": 825
+    },
+    {
+      "name": "necroAttack",
+      "ms": 27812,
+      "length": 846
+    },
+    {
+      "name": "necroAbility",
+      "ms": 28678,
+      "length": 1117
+    },
+    {
+      "name": "necroAbility",
+      "ms": 29815,
+      "length": 1008
+    },
+    {
+      "name": "necroHurt",
+      "ms": 30843,
+      "length": 881
+    },
+    {
+      "name": "necroHurt",
+      "ms": 31744,
+      "length": 943
+    },
+    {
+      "name": "necroDeath",
+      "ms": 32707,
+      "length": 1435
+    },
+    {
+      "name": "necroDeath",
+      "ms": 34162,
+      "length": 1437
+    },
+    {
+      "name": "necroDeath",
+      "ms": 35619,
+      "length": 1173
+    },
+    {
+      "name": "necroVictory",
+      "ms": 36812,
+      "length": 1240
+    },
+    {
+      "name": "necroVictory",
+      "ms": 38072,
+      "length": 1535
+    },
+    {
+      "name": "pyroAttack",
+      "ms": 39627,
+      "length": 371
+    },
+    {
+      "name": "pyroAttack",
+      "ms": 40018,
+      "length": 400
+    },
+    {
+      "name": "pyroAbility",
+      "ms": 40438,
+      "length": 610
+    },
+    {
+      "name": "pyroAbility",
+      "ms": 41068,
+      "length": 734
+    },
+    {
+      "name": "pyroHurt",
+      "ms": 41822,
+      "length": 413
+    },
+    {
+      "name": "pyroHurt",
+      "ms": 42255,
+      "length": 484
+    },
+    {
+      "name": "pyroDeath",
+      "ms": 42759,
+      "length": 1020
+    },
+    {
+      "name": "pyroDeath",
+      "ms": 43799,
+      "length": 895
+    },
+    {
+      "name": "pyroDeath",
+      "ms": 44714,
+      "length": 699
+    },
+    {
+      "name": "pyroVictory",
+      "ms": 45433,
+      "length": 703
+    },
+    {
+      "name": "pyroVictory",
+      "ms": 46156,
+      "length": 647
+    },
+    {
+      "name": "shadowAttack",
+      "ms": 46823,
+      "length": 273
+    },
+    {
+      "name": "shadowAttack",
+      "ms": 47116,
+      "length": 391
+    },
+    {
+      "name": "shadowAbility",
+      "ms": 47527,
+      "length": 412
+    },
+    {
+      "name": "shadowAbility",
+      "ms": 47959,
+      "length": 512
+    },
+    {
+      "name": "shadowHurt",
+      "ms": 48491,
+      "length": 424
+    },
+    {
+      "name": "shadowHurt",
+      "ms": 48935,
+      "length": 530
+    },
+    {
+      "name": "shadowDeath",
+      "ms": 49485,
+      "length": 979
+    },
+    {
+      "name": "shadowDeath",
+      "ms": 50484,
+      "length": 954
+    },
+    {
+      "name": "shadowDeath",
+      "ms": 51458,
+      "length": 881
+    },
+    {
+      "name": "shadowVictory",
+      "ms": 52359,
+      "length": 871
+    },
+    {
+      "name": "shadowVictory",
+      "ms": 53250,
+      "length": 990
+    }
+  ]
+}

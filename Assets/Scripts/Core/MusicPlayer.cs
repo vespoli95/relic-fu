@@ -1,14 +1,16 @@
 using System;
-using RelicFu.Config;
+using System.Threading.Tasks;
+using RelicRumble.Config;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
     /// Procedural 44.1 kHz acoustic medieval soundtrack engine using Karplus-Strong physical string modeling
     /// and Schroeder stone-hall reverberation across two seamlessly looping themes:
     /// 1. Menu / Lobby Theme ("Harp of the Golden Keep" in 6/8 D Dorian: Celtic harp, wooden flute, bowed cello, lute, bodhran, timbrel).
     /// 2. Battle Theme ("Knights of the Sunstone" in 4/4 D Minor: Celtic harp cascades, lute, medieval fiddle, hunting horns, cello, nakers, tabor, chapel bell).
+    /// The title theme ("The Gate Opens", also D Dorian) is a finished file. The others are composed on other threads while it plays.
     /// Smoothly crossfades between themes as matches begin and end.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
@@ -16,12 +18,16 @@ namespace RelicFu.Core
         private const int SampleRate = 44100;
 
         public static MusicPlayer Instance { get; private set; }
+        /// <summary>For tests: starts without composing the lobby and battle themes, which takes seconds.</summary>
+        internal static bool Quiet;
 
+        private AudioSource _titleSource;
         private AudioSource _lobbySource;
         private AudioSource _battleSource;
-        private AudioClip _lobbyClip;
-        private AudioClip _battleClip;
+        private AudioClip _titleClip;
+        private Task<float[]> _lobbyMix, _battleMix; // Null once the source has its clip.
 
+        private float _titleBlend = 1f; // 1 = title theme, 0 = the themes below
         private float _battleBlend; // 0 = lobby theme, 1 = battle theme
         private bool _wasInBattle;
 
@@ -47,6 +53,12 @@ namespace RelicFu.Core
         {
             Instance = this;
 
+            _titleSource = gameObject.AddComponent<AudioSource>();
+            _titleSource.loop = true;
+            _titleSource.playOnAwake = false;
+            _titleSource.spatialBlend = 0f;
+            _titleSource.volume = 0f;
+
             _lobbySource = gameObject.AddComponent<AudioSource>();
             _lobbySource.loop = true;
             _lobbySource.playOnAwake = false;
@@ -59,13 +71,16 @@ namespace RelicFu.Core
             _battleSource.spatialBlend = 0f;
             _battleSource.volume = 0f;
 
-            _lobbyClip = ComposeMedievalTavernLobbyTheme();
-            _battleClip = ComposeMedievalSiegeBattleTheme();
+            _titleClip = Resources.Load<AudioClip>("Media/title");
+            if (!Quiet)
+            {
+                _lobbyMix = Task.Run(ComposeMedievalTavernLobbyTheme);
+                _battleMix = Task.Run(ComposeMedievalSiegeBattleTheme);
+            }
 
-            _lobbySource.clip = _lobbyClip;
-            _battleSource.clip = _battleClip;
+            _titleSource.clip = _titleClip;
 
-            _lobbySource.Play();
+            _titleSource.Play();
             _battleBlend = 0f;
             _wasInBattle = false;
         }
@@ -76,6 +91,9 @@ namespace RelicFu.Core
                 (MatchManager.Instance.State == MatchState.Countdown ||
                  MatchManager.Instance.State == MatchState.Playing ||
                  MatchManager.Instance.State == MatchState.RoundOver);
+            bool onTitle = MatchManager.Instance == null || MatchManager.Instance.State == MatchState.Title;
+            TakeTheme(ref _lobbyMix, _lobbySource, "RelicRumble_LobbyTheme_MedievalHarp", !onTitle);
+            TakeTheme(ref _battleMix, _battleSource, "RelicRumble_BattleTheme_MedievalTourney", inBattle);
 
             if (inBattle && !_wasInBattle)
             {
@@ -88,23 +106,49 @@ namespace RelicFu.Core
             }
             _wasInBattle = inBattle;
 
+            if (_titleBlend > 0f && MatchManager.Instance != null && MatchManager.Instance.State != MatchState.Title)
+            {
+                if (!inBattle && !_lobbySource.isPlaying) _lobbySource.Play();
+                _titleBlend = Mathf.MoveTowards(_titleBlend, 0f, Time.unscaledDeltaTime / ConfigManager.Current.title.fadeSeconds);
+            }
+
             float targetBlend = inBattle ? 1f : 0f;
             _battleBlend = Mathf.MoveTowards(_battleBlend, targetBlend, Time.unscaledDeltaTime * 1.15f);
 
-            float master = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.masterVolume : 0.65f;
-            float musicVol = ConfigManager.Current.audio != null ? ConfigManager.Current.audio.musicVolume : 0.42f;
-            float baseGain = Mathf.Clamp01(master * musicVol);
+            float baseGain = Mathf.Clamp01(PersonalSettings.Current.masterVolume * PersonalSettings.Current.musicVolume);
 
-            if (Time.timeScale <= 0.001f) baseGain *= 0.55f;
+            // Quieter while paused, but not on the Settings screen, where people set the volume by ear.
+            if (Time.timeScale <= 0.001f && !(MatchManager.Instance != null && MatchManager.Instance.IsTuningMenuOpen)) baseGain *= 0.55f;
 
+            float titleGain = Mathf.Sin(_titleBlend * Mathf.PI * 0.5f) * baseGain;
+            baseGain *= Mathf.Cos(_titleBlend * Mathf.PI * 0.5f);
             float lobbyGain = Mathf.Cos(_battleBlend * Mathf.PI * 0.5f) * baseGain;
             float battleGain = Mathf.Sin(_battleBlend * Mathf.PI * 0.5f) * baseGain;
 
+            _titleSource.volume = titleGain;
             _lobbySource.volume = lobbyGain;
             _battleSource.volume = battleGain;
 
             if (_battleBlend <= 0.001f && _battleSource.isPlaying) _battleSource.Pause();
             if (_battleBlend >= 0.999f && _lobbySource.isPlaying) _lobbySource.Pause();
+            if (_titleBlend <= 0f && _titleClip != null)
+            {
+                // The title never returns, so release its theme.
+                _titleSource.Stop();
+                _titleSource.clip = null;
+                Resources.UnloadAsset(_titleClip);
+                _titleClip = null;
+            }
+        }
+
+        /// <summary>Makes a clip of a theme that is finished, or waits for it if it has to play now.</summary>
+        private static void TakeTheme(ref Task<float[]> mix, AudioSource source, string name, bool now)
+        {
+            if (mix == null || (!now && !mix.IsCompleted)) return;
+            var samples = mix.Result;
+            mix = null;
+            source.clip = AudioClip.Create(name, samples.Length, 1, SampleRate, false);
+            source.clip.SetData(samples, 0);
         }
 
         private static float MidiToFreq(int midi) => 440f * Mathf.Pow(2f, (midi - 69) / 12f);
@@ -120,7 +164,7 @@ namespace RelicFu.Core
         // TRACK 1: MENU / LOBBY THEME ("Harp of the Golden Keep")
         // Key: D Dorian | Meter: 6/8 Flowing Medieval Ballad (186 8ths/min) | 16 Bars (96 steps)
         // =========================================================================
-        private static AudioClip ComposeMedievalTavernLobbyTheme()
+        internal static float[] ComposeMedievalTavernLobbyTheme()
         {
             const float stepsPerMin = 186f;
             const int totalSteps = 96;
@@ -307,16 +351,14 @@ namespace RelicFu.Core
             ApplyCathedralReverb(mix, 0.24f);
             NormalizeAndSoftLimit(mix, 0.76f);
 
-            var clip = AudioClip.Create("RelicFu_LobbyTheme_MedievalHarp", totalSamples, 1, SampleRate, false);
-            clip.SetData(mix, 0);
-            return clip;
+            return mix;
         }
 
         // =========================================================================
         // TRACK 2: IN-GAME BATTLE THEME ("Tourney of the Iron Crown")
         // Key: D Dorian | Meter: 4/4 Energetic Medieval Battle Dance | 138 BPM | 16 Bars (64 Beats)
         // =========================================================================
-        private static AudioClip ComposeMedievalSiegeBattleTheme()
+        internal static float[] ComposeMedievalSiegeBattleTheme()
         {
             const float bpm = 138f;
             const int totalBeats = 64;
@@ -560,9 +602,7 @@ namespace RelicFu.Core
             ApplyCathedralReverb(mix, 0.22f);
             NormalizeAndSoftLimit(mix, 0.82f);
 
-            var clip = AudioClip.Create("RelicFu_BattleTheme_MedievalTourney", totalSamples, 1, SampleRate, false);
-            clip.SetData(mix, 0);
-            return clip;
+            return mix;
         }
 
         // =========================================================================

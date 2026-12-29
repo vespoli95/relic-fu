@@ -1,21 +1,22 @@
 using System.Collections.Generic;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Config;
-using RelicFu.Core;
-using RelicFu.Input;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Config;
+using RelicRumble.Core;
+using RelicRumble.Input;
+using RelicRumble.Net;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Combat
+namespace RelicRumble.Combat
 {
     /// <summary>
     /// Controls a player or AI bot fighter with class-specific basic attacks (no boomerangs!):
-    /// - Melee classes (Templar, Shadowblade): 1-shot lethal strikes with forward lunge & projectile deflect.
-    /// - Ranged classes (Ranger Bow, Pyromancer Fireball, Necromancer Homing Soul Bolt): unique basic attacks against 3-HP fighters.
-    /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and Relic Shrines.
+    /// - Templar cleaves, Bandit ambushes from stealth, and Priest sweeps with a mace.
+    /// - Ranged fighters use arrows, fireballs, homing bolts and ice lances.
+    /// - Full articulated 3D character rig, PC mouse-cursor aiming, class abilities, and relics.
     /// </summary>
-    public class FighterController : MonoBehaviour
+    public partial class FighterController : MonoBehaviour
     {
         private const float JumpVelocity = 12.8f;
         private const float JumpGravity = 42.0f;
@@ -27,22 +28,21 @@ namespace RelicFu.Combat
         public bool IsBot { get; private set; }
         public ClassDefinition ClassDef { get; private set; }
         public ClassTuning Tuning => ConfigManager.Current.GetClassTuning(ClassDef.Id);
-        public RelicBlessingType ActiveBlessing { get; private set; } = RelicBlessingType.None;
 
-        public int MaxHealth { get; private set; } = 3;
-        public int CurrentHealth { get; private set; } = 3;
+        public int MaxHealth { get; private set; } = 5;
+        public int CurrentHealth { get; private set; } = 5;
         public bool IsAlive { get; private set; } = true;
         public float FighterScale { get; private set; } = 1f;
         public bool IsDashing => _dashTimer > 0f;
         public bool IsAirborne => _isAirborne;
         public bool IsInvulnerable => _invulnTimer > 0f;
         public bool IsStealthed => _stealthTimer > 0f;
-        public bool IsShadowStrikeEmpowered => _shadowStrikeEmpowered;
+        public bool IsAmbushReady => ClassDef.Id == ClassId.Bandit && IsStealthed;
         public bool HasAegisWard => _aegisTimer > 0f || _shieldCharges > 0;
         public bool HasCursorTarget { get; private set; }
         public Vector3 CursorTargetWorldPos { get; private set; }
 
-        public float DashCooldownNormalized => Mathf.Clamp01(_dashCooldownTimer / Mathf.Max(0.01f, EffectiveDashCooldown()));
+        public float DashCooldownNormalized => Mathf.Clamp01(_dashCooldownTimer / Mathf.Max(0.01f, ConfigManager.Current.movement.dashRecoveryDelay));
         public float PrimaryCooldownNormalized => Mathf.Clamp01(_primaryCooldownTimer / Mathf.Max(0.01f, _lastPrimaryCooldownMax));
         public float AbilityCooldownNormalized => Mathf.Clamp01(_abilityCooldownTimer / Mathf.Max(0.01f, Tuning.abilityCooldown));
         public float AbilityCooldownSecondsRemaining => Mathf.Max(0f, _abilityCooldownTimer);
@@ -52,6 +52,7 @@ namespace RelicFu.Combat
             {
                 if (_aegisTimer > 0f) return _aegisTimer;
                 if (_stealthTimer > 0f) return _stealthTimer;
+                if (_hasteTimer > 0f) return _hasteTimer;
                 return 0f;
             }
         }
@@ -67,7 +68,7 @@ namespace RelicFu.Combat
         private CharacterVisualRig _rig;
         private Vector3 _velocity;
         private Vector3 _knockbackVel;
-        private Vector3 _facing = Vector3.forward;
+        private Vector3 _facing = Vector3.back;
 
         private bool _isDrawingBow;
         private float _bowChargeTime;
@@ -79,10 +80,13 @@ namespace RelicFu.Combat
         private Vector3 _dashDir;
 
         private float _abilityCooldownTimer;
-        private bool IsSwimming => !IsDashing && !_isAirborne && _groundY <= 0.06f &&
+        public bool IsSwimming => !IsDashing && !_isAirborne && _groundY <= 0.06f &&
             ArenaBuilder.Instance != null && ArenaBuilder.Instance.IsInMoat(transform.position);
 
         private float _walkAnimPhase;
+        private int _jumpVariant;
+        private bool _alternateStrike;
+        private static readonly string[] Jumps = { "Jump0", "Jump1", "Jump2" };
         private float _attackAnimTimer;
         private float _attackAnimDuration = 0.22f;
         private float _hitFlashTimer;
@@ -101,8 +105,13 @@ namespace RelicFu.Combat
         private float _aegisTimer;
         private int _shieldCharges;
         private float _stealthTimer;
-        private bool _shadowStrikeEmpowered;
-        private float _slowTimer;
+        private float _hasteTimer, _hasteMultiplier;
+        private float _castTimer;
+        private const float CastDuration = 0.4f;
+        public const int AmbushDamage = 5;
+        public const float KnockbackDeceleration = 28f;
+        // Every slow that is still running: its strength and the seconds left. The strongest one counts.
+        private readonly List<Vector2> _slows = new();
         private float _slowFactor = 1f;
         private float _snarePopupCooldown;
 
@@ -110,6 +119,8 @@ namespace RelicFu.Combat
         private GameObject _visualRoot;
         private GameObject _aimLine;
         private GameObject _chargeRing;
+        private InkRing _aimDashes, _chargeMark;
+        private Material[] _teamPaints;
         private GameObject _aegisVisual;
         private GameObject _shadowMistVisual;
         private GameObject _empoweredAura;
@@ -128,11 +139,12 @@ namespace RelicFu.Combat
             _input = inputSource;
             IsBot = isBot;
 
-            MaxHealth = Mathf.Clamp(ConfigManager.Current.combat.fighterMaxHealth, 1, 6);
+            MaxHealth = Mathf.Clamp(ConfigManager.Current.combat.fighterMaxHealth, 1, 12);
             CurrentHealth = MaxHealth;
 
             gameObject.layer = 2; // IgnoreRaycast so arena obstacles stay cleanly on layer 0
             transform.position = new Vector3(spawnPos.x, 0f, spawnPos.z);
+            transform.rotation = Quaternion.LookRotation(_facing);
 
             _cc = gameObject.AddComponent<CharacterController>();
             _cc.slopeLimit = 45f;
@@ -144,7 +156,6 @@ namespace RelicFu.Combat
             _abilityRunner.Initialize(this);
 
             _shieldCharges = Mathf.Max(0, Tuning.startingShieldCharges);
-            ActiveBlessing = RelicBlessingType.None;
             IsAlive = true;
         }
 
@@ -156,25 +167,21 @@ namespace RelicFu.Combat
             return TeamIndex >= 0 && TeamIndex == other.TeamIndex;
         }
 
-        private float EffectiveDashCooldown()
-        {
-            float cd = ConfigManager.Current.movement.dashCooldown;
-            if (ActiveBlessing == RelicBlessingType.HasteRune) cd *= 0.5f;
-            return cd;
-        }
-
-        private float EffectiveAttackCooldown(float baseCd)
-        {
-            float mult = Mathf.Max(0.4f, Tuning.attackSpeedMultiplier);
-            if (ActiveBlessing == RelicBlessingType.HasteRune) mult *= 1.35f;
-            return baseCd / mult;
-        }
+        private float EffectiveAttackCooldown(float baseCd) => baseCd / Mathf.Max(0.4f, Tuning.attackSpeedMultiplier);
 
         private void BuildFighterVisuals()
         {
             _rig = ClassVisualBuilder.BuildCharacterMesh(transform, ClassDef, _bodyRenderers, _instanceMaterials, includeBaseRing: true);
             _visualRoot = _rig.Root;
 
+            if (!IsBot)
+            {
+                var halo = CombatShapes.Ink(((Color)new Color32(255,244,194,255)).linear);
+                _instanceMaterials.Add(halo);
+                CombatShapes.Ring(_rig.Ground, "HumanHalo", .054f, .45f, .56f, halo);
+            }
+            var arrowMat = CombatShapes.Ink(ClassDef.AccentColor);
+            _instanceMaterials.Add(arrowMat);
             _originalColors.Clear();
             for (int i = 0; i < _instanceMaterials.Count; i++)
             {
@@ -184,27 +191,26 @@ namespace RelicFu.Combat
             if (TeamIndex >= 0)
             {
                 Color teamCol = TeamIndex == 0 ? new Color(1f, 0.78f, 0.2f) : new Color(0.25f, 0.72f, 1f);
-                VisualFactory.CreatePrimitiveVisual(
-                    PrimitiveType.Cylinder, _visualRoot.transform, "TeamBannerRing",
-                    new Vector3(0f, 0.055f, 0f), new Vector3(1.46f, 0.025f, 1.46f),
-                    VisualFactory.CreateLitMaterial(teamCol, 0.2f, 0.7f, teamCol * 0.7f));
+                // Outside the class ring, so both can be seen.
+                var team = CombatShapes.Ink(teamCol.linear);
+                var edge = CombatShapes.Ink(Inks.Outline.linear);
+                _teamPaints = new[] { team, edge };
+                CombatShapes.Ring(_rig.Ground, "TeamRingEdge", .042f, .9f, 1.14f, edge);
+                CombatShapes.Ring(_rig.Ground, "TeamRing", .046f, .9f, 1.07f, team);
             }
 
             // Forward-facing ground chevron so aim direction is immediately clear
-            var arrowMat = VisualFactory.CreateLitMaterial(ClassDef.AccentColor, 0.25f, 0.85f, ClassDef.AccentColor * 0.9f);
-            var chevL = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot.transform, "FacingChevronL", new Vector3(-0.14f, 0.07f, 0.86f), new Vector3(0.11f, 0.04f, 0.36f), arrowMat);
+            var chevL = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronL", new Vector3(-0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat);
             chevL.transform.localRotation = Quaternion.Euler(0f, 35f, 0f);
-            var chevR = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _visualRoot.transform, "FacingChevronR", new Vector3(0.14f, 0.07f, 0.86f), new Vector3(0.11f, 0.04f, 0.36f), arrowMat);
+            var chevR = VisualFactory.CreatePrimitiveVisual(PrimitiveType.Cube, _rig.Ground, "FacingChevronR", new Vector3(0.15f, 0.072f, 0.92f), new Vector3(0.14f, 0.05f, 0.42f), arrowMat);
             chevR.transform.localRotation = Quaternion.Euler(0f, -35f, 0f);
 
-            _aimLine = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cube, transform, "BowAimLine", new Vector3(0f, 0.12f, 1.5f), new Vector3(0.12f, 0.04f, 2.5f),
-                VisualFactory.CreateTransparentMaterial(new Color(ClassDef.AccentColor.r, ClassDef.AccentColor.g, ClassDef.AccentColor.b, 0.65f)));
+            _aimDashes = InkRing.Create(transform, "BowAimLine", InkRing.Kind.Dashes, ClassDef.AccentColor, .12f, 1);
+            _aimLine = _aimDashes.gameObject;
             _aimLine.SetActive(false);
 
-            _chargeRing = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cylinder, transform, "BowChargeRing", new Vector3(0f, 0.07f, 0f), new Vector3(1.5f, 0.03f, 1.5f),
-                VisualFactory.CreateTransparentMaterial(new Color(1f, 0.92f, 0.45f, 0.45f)));
+            _chargeMark = InkRing.Create(transform, "BowChargeRing", InkRing.Kind.Ring, Inks.Gold, .07f, 1);
+            _chargeRing = _chargeMark.gameObject;
             _chargeRing.SetActive(false);
 
             _aegisVisual = AbilityVisuals.CreateAegisWardRig(transform);
@@ -213,16 +219,14 @@ namespace RelicFu.Combat
             _shadowMistVisual = AbilityVisuals.CreateShadowMistRig(transform);
             _shadowMistVisual.SetActive(false);
 
-            _empoweredAura = VisualFactory.CreatePrimitiveVisual(
-                PrimitiveType.Cylinder, transform, "EmpoweredAura", new Vector3(0f, 0.09f, 0f), new Vector3(1.85f, 0.04f, 1.85f),
-                VisualFactory.CreateTransparentMaterial(new Color(0.32f, 0.95f, 1f, 0.45f)));
+            _empoweredAura = InkRing.Create(transform, "EmpoweredAura", InkRing.Kind.Ring, Inks.Teal, .09f, 1.1f * FighterScale).gameObject;
             _empoweredAura.SetActive(false);
 
             _groundShadow = VisualFactory.CreatePrimitiveVisual(
                 PrimitiveType.Cylinder, transform, "GroundShadow", new Vector3(0f, 0.03f, 0f), new Vector3(1.2f, 0.015f, 1.2f),
-                VisualFactory.CreateTransparentMaterial(new Color(0.05f, 0.06f, 0.10f, 0.42f)));
+                VisualFactory.SharedTransparentMaterial(new Color(0.05f, 0.06f, 0.10f, 0.42f)));
 
-            if (!IsBot && SlotIndex == 0)
+            if (!IsBot && SlotIndex == OnlineRoom.LocalSeat)
             {
                 _mouseReticle = AbilityVisuals.CreateMouseReticle(ClassDef.AccentColor);
                 _mouseReticle.SetActive(false);
@@ -241,17 +245,23 @@ namespace RelicFu.Combat
                 _cc.stepOffset = 0.25f * FighterScale;
             }
 
+            if (_rig?.Ground != null) _rig.Ground.localScale = Vector3.one * FighterScale;
             if (_visualRoot != null) _visualRoot.transform.localScale = Vector3.one * FighterScale;
             if (_aegisVisual != null) _aegisVisual.transform.localScale = Vector3.one * FighterScale;
             if (_shadowMistVisual != null) _shadowMistVisual.transform.localScale = Vector3.one * FighterScale;
-            if (_empoweredAura != null) _empoweredAura.transform.localScale = new Vector3(1.85f * FighterScale, 0.04f, 1.85f * FighterScale);
+            if (_empoweredAura != null) _empoweredAura.GetComponent<InkRing>().SetRadius(1.1f * FighterScale);
             if (_groundShadow != null) _groundShadow.transform.localScale = new Vector3(1.2f * FighterScale, 0.015f, 1.2f * FighterScale);
         }
 
         private void Update()
         {
+            if (_puppet || _entering) return;
             if (!IsAlive || MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive)
             {
+                bool shown = IsAlive && _rig?.Motion != null && MatchManager.Instance != null && !MatchManager.Instance.IsFrozen;
+                if (shown && MatchManager.Instance.State == MatchState.RoundOver) Celebrate(MatchManager.Instance);
+                else if (shown)
+                    Pose("Idle",Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1),Time.deltaTime);
                 if (_aimLine != null) _aimLine.SetActive(false);
                 if (_chargeRing != null) _chargeRing.SetActive(false);
                 if (_mouseReticle != null) _mouseReticle.SetActive(false);
@@ -286,18 +296,22 @@ namespace RelicFu.Combat
             HandleJumpInput(frame);
             HandleAbilityInput(frame);
             HandlePrimaryAttackInput(frame, dt);
+            Vector3 before = transform.position;
             UpdateMovement(frame, dt);
+            UseRelic(dt, before);
             UpdateVisualStates(dt);
         }
 
         private void UpdateTimers(float dt)
         {
             if (_dashTimer > 0f) _dashTimer -= dt;
-            if (_dashCooldownTimer > 0f) _dashCooldownTimer -= dt;
+            else if (_dashCooldownTimer > 0f) _dashCooldownTimer -= dt;
             if (_invulnTimer > 0f) _invulnTimer -= dt;
             if (_primaryCooldownTimer > 0f) _primaryCooldownTimer -= dt;
             if (_abilityCooldownTimer > 0f) _abilityCooldownTimer -= dt;
             if (_aegisTimer > 0f) _aegisTimer -= dt;
+            if (_hasteTimer > 0f) _hasteTimer -= dt;
+            if (_castTimer > 0f) _castTimer -= dt;
             if (_attackAnimTimer > 0f) _attackAnimTimer -= dt;
             if (_snarePopupCooldown > 0f) _snarePopupCooldown -= dt;
             if (_coyoteTimer > 0f) _coyoteTimer -= dt;
@@ -316,10 +330,14 @@ namespace RelicFu.Combat
                 if (_stealthTimer <= 0f) SetStealthVisual(false);
             }
 
-            if (_slowTimer > 0f)
+            if (_slows.Count > 0)
             {
-                _slowTimer -= dt;
-                if (_slowTimer <= 0f) _slowFactor = 1f;
+                for (int i = _slows.Count - 1; i >= 0; i--)
+                {
+                    _slows[i] -= new Vector2(0f, dt);
+                    if (_slows[i].y <= 0f) _slows.RemoveAt(i);
+                }
+                UseStrongestSlow();
             }
         }
 
@@ -333,8 +351,10 @@ namespace RelicFu.Combat
                 : _facing;
 
             _dashDir = dir;
+            (_input as Net.PhoneInput)?.Haptic("dash");
             _dashTimer = moveCfg.dashDuration;
-            _dashCooldownTimer = EffectiveDashCooldown();
+            _dashCooldownTimer = moveCfg.dashRecoveryDelay;
+            _kicked.Clear();
             _invulnTimer = Mathf.Max(_invulnTimer, moveCfg.dashInvulnDuration);
             _isDrawingBow = false;
 
@@ -354,6 +374,7 @@ namespace RelicFu.Combat
                 _coyoteTimer = 0f;
                 _jumpBufferTimer = 0f;
                 _jumpCooldownTimer = 0.14f;
+                _jumpVariant = (_jumpVariant+1)%3;
                 _isFlipping = true;
                 _flipProgress = 0f;
 
@@ -369,6 +390,9 @@ namespace RelicFu.Combat
             if (_abilityRunner.TryActivate())
             {
                 _abilityCooldownTimer = Tuning.abilityCooldown;
+                SoundFX.Voice(ClassDef.Id, "Ability", transform.position.x);
+                (_input as Net.PhoneInput)?.Haptic("ability");
+                _castTimer = CastDuration;
             }
         }
 
@@ -378,10 +402,10 @@ namespace RelicFu.Combat
 
             switch (ClassDef.Archetype)
             {
-                case AttackArchetype.MeleeOneShot:
+                case AttackArchetype.Melee:
                     if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
                     {
-                        ExecuteMeleeOneShotStrike(cCfg);
+                        ExecuteMeleeStrike(cCfg);
                     }
                     break;
 
@@ -396,6 +420,16 @@ namespace RelicFu.Combat
                     }
                     break;
 
+                case AttackArchetype.RangedIce:
+                    if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
+                    {
+                        FireRangedVolley(ProjectileKind.Ice, cCfg.arrowMinSpeed * 1.22f, cCfg.arrowRange, 1, ClassDef.BasicAttackName);
+                        SoundFX.Play(SfxType.SoulBoltCast, 0.72f);
+                        _lastPrimaryCooldownMax = _primaryCooldownTimer = EffectiveAttackCooldown(cCfg.soulBoltCooldown);
+                        _attackAnimDuration = _attackAnimTimer = 0.27f;
+                    }
+                    break;
+
                 case AttackArchetype.RangedSoulBolt:
                     if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
                     {
@@ -405,44 +439,58 @@ namespace RelicFu.Combat
             }
         }
 
-        private void ExecuteMeleeOneShotStrike(CombatConfig cCfg)
+        public float MeleeReach
+        {
+            get
+            {
+                float reach = ConfigManager.Current.combat.meleeRange;
+                if (ClassDef.Id == ClassId.Priest) reach *= .82f;
+                if (ClassDef.Id == ClassId.Warlord) reach *= 1.18f;
+                if (ClassDef.Id == ClassId.Bandit) reach *= .88f;
+                if (IsAmbushReady) reach *= 1.3f;
+                return reach;
+            }
+        }
+
+        private void ExecuteMeleeStrike(CombatConfig cCfg)
         {
             bool isTemplar = ClassDef.Id == ClassId.Templar;
-            bool empoweredLunge = _shadowStrikeEmpowered;
-            _shadowStrikeEmpowered = false;
+            bool heavy = isTemplar || ClassDef.Id == ClassId.Warlord;
+            bool isPriest = ClassDef.Id == ClassId.Priest;
+            float reach = MeleeReach;
+            bool empoweredLunge = IsAmbushReady;
             BreakStealth();
 
-            float cd = EffectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar ? 1.28f : 0.85f));
+            float cd = EffectiveAttackCooldown(cCfg.meleeCooldown * (heavy ? 1.28f : 1.14f));
             _lastPrimaryCooldownMax = cd;
             _primaryCooldownTimer = cd;
-            _attackAnimDuration = isTemplar ? 0.28f : 0.20f;
+            _alternateStrike = !_alternateStrike;
+            _attackAnimDuration = heavy ? 0.32f : 0.22f;
             _attackAnimTimer = _attackAnimDuration;
 
             // Snappy forward lunge so melee fighters can close that final gap cleanly!
-            float lungeDist = cCfg.meleeLungeDistance * (isTemplar ? 0.78f : 1.15f);
+            float lungeDist = cCfg.meleeLungeDistance * (heavy ? 0.78f : 1f);
             if (empoweredLunge) lungeDist *= Tuning.abilityPower;
             _knockbackVel += _facing * (lungeDist * 7.2f);
 
-            float reach = cCfg.meleeRange * (isTemplar ? 1.00f : 0.96f);
-            if (ActiveBlessing == RelicBlessingType.GiantRelic) reach *= 1.38f;
-            float halfArc = (isTemplar ? cCfg.meleeArcDegrees * 0.95f : cCfg.meleeArcDegrees * 0.92f) * 0.5f;
+            float halfArc = cCfg.meleeArcDegrees * (isTemplar ? 0.95f : isPriest ? 1.18f : 0.78f) * 0.5f;
 
-            SoundFX.Play(isTemplar ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92f);
+            SoundFX.Voice(ClassDef.Id, "Attack", transform.position.x);
+            SoundFX.Play(heavy ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92f);
 
             Vector3 slashCenter = transform.position + _facing * (reach * 0.55f);
             Color slashCol = ClassDef.AccentColor;
             VisualFactory.SpawnBurst(slashCenter + Vector3.up * (0.85f * FighterScale), slashCol, isTemplar ? 12 : 10, 7.5f, 0.24f, 0.16f);
             VisualFactory.SpawnRingPulse(new Vector3(transform.position.x + _facing.x * (0.75f * FighterScale), _groundY, transform.position.z + _facing.z * (0.75f * FighterScale)), new Color(slashCol.r, slashCol.g, slashCol.b, 0.78f), 0.35f, reach * 0.95f, 0.22f);
 
-            // Split Relic shrine blessing sends a bonus energy slash wave forward on melee!
-            if (ActiveBlessing == RelicBlessingType.SplitRelic)
+            if (empoweredLunge)
             {
-                CombatProjectile.Spawn(this, ProjectileKind.Arrow, MuzzleWorldPosition, _facing, 20f, 8f, 1, "Relic Wave");
+                CombatClip.Play("Slash", null, transform.position, _facing, new Vector3(FighterScale,FighterScale,reach*1.1f));
+                FloatingTextOverlay.Spawn(transform.position, "AMBUSH!", slashCol);
             }
 
             SmashCratesInSphere(slashCenter + Vector3.up * (0.75f * FighterScale), reach * 0.65f);
 
-            // 1-SHOT KILL against enemies inside melee arc!
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return;
 
@@ -458,10 +506,9 @@ namespace RelicFu.Combat
                 if (dist <= reach)
                 {
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
-                    if (angle <= halfArc || dist < 1.15f)
-                    {
-                        other.ReceiveHit(this, _facing, other.MaxHealth, attackLabel, isLethalOneShot: true);
-                    }
+                    if (angle > halfArc) continue;
+                    if (ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
+                    other.ReceiveHit(this, _facing, empoweredLunge ? AmbushDamage : 2, attackLabel);
                 }
             }
         }
@@ -531,23 +578,14 @@ namespace RelicFu.Combat
 
         private void FireRangedVolley(ProjectileKind kind, float speed, float range, int damage, string label)
         {
+            SoundFX.Voice(ClassDef.Id, "Attack", transform.position.x);
             BreakStealth();
-            Vector3 origin = MuzzleWorldPosition;
-            if (ActiveBlessing == RelicBlessingType.SplitRelic)
-            {
-                Vector3 dirL = Quaternion.Euler(0f, -10f, 0f) * _facing;
-                Vector3 dirR = Quaternion.Euler(0f, 10f, 0f) * _facing;
-                CombatProjectile.Spawn(this, kind, origin, dirL, speed, range, damage, label);
-                CombatProjectile.Spawn(this, kind, origin, dirR, speed, range, damage, label);
-            }
-            else
-            {
-                CombatProjectile.Spawn(this, kind, origin, _facing, speed, range, damage, label);
-            }
+            CombatProjectile.Spawn(this, kind, MuzzleWorldPosition, _facing, speed, range, damage, label);
         }
 
-        private void SmashCratesInSphere(Vector3 center, float radius)
+        public void SmashCratesInSphere(Vector3 center, float radius)
         {
+            BreakableWall.HitNear(center, radius);
             Collider[] hits = Physics.OverlapSphere(center, radius, 1 << 0);
             for (int i = 0; i < hits.Length; i++)
             {
@@ -577,16 +615,16 @@ namespace RelicFu.Combat
                 if (inputDir.magnitude > 1f) inputDir.Normalize();
 
                 float speed = moveCfg.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
-                if (ActiveBlessing == RelicBlessingType.HasteRune) speed *= 1.3f;
                 if (IsSwimming) speed *= 0.5f;
-                if (_isDrawingBow) speed *= 0.65f;
-                if (IsStealthed) speed *= 1.32f;
+                if (_isDrawingBow) speed *= 0.85f;
+                if (IsStealthed) speed *= 1.48f;
+                if (_hasteTimer > 0f) speed *= _hasteMultiplier;
 
                 Vector3 targetVel = inputDir * speed;
                 _velocity = Vector3.MoveTowards(_velocity, targetVel, moveCfg.acceleration * dt);
             }
 
-            _knockbackVel = Vector3.MoveTowards(_knockbackVel, Vector3.zero, 28f * dt);
+            _knockbackVel = Vector3.MoveTowards(_knockbackVel, Vector3.zero, KnockbackDeceleration * dt);
 
             Vector3 motion = (_velocity + _knockbackVel) * dt;
             motion.y = 0f;
@@ -646,6 +684,61 @@ namespace RelicFu.Combat
                 ApplyFighterScale(cfgScale);
             }
 
+            float speed = new Vector2(_velocity.x,_velocity.z).magnitude;
+            bool moving = speed > .45f;
+            string pose;
+            float progress;
+            if (_isFlipping || (_isAirborne && _flipProgress<1))
+            {
+                _flipProgress = Mathf.Min(1,_flipProgress+dt/FlipDuration);
+                if (_flipProgress>=1) _isFlipping = false;
+                pose = Jumps[_jumpVariant];
+                progress = _flipProgress;
+            }
+            else if (_attackAnimTimer>0)
+            {
+                pose = _alternateStrike ? "Attack-1" : "Attack1";
+                progress = 1-_attackAnimTimer/Mathf.Max(.05f,_attackAnimDuration);
+            }
+            else if (_castTimer>0)
+            {
+                pose = "Cast";
+                progress = 1-_castTimer/CastDuration;
+            }
+            else if (_isDrawingBow && ClassDef.Id==ClassId.Ranger)
+            {
+                pose = "Draw";
+                progress = ChargeNormalized;
+            }
+            else if (IsDashing)
+            {
+                pose = "Dash";
+                progress = 1-_dashTimer/Mathf.Max(.01f,ConfigManager.Current.movement.dashDuration);
+            }
+            else if (IsSwimming)
+            {
+                _walkAnimPhase += dt*(moving ? 6 : 3);
+                pose = moving ? "Swim" : "Float";
+                progress = Mathf.Repeat(_walkAnimPhase/(2*Mathf.PI),1);
+            }
+            else if (moving && !_isAirborne)
+            {
+                _walkAnimPhase += dt*(9.5f+speed*.5f);
+                pose = IsAmbushReady ? "Ambush" : "Run";
+                progress = Mathf.Repeat(_walkAnimPhase*_rig.Motion.Stride/(2*Mathf.PI),1);
+            }
+            else
+            {
+                pose = "Idle";
+                progress = Mathf.Repeat(Time.time*.25f+SlotIndex*.13f,1);
+            }
+            ShowBody(pose,progress,dt);
+        }
+
+        private void ShowBody(string pose, float progress, float dt)
+        {
+            _rig.Ground.localPosition = Vector3.up * (_groundY - _posY);
+            _rig.Ground.gameObject.SetActive(IsAlive && !(IsBot && IsStealthed));
             if (_groundShadow != null)
             {
                 float airHeight = Mathf.Max(0f, _posY - _groundY);
@@ -654,115 +747,8 @@ namespace RelicFu.Combat
                 _groundShadow.transform.localScale = new Vector3(shScale, 0.015f, shScale);
                 _groundShadow.SetActive(IsAlive);
             }
-
-            bool swimming = IsSwimming && !_isFlipping;
-            float swimReach = 0f;
-            if (_visualRoot != null)
-            {
-                float planarSpeed = new Vector2(_velocity.x, _velocity.z).magnitude;
-                if (_isFlipping || (_isAirborne && _flipProgress < 1f))
-                {
-                    _flipProgress = Mathf.Min(1f, _flipProgress + dt / FlipDuration);
-                    float p = _flipProgress;
-                    float eased = p < 0.5f ? 2f * p * p : 1f - Mathf.Pow(-2f * p + 2f, 2f) * 0.5f;
-                    float thetaRad = eased * Mathf.PI * 2f;
-                    float pivotY = 0.85f * FighterScale;
-                    _visualRoot.transform.localPosition = new Vector3(0f, pivotY * (1f - Mathf.Cos(thetaRad)), -pivotY * Mathf.Sin(thetaRad));
-                    _visualRoot.transform.localRotation = Quaternion.Euler(eased * 360f, 0f, 0f);
-
-                    if (_rig != null && _rig.LeftFoot != null && _rig.RightFoot != null)
-                    {
-                        _rig.LeftFoot.localPosition = new Vector3(-0.21f, 0.24f, -0.06f);
-                        _rig.RightFoot.localPosition = new Vector3(0.21f, 0.24f, -0.06f);
-                    }
-
-                    if (p >= 1f) _isFlipping = false;
-                }
-                else if (swimming)
-                {
-                    bool moving = planarSpeed > 0.5f;
-                    _walkAnimPhase += dt * (moving ? 6f : 3f);
-                    swimReach = Mathf.Cos(_walkAnimPhase) * (moving ? 48f : 16f);
-                    float bob = -0.52f + 0.055f * Mathf.Cos(2f * _walkAnimPhase);
-                    float roll = Mathf.Sin(_walkAnimPhase) * (moving ? 9f : 4f);
-                    _visualRoot.transform.localPosition = Vector3.up * (bob * FighterScale);
-                    _visualRoot.transform.localRotation = Quaternion.Euler(moving ? 16f : 5f, 0f, roll);
-                }
-                else if (planarSpeed > 0.5f && !IsDashing && !_isAirborne)
-                {
-                    _walkAnimPhase += dt * (9.5f + planarSpeed * 0.5f);
-                    float bobY = Mathf.Abs(Mathf.Sin(_walkAnimPhase)) * 0.10f * FighterScale;
-                    float tiltZ = Mathf.Sin(_walkAnimPhase) * 5.5f;
-                    _visualRoot.transform.localPosition = new Vector3(0f, bobY, 0f);
-                    _visualRoot.transform.localRotation = Quaternion.Euler(_isDrawingBow ? -5f : 4f, 0f, tiltZ);
-
-                    if (_rig != null && _rig.LeftFoot != null && _rig.RightFoot != null)
-                    {
-                        float stride = Mathf.Sin(_walkAnimPhase) * 0.18f;
-                        _rig.LeftFoot.localPosition = new Vector3(-0.21f, 0.16f + Mathf.Max(0f, stride * 0.35f), 0.04f + stride);
-                        _rig.RightFoot.localPosition = new Vector3(0.21f, 0.16f + Mathf.Max(0f, -stride * 0.35f), 0.04f - stride);
-                    }
-                }
-                else
-                {
-                    _visualRoot.transform.localPosition = Vector3.Lerp(_visualRoot.transform.localPosition, Vector3.zero, dt * 14f);
-                    _visualRoot.transform.localRotation = Quaternion.Lerp(_visualRoot.transform.localRotation, Quaternion.identity, dt * 14f);
-                    if (_rig != null && _rig.LeftFoot != null && _rig.RightFoot != null)
-                    {
-                        _rig.LeftFoot.localPosition = Vector3.Lerp(_rig.LeftFoot.localPosition, new Vector3(-0.21f, 0.16f, 0.04f), dt * 14f);
-                        _rig.RightFoot.localPosition = Vector3.Lerp(_rig.RightFoot.localPosition, new Vector3(0.21f, 0.16f, 0.04f), dt * 14f);
-                    }
-                }
-            }
-
-            // Articulated arm & weapon attack / bow-draw animations
-            if (_rig != null && _rig.RightArm != null && _rig.LeftArm != null)
-            {
-                if (_attackAnimTimer > 0f)
-                {
-                    float swing = Mathf.Sin((_attackAnimTimer / Mathf.Max(0.05f, _attackAnimDuration)) * Mathf.PI);
-                    if (ClassDef.Id == ClassId.Templar)
-                    {
-                        _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(25f * swing, -105f * swing, 0f);
-                    }
-                    else if (ClassDef.Id == ClassId.Shadowblade)
-                    {
-                        _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(35f * swing, -70f * swing, 0f);
-                        _rig.LeftArm.localRotation = _rig.LeftArmRestRot * Quaternion.Euler(35f * swing, 70f * swing, 0f);
-                    }
-                    else
-                    {
-                        _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(38f * swing, 0f, 0f);
-                    }
-                }
-                else if (_isDrawingBow && ClassDef.Id == ClassId.Ranger)
-                {
-                    float pull = ChargeNormalized;
-                    _rig.RightArm.localPosition = _rig.RightArmRestPos + new Vector3(0f, 0f, -0.26f * pull);
-                    _rig.RightArm.localRotation = _rig.RightArmRestRot;
-                    _rig.LeftArm.localRotation = _rig.LeftArmRestRot;
-                }
-                else if (swimming)
-                {
-                    float sweep = 20f * Mathf.Sin(_walkAnimPhase);
-                    _rig.RightArm.localPosition = _rig.RightArmRestPos;
-                    _rig.RightArm.localRotation = _rig.RightArmRestRot * Quaternion.Euler(-42f - swimReach, 0f, 42f - sweep);
-                    _rig.LeftArm.localRotation = _rig.LeftArmRestRot * Quaternion.Euler(-42f + swimReach, 0f, -42f - sweep);
-                }
-                else
-                {
-                    _rig.RightArm.localPosition = Vector3.Lerp(_rig.RightArm.localPosition, _rig.RightArmRestPos, dt * 14f);
-                    _rig.RightArm.localRotation = Quaternion.Slerp(_rig.RightArm.localRotation, _rig.RightArmRestRot, dt * 14f);
-                    _rig.LeftArm.localRotation = Quaternion.Slerp(_rig.LeftArm.localRotation, _rig.LeftArmRestRot, dt * 14f);
-                }
-
-                if (_rig.NockedArrow != null)
-                {
-                    _rig.NockedArrow.SetActive(_primaryCooldownTimer <= 0.1f);
-                    float pull = _isDrawingBow ? -0.32f * ChargeNormalized : 0f;
-                    _rig.NockedArrow.transform.localPosition = new Vector3(0.06f, 0.02f, 0.05f + pull);
-                }
-            }
+            Pose(pose,progress,dt);
+            if (_rig.NockedArrow != null) _rig.NockedArrow.SetActive(_primaryCooldownTimer<=.1f);
 
             if (_aimLine != null)
             {
@@ -771,8 +757,8 @@ namespace RelicFu.Combat
                 {
                     float len = Mathf.Lerp(2.2f, 7.0f, ChargeNormalized);
                     float floorOffsetY = _groundY - _posY;
-                    _aimLine.transform.localScale = new Vector3(0.11f * FighterScale, 0.04f, len);
-                    _aimLine.transform.localPosition = new Vector3(0f, floorOffsetY + 0.12f * FighterScale, len * 0.5f + 0.55f * FighterScale);
+                    _aimDashes.SetLength(len);
+                    _aimLine.transform.localPosition = new Vector3(0f, floorOffsetY + 0.12f * FighterScale, 0.55f * FighterScale);
                 }
             }
 
@@ -781,9 +767,8 @@ namespace RelicFu.Combat
                 _chargeRing.SetActive(_isDrawingBow && ClassDef.Archetype == AttackArchetype.RangedBow);
                 if (_isDrawingBow)
                 {
-                    float r = Mathf.Lerp(1.25f, 2.05f, ChargeNormalized) * FighterScale;
+                    _chargeMark.SetRadius(Mathf.Lerp(1.1f, 1.6f, ChargeNormalized) * FighterScale);
                     _chargeRing.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.07f, 0f);
-                    _chargeRing.transform.localScale = new Vector3(r, 0.03f, r);
                 }
             }
 
@@ -791,24 +776,20 @@ namespace RelicFu.Combat
             if (_shadowMistVisual != null) _shadowMistVisual.SetActive(IsStealthed);
             if (_empoweredAura != null)
             {
-                _empoweredAura.SetActive(_shadowStrikeEmpowered);
+                _empoweredAura.SetActive(IsAmbushReady);
                 _empoweredAura.transform.localPosition = new Vector3(0f, _groundY - _posY + 0.09f, 0f);
             }
         }
 
-        public void GrantRoundBlessing(RelicBlessingType blessing)
-        {
-            ActiveBlessing = blessing;
-            FloatingTextOverlay.Spawn(transform.position, RelicShrine.GetBlessingDisplayName(blessing) + "!", Color.yellow, 1.25f);
-        }
-
         public void RecordDeflect()
         {
+            (_input as Net.PhoneInput)?.Haptic("deflect");
             MatchManager.Instance?.RecordDeflect(SlotIndex);
         }
 
         public bool TryDeflectProjectile(CombatProjectile incoming)
         {
+            if (_puppet) return false;
             if (HasAegisWard)
             {
                 Vector3 backDir = incoming.Owner != null
@@ -826,6 +807,7 @@ namespace RelicFu.Combat
 
         public void ApplyKnockback(Vector3 impulse)
         {
+            if (_puppet) return;
             impulse.y = 0f;
             _knockbackVel += impulse;
         }
@@ -837,7 +819,7 @@ namespace RelicFu.Combat
 
         public void ReceiveHit(FighterController attacker, Vector3 hitDir, int damage, string sourceLabel, bool isLethalOneShot = false)
         {
-            if (!IsAlive || IsInvulnerable) return;
+            if (_puppet || !IsAlive || IsInvulnerable) return;
             if (attacker != null && attacker.IsProtectedAlly(this)) return;
 
             if (HasAegisWard)
@@ -850,60 +832,58 @@ namespace RelicFu.Combat
                 return;
             }
 
-            if (!IsBot && ConfigManager.Current.match.devUnkillablePlayer)
-            {
-                _invulnTimer = Mathf.Max(_invulnTimer, 0.45f);
-                VisualFactory.SpawnRingPulse(transform.position, new Color(0.35f, 0.95f, 1f, 0.8f), 0.3f * FighterScale, 1.5f * FighterScale, 0.28f);
-                FloatingTextOverlay.Spawn(transform.position, "IMMORTAL (DEV)", new Color(0.45f, 0.95f, 1f), 0.8f);
-                SoundFX.Play(SfxType.Clash, 0.50f, 0.1f);
-                return;
-            }
-
             int appliedDmg = isLethalOneShot ? CurrentHealth : Mathf.Max(1, damage);
-            CurrentHealth = Mathf.Max(0, CurrentHealth - appliedDmg);
+            // The Golden Skull saves its fighter once, but not from sudden death.
+            bool saved = !isLethalOneShot && appliedDmg >= CurrentHealth && ActiveRelic == RelicKind.GoldenSkull;
+            CurrentHealth = saved ? Mathf.Clamp(RelicRules.skullHealth, 1, MaxHealth) : Mathf.Max(0, CurrentHealth - appliedDmg);
 
+            SoundFX.Voice(ClassDef.Id, CurrentHealth > 0 ? "Hurt" : "Death", transform.position.x);
+            (_input as Net.PhoneInput)?.Haptic(CurrentHealth > 0 ? "hit" : "ko");
             if (CurrentHealth > 0)
             {
                 _invulnTimer = Mathf.Max(_invulnTimer, ConfigManager.Current.combat.hitInvulnDuration);
-                ApplyKnockback(hitDir.normalized * (ConfigManager.Current.movement.knockbackForce * 0.75f));
+                ApplyKnockback(hitDir.normalized * (attacker != null ? attacker.HitPush : ConfigManager.Current.movement.knockbackForce * 0.75f));
                 TriggerHitFlash();
 
-                string dmgText = appliedDmg >= 2 ? $"CRIT -{appliedDmg}!" : $"-{appliedDmg}";
+                string dmgText = $"-{appliedDmg}";
                 Color dmgCol = appliedDmg >= 2 ? new Color(1f, 0.88f, 0.25f) : new Color(1f, 0.42f, 0.35f);
-                FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
+                if (saved) BreakSkull();
+                else FloatingTextOverlay.Spawn(transform.position, dmgText, dmgCol, 0.85f);
                 VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.85f * FighterScale), ClassDef.AccentColor, 10, 7f, 0.28f, 0.16f);
                 SoundFX.Play(SfxType.HitDamage, 0.88f);
                 CameraRig.Instance?.AddShake(0.45f, 0.10f);
                 MatchManager.Instance?.TriggerHitStop(0.55f);
+                if (attacker != null && attacker != this) attacker.OnHitLanded(this);
+                PrickBack(attacker);
                 return;
             }
 
-            // Lethal KO!
+            CombatClip.Play(((int)ClassDef.Id).ToString(),transform,transform.position,hitDir,Vector3.one*FighterScale);
             IsAlive = false;
             _isDrawingBow = false;
+            HideBody();
+
+            SoundFX.Play(SfxType.Kill, 1.0f);
+            CameraRig.Instance?.AddShake(1.05f, 0.2f);
+            MatchManager.Instance?.TriggerHitStop(1.0f);
+
+            if (attacker != null && attacker != this) attacker.OnHitLanded(this);
+            DropRelic();
+            MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
+        }
+
+        private void HideBody()
+        {
             if (_aimLine != null) _aimLine.SetActive(false);
             if (_chargeRing != null) _chargeRing.SetActive(false);
             if (_aegisVisual != null) _aegisVisual.SetActive(false);
             if (_shadowMistVisual != null) _shadowMistVisual.SetActive(false);
             if (_empoweredAura != null) _empoweredAura.SetActive(false);
             if (_mouseReticle != null) _mouseReticle.SetActive(false);
-
-            if (isLethalOneShot && attacker != null && attacker.ClassDef.IsMelee)
-            {
-                FloatingTextOverlay.Spawn(transform.position, "1-SHOT KO!", new Color(1f, 0.85f, 0.25f), 1.05f);
-            }
-
-            VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.9f * FighterScale), ClassDef.PrimaryColor, 20, 11f, 0.48f, 0.24f);
-            VisualFactory.SpawnRingPulse(transform.position, new Color(ClassDef.AccentColor.r, ClassDef.AccentColor.g, ClassDef.AccentColor.b, 0.8f), 0.3f, 2.4f, 0.3f);
-            SoundFX.Play(SfxType.Kill, 1.0f);
-            CameraRig.Instance?.AddShake(1.05f, 0.2f);
-            MatchManager.Instance?.TriggerHitStop(1.0f);
-
             if (_visualRoot != null) _visualRoot.SetActive(false);
+            _rig.Ground.gameObject.SetActive(false);
             if (_groundShadow != null) _groundShadow.SetActive(false);
             if (_cc != null) _cc.enabled = false;
-
-            MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
         }
 
         private void TriggerHitFlash()
@@ -913,9 +893,10 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
-                Color flash = Color.white;
-                mat.color = flash;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", flash);
+                // Reduced flashing only lightens the fighter a little.
+                bool calm = PersonalSettings.Current.reducedFlashing;
+                mat.SetFloat("_Flash", calm ? .25f : 1f);
+                if (!calm) mat.color = Color.white;
             }
         }
 
@@ -925,10 +906,10 @@ namespace RelicFu.Combat
             {
                 var mat = _instanceMaterials[i];
                 if (mat == null) continue;
+                mat.SetFloat("_Flash", 0f);
                 Color c = _originalColors[i];
                 if (IsStealthed) c.a = 0.28f;
                 mat.color = c;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             }
         }
 
@@ -940,15 +921,26 @@ namespace RelicFu.Combat
 
         public void GrantAegisWard(float duration) => _aegisTimer = Mathf.Max(_aegisTimer, duration);
 
+        public void GrantHaste(float duration, float multiplier = 1.33f)
+        {
+            _hasteTimer = duration;
+            _hasteMultiplier = multiplier;
+        }
+
+        public void Recharge(float fraction) => _abilityCooldownTimer *= 1f - fraction;
+
+        public void Heal() => CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + 1);
+
         public void ActivateStealth(float duration)
         {
+            if (_puppet) return;
             _stealthTimer = duration;
-            _shadowStrikeEmpowered = true;
             SetStealthVisual(true);
         }
 
         public void BreakStealth()
         {
+            if (_puppet) return;
             if (_stealthTimer > 0f)
             {
                 _stealthTimer = 0f;
@@ -973,15 +965,18 @@ namespace RelicFu.Combat
                 Color c = _originalColors[i];
                 c.a = stealthed ? 0.28f : 1f;
                 mat.color = c;
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             }
         }
 
         public void ApplySlow(float factor, float duration)
         {
-            bool wasSlowed = _slowTimer > 0f;
-            _slowFactor = Mathf.Clamp(factor, 0.15f, 1f);
-            _slowTimer = Mathf.Max(_slowTimer, duration);
+            if (_puppet) return;
+            bool wasSlowed = _slows.Count > 0;
+            factor = Mathf.Clamp(factor, 0.15f, 1f);
+            int same = _slows.FindIndex(slow => slow.x == factor);
+            if (same < 0) _slows.Add(new Vector2(factor, duration));
+            else _slows[same] = new Vector2(factor, Mathf.Max(_slows[same].y, duration));
+            UseStrongestSlow();
 
             if (!wasSlowed && _snarePopupCooldown <= 0f)
             {
@@ -991,9 +986,15 @@ namespace RelicFu.Combat
             }
         }
 
+        private void UseStrongestSlow()
+        {
+            _slowFactor = 1f;
+            foreach (var slow in _slows) _slowFactor = Mathf.Min(_slowFactor, slow.x);
+        }
+
         public void TeleportTo(Vector3 targetPos)
         {
-            if (_cc == null) return;
+            if (_puppet || _cc == null) return;
             float destY = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.SampleGroundElevation(targetPos.x, targetPos.z, 10f) : 0f;
             _posY = destY;
             _groundY = destY;
@@ -1010,6 +1011,7 @@ namespace RelicFu.Combat
         private void OnDestroy()
         {
             if (_mouseReticle != null) Destroy(_mouseReticle);
+            if (_teamPaints != null) foreach (var paint in _teamPaints) Destroy(paint);
             for (int i = 0; i < _instanceMaterials.Count; i++)
             {
                 if (_instanceMaterials[i] != null) Destroy(_instanceMaterials[i]);

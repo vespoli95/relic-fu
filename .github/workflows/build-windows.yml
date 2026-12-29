@@ -1,7 +1,7 @@
 name: Build Windows x64
 
 on:
-  # Automatic Windows builds are disabled for now until Unity license secrets are configured.
+  # Manual only. Run it on a v* tag to also publish a GitHub Release. dev-track.yml builds every push to main.
   workflow_dispatch:
     inputs:
       unity_version:
@@ -12,7 +12,7 @@ on:
       build_name:
         description: 'Output executable name without .exe'
         required: false
-        default: 'RelicFu'
+        default: 'RelicRumble'
         type: string
 
 concurrency:
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-windows:
@@ -29,93 +29,57 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Check Unity license secret
+      - name: Check Unity account secrets
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::UNITY_LICENSE secret is not configured. Add UNITY_LICENSE (and UNITY_EMAIL / UNITY_PASSWORD for Unity Personal) under Settings -> Secrets and variables -> Actions. You can run the 'Acquire Unity Activation File' workflow (.github/workflows/unity-activation.yml) to generate a .alf file for license activation."
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
             exit 1
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build and upload Windows x64 executable
+        uses: ./.github/actions/build-windows
         with:
-          fetch-depth: 0
-          lfs: true
-
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: |
-            Library-StandaloneWindows64-
-
-      - name: Build Windows x64 (RelicFu.exe)
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          # For Unity Pro/Enterprise, replace UNITY_LICENSE above with:
-          # UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-        with:
-          targetPlatform: StandaloneWindows64
-          unityVersion: ${{ inputs.unity_version || 'auto' }}
-          buildName: ${{ inputs.build_name || 'RelicFu' }}
-          buildsPath: build
-          buildMethod: RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli
-
-      - name: Fix permissions and verify Windows build
-        env:
-          BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
-        run: |
-          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
-
-          rm -rf build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip \
-                 build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
-
-          OUT_DIR="build/StandaloneWindows64"
-          MISSING=0
-          for req in \
-            "${OUT_DIR}/${BUILD_NAME}.exe" \
-            "${OUT_DIR}/${BUILD_NAME}_Data" \
-            "${OUT_DIR}/${BUILD_NAME}_Data/StreamingAssets/game_config.json" \
-            "${OUT_DIR}/UnityPlayer.dll"
-          do
-            if [ ! -e "$req" ]; then
-              echo "::error::Expected Windows build output is missing: $req"
-              MISSING=1
-            fi
-          done
-
-          ls -lah "$OUT_DIR"
-          if [ "$MISSING" -ne 0 ]; then
-            exit 1
-          fi
-
-      - name: Upload Windows build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64
-          path: build/StandaloneWindows64
-          if-no-files-found: error
+          unity-version: ${{ inputs.unity_version || 'auto' }}
+          build-name: ${{ inputs.build_name || 'RelicRumble' }}
+          artifact-name: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64
           retention-days: 30
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+          unity-serial: ${{ secrets.UNITY_SERIAL }}
 
-      - name: Package release ZIP (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    name: Publish GitHub Release (tags only)
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built Windows package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64
+          path: dist
+
+      - name: Package release ZIP
         env:
-          BUILD_NAME: ${{ inputs.build_name || 'RelicFu' }}
+          BUILD_NAME: ${{ inputs.build_name || 'RelicRumble' }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
           ZIP_PATH="${GITHUB_WORKSPACE}/${BUILD_NAME}-Windows-x64-${TAG_NAME}.zip"
-          (cd build/StandaloneWindows64 && zip -r "$ZIP_PATH" .)
+          (cd dist && zip -r "$ZIP_PATH" .)
           ls -lh "$ZIP_PATH"
 
-      - name: Publish GitHub Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
-          files: ${{ inputs.build_name || 'RelicFu' }}-Windows-x64-${{ github.ref_name }}.zip
+          files: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64-${{ github.ref_name }}.zip
           generate_release_notes: true

@@ -1,10 +1,11 @@
-using RelicFu.Combat;
+using System;
+using RelicRumble.Combat;
+using RelicRumble.Config;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
+using UnityEngine.InputSystem.LowLevel;
 
-namespace RelicFu.Input
+namespace RelicRumble.Input
 {
     public struct FighterInputFrame
     {
@@ -15,8 +16,6 @@ namespace RelicFu.Input
         public bool ThrowHeld;
         public bool ThrowPressed;
         public bool ThrowReleased;
-        public bool RecallPressed;
-        public bool MeleePressed;
         public bool DashPressed;
         public bool JumpPressed;
         public bool AbilityPressed;
@@ -28,72 +27,33 @@ namespace RelicFu.Input
     }
 
     /// <summary>
-    /// Nintendo Switch Joy-Con (single sideways or paired), Pro Controller, generic Gamepad,
-    /// and 2-player Keyboard input driver. Supports both Unity Input System and Legacy Input Manager.
-    ///
-    /// Sideways Joy-Con / 4-button Party Layout:
-    /// - Stick: Move & Aim
-    /// - South Button (B / A): Hold to Charge Throw, Release to Throw, Tap while away to Recall
-    /// - West / East Button (Y / X): Melee Slash & Deflect
-    /// - North Button / Shoulder L (ZL/SL): Dash (i-frames)
-    /// - East / Shoulder R (ZR/SR): Class Signature Ability
+    /// Poll one assigned gamepad or one of the two keyboard layouts.
+    /// South attacks, west jumps, east dashes and north uses the class ability.
     /// </summary>
     public class HumanInputSource : IInputSource
     {
-        private readonly int _playerIndex;
+        private readonly int _playerIndex, _pad;
         private bool _wasThrowHeld;
         private bool _useMouseAim = true;
         private Vector2 _lastMouseScreenPos;
         private bool _hasLastMousePos;
 
-        public HumanInputSource(int playerIndex)
+        public HumanInputSource(int playerIndex, int pad = -1)
         {
             _playerIndex = playerIndex;
-        }
-
-        public static int ConnectedGamepadCount
-        {
-            get
-            {
-#if ENABLE_INPUT_SYSTEM
-                return Gamepad.all.Count;
-#else
-                string[] names = UnityEngine.Input.GetJoystickNames();
-                int count = 0;
-                for (int i = 0; i < names.Length; i++)
-                {
-                    if (!string.IsNullOrEmpty(names[i])) count++;
-                }
-                return count;
-#endif
-            }
+            _pad = pad;
         }
 
         public static bool WasMenuTogglePressed()
         {
-#if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && (Keyboard.current.f1Key.wasPressedThisFrame || Keyboard.current.tabKey.wasPressedThisFrame))
-                return true;
-            for (int i = 0; i < Gamepad.all.Count; i++)
-            {
-                if (Gamepad.all[i].selectButton.wasPressedThisFrame || Gamepad.all[i].startButton.wasPressedThisFrame)
-                    return true;
-            }
-            return false;
-#else
-            return UnityEngine.Input.GetKeyDown(KeyCode.F1) || UnityEngine.Input.GetKeyDown(KeyCode.Tab);
-#endif
+            var kb = Keyboard.current;
+            return kb != null && (kb.f1Key.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame);
         }
 
         public FighterInputFrame PollInput(FighterController fighter)
         {
             FighterInputFrame frame = default;
-
-#if ENABLE_INPUT_SYSTEM
-            PollNewInputSystem(ref frame, fighter);
-#else
-            PollLegacyInput(ref frame, fighter);
-#endif
+            ReadDevices(ref frame, fighter);
 
             frame.ThrowPressed = frame.ThrowHeld && !_wasThrowHeld;
             frame.ThrowReleased = !frame.ThrowHeld && _wasThrowHeld;
@@ -144,13 +104,14 @@ namespace RelicFu.Input
             }
         }
 
-#if ENABLE_INPUT_SYSTEM
-        private void PollNewInputSystem(ref FighterInputFrame frame, FighterController fighter)
+        private void ReadDevices(ref FighterInputFrame frame, FighterController fighter)
         {
+            var binds = PersonalSettings.Current.controls;
+
             // 1. Gamepad (Switch Joy-Con, Pro Controller, Xbox, DualSense)
-            if (_playerIndex < Gamepad.all.Count)
+            if (_pad >= 0 && _pad < Gamepad.all.Count)
             {
-                var pad = Gamepad.all[_playerIndex];
+                var pad = Gamepad.all[_pad];
                 if (pad != null)
                 {
                     Vector2 stick = pad.leftStick.ReadValue();
@@ -165,110 +126,108 @@ namespace RelicFu.Input
                     frame.Move += stick;
                     if (rightStick.magnitude > 0.2f) frame.Aim = rightStick;
 
-                    frame.ThrowHeld |= pad.buttonSouth.isPressed;
-                    frame.RecallPressed |= pad.buttonSouth.wasPressedThisFrame;
-                    frame.DashPressed |= pad.buttonEast.wasPressedThisFrame || pad.leftShoulder.wasPressedThisFrame || pad.leftTrigger.wasPressedThisFrame;
-                    frame.JumpPressed |= pad.buttonWest.wasPressedThisFrame;
-                    frame.AbilityPressed |= pad.buttonNorth.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
+                    frame.ThrowHeld |= ReadPad(pad, binds.padAttack, false);
+                    frame.JumpPressed |= ReadPad(pad, binds.padJump, true);
+                    frame.DashPressed |= ReadPad(pad, binds.padDash, true);
+                    if (binds.padDash == "East")
+                    {
+                        if (!binds.UsesPad("LeftShoulder")) frame.DashPressed |= pad.leftShoulder.wasPressedThisFrame;
+                        if (!binds.UsesPad("LeftTrigger")) frame.DashPressed |= pad.leftTrigger.wasPressedThisFrame;
+                    }
+                    frame.AbilityPressed |= ReadPad(pad, binds.padAbility, true);
+                    if (binds.padAbility == "North")
+                    {
+                        if (!binds.UsesPad("RightShoulder")) frame.AbilityPressed |= pad.rightShoulder.wasPressedThisFrame;
+                        if (!binds.UsesPad("RightTrigger")) frame.AbilityPressed |= pad.rightTrigger.wasPressedThisFrame;
+                    }
                 }
             }
 
-            // 2. Keyboard + Mouse for PC play (P1 = WASD + Mouse Aim, P2 = Arrow Keys)
+            // 2. Keyboard + Mouse for PC play (P1 = remappable KB/Mouse + Mouse Aim, P2 = remappable KB2)
             var kb = Keyboard.current;
-            if (kb != null)
+            var mouse = _playerIndex == 0 ? Mouse.current : null;
+            if (_playerIndex == 0 && (kb != null || mouse != null))
             {
-                if (_playerIndex == 0)
-                {
-                    Vector2 move = Vector2.zero;
-                    if (kb.wKey.isPressed) move.y += 1f;
-                    if (kb.sKey.isPressed) move.y -= 1f;
-                    if (kb.aKey.isPressed) move.x -= 1f;
-                    if (kb.dKey.isPressed) move.x += 1f;
-                    if (move.sqrMagnitude > 0.01f) frame.Move = move.normalized;
+                Vector2 move = Vector2.zero;
+                if (ReadK1(kb, mouse, binds.k1Up, false)) move.y += 1f;
+                if (ReadK1(kb, mouse, binds.k1Down, false)) move.y -= 1f;
+                if (ReadK1(kb, mouse, binds.k1Left, false)) move.x -= 1f;
+                if (ReadK1(kb, mouse, binds.k1Right, false)) move.x += 1f;
+                if (move.sqrMagnitude > 0.01f) frame.Move = move.normalized;
 
+                frame.ThrowHeld |= ReadK1(kb, mouse, binds.k1Attack, false);
+                if (binds.k1Attack == ControlBindings.MouseLeft && kb != null && !binds.UsesKeyboard("J"))
                     frame.ThrowHeld |= kb.jKey.isPressed;
-                    frame.RecallPressed |= kb.jKey.wasPressedThisFrame;
-                    frame.JumpPressed |= kb.spaceKey.wasPressedThisFrame;
-                    frame.DashPressed |= kb.leftShiftKey.wasPressedThisFrame || kb.lKey.wasPressedThisFrame;
-                    frame.AbilityPressed |= kb.eKey.wasPressedThisFrame || kb.qKey.wasPressedThisFrame || kb.uKey.wasPressedThisFrame || kb.kKey.wasPressedThisFrame;
-                }
-                else if (_playerIndex == 1)
+
+                frame.JumpPressed |= ReadK1(kb, mouse, binds.k1Jump, true);
+
+                frame.DashPressed |= ReadK1(kb, mouse, binds.k1Dash, true);
+                if (binds.k1Dash == "LeftShift" && kb != null && !binds.UsesKeyboard("L"))
+                    frame.DashPressed |= kb.lKey.wasPressedThisFrame;
+
+                frame.AbilityPressed |= ReadK1(kb, mouse, binds.k1Ability, true);
+                if (binds.k1Ability == "E")
                 {
-                    Vector2 move = Vector2.zero;
-                    if (kb.upArrowKey.isPressed) move.y += 1f;
-                    if (kb.downArrowKey.isPressed) move.y -= 1f;
-                    if (kb.leftArrowKey.isPressed) move.x -= 1f;
-                    if (kb.rightArrowKey.isPressed) move.x += 1f;
-                    if (move.sqrMagnitude > 0.01f) frame.Move = move.normalized;
-
-                    frame.ThrowHeld |= kb.rightShiftKey.isPressed || kb.numpad1Key.isPressed || kb.slashKey.isPressed;
-                    frame.RecallPressed |= kb.rightShiftKey.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame || kb.slashKey.wasPressedThisFrame;
-                    frame.JumpPressed |= kb.numpad2Key.wasPressedThisFrame || kb.periodKey.wasPressedThisFrame;
-                    frame.DashPressed |= kb.rightCtrlKey.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame;
-                    frame.AbilityPressed |= kb.enterKey.wasPressedThisFrame || kb.numpad0Key.wasPressedThisFrame;
+                    if (mouse != null && !binds.UsesKeyboard(ControlBindings.MouseRight)) frame.AbilityPressed |= mouse.rightButton.wasPressedThisFrame;
+                    if (mouse != null && !binds.UsesKeyboard(ControlBindings.MouseMiddle)) frame.AbilityPressed |= mouse.middleButton.wasPressedThisFrame;
+                    if (kb != null && !binds.UsesKeyboard("Q")) frame.AbilityPressed |= kb.qKey.wasPressedThisFrame;
+                    if (kb != null && !binds.UsesKeyboard("U")) frame.AbilityPressed |= kb.uKey.wasPressedThisFrame;
+                    if (kb != null && !binds.UsesKeyboard("K")) frame.AbilityPressed |= kb.kKey.wasPressedThisFrame;
                 }
-            }
 
-            if (_playerIndex == 0)
-            {
-                var mouse = Mouse.current;
                 if (mouse != null)
                 {
-                    bool lmb = mouse.leftButton.isPressed;
-                    bool rmbDown = mouse.rightButton.wasPressedThisFrame;
-                    bool mmbDown = mouse.middleButton.wasPressedThisFrame;
-
-                    frame.ThrowHeld |= lmb;
-                    frame.RecallPressed |= mouse.leftButton.wasPressedThisFrame;
-                    frame.AbilityPressed |= rmbDown || mmbDown;
-
-                    Vector2 mousePos = mouse.position.ReadValue();
-                    ApplyMouseCursorAim(ref frame, fighter, mousePos, lmb || rmbDown || mmbDown);
+                    bool mouseBtn = mouse.leftButton.isPressed || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame;
+                    ApplyMouseCursorAim(ref frame, fighter, mouse.position.ReadValue(), mouseBtn);
                 }
             }
-        }
-#else
-        private void PollLegacyInput(ref FighterInputFrame frame, FighterController fighter)
-        {
-            if (_playerIndex == 0)
+            else if (_playerIndex == 1 && kb != null)
             {
-                Vector2 move = new Vector2(
-                    (UnityEngine.Input.GetKey(KeyCode.D) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.A) ? 1f : 0f),
-                    (UnityEngine.Input.GetKey(KeyCode.W) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.S) ? 1f : 0f));
+                Vector2 move = Vector2.zero;
+                if (ReadKey(kb, binds.k2Up, false)) move.y += 1f;
+                if (ReadKey(kb, binds.k2Down, false)) move.y -= 1f;
+                if (ReadKey(kb, binds.k2Left, false)) move.x -= 1f;
+                if (ReadKey(kb, binds.k2Right, false)) move.x += 1f;
+                if (move.sqrMagnitude > 0.01f) frame.Move = move.normalized;
 
-                if (move.sqrMagnitude < 0.01f)
+                frame.ThrowHeld |= ReadKey(kb, binds.k2Attack, false);
+                if (binds.k2Attack == "RightShift")
                 {
-                    move = new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical"));
+                    if (!binds.UsesKeyboard("Numpad1")) frame.ThrowHeld |= kb.numpad1Key.isPressed;
+                    if (!binds.UsesKeyboard("Slash")) frame.ThrowHeld |= kb.slashKey.isPressed;
                 }
-                frame.Move = Vector2.ClampMagnitude(move, 1f);
-
-                bool lmb = UnityEngine.Input.GetMouseButton(0);
-                bool rmbDown = UnityEngine.Input.GetMouseButtonDown(1);
-                bool mmbDown = UnityEngine.Input.GetMouseButtonDown(2);
-
-                frame.ThrowHeld = UnityEngine.Input.GetKey(KeyCode.J) || lmb;
-                frame.RecallPressed = UnityEngine.Input.GetKeyDown(KeyCode.J) || UnityEngine.Input.GetMouseButtonDown(0);
-                frame.JumpPressed = UnityEngine.Input.GetKeyDown(KeyCode.Space);
-                frame.DashPressed = UnityEngine.Input.GetKeyDown(KeyCode.LeftShift) || UnityEngine.Input.GetKeyDown(KeyCode.L);
-                frame.AbilityPressed = UnityEngine.Input.GetKeyDown(KeyCode.E) || UnityEngine.Input.GetKeyDown(KeyCode.Q) || UnityEngine.Input.GetKeyDown(KeyCode.U) || UnityEngine.Input.GetKeyDown(KeyCode.K) || rmbDown || mmbDown;
-
-                Vector3 mp = UnityEngine.Input.mousePosition;
-                ApplyMouseCursorAim(ref frame, fighter, new Vector2(mp.x, mp.y), lmb || rmbDown || mmbDown);
-            }
-            else if (_playerIndex == 1)
-            {
-                Vector2 move = new Vector2(
-                    (UnityEngine.Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f),
-                    (UnityEngine.Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.DownArrow) ? 1f : 0f));
-                frame.Move = Vector2.ClampMagnitude(move, 1f);
-
-                frame.ThrowHeld = UnityEngine.Input.GetKey(KeyCode.RightShift) || UnityEngine.Input.GetKey(KeyCode.Keypad1) || UnityEngine.Input.GetKey(KeyCode.Slash);
-                frame.RecallPressed = UnityEngine.Input.GetKeyDown(KeyCode.RightShift) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad1) || UnityEngine.Input.GetKeyDown(KeyCode.Slash);
-                frame.JumpPressed = UnityEngine.Input.GetKeyDown(KeyCode.Keypad2) || UnityEngine.Input.GetKeyDown(KeyCode.Period);
-                frame.DashPressed = UnityEngine.Input.GetKeyDown(KeyCode.RightControl) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad3);
-                frame.AbilityPressed = UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Keypad0);
+                frame.JumpPressed |= ReadKey(kb, binds.k2Jump, true);
+                if (binds.k2Jump == "Period" && !binds.UsesKeyboard("Numpad2")) frame.JumpPressed |= kb.numpad2Key.wasPressedThisFrame;
+                frame.DashPressed |= ReadKey(kb, binds.k2Dash, true);
+                if (binds.k2Dash == "RightCtrl" && !binds.UsesKeyboard("Numpad3")) frame.DashPressed |= kb.numpad3Key.wasPressedThisFrame;
+                frame.AbilityPressed |= ReadKey(kb, binds.k2Ability, true);
+                if (binds.k2Ability == "Enter" && !binds.UsesKeyboard("Numpad0")) frame.AbilityPressed |= kb.numpad0Key.wasPressedThisFrame;
             }
         }
-#endif
+
+        private static bool ReadPad(Gamepad pad, string code, bool pressed)
+        {
+            if (!Enum.TryParse(code, out GamepadButton button)) return false;
+            var control = pad[button];
+            return pressed ? control.wasPressedThisFrame : control.isPressed;
+        }
+
+        private static bool ReadKey(Keyboard kb, string code, bool pressed)
+        {
+            if (kb == null || !Enum.TryParse(code, out Key key) || key == Key.None) return false;
+            var control = kb[key];
+            return control != null && (pressed ? control.wasPressedThisFrame : control.isPressed);
+        }
+
+        private static bool ReadK1(Keyboard kb, Mouse mouse, string code, bool pressed)
+        {
+            if (mouse != null)
+            {
+                if (code == ControlBindings.MouseLeft) return pressed ? mouse.leftButton.wasPressedThisFrame : mouse.leftButton.isPressed;
+                if (code == ControlBindings.MouseRight) return pressed ? mouse.rightButton.wasPressedThisFrame : mouse.rightButton.isPressed;
+                if (code == ControlBindings.MouseMiddle) return pressed ? mouse.middleButton.wasPressedThisFrame : mouse.middleButton.isPressed;
+            }
+            return ReadKey(kb, code, pressed);
+        }
     }
 }

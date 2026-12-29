@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $BuildsDir = Join-Path $ProjectRoot "Builds"
 $WindowsBuildDir = Join-Path $BuildsDir "Windows"
-$ExePath = Join-Path $WindowsBuildDir "RelicFu.exe"
+$ExePath = Join-Path $WindowsBuildDir "RelicRumble.exe"
 $BuildLogPath = Join-Path $BuildsDir "windows-build.log"
 $ProjectVersionFile = Join-Path $ProjectRoot "ProjectSettings\ProjectVersion.txt"
 
@@ -22,13 +22,13 @@ if (-not $Build -and -not $Rebuild -and -not $Run -and -not $OpenEditor -and -no
     $Run = $true
 }
 
-Write-Host "=== Relic Fu Windows Local Setup ===" -ForegroundColor Cyan
+Write-Host "=== Relic Rumble Windows Local Setup ===" -ForegroundColor Cyan
 Write-Host "Project Root: $ProjectRoot"
 
 # Warn if running from a WSL UNC share, which causes slow Unity AssetDatabase imports.
 if ($ProjectRoot -match '^\\\\wsl(\.localhost|\$)\\') {
     Write-Warning "Detected WSL UNC path ($ProjectRoot). Unity builds and AssetDatabase imports are much slower over \\wsl$ shares."
-    Write-Warning "For best performance, clone or copy this repo to a native Windows folder such as C:\dev\relic-fu."
+    Write-Warning "For best performance, clone or copy this repo to a native Windows folder such as C:\dev\relic-rumble."
 }
 
 # Read target Unity version from ProjectSettings\ProjectVersion.txt
@@ -155,7 +155,7 @@ if ($UnityExe) {
 
 function Show-MissingUnityInstructions {
     Write-Host ""
-    Write-Host "Unity Editor is required to open or build Relic Fu on Windows." -ForegroundColor Yellow
+    Write-Host "Unity Editor is required to open or build Relic Rumble on Windows." -ForegroundColor Yellow
     Write-Host "Setup steps:"
     Write-Host "  1. Install Unity Hub (or run: .\setup-windows.ps1 -InstallHub -CheckOnly)"
     Write-Host "     Download: https://unity.com/download"
@@ -179,7 +179,7 @@ if ($OpenEditor) {
         Show-MissingUnityInstructions
         exit 1
     }
-    Write-Host "Opening Relic Fu in Unity Editor..." -ForegroundColor Cyan
+    Write-Host "Opening Relic Rumble in Unity Editor..." -ForegroundColor Cyan
     Start-Process -FilePath $UnityExe -ArgumentList @("-projectPath", "`"$ProjectRoot`"")
     exit 0
 }
@@ -196,7 +196,7 @@ if ($NeedsBuild) {
         New-Item -ItemType Directory -Path $BuildsDir -Force | Out-Null
     }
 
-    Write-Host "Building RelicFu.exe for Windows x64..." -ForegroundColor Cyan
+    Write-Host "Building RelicRumble.exe for Windows x64..." -ForegroundColor Cyan
     Write-Host "Build log: $BuildLogPath"
 
     $unityArgs = @(
@@ -204,7 +204,7 @@ if ($NeedsBuild) {
         "-quit",
         "-projectPath", "`"$ProjectRoot`"",
         "-buildTarget", "Win64",
-        "-executeMethod", "RelicFu.EditorTools.WindowsBuildTools.BuildWindowsFromCli",
+        "-executeMethod", "RelicRumble.EditorTools.WindowsBuildTools.BuildWindowsFromCli",
         "-logFile", "`"$BuildLogPath`""
     )
 
@@ -228,6 +228,6 @@ if ($Run) {
         exit 1
     }
 
-    Write-Host "Launching Relic Fu ($ExePath)..." -ForegroundColor Cyan
+    Write-Host "Launching Relic Rumble ($ExePath)..." -ForegroundColor Cyan
     Start-Process -FilePath $ExePath -WorkingDirectory $WindowsBuildDir
 }
