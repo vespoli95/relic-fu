@@ -166,8 +166,8 @@ Arena
 Arena Depth
 Głębokość areny
 
-Arena Map (0=Rot,1-10)
-Arena (0 = rotacja, 1–10)
+Arena Map (0=Rot,1-14)
+Arena (0 = rotacja, 1–14)
 
 Arena Width
 Szerokość areny
@@ -253,6 +253,9 @@ Cierniowa Ruina
 Brass Meridian
 Mosiężny Południk
 
+Break through the hedges to open a shortcut.
+Przebij się przez żywopłoty, by otworzyć skrót.
+
 Breakable Walls
 Kruche mury
 
@@ -273,6 +276,9 @@ WYBIERZ KLASĘ
 
 CINDER NOVA!
 NOWA ŻARU!
+
+Climb the stairs to fight from high ground.
+Wejdź po schodach i walcz z góry.
 
 CLOSE (ESC)
 ZAMKNIJ (ESC)
@@ -457,11 +463,17 @@ F1 lub Tab
 F11 switches it too.
 Przełącza to też F11.
 
+Fall in and the current sweeps you away.
+Jeśli wpadniesz do wody, porwie cię nurt.
+
 FAULT LINE!
 USKOK!
 
 FIRST TO
 DO
+
+Foxfire Hollow
+Dolina Ogników
 
 FPS counter
 Licznik FPS
@@ -796,6 +808,9 @@ WRĘCZ: szeroki zamach mieczem zadaje 2 obrażenia każdemu przed tobą.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 WRĘCZ: dwa sztylety zadają 2 obrażenia. Z ukrycia 5 obrażeń.
 
+Miller’s Weir
+Jaz młynarza
+
 MMB
 ŚPM
 
@@ -933,6 +948,9 @@ Otwarto pocztę i folder z logami.
 
 Opening your game...
 Otwieranie gry...
+
+Orrery of Saints
+Planetarium Świętych
 
 Outlasted
 Przetrwani
@@ -1456,6 +1474,9 @@ Pokój jest zamknięty.
 The title, lobby and battle themes.
 Motywy tytułu, lobby i walki.
 
+The White Stair
+Białe Schody
+
 There are eight fighters and six relics to try.
 Czeka ośmiu wojowników i sześć relikwii.
 
@@ -1506,6 +1527,9 @@ CZEKAMY NA HOSTA
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Uważaj, gdzie stąpasz na wyspach i mostach.
 
 WEAPON
 BROŃ

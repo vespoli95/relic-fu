@@ -166,8 +166,8 @@ Arena
 Arena Depth
 竞技场纵深
 
-Arena Map (0=Rot,1-10)
-竞技场（0＝轮换，1–10）
+Arena Map (0=Rot,1-14)
+竞技场（0＝轮换，1–14）
 
 Arena Width
 竞技场宽度
@@ -253,6 +253,9 @@ Bramble Ruin
 Brass Meridian
 黄铜子午线
 
+Break through the hedges to open a shortcut.
+打破树篱，开辟捷径。
+
 Breakable Walls
 可破坏的墙
 
@@ -273,6 +276,9 @@ CHOOSE YOUR MYSTICAL CLASS
 
 CINDER NOVA!
 余烬新星！
+
+Climb the stairs to fight from high ground.
+登上石阶，占据高地作战。
 
 CLOSE (ESC)
 关闭 (ESC)
@@ -457,11 +463,17 @@ F1或Tab
 F11 switches it too.
 也可以按F11切换。
 
+Fall in and the current sweeps you away.
+掉进水里就会被急流冲走。
+
 FAULT LINE!
 裂地！
 
 FIRST TO
 目标
+
+Foxfire Hollow
+狐火谷
 
 FPS counter
 显示FPS
@@ -796,6 +808,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 近战：双匕首造成2点伤害。从暗影中出手造成5点伤害。
 
+Miller’s Weir
+磨坊主的堰坝
+
 MMB
 中键
 
@@ -933,6 +948,9 @@ Opened your email app and log folder.
 
 Opening your game...
 正在打开你的游戏...
+
+Orrery of Saints
+圣徒星仪
 
 Outlasted
 存活胜过
@@ -1456,6 +1474,9 @@ The room is closed.
 The title, lobby and battle themes.
 标题、大厅和战斗的音乐。
 
+The White Stair
+白色石阶
+
 There are eight fighters and six relics to try.
 还有八位战士和六件遗物等你尝试。
 
@@ -1506,6 +1527,9 @@ WAITING FOR THE HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+在岛上和桥上要当心脚下。
 
 WEAPON
 武器

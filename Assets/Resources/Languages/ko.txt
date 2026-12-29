@@ -166,8 +166,8 @@ Arena
 Arena Depth
 아레나 세로
 
-Arena Map (0=Rot,1-10)
-아레나 (0=순환, 1~10)
+Arena Map (0=Rot,1-14)
+아레나 (0=순환, 1~14)
 
 Arena Width
 아레나 가로
@@ -253,6 +253,9 @@ Bramble Ruin
 Brass Meridian
 황동 자오선
 
+Break through the hedges to open a shortcut.
+생울타리를 부숴 지름길을 만드세요.
+
 Breakable Walls
 부서지는 벽
 
@@ -273,6 +276,9 @@ CHOOSE YOUR MYSTICAL CLASS
 
 CINDER NOVA!
 잿불 폭발!
+
+Climb the stairs to fight from high ground.
+계단을 올라 높은 곳에서 싸우세요.
 
 CLOSE (ESC)
 닫기 (ESC)
@@ -457,11 +463,17 @@ F1 또는 Tab
 F11 switches it too.
 F11로도 바꿀 수 있어요.
 
+Fall in and the current sweeps you away.
+물에 빠지면 급류에 휩쓸려 가요.
+
 FAULT LINE!
 대지 균열!
 
 FIRST TO
 목표
+
+Foxfire Hollow
+도깨비불 골짜기
 
 FPS counter
 FPS 표시
@@ -796,6 +808,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 근접: 쌍단검으로 피해 2. 숨어서 치면 피해 5.
 
+Miller’s Weir
+물레방앗간 보
+
 MMB
 휠 클릭
 
@@ -933,6 +948,9 @@ Opened your email app and log folder.
 
 Opening your game...
 게임을 여는 중...
+
+Orrery of Saints
+성인들의 태양계 모형
 
 Outlasted
 버틴 상대
@@ -1456,6 +1474,9 @@ The room is closed.
 The title, lobby and battle themes.
 타이틀, 로비, 전투 음악.
 
+The White Stair
+하얀 계단
+
 There are eight fighters and six relics to try.
 전사 여덟 명과 유물 여섯 개가 기다려요.
 
@@ -1506,6 +1527,9 @@ WAITING FOR THE HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+섬과 다리에서는 발밑을 조심하세요.
 
 WEAPON
 무기

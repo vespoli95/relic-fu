@@ -298,6 +298,11 @@ namespace RelicRumble.Combat
             HandlePrimaryAttackInput(frame, dt);
             Vector3 before = transform.position;
             UpdateMovement(frame, dt);
+            if (!_isAirborne && _posY <= .01f && ArenaBuilder.Instance.OverGap(transform.position))
+            {
+                FallOff();
+                return;
+            }
             UseRelic(dt, before);
             UpdateVisualStates(dt);
         }
@@ -378,6 +383,19 @@ namespace RelicRumble.Combat
             if (!forward) return;
             VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.6f * FighterScale), ClassDef.AccentColor, 7, 5f, 0.24f, 0.14f);
             SoundFX.Play(SfxType.Dash, 0.75f);
+        }
+
+        internal float RunSpeed
+        {
+            get
+            {
+                float speed = ConfigManager.Current.movement.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
+                if (IsSwimming) speed *= 0.5f;
+                if (_isDrawingBow) speed *= 0.85f;
+                if (IsStealthed) speed *= 1.48f;
+                if (_hasteTimer > 0f) speed *= _hasteMultiplier;
+                return speed;
+            }
         }
 
         /// <summary>How far a leap goes from takeoff to landing on flat ground, for someone who keeps running at this speed.</summary>
@@ -620,13 +638,7 @@ namespace RelicRumble.Combat
                 Vector3 inputDir = new Vector3(frame.Move.x, 0f, frame.Move.y);
                 if (inputDir.magnitude > 1f) inputDir.Normalize();
 
-                float speed = moveCfg.baseMoveSpeed * Tuning.moveSpeedMultiplier * _slowFactor;
-                if (IsSwimming) speed *= 0.5f;
-                if (_isDrawingBow) speed *= 0.85f;
-                if (IsStealthed) speed *= 1.48f;
-                if (_hasteTimer > 0f) speed *= _hasteMultiplier;
-
-                Vector3 targetVel = inputDir * speed;
+                Vector3 targetVel = inputDir * RunSpeed;
                 _velocity = Vector3.MoveTowards(_velocity, targetVel, moveCfg.acceleration * dt);
             }
 
@@ -841,6 +853,8 @@ namespace RelicRumble.Combat
             int appliedDmg = isLethalOneShot ? CurrentHealth : Mathf.Max(1, damage);
             // The Golden Skull saves its fighter once, but not from sudden death.
             bool saved = !isLethalOneShot && appliedDmg >= CurrentHealth && ActiveRelic == RelicKind.GoldenSkull;
+            _lastHitBy = attacker;
+            _lastHitTime = Time.time;
             CurrentHealth = saved ? Mathf.Clamp(RelicRules.skullHealth, 1, MaxHealth) : Mathf.Max(0, CurrentHealth - appliedDmg);
 
             SoundFX.Voice(ClassDef.Id, CurrentHealth > 0 ? "Hurt" : "Death", transform.position.x);
@@ -876,6 +890,79 @@ namespace RelicRumble.Combat
             if (attacker != null && attacker != this) attacker.OnHitLanded(this);
             DropRelic();
             MatchManager.Instance?.OnFighterEliminated(this, attacker, sourceLabel);
+        }
+
+        private FighterController _lastHitBy;
+        private float _lastHitTime;
+        private bool _fell;
+        internal bool Falling { get; private set; }
+
+        // Crossing an open edge is a knockout even during the invulnerability after a hit.
+        private void FallOff()
+        {
+            var arena = ArenaBuilder.Instance;
+            CurrentHealth = 0;
+            IsAlive = false;
+            _isDrawingBow = false;
+            _fell = true;
+            DropRelic();
+            SoundFX.Voice(ClassDef.Id, "Death", transform.position.x);
+            SoundFX.Play(SfxType.Kill, 1f);
+            (_input as Net.PhoneInput)?.Haptic("ko");
+            var attacker = Time.time - _lastHitTime <= 1.25f ? _lastHitBy : null;
+            MatchManager.Instance.OnFighterEliminated(this, attacker, arena.CurrentArenaName);
+            StartCoroutine(FallAway(arena.Fall));
+        }
+
+        // Move only the rig. The recorded knockout position stays fixed for late network frames.
+        private System.Collections.IEnumerator FallAway(FallKind kind)
+        {
+            HideBody();
+            RestoreMaterialColors();
+            _stealthTimer = 0;
+            SetStealthVisual(false);
+            var body = _visualRoot.transform;
+            _visualRoot.SetActive(true);
+            Falling = true;
+            bool river = kind == FallKind.Current;
+            var start = transform.position;
+            float channel = Mathf.Sign(start.x) * ArenaBuilder.Width * .18f;
+            float length = start.z + ArenaBuilder.Depth * .5f + 5f;
+            float duration = river ? Mathf.Clamp(length / 19f, .85f, 1.55f) : 1f;
+            float foam = 0f;
+            if (river) VisualFactory.SpawnBurst(start, Inks.Ice, 14, 5f, .35f, .14f);
+            else VisualFactory.SpawnBurst(start + Vector3.up * .6f, Inks.Gold, 12, 3.5f, .5f, .13f);
+            for (float elapsed = 0; elapsed < duration;)
+            {
+                yield return null;
+                if (MatchManager.Instance.IsFrozen) continue;
+                float dt = Time.unscaledDeltaTime;
+                elapsed += dt;
+                float t = Mathf.Clamp01(elapsed / duration);
+                var at = start;
+                if (river)
+                {
+                    at.x = Mathf.Lerp(start.x, channel, Mathf.SmoothStep(0, 1, t * 4)) + .21f * Mathf.Sin(t * 16);
+                    at.z -= length * t * (.55f + .45f * t);
+                    // Dip below the planks and rise again in the next open stretch.
+                    at.y = ArenaBuilder.Instance.OverGap(at) ? -.19f + .13f * Mathf.Sin(t * 23) : -1.6f;
+                    if (elapsed >= foam && ArenaBuilder.Instance.OverGap(at))
+                    {
+                        VisualFactory.SpawnBurst(at + Vector3.forward * .64f + Vector3.up * .23f, Inks.Ice, 6, 3f, .25f, .14f);
+                        foam = elapsed + .055f;
+                    }
+                }
+                else
+                {
+                    at.y += t * (1.6f - t * 6f);
+                    body.localScale = Vector3.one * FighterScale * (1f - t * t);
+                }
+                Pose(river ? "Swim" : "Jump2", Mathf.Repeat(t * 3, 1), dt);
+                body.position = at;
+                body.rotation = Quaternion.Euler(river ? 5 : t * 300, 180 + 180 * t, 32 * Mathf.Sin(t * 12));
+            }
+            _visualRoot.SetActive(false);
+            Falling = false;
         }
 
         private void HideBody()

@@ -166,8 +166,8 @@ Arena
 Arena Depth
 Глубина арены
 
-Arena Map (0=Rot,1-10)
-Арена (0 = по очереди, 1–10)
+Arena Map (0=Rot,1-14)
+Арена (0 = по очереди, 1–14)
 
 Arena Width
 Ширина арены
@@ -253,6 +253,9 @@ Bramble Ruin
 Brass Meridian
 Латунный Меридиан
 
+Break through the hedges to open a shortcut.
+Проломи живую изгородь, чтобы срезать путь.
+
 Breakable Walls
 Хрупкие стены
 
@@ -273,6 +276,9 @@ CHOOSE YOUR MYSTICAL CLASS
 
 CINDER NOVA!
 НОВА ЖАРА!
+
+Climb the stairs to fight from high ground.
+Поднимись по ступеням и сражайся с высоты.
 
 CLOSE (ESC)
 ЗАКРЫТЬ (ESC)
@@ -457,11 +463,17 @@ F1 или Tab
 F11 switches it too.
 F11 тоже переключает.
 
+Fall in and the current sweeps you away.
+Упадёшь в воду — течение унесёт тебя.
+
 FAULT LINE!
 РАЗЛОМ!
 
 FIRST TO
 ДО
+
+Foxfire Hollow
+Лощина огоньков
 
 FPS counter
 Счётчик FPS
@@ -796,6 +808,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 БЛИЖНИЙ БОЙ: два кинжала, урон 2. Удар из тени — урон 5.
 
+Miller’s Weir
+Плотина мельника
+
 MMB
 СКМ
 
@@ -933,6 +948,9 @@ Opened your email app and log folder.
 
 Opening your game...
 Открываем твою игру...
+
+Orrery of Saints
+Планетарий святых
 
 Outlasted
 Пережито
@@ -1456,6 +1474,9 @@ The room is closed.
 The title, lobby and battle themes.
 Темы заставки, лобби и боя.
 
+The White Stair
+Белая лестница
+
 There are eight fighters and six relics to try.
 Тебя ждут восемь бойцов и шесть реликвий.
 
@@ -1506,6 +1527,9 @@ WAITING FOR THE HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+На островах и мостах смотри под ноги.
 
 WEAPON
 ОРУЖИЕ

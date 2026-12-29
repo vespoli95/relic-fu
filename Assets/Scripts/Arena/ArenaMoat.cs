@@ -125,7 +125,7 @@ namespace RelicRumble.Arena
             Show("Water", surface, water);
 
             var land = new Shape();
-            grid.Fill(land, float.MinValue, 0, GroundTop, (x, z, _) => new Vector2(x, z));
+            grid.Fill(land, bp.Fall == FallKind.None ? float.MinValue : -Shore, 0, GroundTop, (x, z, _) => new Vector2(x, z));
             var stones = new Shape();
             foreach (var bank in grid.Trace(0)) LayStones(stones, bank, -Bank, 0);
             foreach (var bank in grid.Trace(Width)) LayStones(stones, bank, 0, Bank);

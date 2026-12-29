@@ -166,8 +166,8 @@ Arena
 Arena Depth
 Profondità arena
 
-Arena Map (0=Rot,1-10)
-Arena (0 = rotazione, 1-10)
+Arena Map (0=Rot,1-14)
+Arena (0 = rotazione, 1-14)
 
 Arena Width
 Larghezza arena
@@ -253,6 +253,9 @@ Rovina dei Rovi
 Brass Meridian
 Meridiano d’Ottone
 
+Break through the hedges to open a shortcut.
+Sfonda le siepi per aprire una scorciatoia.
+
 Breakable Walls
 Muri distruttibili
 
@@ -273,6 +276,9 @@ SCEGLI LA TUA CLASSE
 
 CINDER NOVA!
 NOVA DI BRACI!
+
+Climb the stairs to fight from high ground.
+Sali i gradini per combattere dall’alto.
 
 CLOSE (ESC)
 CHIUDI (ESC)
@@ -457,11 +463,17 @@ F1 o Tab
 F11 switches it too.
 Anche F11 lo cambia.
 
+Fall in and the current sweeps you away.
+Se cadi, la corrente ti trascina via.
+
 FAULT LINE!
 FAGLIA!
 
 FIRST TO
 OBIETTIVO
+
+Foxfire Hollow
+Valle dei fuochi fatui
 
 FPS counter
 Contatore FPS
@@ -796,6 +808,9 @@ MISCHIA: un ampio fendente infligge 2 danni a ogni nemico davanti a te.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 MISCHIA: due pugnali infliggono 2 danni. Dall’ombra, 5 danni.
 
+Miller’s Weir
+Diga del mugnaio
+
 MMB
 TASTO CEN.
 
@@ -933,6 +948,9 @@ App di posta e cartella dei log aperte.
 
 Opening your game...
 Apertura della partita...
+
+Orrery of Saints
+Planetario dei santi
 
 Outlasted
 Superati
@@ -1456,6 +1474,9 @@ La stanza è chiusa.
 The title, lobby and battle themes.
 I temi di titolo, lobby e battaglia.
 
+The White Stair
+La scala bianca
+
 There are eight fighters and six relics to try.
 Ci sono otto combattenti e sei reliquie da provare.
 
@@ -1506,6 +1527,9 @@ IN ATTESA DELL’HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Fai attenzione a dove metti i piedi su isole e ponti.
 
 WEAPON
 ARMA

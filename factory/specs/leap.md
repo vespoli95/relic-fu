@@ -25,7 +25,7 @@
   - **Settings:** the `movement.dash...` names stay, so saved files still work. `configVersion` 9 changes a saved 17.5 to 10.9 and the Hyper Chaos preset's 22 to 14, and leaves other speeds alone.
   - **Buttons:** `BindAction.Leap` is saved under the old jump names (`k1Jump`, `k2Jump`, `padJump`), so a remapped jump button is kept. B on a gamepad still leaves the lobby.
   - **Golden Foot:** kicks during the burst as before, but covers less ground. Its height limit is now 2.1 m, because the kicker is in the air.
-  - **Bots:** they leap where they dashed, and onto high ground only if they would land on it (`LeapMeters`). Their random hops are gone, since each would use the recharge.
+  - **Bots:** they leap where they dashed, and onto high ground only if they would land on it (`LeapMeters`). Their random hops are gone, since each would use the recharge. On the Weir and the Orrery they only leap where there is floor all the way (`CanLeap`), so they never leap across a gap. Players can.
   - **Online and phones:** one press counter instead of two (the message is one byte shorter, so both players need this build). `Controller.bytes` has one bigger button, and the ability button moved toward the middle.
 - **Text:** new or reworded in ten languages: Leap, LEAP, Leave, "Dodge / Walls / Moats", three sliders, the tutorial line, the Golden Foot, and the Moat, Forge, Fjord and Tempest hints. The Jump and Dash texts are gone. The tutorial has 7 steps.
 - **Tests:** `FightersLeap`, `ALeapLetsGoOfTheBowAndNeverSlowsAFastFighter`, `SavesFromBeforeTheLeapGetItsSpeedAndKeepTheirButtons`, and the old dash buttons in `InputTests`. The wall, trap, relic, tutorial, phone and online tests use the leap.

@@ -19,6 +19,10 @@ namespace RelicRumble.Arena
         private GameObject _arenaRoot;
         private Mesh _floor;
         private Vector3[] _boundary;
+        private int[] _loopEnds;
+        public FallKind Fall { get; private set; }
+        public bool OverGap(Vector3 point, float margin = 0) =>
+            Fall != FallKind.None && !Inside(new Vector3(point.x, 0, point.z), margin);
         internal AI.ArenaRoutes Routes { get; private set; }
         private AI.ArenaRoutes _waysIn;
         /// <summary>The middle of the drawbridge's opening, on the edge of the floor.</summary>
@@ -286,17 +290,20 @@ namespace RelicRumble.Arena
         {
             // Three faces down -Z, Unity faces down +Z. Reflect the gameplay plane
             // exactly like the exported meshes, including wall normals and stairs.
-            _boundary = System.Array.ConvertAll(bp.Polygon, p => new Vector3(p.x * w, 0, -p.y * d));
+            var perimeter = System.Array.ConvertAll(bp.Polygon, p => new Vector3(p.x * w, 0, -p.y * d));
+            Fall = bp.Fall;
+            _boundary = Fall == FallKind.None ? perimeter : System.Array.ConvertAll(bp.Deck, p => new Vector3(p.x * w, 0, -p.y * d));
+            _loopEnds = Fall == FallKind.None ? new[] { perimeter.Length } : bp.LoopEnds;
             var triangles = (int[])bp.Triangles.Clone();
             System.Array.Reverse(triangles);
             _floor = new Mesh { name = bp.Name, vertices = _boundary, triangles = triangles };
             var floor = new GameObject("Floor collider") { layer = 1 };
             floor.transform.SetParent(_arenaRoot.transform, false);
             floor.AddComponent<MeshCollider>().sharedMesh = _floor;
-            for (int i = 0; i < _boundary.Length; i++)
+            for (int i = 0; i < perimeter.Length; i++)
             {
-                var a = _boundary[i];
-                var b = _boundary[(i + 1) % _boundary.Length];
+                var a = perimeter[i];
+                var b = perimeter[(i + 1) % perimeter.Length];
                 var outward = Vector3.Cross((b-a).normalized, Vector3.up);
                 var wall = new GameObject("Wall_" + i).transform;
                 wall.SetParent(_arenaRoot.transform, false);
@@ -632,15 +639,24 @@ namespace RelicRumble.Arena
         private bool Inside(Vector3 p, float margin)
         {
             bool inside = false;
-            for (int i = 0; i < _boundary.Length; i++)
+            int first = 0;
+            foreach (int end in _loopEnds)
             {
-                var a = _boundary[i];
-                var b = _boundary[(i + 1) % _boundary.Length];
-                var edge = b - a;
-                var closest = a + edge * Mathf.Clamp01(Vector3.Dot(p - a, edge) / edge.sqrMagnitude);
-                if ((p - closest).sqrMagnitude < margin * margin) return false;
-                if ((a.z > p.z) != (b.z > p.z) && p.x < a.x + edge.x * (p.z - a.z) / edge.z)
-                    inside = !inside;
+                var a = _boundary[end - 1];
+                for (int i = first; i < end; i++)
+                {
+                    var b = _boundary[i];
+                    var edge = b - a;
+                    if (margin > 0)
+                    {
+                        var closest = a + edge * Mathf.Clamp01(Vector3.Dot(p - a, edge) / edge.sqrMagnitude);
+                        if ((p - closest).sqrMagnitude < margin * margin) return false;
+                    }
+                    if ((a.z > p.z) != (b.z > p.z) && p.x < a.x + edge.x * (p.z - a.z) / edge.z)
+                        inside = !inside;
+                    a = b;
+                }
+                first = end;
             }
             return inside;
         }

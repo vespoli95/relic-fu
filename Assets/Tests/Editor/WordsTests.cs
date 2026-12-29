@@ -271,6 +271,8 @@ namespace RelicRumble.Tests
                 Compare("the lobby in teams", Ui);
             }
             Ui.PickingArena = true;
+            Compare("the new arenas", Ui);
+            Set(Ui, "_arenaPage", 0);
             Compare("the arenas", Ui);
             Ui.PickingArena = false;
 

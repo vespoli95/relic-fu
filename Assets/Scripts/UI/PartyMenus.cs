@@ -45,10 +45,17 @@ namespace RelicRumble.UI
 
         private float _copiedUntil;
 
+        private const int FirstPage = 10; // The ten illustrations on the original parchment.
+        private int _arenaPage;
+
         internal bool PickingArena
         {
             get => _pickingArena;
-            set => _pickingArena = value;
+            set
+            {
+                _pickingArena = value;
+                if (value) _arenaPage = ConfigManager.Current.arena.arenaPreset > FirstPage ? 1 : 0;
+            }
         }
 
         internal void Piece(string name, Rect r) => Frame("Menus/"+name,r);
@@ -175,7 +182,7 @@ namespace RelicRumble.UI
                 x += widths[i]+8;
                 if (!clicked) continue;
                 if (i == 0) cfg.match.teamMode = !cfg.match.teamMode;
-                if (i == 1) { _pickingArena = true; continue; }
+                if (i == 1) { PickingArena = true; continue; }
                 if (i == 2) cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
                 if (i == 3) cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 1 : cfg.match.pointsToWin+1;
                 ConfigManager.NotifyLiveEdit();
@@ -460,7 +467,15 @@ namespace RelicRumble.UI
             if (MenuButton(new Rect(1060,110,110,32),selected == 0 ? "CrestActive" : "Wood",Words.Pack("Rotate all {0}",ArenaThemeBlueprints.Count),13,Cream))
                 SelectArena(0);
             if (MenuButton(new Rect(1182,110,40,32),"Wood","×",17,Cream)) _pickingArena = false;
-            for (int i=0;i<ArenaThemeBlueprints.Count;i++)
+            if (MenuButton(new Rect(876,110,44,32),"Arrow","<",18,Cream,_arenaPage>0)) _arenaPage--;
+            if (MenuButton(new Rect(990,110,44,32),"Arrow",">",18,Cream,_arenaPage<1)) _arenaPage++;
+            Text(new Rect(920,109,70,34),Words.Raw((_arenaPage+1)+" / 2"),17,Ink);
+            if (_arenaPage != 0)
+            {
+                DrawNewArenas(selected);
+                return;
+            }
+            for (int i=0;i<FirstPage;i++)
             {
                 var bp = ArenaThemeBlueprints.Get(i+1);
                 var r = new Rect(57.6f+i%5*235.35f,171.6f+i/5*225.5f,223.4f,213.5f);
@@ -469,6 +484,27 @@ namespace RelicRumble.UI
                         new Rect(r.x/RefWidth,1-r.yMax/RefHeight,r.width/RefWidth,r.height/RefHeight));
                 Text(new Rect(r.x+13,r.y+133,198,32),bp.Name,21,bp.Id == selected ? Rubric : Ink,TextAnchor.MiddleLeft,_grenze);
                 Text(new Rect(r.x+13,r.y+164,198,42),bp.Hint,15,InkMid,TextAnchor.UpperLeft,_italic,true);
+                if (GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectArena(bp.Id);
+            }
+        }
+
+        private void DrawNewArenas(int selected)
+        {
+            // Continue the parchment under the original illustrations.
+            var paper = Art("Menus/Arenas");
+            GUI.DrawTextureWithTexCoords(new Rect(54,163,1175,454),paper,new Rect(.09f,.80f,.82f,.07f));
+            for (int i = FirstPage; i < ArenaThemeBlueprints.Count; i++)
+            {
+                var bp = ArenaThemeBlueprints.Get(i + 1);
+                var r = new Rect(59+(i-FirstPage)%2*588,174+(i-FirstPage)/2*225,575,207);
+                bool focus = selected == bp.Id || r.Contains(Event.current.mousePosition);
+                DrawRect(r,focus ? Rubric : new Color(.38f,.23f,.1f,.53f));
+                GUI.DrawTextureWithTexCoords(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),paper,
+                    new Rect(.05f,.48f,.165f,.095f));
+                GUI.DrawTexture(new Rect(r.x+9,r.y+9,336,189),Art("Menus/Realm"+bp.Id));
+                Text(new Rect(r.x+353,r.y+20,213,73),bp.Name,24,focus ? Rubric : Ink,TextAnchor.MiddleCenter,_grenze,true);
+                DrawRect(new Rect(r.x+375,r.y+100,169,1),new Color(.44f,.25f,.1f,.5f));
+                Text(new Rect(r.x+359,r.y+107,201,85),bp.Hint,16,InkMid,TextAnchor.MiddleCenter,_italic,true);
                 if (GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectArena(bp.Id);
             }
         }

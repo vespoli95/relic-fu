@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using RelicRumble.Arena;
 using UnityEngine;
 
 namespace RelicRumble.Config
@@ -304,7 +305,7 @@ namespace RelicRumble.Config
             cfg.relics.phialSeconds = Mathf.Clamp(cfg.relics.phialSeconds, 0f, 10f);
             cfg.relics.angelSeconds = Mathf.Clamp(cfg.relics.angelSeconds, 1f, 30f);
 
-            cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, 10);
+            cfg.arena.arenaPreset = Mathf.Clamp(cfg.arena.arenaPreset, 0, ArenaThemeBlueprints.Count);
             cfg.arena.arenaWidth = Mathf.Clamp(cfg.arena.arenaWidth, 14f, 52f);
             cfg.arena.arenaDepth = Mathf.Clamp(cfg.arena.arenaDepth, 10f, 36f);
             cfg.arena.smallMaxFighters = Mathf.Clamp(cfg.arena.smallMaxFighters, 0, 8);
@@ -364,7 +365,7 @@ namespace RelicRumble.Config
                 new SliderDescriptor { Category = "Combat", Label = "Soul Bolt Curve/Homing", Min = 0f, Max = 6f, Getter = c => c.combat.soulBoltTurnRate, Setter = (c, v) => c.combat.soulBoltTurnRate = v },
 
                 // Arena
-                new SliderDescriptor { Category = "Arena", Label = "Arena Map (0=Rot,1-10)", Min = 0, Max = 10, WholeNumbers = true, Getter = c => c.arena.arenaPreset, Setter = (c, v) => c.arena.arenaPreset = Mathf.RoundToInt(v) },
+                new SliderDescriptor { Category = "Arena", Label = "Arena Map (0=Rot,1-14)", Min = 0, Max = ArenaThemeBlueprints.Count, WholeNumbers = true, Getter = c => c.arena.arenaPreset, Setter = (c, v) => c.arena.arenaPreset = Mathf.RoundToInt(v) },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Width", Min = 16f, Max = 48f, WholeNumbers = true, Getter = c => c.arena.arenaWidth, Setter = (c, v) => c.arena.arenaWidth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Arena Depth", Min = 12f, Max = 32f, WholeNumbers = true, Getter = c => c.arena.arenaDepth, Setter = (c, v) => c.arena.arenaDepth = v },
                 new SliderDescriptor { Category = "Arena", Label = "Small Arena Up To (fighters)", Min = 0, Max = 8, WholeNumbers = true, Getter = c => c.arena.smallMaxFighters, Setter = (c, v) => c.arena.smallMaxFighters = Mathf.RoundToInt(v) },
