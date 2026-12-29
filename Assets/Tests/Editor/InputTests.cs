@@ -104,11 +104,13 @@ namespace RelicRumble.Tests
             yield return Press(pad, GamepadButton.South);
             yield return Press(pad, GamepadButton.East);
             yield return Press(pad, GamepadButton.LeftShoulder);
-            InputSystem.QueueStateEvent(pad, new GamepadState { leftTrigger = 1 }); // Triggers aren't buttons in the state.
+            // Both triggers, which aren't buttons in the state. The right one still uses the ability, so the pull did arrive.
+            InputSystem.QueueStateEvent(pad, new GamepadState { leftTrigger = 1, rightTrigger = 1 });
             yield return Frames(2);
-            Assert.IsTrue(pad.leftTrigger.isPressed);
             InputSystem.QueueStateEvent(pad, new GamepadState());
             yield return Frames(2);
+            Assert.IsTrue(ears.Heard.AbilityPressed, "the triggers were not pulled");
+            ears.Heard.AbilityPressed = false;
             Assert.IsFalse(ears.Heard.LeapPressed, "an old dash button still does something");
             yield return Press(pad, GamepadButton.West);
             yield return Press(pad, GamepadButton.North);
