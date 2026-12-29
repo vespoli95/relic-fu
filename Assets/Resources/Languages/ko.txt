@@ -85,9 +85,6 @@ A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
 ABILITY CD
 재사용
 
-ABILITY READY
-기술 준비 완료
-
 ACTIVE {0}s
 발동 {0}초
 
@@ -126,9 +123,6 @@ Again
 
 ARENA
 아레나
-
-ASTRAL WARD!
-별의 가호!
 
 ATTACK
 공격
@@ -225,9 +219,6 @@ BLINK • WRAITH BOMB
 
 BOT
 봇
-
-BRAMBLE SNARE
-가시덤불 덫
 
 Back
 뒤로
@@ -361,14 +352,8 @@ Class: {0}
 Classes
 직업
 
-Clock seals halve ability time remaining and slow passing shots.
-시계 인장은 재사용 시간을 반으로 줄이고 지나는 탄을 늦춰요.
-
 Close game
 게임 닫기
-
-Collect a blossom to recover one heart.
-꽃을 주우면 하트 하나를 되찾아요.
 
 Combat
 전투
@@ -598,11 +583,8 @@ Get close and face it. It won't fight back yet.
 Gravelord
 무덤의 군주
 
-HALF TIME
-시간 절반
-
-HIGH TIDE
-밀물
+Hit a barrel to send it sliding, then keep clear of the blast.
+통을 치면 미끄러져 가요. 폭발에서 떨어지세요.
 
 Hit the training bot
 훈련용 봇을 때려 보세요
@@ -780,6 +762,9 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 장궁 화살
+
+Low walls stop shots. Jump over them or cut them down.
+낮은 벽은 탄을 막아요. 뛰어넘거나 부수세요.
 
 MAIN MENU
 메인 메뉴
@@ -1102,9 +1087,6 @@ Resume
 Return to party
 로비로 돌아가기
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-물결 인장을 타면 앞으로 뛰어요. 지나는 탄은 빨라져요.
-
 Right Ctrl or Num 3
 오른쪽 Ctrl 또는 Num 3
 
@@ -1141,14 +1123,14 @@ SETTINGS
 SHOCKWAVE • SHIELD
 충격파 • 방패
 
+Smash the crates to take away your rivals' cover.
+상자를 부숴서 상대가 숨을 곳을 없애세요.
+
 SMOKE BOMB! (AMBUSH READY)
 연막탄! (기습 준비 완료)
 
 SNARED!
 붙잡혔다!
-
-SOLAR WARD!
-태양의 가호!
 
 SOUL BLINK!
 영혼 도약!
@@ -1180,9 +1162,6 @@ SUDDEN DEATH!
 SUN
 해
 
-SUN GUARD
-태양의 수호
-
 SUN TEAM (GOLD)
 해 팀 (금색)
 
@@ -1191,9 +1170,6 @@ KO를 한 번 버텨요
 
 SWITCH NETWORK
 네트워크 바꾸기
-
-SYLVAN WARD!
-숲의 가호!
 
 Saved to game_config.json!
 game_config.json에 저장했어요!
@@ -1272,12 +1248,6 @@ Start / Pause
 
 Starting Ward Charges
 시작 방패 수
-
-Step on a leaf seal to snare nearby rivals.
-잎사귀 인장을 밟으면 가까운 상대를 묶어요.
-
-Step on a sun seal for a shield and a burst of speed.
-태양 인장을 밟으면 방패를 얻고 잠깐 빨라져요.
 
 Sudden Death Ring
 죽음의 고리
@@ -1372,8 +1342,14 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 잿불 대장간의 마지막 대장장이. 망치질마다 공성의 종처럼 울려요.
 
+The middle is a tight squeeze. The portal goes around it.
+가운데는 좁아요. 차원문으로 돌아갈 수 있어요.
+
 The online connection was lost, so your game has closed.
 온라인 연결이 끊겨서 게임이 닫혔어요.
+
+The portals take you and your shots across the arena.
+차원문은 나와 내 탄을 경기장 건너편으로 보내요.
 
 The room is closed.
 방이 닫혀 있어요.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 모습을 감추고 가까운 적을 늦추며 48% 빨라져요. 숨어서 치면 피해 5.
 
-Violet seals instantly recharge your special ability.
-보라색 인장은 특수 기술을 바로 충전해요.
-
 WAITING FOR THE HOST
 호스트를 기다리는 중
 
@@ -1437,6 +1410,9 @@ Walk into it. Relics make you stronger until the round ends.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+물속에서는 느려져요. 대시나 점프로 넘으세요.
 
 WEAPON
 무기

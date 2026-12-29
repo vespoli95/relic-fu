@@ -85,9 +85,6 @@ A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
 ABILITY CD
 冷却
 
-ABILITY READY
-技能就绪
-
 ACTIVE {0}s
 生效 {0}秒
 
@@ -126,9 +123,6 @@ Again
 
 ARENA
 竞技场
-
-ASTRAL WARD!
-星辰护盾！
 
 ATTACK
 攻击
@@ -225,9 +219,6 @@ BLINK • WRAITH BOMB
 
 BOT
 电脑
-
-BRAMBLE SNARE
-荆棘陷阱
 
 Back
 返回
@@ -361,14 +352,8 @@ Class: {0}
 Classes
 职业
 
-Clock seals halve ability time remaining and slow passing shots.
-时钟符印让技能冷却减半，并减慢经过的飞弹。
-
 Close game
 关闭游戏房间
-
-Collect a blossom to recover one heart.
-拾取花朵可恢复一颗心。
 
 Combat
 战斗
@@ -598,11 +583,8 @@ Get close and face it. It won't fight back yet.
 Gravelord
 墓穴领主
 
-HALF TIME
-时间减半
-
-HIGH TIDE
-涨潮
+Hit a barrel to send it sliding, then keep clear of the blast.
+击中木桶会让它滑出去，小心爆炸。
 
 Hit the training bot
 攻击陪练电脑
@@ -780,6 +762,9 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 长弓之箭
+
+Low walls stop shots. Jump over them or cut them down.
+矮墙会挡住飞弹。跳过去或把它砍倒。
 
 MAIN MENU
 主菜单
@@ -1102,9 +1087,6 @@ Resume
 Return to party
 返回大厅
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-踩上潮汐符印可向前跃出，穿过它的飞弹会加速。
-
 Right Ctrl or Num 3
 右Ctrl或小键盘3
 
@@ -1141,14 +1123,14 @@ SETTINGS
 SHOCKWAVE • SHIELD
 冲击波 • 护盾
 
+Smash the crates to take away your rivals' cover.
+打碎箱子，让对手无处藏身。
+
 SMOKE BOMB! (AMBUSH READY)
 烟雾弹！（伏击就绪）
 
 SNARED!
 被困住了！
-
-SOLAR WARD!
-太阳护盾！
 
 SOUL BLINK!
 灵魂闪现！
@@ -1180,9 +1162,6 @@ SUDDEN DEATH!
 SUN
 太阳
 
-SUN GUARD
-太阳守护
-
 SUN TEAM (GOLD)
 太阳队（金）
 
@@ -1191,9 +1170,6 @@ Survive one knockout
 
 SWITCH NETWORK
 切换网络
-
-SYLVAN WARD!
-森林护盾！
 
 Saved to game_config.json!
 已保存到game_config.json！
@@ -1272,12 +1248,6 @@ Start / Pause
 
 Starting Ward Charges
 开局护盾数
-
-Step on a leaf seal to snare nearby rivals.
-踩上叶子符印，困住附近的对手。
-
-Step on a sun seal for a shield and a burst of speed.
-踩上太阳符印，获得护盾和短暂加速。
 
 Sudden Death Ring
 死亡之环
@@ -1372,8 +1342,14 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 余烬熔炉最后的铁匠，每一锤都如攻城的钟声。
 
+The middle is a tight squeeze. The portal goes around it.
+中间很窄。传送门可以绕过去。
+
 The online connection was lost, so your game has closed.
 联机连接中断，你的游戏已关闭。
+
+The portals take you and your shots across the arena.
+传送门会把你和你的飞弹送到竞技场另一边。
 
 The room is closed.
 房间已关闭。
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 隐身并减慢附近敌人，速度提升48%。从暗影中出手造成5点伤害。
 
-Violet seals instantly recharge your special ability.
-紫色符印会立即恢复你的特殊技能。
-
 WAITING FOR THE HOST
 等待房主
 
@@ -1437,6 +1410,9 @@ Walk into it. Relics make you stronger until the round ends.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+水会让你减速。冲刺穿过或跳过去。
 
 WEAPON
 武器

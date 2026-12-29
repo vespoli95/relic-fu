@@ -1,20 +1,18 @@
 using RelicRumble.Config;
 using System.Collections.Generic;
-using RelicRumble.Classes;
 using RelicRumble.Combat;
 using RelicRumble.Core;
-using RelicRumble.UI;
 using UnityEngine;
 
 namespace RelicRumble.Arena
 {
+    /// <summary>A seal that erupts every few seconds and hurts or slows whoever stands on it. Only relics help a fighter.</summary>
     public sealed class ArenaRune : MonoBehaviour
     {
         private ArenaThemeBlueprint _arena;
         private float _radius, _remaining;
-        private Transform _gem, _disc;
+        private Transform _disc;
         private Material _paint;
-        private readonly HashSet<CombatProjectile> _crossed = new();
 
         // In the order the arena places them, which is the same on every PC.
         private static readonly List<ArenaRune> Placed = new();
@@ -29,13 +27,13 @@ namespace RelicRumble.Arena
             foreach (var rune in Placed) into.Add(rune._remaining);
         }
 
-        /// <summary>Online guests copy the host's timers. A hazard's timer jumps back up when it erupts.</summary>
+        /// <summary>Online guests copy the host's timers. A timer jumps back up when its seal erupts.</summary>
         internal static void Follow(List<float> remaining)
         {
             for (int i = 0; i < Placed.Count && i < remaining.Count; i++)
             {
                 var rune = Placed[i];
-                if (rune._arena.Hazard && remaining[i] > rune._remaining + 1) rune.StartCoroutine(rune.Erupt());
+                if (remaining[i] > rune._remaining + 1) rune.StartCoroutine(rune.Erupt());
                 rune._remaining = remaining[i];
             }
         }
@@ -48,12 +46,10 @@ namespace RelicRumble.Arena
             var rune = root.AddComponent<ArenaRune>();
             rune._arena = bp;
             rune._radius = radius;
-            rune._remaining = bp.Hazard ? 3 + index * 1.15f : 0;
+            rune._remaining = 3 + index * 1.15f;
             rune._paint = CombatShapes.Ink(bp.RuneColor.linear);
             rune._disc = CombatShapes.Ring(root.transform, "Seal", 0, .88f, 1, rune._paint, 40);
             rune._crystalPaint = CombatShapes.Ink(bp.RuneColor.linear);
-            rune._gem = CombatShapes.Diamond(root.transform, rune._crystalPaint);
-            rune._gem.localScale = new Vector3(.36f,.55f,.36f);
         }
 
         private Material _crystalPaint;
@@ -112,97 +108,32 @@ namespace RelicRumble.Arena
             var match = MatchManager.Instance;
             bool active = match != null && match.IsGameplayActive;
             if (active) _remaining = Mathf.Max(0, _remaining - Time.deltaTime);
-            bool warn = _arena.Hazard && _remaining < 1.35f;
-            _gem.gameObject.SetActive(!_arena.Hazard && _remaining <= 0);
-            _gem.localPosition = Vector3.up * (.628f + Mathf.Sin(Time.time * 3 + transform.position.x) * .15f);
-            _gem.localRotation = Quaternion.Euler(0, -Time.time * 2.4f * Mathf.Rad2Deg, 0);
-            Color color = _arena.RuneColor;
+            bool warn = _remaining < 1.35f;
             _paint.color = warn ? ((Color)(PersonalSettings.Current.reducedFlashing || Mathf.Sin(Time.time * 13) > 0 ? new Color32(255,56,34,255) : new Color32(255,246,206,255))).linear
-                : _remaining > 0 ? ((Color)new Color32(37,32,56,255)).linear : color.linear;
+                : ((Color)new Color32(37,32,56,255)).linear;
             float span = _radius * (warn ? 1 - .65f * _remaining / 1.35f : 1);
             _disc.localScale = Vector3.one * span;
             if (!active || Net.OnlineRoom.IsWatching) return;
 
-            string kind = _arena.Rune;
-            if (kind == "time" || kind == "tide")
-            {
-                foreach (var shot in CombatProjectile.AllActive)
-                {
-                    if (shot == null || !InRange(shot.transform.position) || !_crossed.Add(shot)) continue;
-                    shot.BoostSpeed(kind == "time" ? .65f : 1.45f);
-                    VisualFactory.SpawnBurst(shot.transform.position, color, 5, 3, .2f, .12f);
-                }
-            }
             if (_remaining > 0) return;
-            if (_arena.Hazard)
-            {
-                _remaining = kind == "storm" ? 5.75f : 5;
-                StartCoroutine(Erupt());
-                SoundFX.Play(SfxType.Clash, .35f);
-            }
+            string kind = _arena.Rune;
+            _remaining = kind == "storm" ? 5.75f : 5;
+            StartCoroutine(Erupt());
+            SoundFX.Play(SfxType.Clash, .35f);
             foreach (var fighter in match.Fighters)
             {
                 var pos = fighter.transform.position;
                 if (!fighter.IsAlive || fighter.IsAirborne || fighter.IsSwimming || pos.y > .35f || !InRange(pos)) continue;
-                if (_arena.Hazard)
+                if (fighter.IsDashing || fighter.IsInvulnerable) continue;
+                Vector3 dir = pos - transform.position;
+                dir.y = 0;
+                if (kind == "frost") fighter.ApplySlow(.34f, 1.6f);
+                else if (kind == "sand")
                 {
-                    if (fighter.IsDashing || fighter.IsInvulnerable) continue;
-                    Vector3 dir = pos - transform.position;
-                    dir.y = 0;
-                    if (kind == "frost") fighter.ApplySlow(.34f, 1.6f);
-                    else if (kind == "sand")
-                    {
-                        fighter.ApplyKnockback(dir.normalized * -12);
-                        fighter.ApplySlow(.45f, 1);
-                    }
-                    else fighter.ReceiveHit(null, dir.normalized, 1, kind == "lava" ? "Furnace vent" : "Lightning");
-                    continue;
+                    fighter.ApplyKnockback(dir.normalized * -12);
+                    fighter.ApplySlow(.45f, 1);
                 }
-
-                string label;
-                switch (kind)
-                {
-                    case "sun":
-                        fighter.GrantAegisWard(2.2f);
-                        fighter.GrantHaste(2.2f, 1.32f);
-                        label = "SUN GUARD";
-                        break;
-                    case "tide":
-                        fighter.LaunchFromRune();
-                        label = "HIGH TIDE";
-                        break;
-                    case "arcane":
-                    case "time":
-                        if (fighter.AbilityCooldownSecondsRemaining <= 0) continue;
-                        fighter.Recharge(kind == "time" ? .5f : 1);
-                        label = kind == "time" ? "HALF TIME" : "ABILITY READY";
-                        break;
-                    case "bloom":
-                        if (fighter.CurrentHealth >= fighter.MaxHealth) continue;
-                        fighter.Heal();
-                        label = "+1 HEART";
-                        break;
-                    case "thorn":
-                        bool caught = false;
-                        foreach (var rival in match.Fighters)
-                        {
-                            if (rival == fighter || !rival.IsAlive || fighter.IsProtectedAlly(rival) || rival.IsInvulnerable ||
-                                (rival.transform.position - transform.position).sqrMagnitude > 36 ||
-                                ClassAbilityRunner.IsBlocked(pos, rival.transform.position, fighter.FighterScale)) continue;
-                            caught = true;
-                            rival.ApplySlow(.32f, 1.65f);
-                        }
-                        if (!caught) continue;
-                        VisualFactory.SpawnRingPulse(transform.position, color, .4f, 6, .35f);
-                        label = "BRAMBLE SNARE";
-                        break;
-                    default: continue;
-                }
-                _remaining = kind == "tide" ? 2.5f : kind == "bloom" ? 14 : 8;
-                VisualFactory.SpawnBurst(pos, color, 10, 6, .35f, .16f);
-                FloatingTextOverlay.Spawn(pos, label, color, .85f);
-                SoundFX.Play(SfxType.ShrinePickup, .65f);
-                break;
+                else fighter.ReceiveHit(null, dir.normalized, 1, kind == "lava" ? "Furnace vent" : "Lightning");
             }
         }
     }

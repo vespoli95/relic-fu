@@ -38,7 +38,7 @@ namespace RelicRumble.Tests
         [Test]
         public void FramesSurviveTheTripAndDamagedOnesAreDropped()
         {
-            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Entrance = 4.4f, Countdown = 2, Title = 1, DeathRadius = 18, FountainCharge = .5f, FountainCooldown = 4, Crates = 0b1011, Walls = 0x90000006 };
+            var sent = new OnlineFrame { Time = 12.5f, Round = 7, Frozen = true, TimeScale = .5f, RoundTimer = 33.25f, Entrance = 4.4f, Countdown = 2, Title = 1, DeathRadius = 18, Crates = 0b1011, Walls = 0x90000006 };
             sent.Fighters.Add(new FighterFrame { Slot = 5, Health = 3, Relic = 2, Flags = FighterFlags.Alive | FighterFlags.Ward, Position = new Vector3(1.5f, .25f, -8), Yaw = 270, Pose = 4, Progress = .5f, ActiveSeconds = 2 });
             sent.Shots.Add(new ThingFrame { Id = 900, Kind = 3, Owner = 5, Position = Vector3.one, Yaw = 90 });
             sent.Zones.Add(new ThingFrame { Id = 65535, Kind = 1, Owner = -1, Radius = 1.45f, Duration = 3, Elapsed = 1 });

@@ -187,39 +187,10 @@ namespace RelicRumble.Arena
         }
     }
 
-    [System.Serializable]
-    public struct FountainStyle
-    {
-        public Color CrystalColor;
-        public Color CrystalEmissive;
-        public Color CooldownColor;
-        public string CalloutText;
-        public Color WardColor;
-
-        public static FountainStyle Default => new FountainStyle
-        {
-            CrystalColor = new Color(1.0f, 0.85f, 0.25f),
-            CrystalEmissive = new Color(1.0f, 0.78f, 0.20f),
-            CooldownColor = new Color(0.28f, 0.65f, 0.85f),
-            CalloutText = "SOLAR WARD!",
-            WardColor = new Color(1f, 0.88f, 0.25f)
-        };
-    }
-
-    /// <summary>
-    /// Interactive Central Sanctum Well / Fountain:
-    /// Standing inside charges the fountain over 1.6s, erupting in a Pulse that grants Aegis Ward
-    /// and blasts nearby rivals outward before entering a 9s recharge.
-    /// </summary>
+    /// <summary>The fountain in the middle of some arenas. It is only for show: nothing happens to whoever stands in it.</summary>
     public class SunstoneFountain : MonoBehaviour
     {
-        private Transform _crystal;
-        private Material _crystalMat;
-        private InkRing _chargeRing;
-        private Transform _waterRing;
-        private FountainStyle _style;
-        private float _charge;
-        private float _cooldown;
+        private Transform _water;
 
         private static SunstoneFountain _placed;
         private void OnEnable() => _placed = this;
@@ -228,145 +199,9 @@ namespace RelicRumble.Arena
         internal static bool IsNear(Vector3 spot, float distance) =>
             _placed != null && (_placed.transform.position - spot).sqrMagnitude < distance * distance;
 
-        internal static void Capture(out float charge, out float cooldown)
-        {
-            charge = _placed != null ? _placed._charge : 0;
-            cooldown = _placed != null ? _placed._cooldown : 0;
-        }
+        public static void Bind(Transform t) => t.gameObject.AddComponent<SunstoneFountain>()._water = t.Find("Water");
 
-        internal static void Follow(float charge, float cooldown)
-        {
-            if (_placed == null) return;
-            _placed._charge = charge;
-            _placed._cooldown = cooldown;
-        }
-
-        public static void Bind(Transform t, FountainStyle style)
-        {
-            var f = t.gameObject.AddComponent<SunstoneFountain>();
-            f._crystal = t.Find("Crystal");
-            f._waterRing = t.Find("Water");
-            t.Find("Charge").gameObject.SetActive(false);
-            f._chargeRing = InkRing.Create(t, "ChargeRing", InkRing.Kind.Ring, Inks.Gold, .3f, .4f);
-            f._chargeRing.gameObject.SetActive(false);
-            f._crystalMat = f._crystal.GetComponent<Renderer>().sharedMaterial;
-            f._style = style;
-        }
-
-        private void Update()
-        {
-            float dt = Time.deltaTime;
-            if (_crystal != null) _crystal.Rotate(0f, 85f * dt, 0f);
-            if (_waterRing != null) _waterRing.Rotate(0f, -18f * dt, 0f);
-
-            if (_cooldown > 0f)
-            {
-                _cooldown = Mathf.Max(0f, _cooldown - dt);
-                if (_crystal != null) _crystal.localPosition = new Vector3(0f, 0.34f + Mathf.Sin(Time.time * 2.5f) * 0.05f, 0f);
-                if (_crystalMat != null)
-                {
-                    _crystalMat.color = _style.CooldownColor;
-                    if (_crystalMat.HasProperty("_EmissionColor"))
-                        _crystalMat.SetColor("_EmissionColor", _style.CooldownColor * 0.45f);
-                }
-                if (_chargeRing != null) _chargeRing.gameObject.SetActive(false);
-                _charge = 0f;
-                return;
-            }
-
-            if (_crystal != null) _crystal.localPosition = new Vector3(0f, 0.54f + Mathf.Sin(Time.time * 3.8f) * 0.09f, 0f);
-            if (_crystalMat != null)
-            {
-                _crystalMat.color = _style.CrystalColor;
-                if (_crystalMat.HasProperty("_EmissionColor"))
-                    _crystalMat.SetColor("_EmissionColor", _style.CrystalEmissive * (0.9f + Mathf.Sin(Time.time * 4.5f) * 0.25f));
-            }
-
-            if (MatchManager.Instance == null || !MatchManager.Instance.IsGameplayActive)
-            {
-                if (_chargeRing != null) _chargeRing.gameObject.SetActive(false);
-                return;
-            }
-
-            if (Net.OnlineRoom.IsWatching) { ShowCharge(); return; }
-
-            var fighters = MatchManager.Instance.Fighters;
-            FighterController occupant = null;
-            int count = 0;
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive) continue;
-                Vector3 diff = f.transform.position - transform.position;
-                diff.y = 0f;
-                if (diff.magnitude <= 2.15f)
-                {
-                    occupant = f;
-                    count++;
-                }
-            }
-
-            if (count == 1 && occupant != null)
-            {
-                _charge = Mathf.Min(1f, _charge + dt / 1.6f);
-                if (_chargeRing != null)
-                {
-                    _chargeRing.gameObject.SetActive(true);
-                    _chargeRing.SetRadius(0.4f + _charge * 1.75f);
-                }
-                if (_charge >= 1f)
-                {
-                    Erupt(occupant, fighters);
-                }
-            }
-            else if (count > 1)
-            {
-                if (_chargeRing != null) _chargeRing.gameObject.SetActive(_charge > 0.02f);
-            }
-            else
-            {
-                _charge = Mathf.Max(0f, _charge - dt * 0.85f);
-                ShowCharge();
-            }
-        }
-
-        private void ShowCharge()
-        {
-            if (_chargeRing == null) return;
-            bool vis = _charge > 0.02f;
-            _chargeRing.gameObject.SetActive(vis);
-            if (!vis) return;
-            _chargeRing.SetRadius(0.4f + _charge * 1.75f);
-        }
-
-        private void Erupt(FighterController champion, IReadOnlyList<FighterController> fighters)
-        {
-            _charge = 0f;
-            _cooldown = 9.0f;
-            if (_chargeRing != null) _chargeRing.gameObject.SetActive(false);
-
-            champion.GrantAegisWard(2.5f);
-            FloatingTextOverlay.Spawn(champion.transform.position, _style.CalloutText, _style.WardColor, 1.15f);
-            VisualFactory.SpawnRingPulse(transform.position, new Color(_style.WardColor.r, _style.WardColor.g, _style.WardColor.b, 0.9f), 0.6f, 5.5f, 0.42f);
-            VisualFactory.SpawnBurst(transform.position + Vector3.up * 0.85f, _style.WardColor, 18, 10f, 0.42f, 0.22f);
-            SoundFX.Play(SfxType.AbilityTemplar, 0.88f);
-            CameraRig.Instance?.AddShake(0.35f, 0.10f);
-
-            for (int i = 0; i < fighters.Count; i++)
-            {
-                var f = fighters[i];
-                if (f == null || !f.IsAlive || f == champion) continue;
-                Vector3 diff = f.transform.position - transform.position;
-                diff.y = 0f;
-                float dist = diff.magnitude;
-                if (dist <= 5.5f)
-                {
-                    Vector3 push = dist > 0.01f ? diff / dist : Vector3.forward;
-                    f.ApplyKnockback(push * 13.0f);
-                    VisualFactory.SpawnBurst(f.transform.position + Vector3.up * 0.6f, _style.WardColor, 8, 6f, 0.25f, 0.16f);
-                }
-            }
-        }
+        private void Update() => _water.Rotate(0f, -18f * Time.deltaTime, 0f);
     }
 
     [System.Serializable]

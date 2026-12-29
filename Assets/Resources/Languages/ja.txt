@@ -85,9 +85,6 @@ A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
 ABILITY CD
 再使用
 
-ABILITY READY
-アビリティ準備完了
-
 ACTIVE {0}s
 発動中 {0}秒
 
@@ -126,9 +123,6 @@ Again
 
 ARENA
 アリーナ
-
-ASTRAL WARD!
-星の守り！
 
 ATTACK
 攻撃
@@ -225,9 +219,6 @@ BLINK • WRAITH BOMB
 
 BOT
 ボット
-
-BRAMBLE SNARE
-茨の罠
 
 Back
 戻る
@@ -361,14 +352,8 @@ Class: {0}
 Classes
 クラス
 
-Clock seals halve ability time remaining and slow passing shots.
-時計の紋章は再使用時間を半分にし、通る弾を遅くする。
-
 Close game
 ゲームを閉じる
-
-Collect a blossom to recover one heart.
-花を拾うとハートが1つ回復する。
 
 Combat
 戦闘
@@ -598,11 +583,8 @@ Get close and face it. It won't fight back yet.
 Gravelord
 墓場の主
 
-HALF TIME
-時間半減
-
-HIGH TIDE
-満ち潮
+Hit a barrel to send it sliding, then keep clear of the blast.
+樽を攻撃すると滑っていく。爆発から離れよう。
 
 Hit the training bot
 練習用ボットを攻撃しよう
@@ -780,6 +762,9 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 長弓の矢
+
+Low walls stop shots. Jump over them or cut them down.
+低い壁は弾を止める。飛び越えるか壊そう。
 
 MAIN MENU
 メニュー
@@ -1102,9 +1087,6 @@ Resume
 Return to party
 ロビーに戻る
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-潮の紋章に乗ると前へ跳ぶ。通る弾は速くなる。
-
 Right Ctrl or Num 3
 右CtrlかNum 3
 
@@ -1141,14 +1123,14 @@ SETTINGS
 SHOCKWAVE • SHIELD
 衝撃波 • 盾
 
+Smash the crates to take away your rivals' cover.
+木箱を壊して、敵の隠れ場所をなくそう。
+
 SMOKE BOMB! (AMBUSH READY)
 煙玉！（奇襲準備完了）
 
 SNARED!
 捕まった！
-
-SOLAR WARD!
-太陽の守り！
 
 SOUL BLINK!
 魂の跳躍！
@@ -1180,9 +1162,6 @@ SUDDEN DEATH!
 SUN
 太陽
 
-SUN GUARD
-太陽の守護
-
 SUN TEAM (GOLD)
 太陽チーム（金）
 
@@ -1191,9 +1170,6 @@ Survive one knockout
 
 SWITCH NETWORK
 ネットワーク変更
-
-SYLVAN WARD!
-森の守り！
 
 Saved to game_config.json!
 game_config.jsonに保存しました！
@@ -1272,12 +1248,6 @@ Start / Pause
 
 Starting Ward Charges
 開始時の盾の数
-
-Step on a leaf seal to snare nearby rivals.
-葉の紋章を踏むと、近くの敵を捕らえる。
-
-Step on a sun seal for a shield and a burst of speed.
-太陽の紋章を踏むと、盾と少しの加速を得る。
 
 Sudden Death Ring
 死の輪
@@ -1372,8 +1342,14 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 残り火の鍛冶場の最後の鍛冶師。槌の一打ちは攻城の鐘のように響く。
 
+The middle is a tight squeeze. The portal goes around it.
+中央は狭い。転移門なら回り道できる。
+
 The online connection was lost, so your game has closed.
 接続が切れたため、ゲームを閉じました。
+
+The portals take you and your shots across the arena.
+転移門は自分も弾もアリーナの反対側へ運ぶ。
 
 The room is closed.
 ルームは閉じています。
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 姿を消し、近くの敵を遅くし、48%速くなる。影からの一撃は5ダメージ。
 
-Violet seals instantly recharge your special ability.
-紫の紋章はアビリティをすぐに回復する。
-
 WAITING FOR THE HOST
 ホストを待っています
 
@@ -1437,6 +1410,9 @@ Walk into it. Relics make you stronger until the round ends.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+水の中では遅くなる。ダッシュかジャンプで越えよう。
 
 WEAPON
 武器

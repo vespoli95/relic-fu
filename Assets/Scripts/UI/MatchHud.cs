@@ -173,7 +173,7 @@ namespace RelicRumble.UI
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.71f));
             Frame("Scroll",new Rect(370,212,540,92));
             Text(new Rect(390,220,500,42),IsOnlineGuest ? "The host paused the match" : "Paused",36,Rubric,font:_grenze);
-            Text(new Rect(392,259,496,28),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+            Text(new Rect(392,259,496,28),ArenaBuilder.Instance.Hint,17,Dark,font:_italic);
             if (IsOnlineGuest) return;
             if (MatchManager.Instance.Tutorial != null) { DrawTutorialPause(); return; }
             if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
@@ -242,7 +242,7 @@ namespace RelicRumble.UI
                 Grow(640,y);
                 Frame("Scroll",new Rect(640-w/2,y,w,intro ? 78 : 64));
                 Text(new Rect(666-w/2,y+(intro ? 7 : 10),w-52,40),Words.Raw(mm.StatusBanner),28,Rubric,font:_grenze);
-                if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.RuneHint,17,Dark,font:_italic);
+                if (intro) Text(new Rect(393,y+43,494,25),ArenaBuilder.Instance.Hint,17,Dark,font:_italic);
                 GUI.matrix = hud;
                 if (intro && mm.EntranceRemaining<=0 && mm.CountdownRemaining>0)
                 {

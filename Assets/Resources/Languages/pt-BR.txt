@@ -85,9 +85,6 @@ Uma bruxa do inverno do Fiorde de Gelo. Prende os inimigos num redemoinho de gel
 ABILITY CD
 RECARGA
 
-ABILITY READY
-HABILIDADE PRONTA
-
 ACTIVE {0}s
 ATIVA {0} s
 
@@ -126,9 +123,6 @@ De novo
 
 ARENA
 ARENA
-
-ASTRAL WARD!
-GUARDA ASTRAL!
 
 ATTACK
 ATAQUE
@@ -225,9 +219,6 @@ SALTO • ESPECTRO
 
 BOT
 BOT
-
-BRAMBLE SNARE
-ARMADILHA DE ESPINHOS
 
 Back
 Voltar
@@ -361,14 +352,8 @@ Classe: {0}
 Classes
 Classes
 
-Clock seals halve ability time remaining and slow passing shots.
-Os selos de relógio cortam a recarga pela metade e freiam os tiros.
-
 Close game
 Fechar partida
-
-Collect a blossom to recover one heart.
-Pegue uma flor para recuperar um coração.
 
 Combat
 Combate
@@ -598,11 +583,8 @@ Chegue perto e vire-se para ele. Por enquanto, ele não revida.
 Gravelord
 Senhor das Tumbas
 
-HALF TIME
-METADE DO TEMPO
-
-HIGH TIDE
-MARÉ ALTA
+Hit a barrel to send it sliding, then keep clear of the blast.
+Acerte um barril para ele deslizar e fuja da explosão.
 
 Hit the training bot
 Acerte o bot de treino
@@ -780,6 +762,9 @@ As partidas locais ficam neste PC e na sua própria rede, exceto os relatórios 
 
 Longbow Arrow
 Flecha de arco longo
+
+Low walls stop shots. Jump over them or cut them down.
+Muros baixos param os tiros. Pule ou derrube.
 
 MAIN MENU
 MENU
@@ -1102,9 +1087,6 @@ Continuar
 Return to party
 Voltar à sala
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Um selo de maré lança você à frente e acelera os tiros que passam por ele.
-
 Right Ctrl or Num 3
 Ctrl direito ou Num 3
 
@@ -1141,14 +1123,14 @@ OPÇÕES
 SHOCKWAVE • SHIELD
 ONDA • ESCUDO
 
+Smash the crates to take away your rivals' cover.
+Quebre as caixas para deixar os rivais sem cobertura.
+
 SMOKE BOMB! (AMBUSH READY)
 BOMBA DE FUMAÇA! (EMBOSCADA PRONTA)
 
 SNARED!
 PRESO!
-
-SOLAR WARD!
-GUARDA SOLAR!
 
 SOUL BLINK!
 SALTO DA ALMA!
@@ -1180,9 +1162,6 @@ MORTE SÚBITA!
 SUN
 SOL
 
-SUN GUARD
-GUARDA DO SOL
-
 SUN TEAM (GOLD)
 EQUIPE SOL (OURO)
 
@@ -1191,9 +1170,6 @@ Você sobrevive a um nocaute
 
 SWITCH NETWORK
 TROCAR DE REDE
-
-SYLVAN WARD!
-GUARDA SILVESTRE!
 
 Saved to game_config.json!
 Salvo em game_config.json!
@@ -1272,12 +1248,6 @@ Início / Pausa
 
 Starting Ward Charges
 Escudos iniciais
-
-Step on a leaf seal to snare nearby rivals.
-Pise num selo de folha para prender os rivais próximos.
-
-Step on a sun seal for a shield and a burst of speed.
-Pise num selo solar para ganhar um escudo e um impulso de velocidade.
 
 Sudden Death Ring
 Anel mortal
@@ -1372,8 +1342,14 @@ O último em pé vence a rodada.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 O último ferreiro da Forja das Brasas. Cada martelada soa como um sino de cerco.
 
+The middle is a tight squeeze. The portal goes around it.
+O meio é apertado. O portal dá a volta.
+
 The online connection was lost, so your game has closed.
 A conexão caiu, então sua partida foi fechada.
+
+The portals take you and your shots across the arena.
+Os portais levam você e seus tiros pela arena.
 
 The room is closed.
 A sala está fechada.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Suma, deixe lentos os inimigos próximos e corra 48% mais. Das sombras, 5 de dano.
 
-Violet seals instantly recharge your special ability.
-Os selos violeta recarregam sua habilidade na hora.
-
 WAITING FOR THE HOST
 ESPERANDO O ANFITRIÃO
 
@@ -1437,6 +1410,9 @@ Ande até ela. Relíquias deixam você mais forte até o fim da rodada.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+A água deixa você lento. Atravesse com a arrancada ou pule.
 
 WEAPON
 ARMA

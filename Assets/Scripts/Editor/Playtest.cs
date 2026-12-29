@@ -585,7 +585,7 @@ namespace RelicRumble.EditorTools
         {
             foreach (var t in arena.GetComponentsInChildren<Transform>())
             {
-                string[] parts = t.name.StartsWith("ArenaFoliage_") ? new[] { "Sway" } : t.name == "SunstoneFountain" ? new[] { "Crystal", "Water" } : null;
+                string[] parts = t.name.StartsWith("ArenaFoliage_") ? new[] { "Sway" } : t.name == "SunstoneFountain" ? new[] { "Water" } : null;
                 if (parts == null) continue;
                 foreach (string part in parts) Check(t.Find(part) != null, $"{place}{t.name} has no {part}");
                 var shapes = t.GetComponentsInChildren<MeshRenderer>();

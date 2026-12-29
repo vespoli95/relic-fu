@@ -44,7 +44,7 @@ namespace RelicRumble.Net
     /// </summary>
     public sealed class OnlineFrame
     {
-        public float Time, TimeScale, RoundTimer, Entrance, Countdown, Title, DeathRadius, FountainCharge, FountainCooldown;
+        public float Time, TimeScale, RoundTimer, Entrance, Countdown, Title, DeathRadius;
         public byte Round;
         public bool Frozen;
         public uint Crates;
@@ -68,7 +68,6 @@ namespace RelicRumble.Net
             RelicShrine.Capture(frame.Shrines);
             AlchemistBarrel.Capture(frame.Barrels);
             ArenaRune.Capture(frame.Runes);
-            SunstoneFountain.Capture(out frame.FountainCharge, out frame.FountainCooldown);
             return frame;
         }
 
@@ -79,7 +78,7 @@ namespace RelicRumble.Net
             to.Write((byte)OnlinePacket.Frame);
             to.Write(Time); to.Write(Round); to.Write(Frozen); to.Small(TimeScale, 100);
             to.Meters(RoundTimer); to.Small(Entrance, 25); to.Small(Countdown, 25); to.Small(Title, 25); to.Meters(DeathRadius);
-            to.Small(FountainCharge, 200); to.Small(FountainCooldown, 25); to.Write(Crates); to.Write(Walls);
+            to.Write(Crates); to.Write(Walls);
             to.Write((byte)Fighters.Count);
             foreach (var f in Fighters)
             {
@@ -107,8 +106,7 @@ namespace RelicRumble.Net
                 var frame = new OnlineFrame {
                     Time = from.ReadSingle(), Round = from.ReadByte(), Frozen = from.ReadBoolean(), TimeScale = from.Small(100),
                     RoundTimer = from.Meters(), Entrance = from.Small(25), Countdown = from.Small(25), Title = from.Small(25), DeathRadius = from.Meters(),
-                    FountainCharge = from.Small(200), FountainCooldown = from.Small(25), Crates = from.ReadUInt32(),
-                    Walls = from.ReadUInt32()
+                    Crates = from.ReadUInt32(), Walls = from.ReadUInt32()
                 };
                 for (int i = from.ReadByte(); i > 0; i--)
                     frame.Fighters.Add(new FighterFrame {

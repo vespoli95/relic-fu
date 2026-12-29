@@ -85,9 +85,6 @@ Une sorcière de l’hiver venue du Fjord de Givre. Elle enferme ses ennemis dan
 ABILITY CD
 RECHARGE
 
-ABILITY READY
-POUVOIR PRÊT
-
 ACTIVE {0}s
 ACTIF {0} s
 
@@ -126,9 +123,6 @@ Recommencer
 
 ARENA
 ARÈNE
-
-ASTRAL WARD!
-GARDE ASTRALE !
 
 ATTACK
 ATTAQUE
@@ -225,9 +219,6 @@ SAUT • SPECTRE
 
 BOT
 BOT
-
-BRAMBLE SNARE
-PIÈGE DE RONCES
 
 Back
 Retour
@@ -361,14 +352,8 @@ Classe : {0}
 Classes
 Classes
 
-Clock seals halve ability time remaining and slow passing shots.
-Les sceaux d’horloge divisent la recharge par deux et freinent les tirs.
-
 Close game
 Fermer la partie
-
-Collect a blossom to recover one heart.
-Ramasse une fleur pour regagner un cœur.
 
 Combat
 Combat
@@ -598,11 +583,8 @@ Approche-toi et tourne-toi vers lui. Il ne se défend pas encore.
 Gravelord
 Seigneur des Tombes
 
-HALF TIME
-TEMPS DIVISÉ
-
-HIGH TIDE
-MARÉE HAUTE
+Hit a barrel to send it sliding, then keep clear of the blast.
+Frappe un baril pour le faire glisser, puis évite l’explosion.
 
 Hit the training bot
 Frappe le bot d’entraînement
@@ -780,6 +762,9 @@ Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports d
 
 Longbow Arrow
 Flèche d’arc long
+
+Low walls stop shots. Jump over them or cut them down.
+Les murets arrêtent les tirs. Saute par-dessus ou détruis-les.
 
 MAIN MENU
 MENU
@@ -1102,9 +1087,6 @@ Reprendre
 Return to party
 Retour au salon
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Un sceau de marée te projette en avant et accélère les tirs.
-
 Right Ctrl or Num 3
 Ctrl droit ou Num 3
 
@@ -1141,14 +1123,14 @@ RÉGLAGES
 SHOCKWAVE • SHIELD
 ONDE • BOUCLIER
 
+Smash the crates to take away your rivals' cover.
+Brise les caisses pour priver tes rivaux d’abri.
+
 SMOKE BOMB! (AMBUSH READY)
 FUMIGÈNE ! (EMBUSCADE PRÊTE)
 
 SNARED!
 PIÉGÉ !
-
-SOLAR WARD!
-GARDE SOLAIRE !
 
 SOUL BLINK!
 SAUT D’ÂME !
@@ -1180,9 +1162,6 @@ MORT SUBITE !
 SUN
 SOLEIL
 
-SUN GUARD
-GARDE DU SOLEIL
-
 SUN TEAM (GOLD)
 ÉQUIPE SOLEIL (OR)
 
@@ -1191,9 +1170,6 @@ Tu survis à un K.-O.
 
 SWITCH NETWORK
 CHANGER DE RÉSEAU
-
-SYLVAN WARD!
-GARDE SYLVESTRE !
 
 Saved to game_config.json!
 Enregistré dans game_config.json !
@@ -1272,12 +1248,6 @@ Départ / Pause
 
 Starting Ward Charges
 Boucliers au départ
-
-Step on a leaf seal to snare nearby rivals.
-Marche sur un sceau de feuille pour piéger les rivaux proches.
-
-Step on a sun seal for a shield and a burst of speed.
-Marche sur un sceau solaire : un bouclier et une pointe de vitesse.
 
 Sudden Death Ring
 Anneau mortel
@@ -1372,8 +1342,14 @@ Le dernier debout gagne la manche.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Dernier forgeron de la Forge des Braises. Chaque coup sonne comme un tocsin.
 
+The middle is a tight squeeze. The portal goes around it.
+Le passage du milieu est étroit. Le portail le contourne.
+
 The online connection was lost, so your game has closed.
 La connexion a été perdue : ta partie est fermée.
+
+The portals take you and your shots across the arena.
+Les portails te transportent dans l’arène, toi et tes tirs.
 
 The room is closed.
 Le salon est fermé.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’ombre : 5 dégâts.
 
-Violet seals instantly recharge your special ability.
-Les sceaux violets rechargent aussitôt ton pouvoir.
-
 WAITING FOR THE HOST
 EN ATTENTE DE L’HÔTE
 
@@ -1437,6 +1410,9 @@ Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+L’eau te ralentit. Traverse-la d’une ruée ou saute par-dessus.
 
 WEAPON
 ARME

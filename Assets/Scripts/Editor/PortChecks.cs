@@ -57,7 +57,7 @@ namespace RelicRumble.EditorTools
             for (int i = 1; i <= ArenaThemeBlueprints.Count; i++)
             {
                 var arena = ArenaThemeBlueprints.Get(i);
-                Check(arena.Id == i && arena.SpawnLayout.Length == 8 && arena.Pads.Length >= 2, arena.Name);
+                Check(arena.Id == i && arena.SpawnLayout.Length == 8 && arena.Pads.Length >= 2 == arena.Hazard, arena.Name);
                 Check(Resources.Load<Texture2D>("Arenas/" + i) != null, arena.Name + " floor");
                 Check(Resources.Load<TextAsset>("Scenery/" + i) != null, arena.Name + " scenery");
                 Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");

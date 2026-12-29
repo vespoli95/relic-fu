@@ -85,9 +85,6 @@ Eine Winterhexe vom Frostglasfjord. Sie bannt ihre Gegner in einen Eiswirbel.
 ABILITY CD
 ABKLINGZEIT
 
-ABILITY READY
-FÄHIGKEIT BEREIT
-
 ACTIVE {0}s
 AKTIV {0} s
 
@@ -126,9 +123,6 @@ Nochmal
 
 ARENA
 ARENA
-
-ASTRAL WARD!
-ASTRALSCHILD!
 
 ATTACK
 ANGRIFF
@@ -225,9 +219,6 @@ SPRUNG • GEIST
 
 BOT
 BOT
-
-BRAMBLE SNARE
-DORNENFALLE
 
 Back
 Zurück
@@ -361,14 +352,8 @@ Klasse: {0}
 Classes
 Klassen
 
-Clock seals halve ability time remaining and slow passing shots.
-Uhrensiegel halbieren die Abklingzeit und bremsen Geschosse.
-
 Close game
 Spiel schließen
-
-Collect a blossom to recover one heart.
-Sammle eine Blüte und erhalte ein Herz zurück.
 
 Combat
 Kampf
@@ -598,11 +583,8 @@ Geh nah ran und schau ihn an. Noch wehrt er sich nicht.
 Gravelord
 Herr der Gräber
 
-HALF TIME
-HALBE ZEIT
-
-HIGH TIDE
-FLUT
+Hit a barrel to send it sliding, then keep clear of the blast.
+Triff ein Fass, damit es losrutscht, und meide die Explosion.
 
 Hit the training bot
 Triff den Trainingsbot
@@ -780,6 +762,9 @@ Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz, außer Absturz- 
 
 Longbow Arrow
 Langbogenpfeil
+
+Low walls stop shots. Jump over them or cut them down.
+Niedrige Mauern stoppen Geschosse. Spring drüber oder reiß sie ein.
 
 MAIN MENU
 HAUPTMENÜ
@@ -1102,9 +1087,6 @@ Weiter
 Return to party
 Zurück zur Runde
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Ein Flutsiegel wirft dich nach vorn und beschleunigt Geschosse.
-
 Right Ctrl or Num 3
 Strg rechts oder Num 3
 
@@ -1141,14 +1123,14 @@ OPTIONEN
 SHOCKWAVE • SHIELD
 WELLE • SCHILD
 
+Smash the crates to take away your rivals' cover.
+Zerschlage die Kisten und nimm deinen Rivalen die Deckung.
+
 SMOKE BOMB! (AMBUSH READY)
 RAUCHBOMBE! (HINTERHALT BEREIT)
 
 SNARED!
 GEFANGEN!
-
-SOLAR WARD!
-SONNENSCHILD!
 
 SOUL BLINK!
 SEELENSPRUNG!
@@ -1180,9 +1162,6 @@ SUDDEN DEATH!
 SUN
 SONNE
 
-SUN GUARD
-SONNENWACHE
-
 SUN TEAM (GOLD)
 TEAM SONNE (GOLD)
 
@@ -1191,9 +1170,6 @@ Du überstehst einen K. o.
 
 SWITCH NETWORK
 NETZ WECHSELN
-
-SYLVAN WARD!
-WALDSCHILD!
 
 Saved to game_config.json!
 In game_config.json gespeichert!
@@ -1272,12 +1248,6 @@ Start / Pause
 
 Starting Ward Charges
 Schilde zu Beginn
-
-Step on a leaf seal to snare nearby rivals.
-Tritt auf ein Blattsiegel, um nahe Rivalen zu fesseln.
-
-Step on a sun seal for a shield and a burst of speed.
-Tritt auf ein Sonnensiegel für einen Schild und einen Temposchub.
 
 Sudden Death Ring
 Todesring
@@ -1372,8 +1342,14 @@ Wer als Letzter steht, gewinnt die Runde.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Letzter Schmied der Glutschmiede. Jeder Schlag dröhnt wie eine Sturmglocke.
 
+The middle is a tight squeeze. The portal goes around it.
+In der Mitte ist es eng. Das Portal führt außen herum.
+
 The online connection was lost, so your game has closed.
 Die Online-Verbindung ist abgebrochen, daher wurde dein Spiel geschlossen.
+
+The portals take you and your shots across the arena.
+Portale bringen dich und deine Geschosse durch die Arena.
 
 The room is closed.
 Der Raum ist geschlossen.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Verschwinde, bremse nahe Gegner und werde 48 % schneller. Aus dem Schatten: 5 Schaden.
 
-Violet seals instantly recharge your special ability.
-Violette Siegel laden deine Spezialfähigkeit sofort auf.
-
 WAITING FOR THE HOST
 WARTEN AUF DEN HOST
 
@@ -1437,6 +1410,9 @@ Lauf hinein. Relikte stärken dich bis zum Ende der Runde.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+Wasser bremst dich. Sprinte hindurch oder spring darüber.
 
 WEAPON
 WAFFE

@@ -85,9 +85,6 @@ Zimowa wiedźma z Mroźnego Fiordu. Więzi wrogów w lodowym wirze.
 ABILITY CD
 ODNOWIENIE
 
-ABILITY READY
-MOC GOTOWA
-
 ACTIVE {0}s
 AKTYWNA {0} s
 
@@ -126,9 +123,6 @@ Jeszcze raz
 
 ARENA
 ARENA
-
-ASTRAL WARD!
-OSŁONA ASTRALNA!
 
 ATTACK
 ATAK
@@ -225,9 +219,6 @@ SKOK • WIDMO
 
 BOT
 BOT
-
-BRAMBLE SNARE
-SIDŁO Z CIERNI
 
 Back
 Wstecz
@@ -361,14 +352,8 @@ Klasa: {0}
 Classes
 Klasy
 
-Clock seals halve ability time remaining and slow passing shots.
-Pieczęcie zegara skracają odnowienie o połowę i spowalniają pociski.
-
 Close game
 Zamknij grę
-
-Collect a blossom to recover one heart.
-Zbierz kwiat, by odzyskać jedno serce.
 
 Combat
 Walka
@@ -598,11 +583,8 @@ Podejdź i zwróć się w jego stronę. Na razie nie odda.
 Gravelord
 Pan Grobów
 
-HALF TIME
-PÓŁ CZASU
-
-HIGH TIDE
-PRZYPŁYW
+Hit a barrel to send it sliding, then keep clear of the blast.
+Uderz w beczkę, by się potoczyła, i uciekaj przed wybuchem.
 
 Hit the training bot
 Uderz bota treningowego
@@ -780,6 +762,9 @@ Gry lokalne zostają na tym komputerze i w twojej sieci, z wyjątkiem raportów 
 
 Longbow Arrow
 Strzała z długiego łuku
+
+Low walls stop shots. Jump over them or cut them down.
+Niskie mury zatrzymują pociski. Przeskocz je albo zburz.
 
 MAIN MENU
 MENU
@@ -1102,9 +1087,6 @@ Wznów
 Return to party
 Wróć do lobby
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Pieczęć przypływu wyrzuca cię w przód i przyspiesza pociski.
-
 Right Ctrl or Num 3
 Prawy Ctrl lub Num 3
 
@@ -1141,14 +1123,14 @@ OPCJE
 SHOCKWAVE • SHIELD
 FALA • TARCZA
 
+Smash the crates to take away your rivals' cover.
+Rozbij skrzynie, by odebrać rywalom osłonę.
+
 SMOKE BOMB! (AMBUSH READY)
 BOMBA DYMNA! (ZASADZKA GOTOWA)
 
 SNARED!
 USIDLONY!
-
-SOLAR WARD!
-OSŁONA SŁONECZNA!
 
 SOUL BLINK!
 SKOK DUSZY!
@@ -1180,9 +1162,6 @@ NAGŁA ŚMIERĆ!
 SUN
 SŁOŃCE
 
-SUN GUARD
-STRAŻ SŁOŃCA
-
 SUN TEAM (GOLD)
 DRUŻYNA SŁOŃCA (ZŁOTO)
 
@@ -1191,9 +1170,6 @@ Przetrwasz jedno KO
 
 SWITCH NETWORK
 ZMIEŃ SIEĆ
-
-SYLVAN WARD!
-LEŚNA OSŁONA!
 
 Saved to game_config.json!
 Zapisano w game_config.json!
@@ -1272,12 +1248,6 @@ Start / Pauza
 
 Starting Ward Charges
 Tarcze na starcie
-
-Step on a leaf seal to snare nearby rivals.
-Wejdź na pieczęć liścia, by usidlić pobliskich rywali.
-
-Step on a sun seal for a shield and a burst of speed.
-Wejdź na pieczęć słońca, by zyskać tarczę i przyspieszenie.
 
 Sudden Death Ring
 Krąg śmierci
@@ -1372,8 +1342,14 @@ Ostatni na nogach wygrywa rundę.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Ostatni kowal Kuźni Żaru. Każdy cios młota brzmi jak dzwon na trwogę.
 
+The middle is a tight squeeze. The portal goes around it.
+Środek jest wąski. Portal pozwala go ominąć.
+
 The online connection was lost, so your game has closed.
 Utracono połączenie, więc gra została zamknięta.
+
+The portals take you and your shots across the arena.
+Portale przenoszą ciebie i twoje pociski przez arenę.
 
 The room is closed.
 Pokój jest zamknięty.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Znikasz, spowalniasz pobliskich wrogów i biegniesz o 48% szybciej. Z ukrycia: 5 obrażeń.
 
-Violet seals instantly recharge your special ability.
-Fioletowe pieczęcie od razu odnawiają twoją moc.
-
 WAITING FOR THE HOST
 CZEKAMY NA HOSTA
 
@@ -1437,6 +1410,9 @@ Wejdź na nią. Relikwie wzmacniają cię do końca rundy.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+Woda cię spowalnia. Pokonaj ją zrywem albo przeskocz.
 
 WEAPON
 BROŃ

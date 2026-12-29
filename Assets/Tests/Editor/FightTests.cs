@@ -252,9 +252,6 @@ namespace RelicRumble.Tests
             Hero.TeleportTo(Here);
             yield return Wait(.25f);
             Assert.Greater(Hero.transform.position.x - Here.x, slow, "the slow never wore off");
-            Hero.LaunchFromRune();
-            yield return Frames(2);
-            Assert.IsTrue(Hero.IsAirborne);
         }
 
         [UnityTest] public IEnumerator TheStrongestSlowCounts() => Play(Slows());
@@ -425,11 +422,6 @@ namespace RelicRumble.Tests
             foreach (var kind in new[] { ProjectileKind.Fireball, ProjectileKind.Arrow })
             {
                 var shot = CombatProjectile.Spawn(Hero, kind, Hero.MuzzleWorldPosition, Vector3.back, 16, 4, 1, "test");
-                float speed = shot.Velocity.magnitude;
-                shot.BoostSpeed(1.5f);
-                Assert.AreEqual(speed * 1.5f, shot.Velocity.magnitude, .01f);
-                shot.BoostSpeed(9);
-                Assert.LessOrEqual(shot.Velocity.magnitude, speed * 1.8f + .01f, "a shot got too fast");
                 yield return Until(() => shot == null, kind + " never ran out", 3);
             }
             // Straight at a wall, which ends it early.

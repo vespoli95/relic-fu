@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using RelicRumble.Arena;
@@ -25,7 +26,7 @@ namespace RelicRumble.Tests
                 ArenaBuilder.Instance.BuildArena();
                 yield return null; // The last arena is gone after this frame.
                 // Some arenas have no plants or no fountain.
-                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("centerpiece", "Jets") })
+                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("spout", "Jets") })
                     if (Resources.Load($"Props/{arena}/{model}") != null)
                         Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
             }
@@ -211,7 +212,9 @@ namespace RelicRumble.Tests
             Assert.Greater(Model(again).vertexCount, 0);
         }
 
-        [UnityTest] public IEnumerator EveryRuneDoesItsJob([ValueSource(nameof(Arenas))] int arena) => Play(Rune(arena));
+        private static readonly int[] Seals = { 5, 6, 7, 10 };
+
+        [UnityTest] public IEnumerator EveryRuneDoesItsJob([ValueSource(nameof(Seals))] int arena) => Play(Rune(arena));
         private IEnumerator Rune(int arena)
         {
             Fight(ClassId.Ranger, arena: arena);
@@ -226,39 +229,56 @@ namespace RelicRumble.Tests
             yield return Settle();
             Hero.TeleportTo(at + new Vector3(.3f, 0, 0));
             yield return Wait(.3f);
-            Vector3 start = Hero.transform.position;
-            var kind = bp.Rune;
-            if (kind == "bloom") Hero.ReceiveHit(null, Vector3.left, 1, "test");
-            if (kind == "arcane" || kind == "time") Set(Hero, "_abilityCooldownTimer", 4f);
-            if (kind == "bloom") { yield return Settle(); Hero.TeleportTo(at + new Vector3(.3f, 0, 0)); yield return Wait(.3f); }
-            float cooldown = Hero.AbilityCooldownSecondsRemaining;
             int health = Hero.CurrentHealth;
             Set(rune, "_remaining", 0f);
             yield return Frames(2);
-            switch (kind)
+            switch (bp.Rune)
             {
-                case "sun": Assert.IsTrue(Hero.HasAegisWard); break;
-                case "tide": Assert.IsTrue(Hero.IsAirborne); break;
-                case "arcane": Assert.AreEqual(0, Hero.AbilityCooldownSecondsRemaining); break;
-                case "time": Assert.That(Hero.AbilityCooldownSecondsRemaining, Is.InRange(cooldown * .4f, cooldown * .55f)); break;
-                case "bloom": Assert.AreEqual(health + 1, Hero.CurrentHealth); break;
-                case "thorn": Assert.Less(Get<float>(Rival, "_slowFactor"), 1); break;
                 case "frost": Assert.Less(Get<float>(Hero, "_slowFactor"), 1); break;
                 case "sand": Assert.Less(Get<float>(Hero, "_slowFactor"), 1); break;
                 case "lava": case "storm": Assert.AreEqual(health - 1, Hero.CurrentHealth); break;
-                default: Assert.Fail("no test for the rune " + kind); break;
+                default: Assert.Fail("no test for the rune " + bp.Rune); break;
             }
             Assert.Greater(Get<float>(rune, "_remaining"), 0, "the rune should rest after use");
-            if (kind == "time" || kind == "tide")
-            {
-                Hero.TeleportTo(at + new Vector3(-4, 0, 0));
-                var shot = CombatProjectile.Spawn(Rival, ProjectileKind.Arrow, at + Vector3.up * .85f + Vector3.back * .4f, Vector3.forward, 10, 30, 1, "test");
-                yield return Frames(3);
-                Assert.IsTrue(shot != null);
-                if (kind == "time") Assert.Less(shot.Velocity.magnitude, 9);
-                else Assert.Greater(shot.Velocity.magnitude, 11);
-            }
             yield return Wait(.6f);
+        }
+
+        [UnityTest] public IEnumerator OnlyDangerousSealsAreLeft() => Play(OnlyDanger());
+        private IEnumerator OnlyDanger()
+        {
+            foreach (int arena in Arenas)
+            {
+                Config.arena.arenaPreset = arena;
+                ArenaBuilder.Instance.BuildArena();
+                yield return null; // The last arena is gone after this frame.
+                var bp = ArenaThemeBlueprints.Get(arena);
+                int seals = Object.FindObjectsByType<ArenaRune>().Length;
+                Assert.AreEqual(bp.Pads.Length, seals, bp.Name);
+                Assert.AreEqual(Seals.Contains(arena), seals > 0 && bp.Hazard, bp.Name + " has the wrong seals");
+            }
+        }
+
+        [UnityTest] public IEnumerator AGuestsSealsFollowTheHosts() => Play(GuestSeals());
+        private IEnumerator GuestSeals()
+        {
+            Fight(ClassId.Ranger, arena: 5);
+            yield return Settle();
+            var seals = Object.FindObjectsByType<ArenaRune>();
+            foreach (var seal in seals) Set(seal, "_remaining", 2f);
+            var host = new List<float>();
+            ArenaRune.Capture(host);
+            Assert.AreEqual(seals.Length, host.Count);
+            ArenaRune.Follow(host.Select(_ => 1.5f).ToList());
+            foreach (var seal in seals)
+            {
+                Assert.AreEqual(1.5f, Get<float>(seal, "_remaining"));
+                Assert.IsNull(Get<Transform[]>(seal, "_shards"), "a seal erupted too early");
+            }
+            // The host's timer starts over when its seal erupts.
+            ArenaRune.Follow(host.Select(_ => 5f).ToList());
+            foreach (var seal in seals) Assert.IsTrue(Get<Transform[]>(seal, "_shards").All(s => s.gameObject.activeSelf), "a guest did not see the eruption");
+            yield return Wait(.6f);
+            foreach (var seal in seals) Assert.IsFalse(Get<Transform[]>(seal, "_shards").Any(s => s.gameObject.activeSelf), "an eruption never ended");
         }
 
         [UnityTest] public IEnumerator PortalsMoveFightersAndShots() => Play(Portals());
@@ -302,34 +322,29 @@ namespace RelicRumble.Tests
             Assert.AreEqual(0, Get<int>(water, "_count"), "the ripples never faded");
         }
 
-        [UnityTest] public IEnumerator TheFountainWardsWhoeverHoldsIt() => Play(Fountain());
-        private IEnumerator Fountain()
+        [UnityTest] public IEnumerator TheFountainIsOnlyForShow([Values(1, 3, 4)] int arena) => Play(Fountain(arena));
+        private IEnumerator Fountain(int arena)
         {
-            Fight(ClassId.Ranger);
+            Fight(ClassId.Ranger, arena: arena);
             var fountain = Object.FindAnyObjectByType<SunstoneFountain>();
             Vector3 at = fountain.transform.position;
+            Assert.IsFalse(fountain.transform.Find("Crystal").gameObject.activeInHierarchy, "the crystal looks like something to pick up");
+            Assert.IsTrue(SunstoneFountain.IsNear(at + Vector3.right * 2, 3) && !SunstoneFountain.IsNear(at + Vector3.right * 4, 3));
+            yield return Settle();
             Hero.TeleportTo(at);
-            Rival.TeleportTo(at + Vector3.right);
-            yield return Wait(1);
-            SunstoneFountain.Capture(out float charge, out _);
-            Assert.AreEqual(0, charge, "two fighters should block the fountain");
             Rival.TeleportTo(at + Vector3.right * 4);
-            yield return Wait(.6f);
-            SunstoneFountain.Capture(out charge, out _);
-            Assert.Greater(charge, .2f);
-            Vector3 before = Rival.transform.position;
-            yield return Until(() => Hero.HasAegisWard, "the fountain never erupted", 3);
-            SunstoneFountain.Capture(out charge, out float cooldown);
-            Assert.AreEqual(0, charge);
-            Assert.Greater(cooldown, 8);
+            var turned = fountain.transform.Find("Water").localRotation;
             yield return Wait(.3f);
-            Assert.Greater((Rival.transform.position - at).magnitude, (before - at).magnitude + .3f, "the rival was not pushed away");
-
-            SunstoneFountain.Follow(.7f, 0);
-            Hero.TeleportTo(at + Vector3.left * 8);
-            yield return Wait(.4f);
-            SunstoneFountain.Capture(out charge, out _);
-            Assert.That(charge, Is.InRange(.1f, .69f), "the charge should drain while nobody stands there");
+            Vector3 rival = Rival.transform.position;
+            // The old one gave a shield and a blast after 1.6 seconds.
+            float until = Time.time + 2.2f;
+            while (Time.time < until)
+            {
+                Assert.IsFalse(Hero.HasAegisWard, "the fountain still gives a shield");
+                yield return null;
+            }
+            Assert.Less((Rival.transform.position - rival).magnitude, .1f, "the fountain still pushes rivals away");
+            Assert.Greater(Quaternion.Angle(turned, fountain.transform.Find("Water").localRotation), 1, "the water stands still");
         }
 
         [UnityTest] public IEnumerator FightersJumpOverAWallAndCutItDown() => Play(Wall());

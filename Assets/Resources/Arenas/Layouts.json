@@ -3,25 +3,9 @@
     {
       "Id": 1,
       "Name": "Sunstone Courtyard",
-      "Rune": "sun",
-      "Hint": "Step on a sun seal for a shield and a burst of speed.",
-      "RuneColor": {
-        "r": 1,
-        "g": 0.709808,
-        "b": 0.164711,
-        "a": 1
-      },
+      "Hint": "Hit a barrel to send it sliding, then keep clear of the blast.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": -0.307,
-          "y": 0.20500000000000002
-        },
-        {
-          "x": 0.337,
-          "y": -0.152
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": -0.32,
@@ -390,7 +374,6 @@
         }
       ],
       "HasCenterWell": true,
-      "CenterWellStyle": {},
       "Moats": [
         {
           "Nx": -0.056,
@@ -482,25 +465,9 @@
     {
       "Id": 2,
       "Name": "Sunken Moat Keep",
-      "Rune": "tide",
-      "Hint": "Ride a tide seal to leap forward. Shots crossing it speed up.",
-      "RuneColor": {
-        "r": 0.086279,
-        "g": 0.929413,
-        "b": 1,
-        "a": 1
-      },
+      "Hint": "Water slows you down. Dash across it or jump over.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": -0.291,
-          "y": 0.055
-        },
-        {
-          "x": 0.199,
-          "y": 0.008
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": -0.41,
@@ -837,7 +804,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [
         {
           "Nx": 0.28,
@@ -920,25 +886,9 @@
     {
       "Id": 3,
       "Name": "Arcane Portal Sanctum",
-      "Rune": "arcane",
-      "Hint": "Violet seals instantly recharge your special ability.",
-      "RuneColor": {
-        "r": 0.835297,
-        "g": 0.478437,
-        "b": 1,
-        "a": 1
-      },
+      "Hint": "The portals take you and your shots across the arena.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": 0.018,
-          "y": -0.267
-        },
-        {
-          "x": -0.021,
-          "y": 0.296
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": -0.43,
@@ -1340,33 +1290,6 @@
         }
       ],
       "HasCenterWell": true,
-      "CenterWellStyle": {
-        "CrystalColor": {
-          "r": 0.82,
-          "g": 0.44,
-          "b": 1,
-          "a": 1
-        },
-        "CrystalEmissive": {
-          "r": 1,
-          "g": 0.46,
-          "b": 1.35,
-          "a": 1
-        },
-        "CooldownColor": {
-          "r": 0.28,
-          "g": 0.34,
-          "b": 0.56,
-          "a": 1
-        },
-        "CalloutText": "ASTRAL WARD!",
-        "WardColor": {
-          "r": 0.72,
-          "g": 0.56,
-          "b": 1,
-          "a": 1
-        }
-      },
       "Moats": [],
       "Portals": [
         {
@@ -1422,25 +1345,9 @@
     {
       "Id": 4,
       "Name": "Bramble Ruin",
-      "Rune": "thorn",
-      "Hint": "Step on a leaf seal to snare nearby rivals.",
-      "RuneColor": {
-        "r": 0.592162,
-        "g": 1,
-        "b": 0.266673,
-        "a": 1
-      },
+      "Hint": "Low walls stop shots. Jump over them or cut them down.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": -0.277,
-          "y": 0.087
-        },
-        {
-          "x": 0.394,
-          "y": -0.22500000000000003
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": -0.41,
@@ -1803,33 +1710,6 @@
         }
       ],
       "HasCenterWell": true,
-      "CenterWellStyle": {
-        "CrystalColor": {
-          "r": 0.46,
-          "g": 0.98,
-          "b": 0.52,
-          "a": 1
-        },
-        "CrystalEmissive": {
-          "r": 0.42,
-          "g": 1.2,
-          "b": 0.48,
-          "a": 1
-        },
-        "CooldownColor": {
-          "r": 0.24,
-          "g": 0.44,
-          "b": 0.32,
-          "a": 1
-        },
-        "CalloutText": "SYLVAN WARD!",
-        "WardColor": {
-          "r": 0.46,
-          "g": 0.98,
-          "b": 0.54,
-          "a": 1
-        }
-      },
       "Moats": [],
       "Portals": [
         {
@@ -2348,7 +2228,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [],
       "Portals": [],
       "Barrels": [
@@ -2731,7 +2610,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [
         {
           "Nx": -0.176,
@@ -3156,7 +3034,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [],
       "Portals": [
         {
@@ -3188,25 +3065,9 @@
     {
       "Id": 8,
       "Name": "Lantern Grove",
-      "Rune": "bloom",
-      "Hint": "Collect a blossom to recover one heart.",
-      "RuneColor": {
-        "r": 1,
-        "g": 0.407849,
-        "b": 0.694122,
-        "a": 1
-      },
+      "Hint": "Smash the crates to take away your rivals' cover.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": 0.23699999999999996,
-          "y": -0.045
-        },
-        {
-          "x": -0.226,
-          "y": 0.181
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": 0.41600000000000004,
@@ -3578,7 +3439,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [
         {
           "Nx": 0.348,
@@ -3650,25 +3510,9 @@
     {
       "Id": 9,
       "Name": "Brass Meridian",
-      "Rune": "time",
-      "Hint": "Clock seals halve ability time remaining and slow passing shots.",
-      "RuneColor": {
-        "r": 1,
-        "g": 0.800003,
-        "b": 0.274516,
-        "a": 1
-      },
+      "Hint": "The middle is a tight squeeze. The portal goes around it.",
       "Hazard": false,
-      "Pads": [
-        {
-          "x": -0.347,
-          "y": 0.072
-        },
-        {
-          "x": 0.269,
-          "y": 0.267
-        }
-      ],
+      "Pads": [],
       "SpawnLayout": [
         {
           "x": 0.4169999999999999,
@@ -4053,7 +3897,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [],
       "Portals": [
         {
@@ -4518,7 +4361,6 @@
         }
       ],
       "HasCenterWell": false,
-      "CenterWellStyle": {},
       "Moats": [],
       "Portals": [
         {

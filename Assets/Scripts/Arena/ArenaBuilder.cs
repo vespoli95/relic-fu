@@ -24,7 +24,7 @@ namespace RelicRumble.Arena
         /// <summary>The middle of the drawbridge's opening, on the edge of the floor.</summary>
         public Vector3 Gate { get; private set; }
         internal static Vector3 GateOf(ArenaThemeBlueprint bp, float w, float d) => new(bp.Gate.x * w, 0, -bp.Gate.y * d);
-        public string RuneHint => ArenaThemeBlueprints.Get(CurrentArenaThemeIndex).Hint;
+        public string Hint => ArenaThemeBlueprints.Get(CurrentArenaThemeIndex).Hint;
         private InkRing _suddenDeathRing;
         private readonly List<Vector3> _spawnPoints = new List<Vector3>();
 
@@ -127,7 +127,7 @@ namespace RelicRumble.Arena
                 _spawnPoints.Add(SafePoint(new Vector3(spawn.x * w, 0, -spawn.y * d), .65f, true));
 
             // As big as the seal in the floor's picture, which stretches with the arena.
-            float radius = (bp.Hazard ? 1.85f : 1.1f) * Mathf.Max(Mathf.Min(1f, w / 36f, d / 22f), w / 41f);
+            float radius = 1.85f * Mathf.Max(Mathf.Min(1f, w / 36f, d / 22f), w / 41f);
             for (int i = 0; i < bp.Pads.Length; i++)
             {
                 var p = bp.Pads[i];
@@ -392,8 +392,7 @@ namespace RelicRumble.Arena
         {
             var root = _arenaRoot.transform;
             if (bp.HasCenterWell)
-                SunstoneFountain.Bind(root.Find("SunstoneFountain"), string.IsNullOrEmpty(bp.CenterWellStyle.CalloutText)
-                    ? FountainStyle.Default : bp.CenterWellStyle);
+                SunstoneFountain.Bind(root.Find("SunstoneFountain"));
 
             _moats.Clear();
             foreach (var m in bp.Moats)

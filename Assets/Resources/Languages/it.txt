@@ -85,9 +85,6 @@ Una strega dell’inverno dal Fiordo di Brina. Avvolge i nemici in un turbine di
 ABILITY CD
 RICARICA
 
-ABILITY READY
-ABILITÀ PRONTA
-
 ACTIVE {0}s
 ATTIVA {0} s
 
@@ -126,9 +123,6 @@ Ancora
 
 ARENA
 ARENA
-
-ASTRAL WARD!
-GUARDIA ASTRALE!
 
 ATTACK
 ATTACCO
@@ -225,9 +219,6 @@ BALZO • SPETTRO
 
 BOT
 BOT
-
-BRAMBLE SNARE
-TRAPPOLA DI ROVI
 
 Back
 Indietro
@@ -361,14 +352,8 @@ Classe: {0}
 Classes
 Classi
 
-Clock seals halve ability time remaining and slow passing shots.
-I sigilli orologio dimezzano la ricarica e rallentano i colpi.
-
 Close game
 Chiudi partita
-
-Collect a blossom to recover one heart.
-Raccogli un fiore per recuperare un cuore.
 
 Combat
 Combattimento
@@ -598,11 +583,8 @@ Avvicinati e guardalo. Per ora non si difende.
 Gravelord
 Signore delle Tombe
 
-HALF TIME
-TEMPO DIMEZZATO
-
-HIGH TIDE
-ALTA MAREA
+Hit a barrel to send it sliding, then keep clear of the blast.
+Colpisci un barile per farlo scivolare, poi evita l’esplosione.
 
 Hit the training bot
 Colpisci il bot di prova
@@ -780,6 +762,9 @@ Le partite locali restano su questo PC e sulla tua rete, tranne le segnalazioni 
 
 Longbow Arrow
 Freccia d’arco lungo
+
+Low walls stop shots. Jump over them or cut them down.
+I muretti fermano i colpi. Saltali o abbattili.
 
 MAIN MENU
 MENU
@@ -1102,9 +1087,6 @@ Riprendi
 Return to party
 Torna alla lobby
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Un sigillo di marea ti lancia in avanti e accelera i colpi che lo attraversano.
-
 Right Ctrl or Num 3
 Ctrl destro o Num 3
 
@@ -1141,14 +1123,14 @@ OPZIONI
 SHOCKWAVE • SHIELD
 ONDA • SCUDO
 
+Smash the crates to take away your rivals' cover.
+Rompi le casse per togliere riparo ai tuoi rivali.
+
 SMOKE BOMB! (AMBUSH READY)
 BOMBA FUMOGENA! (IMBOSCATA PRONTA)
 
 SNARED!
 INTRAPPOLATO!
-
-SOLAR WARD!
-GUARDIA SOLARE!
 
 SOUL BLINK!
 BALZO D’ANIMA!
@@ -1180,9 +1162,6 @@ MORTE IMPROVVISA!
 SUN
 SOLE
 
-SUN GUARD
-GUARDIA DEL SOLE
-
 SUN TEAM (GOLD)
 SQUADRA SOLE (ORO)
 
@@ -1191,9 +1170,6 @@ Sopravvivi a un KO
 
 SWITCH NETWORK
 CAMBIA RETE
-
-SYLVAN WARD!
-GUARDIA SILVANA!
 
 Saved to game_config.json!
 Salvato in game_config.json!
@@ -1272,12 +1248,6 @@ Inizio / Pausa
 
 Starting Ward Charges
 Scudi iniziali
-
-Step on a leaf seal to snare nearby rivals.
-Calpesta un sigillo foglia per intrappolare i rivali vicini.
-
-Step on a sun seal for a shield and a burst of speed.
-Calpesta un sigillo solare per uno scudo e uno scatto di velocità.
 
 Sudden Death Ring
 Anello mortale
@@ -1372,8 +1342,14 @@ L’ultimo in piedi vince il round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 L’ultimo fabbro della Forgia delle Braci. Ogni colpo rintocca come una campana d’assedio.
 
+The middle is a tight squeeze. The portal goes around it.
+Il passaggio al centro è stretto. Il portale lo aggira.
+
 The online connection was lost, so your game has closed.
 Connessione persa: la tua partita è stata chiusa.
+
+The portals take you and your shots across the arena.
+I portali portano te e i tuoi colpi da una parte all’altra.
 
 The room is closed.
 La stanza è chiusa.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Svanisci, rallenti i nemici vicini e corri il 48% più veloce. Dall’ombra, 5 danni.
 
-Violet seals instantly recharge your special ability.
-I sigilli viola ricaricano subito la tua abilità speciale.
-
 WAITING FOR THE HOST
 IN ATTESA DELL’HOST
 
@@ -1437,6 +1410,9 @@ Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+L’acqua ti rallenta. Attraversala con uno scatto o saltala.
 
 WEAPON
 ARMA

@@ -59,11 +59,8 @@ namespace RelicRumble.Arena
                 }
                 else if (t.name == "SunstoneFountain")
                 {
-                    // The crystal keeps its material, which shows whether the fountain is ready.
-                    var middle = t.Find("Crystal");
-                    middle.localRotation = Quaternion.identity;
-                    middle.localScale = Vector3.one;
-                    middle.GetComponent<MeshFilter>().sharedMesh = Model(arena, "centerpiece");
+                    // The scenery file still has a floating crystal, which would look like something to pick up.
+                    t.Find("Crystal").gameObject.SetActive(false);
                     // Teal would be lost in the Portal arena's bright blue water.
                     FountainJets.Create(t, arena == 3 ? Inks.Violet : Inks.Teal);
                 }

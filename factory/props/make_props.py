@@ -176,13 +176,6 @@ def spout():
     return p
 
 
-def sundisc():
-    """Lies flat, because the camera looks down on it."""
-    p = Prop()
-    sun(p, (0, 0, 0), (90, 0, 0), .5, .1)
-    return p
-
-
 def merlon():
     """A block with a carved shield on top, its point toward -Z. The arena stretches it, so its units are the old block's."""
     p = Prop()
@@ -317,13 +310,6 @@ def owl():
     return p
 
 
-def crescent():
-    """A moon that lies flat. It is one color, so it needs no outline."""
-    p = Prop()
-    for f in arc(.55, .3, 50, 310, 8): p.plate(f, .14, 'gold', (.06, 0, 0), (90, 0, 0), line=0)
-    return p
-
-
 # ---- Arena 4, Bramble Ruin: a druids' wood
 
 def stump():
@@ -372,14 +358,6 @@ def frog():
         p.box((s*.15, .37, .07), (.12, .12, .1), 'ivory', (-45, 0, 0), line=0)
         p.box((s*.15, .4, .1), (.06, .08, .07), 'line', (-45, 0, 0), line=0)
         p.box((s*.29, .07, .06), (.12, .14, .26), 'leaf', (0, s*20, 0), line=.03)
-    return p
-
-
-def clover():
-    """Lies flat. It is one color, so it needs no outline."""
-    p = Prop()
-    for i in range(4):
-        for s in (-1, 1): p.plate([(0, .05), (s*.24, .26), (s*.22, .44), (s*.1, .5), (0, .42)], .14, 'gold', rot=(90, i*90, 0), line=0)
     return p
 
 
@@ -1315,7 +1293,7 @@ CASTLES = {
              shades=['444C68', '30364E', '66708E', '5A48A0', '2C9C9C', '1D6E74'], parts=[stormkeep, bartizan])}
 
 
-ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=banner(),
+ARENAS = {1: dict(spout=spout(), merlon=merlon(), banner=banner(),
                   foliage0=sunflowers([(-.2, .12, 1.15, .3, 6), (.24, -.02, .86, .26, -8), (-.04, -.28, .58, .22, 4)]),
                   foliage1=sunflowers([(.16, .14, 1.25, .3, -5), (-.26, -.06, .74, .27, 9)])),
           2: dict(merlon=shell(), banner=anchor(),
@@ -1323,10 +1301,10 @@ ARENAS = {1: dict(spout=spout(), centerpiece=sundisc(), merlon=merlon(), banner=
                                  [(-.12, .06, 1.2, 7), (.16, .1, 1.0, -8), (.02, -.14, .78, -2)], (.3, -.34)),
                   foliage1=reeds([(0, .9, .34), (60, 1.05, .28), (115, .8, .34), (170, 1.0, .3), (230, .75, .34), (290, .85, .3)],
                                  [(.12, .08, 1.28, -6), (-.16, .02, .9, 9)], (-.34, -.3))),
-          3: dict(spout=owl(), centerpiece=crescent(), merlon=book(), banner=moon(),
+          3: dict(spout=owl(), merlon=book(), banner=moon(),
                   foliage0=moonflowers([(-.18, .12, 1.0, .34, 8), (.22, 0, .74, .3, -9), (-.02, -.28, .46, .25, 3)]),
                   foliage1=moonflowers([(.16, .12, 1.1, .34, -6), (-.24, -.08, .66, .3, 10)])),
-          4: dict(spout=frog(), centerpiece=clover(), merlon=stump(), banner=ivy(),
+          4: dict(spout=frog(), merlon=stump(), banner=ivy(),
                   foliage0=thistles([(-.16, .12, 1.0, .24, 8), (.22, .02, .74, .22, -9), (-.04, -.26, .5, .19, 3)]),
                   foliage1=thistles([(.16, .1, 1.1, .25, -6), (-.24, -.06, .7, .22, 10)])),
           5: dict(merlon=anvil(), banner=hammer()),

@@ -85,9 +85,6 @@ A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
 ABILITY CD
 ПЕРЕЗАРЯДКА
 
-ABILITY READY
-УМЕНИЕ ГОТОВО
-
 ACTIVE {0}s
 АКТИВНО {0} с
 
@@ -126,9 +123,6 @@ Again
 
 ARENA
 АРЕНА
-
-ASTRAL WARD!
-ЗВЁЗДНЫЙ ЩИТ!
 
 ATTACK
 АТАКА
@@ -225,9 +219,6 @@ BLINK • WRAITH BOMB
 
 BOT
 БОТ
-
-BRAMBLE SNARE
-ТЕРНОВЫЕ ПУТЫ
 
 Back
 Назад
@@ -361,14 +352,8 @@ Class: {0}
 Classes
 Классы
 
-Clock seals halve ability time remaining and slow passing shots.
-Печати-часы сокращают перезарядку вдвое и замедляют снаряды.
-
 Close game
 Закрыть игру
-
-Collect a blossom to recover one heart.
-Подбери цветок и верни одно сердце.
 
 Combat
 Бой
@@ -598,11 +583,8 @@ Get close and face it. It won't fight back yet.
 Gravelord
 Владыка Могил
 
-HALF TIME
-ВРЕМЯ ПОПОЛАМ
-
-HIGH TIDE
-ПРИЛИВ
+Hit a barrel to send it sliding, then keep clear of the blast.
+Ударь по бочке, чтобы она заскользила, и берегись взрыва.
 
 Hit the training bot
 Ударь учебного бота
@@ -780,6 +762,9 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 Стрела из лука
+
+Low walls stop shots. Jump over them or cut them down.
+Низкие стены держат снаряды. Перепрыгни их или разбей.
 
 MAIN MENU
 МЕНЮ
@@ -1102,9 +1087,6 @@ Resume
 Return to party
 Назад в лобби
 
-Ride a tide seal to leap forward. Shots crossing it speed up.
-Печать прилива бросает вперёд и ускоряет пролетающие снаряды.
-
 Right Ctrl or Num 3
 Правый Ctrl или Num 3
 
@@ -1141,14 +1123,14 @@ SETTINGS
 SHOCKWAVE • SHIELD
 ВОЛНА • ЩИТ
 
+Smash the crates to take away your rivals' cover.
+Разбей ящики, чтобы лишить врагов укрытия.
+
 SMOKE BOMB! (AMBUSH READY)
 ДЫМ! (ЗАСАДА ГОТОВА)
 
 SNARED!
 ПОЙМАН!
-
-SOLAR WARD!
-СОЛНЕЧНЫЙ ЩИТ!
 
 SOUL BLINK!
 СКАЧОК ДУШИ!
@@ -1180,9 +1162,6 @@ SUDDEN DEATH!
 SUN
 СОЛНЦЕ
 
-SUN GUARD
-СТРАЖ СОЛНЦА
-
 SUN TEAM (GOLD)
 КОМАНДА СОЛНЦА (ЗОЛОТО)
 
@@ -1191,9 +1170,6 @@ Survive one knockout
 
 SWITCH NETWORK
 ДРУГАЯ СЕТЬ
-
-SYLVAN WARD!
-ЛЕСНОЙ ЩИТ!
 
 Saved to game_config.json!
 Сохранено в game_config.json!
@@ -1272,12 +1248,6 @@ Start / Pause
 
 Starting Ward Charges
 Щиты в начале
-
-Step on a leaf seal to snare nearby rivals.
-Наступи на печать листа, чтобы опутать врагов рядом.
-
-Step on a sun seal for a shield and a burst of speed.
-Наступи на печать солнца: щит и короткое ускорение.
 
 Sudden Death Ring
 Кольцо смерти
@@ -1372,8 +1342,14 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Последний кузнец Кузницы Жара. Каждый удар молота гудит, как набат.
 
+The middle is a tight squeeze. The portal goes around it.
+Посередине тесно. Портал ведёт в обход.
+
 The online connection was lost, so your game has closed.
 Соединение потеряно, поэтому твоя игра закрыта.
+
+The portals take you and your shots across the arena.
+Порталы переносят тебя и твои снаряды через арену.
 
 The room is closed.
 Комната закрыта.
@@ -1423,9 +1399,6 @@ V-Sync
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Исчезни, замедли врагов рядом и беги на 48 % быстрее. Удар из тени — урон 5.
 
-Violet seals instantly recharge your special ability.
-Фиолетовые печати сразу перезаряжают умение.
-
 WAITING FOR THE HOST
 ЖДЁМ ХОСТА
 
@@ -1437,6 +1410,9 @@ Walk into it. Relics make you stronger until the round ends.
 
 WASD
 WASD
+
+Water slows you down. Dash across it or jump over.
+Вода замедляет. Проскочи её рывком или перепрыгни.
 
 WEAPON
 ОРУЖИЕ

@@ -927,15 +927,6 @@ namespace RelicRumble.Combat
             _hasteMultiplier = multiplier;
         }
 
-        public void LaunchFromRune()
-        {
-            if (_puppet) return;
-            _velY = JumpVelocity * 1.18f;
-            _isAirborne = _isFlipping = true;
-            _flipProgress = _coyoteTimer = 0f;
-            ApplyKnockback(_facing * 17f);
-        }
-
         public void Recharge(float fraction) => _abilityCooldownTimer *= 1f - fraction;
 
         public void Heal() => CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + 1);

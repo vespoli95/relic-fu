@@ -163,7 +163,6 @@ namespace RelicRumble.Arena
         public CrateStyle CrateStyle;
 
         public bool HasCenterWell;
-        public FountainStyle CenterWellStyle;
         public MoatPlacement[] Moats;
         public PortalPlacement[] Portals;
         public BarrelPlacement[] Barrels;

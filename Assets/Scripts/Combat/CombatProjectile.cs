@@ -34,7 +34,6 @@ namespace RelicRumble.Combat
 
         private Vector3 _velocity;
         private float _spawnHeight = 0.85f;
-        private float _initialSpeed;
         private int _damage;
         private float _remainingDistance;
         private float _baseScale = 1f;
@@ -145,7 +144,6 @@ namespace RelicRumble.Combat
                 from.y = FlightHeight;
                 if ((from - transform.position).magnitude < 2f) _shooter = from;
             }
-            _initialSpeed = Mathf.Max(0.1f, speed);
             _velocity = direction * speed;
 
             var combatCfg = ConfigManager.Current.combat;
@@ -264,16 +262,6 @@ namespace RelicRumble.Combat
             renderer.sharedMaterial = Inks.Tiles;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-        }
-
-        public void BoostSpeed(float multiplier)
-        {
-            float curSpeed = _velocity.magnitude;
-            if (curSpeed < 0.01f) return;
-            float maxSpeed = _initialSpeed * 1.8f;
-            float nextSpeed = Mathf.Min(maxSpeed, curSpeed * multiplier);
-            _velocity = _velocity.normalized * nextSpeed;
-            _remainingDistance += 3.5f;
         }
 
         public void Deflect(FighterController deflector, Vector3 reflectDir, float speedBoost = 1.3f)
