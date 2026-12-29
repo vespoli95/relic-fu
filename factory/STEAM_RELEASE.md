@@ -30,7 +30,7 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 - [ ] **Unity Engine Diagnostics privacy check**: `WindowsBuildTools.cs` enables `EngineDiagnosticsSettings.enabled = true` on launch with no opt-out; either add a toggle/consent gate or confirm with a lawyer that crash-only reporting is compliant for EU/UK/Quebec (Law 25) and your age rating
 - [ ] **Lock `companyName` and release `bundleVersion`**: confirm whether `WindowsBuildTools.cs` keeps `companyName = "RelicRumble"` (controls `%USERPROFILE%\AppData\LocalLow\<companyName>\Relic Rumble\` and Steam Cloud path) and set the real `1.0.0` version in `ProjectSettings/ProjectSettings.asset` before publishing
 - [ ] **Host a public HTTPS Privacy Policy page** matching `Assets/Resources/Legal/Privacy.txt` (required by Unity Relay and Steamworks Store Page)
-- [ ] **Record playtest verdicts** in all completed specs under `factory/specs/` and trigger a verified release via `prod-track.yml`
+- [ ] **Trigger a verified release** via `prod-track.yml`
 
 ### Recommended Steamworks SDK Integrations (`Steamworks.NET` or `Facepunch.Steamworks`)
 - [ ] **Steam Overlay pause hook**: listen to `GameOverlayActivated_t` and pause local matches (`MatchManager.Pause(true)`) when `Shift+Tab` opens
