@@ -1,7 +1,7 @@
 name: Build Windows x64
 
 on:
-  # Manual only. Run it on a v* tag to also publish a GitHub Release. dev-track.yml builds every push to dev.
+  # Manual only. Run it on a v* tag to also publish a GitHub Release. dev-track.yml builds every push to main.
   workflow_dispatch:
     inputs:
       unity_version:

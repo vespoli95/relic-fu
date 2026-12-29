@@ -1,32 +1,6 @@
 name: Prod Track — Unity Windows Build & Manual Release
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-      - 'factory/**'
-      - 'screenshots/**'
-      - 'web/**'
-      - '.gitignore'
-      - '.vsconfig'
-      - 'open-unity.bat'
-      - 'run-windows.bat'
-      - 'setup-windows.ps1'
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-      - 'factory/**'
-      - 'screenshots/**'
-      - 'web/**'
-      - '.gitignore'
-      - '.vsconfig'
-      - 'open-unity.bat'
-      - 'run-windows.bat'
-      - 'setup-windows.ps1'
   workflow_dispatch:
     inputs:
       version_tag:
@@ -55,7 +29,7 @@ jobs:
     steps:
       - name: Enforce main branch for manual production publish
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::Production publish can only be triggered manually from branch 'main' (got '$GITHUB_REF')."
             exit 1
           fi
@@ -74,7 +48,11 @@ jobs:
       retention_days: 90
       concurrency_prefix: prod
       cancel_in_progress: false
+      run_unit_tests: true
+      run_playtest: true
       run_balance: true
+      run_online_tests: true
+      run_fuzz: true
 
   publish-prod:
     name: Publish Production Release (Manual Only)

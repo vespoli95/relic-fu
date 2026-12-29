@@ -6,10 +6,10 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 
 ---
 
-## 1. Already Done (Baseline on `dev`)
+## 1. Already Done (Baseline on `main`)
 
 - [x] Automated Windows x64 Unity `6000.7.0f1` build (`RelicRumble.exe`) stripping `*_BurstDebugInformation_DoNotShip` and `*_BackUpThisFolder_ButDontShipItWithYourGame` (`.github/actions/build-windows/action.yml`, `Assets/Scripts/Editor/WindowsBuildTools.cs`)
-- [x] CI verification: 90%+ unit test coverage gate (`Assets/Tests/Editor/`), headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`), character balance duels (`Assets/Scripts/Editor/PlaytestBalance.cs`), and live internet match tests
+- [x] CI verification across Dev/Staging/Prod tracks on `main`: Dev runs Windows build + 90%+ unit test coverage gate (`dev-track.yml`); Staging runs manually & weekly with combat playtest (`Playtest.cs`), character balance duels (`PlaytestBalance.cs`), online/internet match tests, and basic parser + combat fuzzing (`PlaytestFuzz.cs`) (`staging-track.yml`)
 - [x] Manual-only prod release workflow on `main` (`.github/workflows/prod-track.yml`)
 - [x] Full 11-language localization (`en`, `de`, `es`, `fr`, `it`, `pl`, `pt-BR`, `ru`, `zh-Hans`, `ja`, `ko`) with font glyph verification (`Assets/Scripts/Core/Words.cs`, `Assets/Tests/Editor/WordsTests.cs`)
 - [x] Personal settings persisted separately in `settings.json` (`Application.persistentDataPath`) covering audio, resolution, fullscreen, V-Sync, frame limit, FPS, vibration, and accessibility (`Assets/Scripts/Config/PersonalSettings.cs`)
@@ -30,7 +30,7 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 - [ ] **Unity Engine Diagnostics privacy check**: `WindowsBuildTools.cs` enables `EngineDiagnosticsSettings.enabled = true` on launch with no opt-out; either add a toggle/consent gate or confirm with a lawyer that crash-only reporting is compliant for EU/UK/Quebec (Law 25) and your age rating
 - [ ] **Lock `companyName` and release `bundleVersion`**: confirm whether `WindowsBuildTools.cs` keeps `companyName = "RelicRumble"` (controls `%USERPROFILE%\AppData\LocalLow\<companyName>\Relic Rumble\` and Steam Cloud path) and set the real `1.0.0` version in `ProjectSettings/ProjectSettings.asset` before publishing
 - [ ] **Host a public HTTPS Privacy Policy page** matching `Assets/Resources/Legal/Privacy.txt` (required by Unity Relay and Steamworks Store Page)
-- [ ] **Record playtest verdicts** in all `on dev` specs under `factory/specs/` and manually promote `dev` → `main`
+- [ ] **Record playtest verdicts** in all completed specs under `factory/specs/` and trigger a verified release via `prod-track.yml`
 
 ### Recommended Steamworks SDK Integrations (`Steamworks.NET` or `Facepunch.Steamworks`)
 - [ ] **Steam Overlay pause hook**: listen to `GameOverlayActivated_t` and pause local matches (`MatchManager.Pause(true)`) when `Shift+Tab` opens

@@ -1,14 +1,13 @@
-name: Dev Track — Unity Windows Build
+name: Dev Track — Unity Build & Unit Tests
 
 on:
   push:
     branches:
-      - dev
+      - main
     paths-ignore:
       - '**.md'
       - 'factory/**'
       - 'screenshots/**'
-      - 'web/**'
       - '.gitignore'
       - '.vsconfig'
       - 'open-unity.bat'
@@ -16,12 +15,11 @@ on:
       - 'setup-windows.ps1'
   pull_request:
     branches:
-      - dev
+      - main
     paths-ignore:
       - '**.md'
       - 'factory/**'
       - 'screenshots/**'
-      - 'web/**'
       - '.gitignore'
       - '.vsconfig'
       - 'open-unity.bat'
@@ -57,4 +55,8 @@ jobs:
       retention_days: ${{ github.event_name == 'pull_request' && 2 || 7 }}
       concurrency_prefix: dev
       cancel_in_progress: true
-      run_balance: true
+      run_unit_tests: true
+      run_playtest: false
+      run_balance: false
+      run_online_tests: false
+      run_fuzz: false

@@ -1,0 +1,47 @@
+name: Staging Track — Playtest, Balance, Online & Fuzz
+
+on:
+  schedule:
+    # Weekly run on main every Sunday at 06:00 UTC.
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      unity_version:
+        description: 'Unity version (auto reads ProjectSettings/ProjectVersion.txt)'
+        required: false
+        default: 'auto'
+        type: string
+      build_name:
+        description: 'Output executable name without .exe'
+        required: false
+        default: 'RelicRumble'
+        type: string
+      fuzz_seed:
+        description: 'Optional integer seed to reproduce a specific fuzz run (leave blank for automatic run-based seed)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_verify-and-build.yml
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    with:
+      unity_version: ${{ inputs.unity_version || 'auto' }}
+      build_name: ${{ inputs.build_name || 'RelicRumble' }}
+      artifact_name: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64-Staging
+      retention_days: 14
+      concurrency_prefix: staging
+      cancel_in_progress: false
+      run_unit_tests: false
+      run_playtest: true
+      run_balance: true
+      run_online_tests: true
+      run_fuzz: true
+      fuzz_seed: ${{ inputs.fuzz_seed || '' }}

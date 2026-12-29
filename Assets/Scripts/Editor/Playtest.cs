@@ -30,7 +30,7 @@ namespace RelicRumble.EditorTools
     /// </summary>
     public static partial class Playtest
     {
-        private const string RequestKey = "RelicRumble.Playtest", BalanceKey = "RelicRumble.BalancePlaytest";
+        private const string RequestKey = "RelicRumble.Playtest", BalanceKey = "RelicRumble.BalancePlaytest", FuzzKey = "RelicRumble.FuzzPlaytest";
         // A clear lane in arena 1, away from the fountain, pools, platforms and sun seals.
         private static readonly Vector3 Near = new(6.5f, 0f, 3.5f), Far = new(9f, 0f, 3.5f), Mark = new(4f, 0f, 3.5f);
         private static readonly List<string> Results = new(), Failures = new();
@@ -51,7 +51,8 @@ namespace RelicRumble.EditorTools
         [InitializeOnLoadMethod]
         private static void Hook()
         {
-            if (SessionState.GetBool(RequestKey, false) || SessionState.GetBool(BalanceKey, false)) EditorApplication.update += Begin;
+            if (SessionState.GetBool(RequestKey, false) || SessionState.GetBool(BalanceKey, false) || SessionState.GetBool(FuzzKey, false))
+                EditorApplication.update += Begin;
         }
 
         private static void Begin()
@@ -59,14 +60,19 @@ namespace RelicRumble.EditorTools
             if (!Application.isPlaying || MatchManager.Instance == null) return;
             EditorApplication.update -= Begin;
             bool balance = SessionState.GetBool(BalanceKey, false);
+            bool fuzz = SessionState.GetBool(FuzzKey, false);
             SessionState.EraseBool(RequestKey);
             SessionState.EraseBool(BalanceKey);
+            SessionState.EraseBool(FuzzKey);
             Application.logMessageReceived += (message, stack, type) =>
             {
                 // The Editor logs harmless exceptions of its own when it runs headless.
                 if (type == LogType.Exception && stack.Contains("RelicRumble.")) _gameException ??= $"{message} {stack.Split('\n')[0]}";
             };
-            MatchManager.Instance.StartCoroutine(balance ? RunBalance(MatchManager.Instance) : RunAll(MatchManager.Instance));
+            MatchManager.Instance.StartCoroutine(
+                fuzz ? RunFuzz(MatchManager.Instance) :
+                balance ? RunBalance(MatchManager.Instance) :
+                RunAll(MatchManager.Instance));
         }
 
         private static IEnumerator RunAll(MatchManager match)
