@@ -82,6 +82,18 @@ namespace RelicRumble.Tests
             Click(Ui, 170, 280); // The first arena
             Assert.AreEqual(1, cfg.arena.arenaPreset);
             Ui.PickingArena = true;
+            Click(Ui, 1010, 126); // Next page
+            for (int i = 0; i < 4; i++)
+            {
+                Click(Ui, 210 + i % 2 * 588, 250 + i / 2 * 225);
+                Assert.AreEqual(11 + i, cfg.arena.arenaPreset);
+                Assert.IsFalse(Ui.PickingArena);
+                Ui.PickingArena = true; // Reopen on the selected page
+            }
+            Click(Ui, 895, 126);
+            Click(Ui, 170, 280);
+            Assert.AreEqual(1, cfg.arena.arenaPreset);
+            Ui.PickingArena = true;
             Click(Ui, 1115, 126); // Rotate all
             Assert.AreEqual(0, cfg.arena.arenaPreset);
             Ui.PickingArena = true;

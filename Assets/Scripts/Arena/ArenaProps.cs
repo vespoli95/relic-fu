@@ -14,7 +14,8 @@ namespace RelicRumble.Arena
     {
         // What a breakable wall scatters, for each arena. The same as WALLS in make_props.py.
         private static readonly Color[] WallInks =
-            { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal };
+            { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal,
+              Inks.Oak, Inks.Ice, Inks.Leaf, Inks.Gold };
 
         internal static Mesh Model(int arena, string name) => Model(arena.ToString(), name);
 

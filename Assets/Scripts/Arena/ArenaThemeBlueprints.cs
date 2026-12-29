@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace RelicRumble.Arena
 {
+    public enum FallKind { None, Current, Void }
+
     public enum PillarStyle
     {
         SunstoneColumn = 0,
@@ -144,6 +146,11 @@ namespace RelicRumble.Arena
         public bool Hazard;
         public Color RuneColor;
         public Vector2[] Polygon, Pads, SpawnLayout;
+        // Optional walkable outline within the castle, outer loop first, then holes.
+        // Each end is exclusive. The same triangulation drives collision and sudden death.
+        public Vector2[] Deck;
+        public int[] LoopEnds;
+        public FallKind Fall;
         /// <summary>Where the drawbridge is, on one of the bottom walls and clear of what stands inside.</summary>
         public Vector2 Gate;
         public CastlePlacement[] Castle;

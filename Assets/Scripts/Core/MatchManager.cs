@@ -734,7 +734,13 @@ namespace RelicRumble.Core
         private void Update()
         {
             if (State != MatchState.RoundOver) WinnerSeconds = 0f;
-            else if (!IsFrozen) WinnerSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            else if (!IsFrozen)
+            {
+                // Hold the wide shot through a final fall, then start the usual zoom.
+                WinnerSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                if (Fighters.Exists(f => f != null && f.Falling))
+                    WinnerSeconds = Mathf.Min(WinnerSeconds, ConfigManager.Current.match.finalKillSlowMoDuration);
+            }
             if (IsOnlineGuest) return; // OnlineWatch follows the host's match.
             if (State == MatchState.Lobby) UpdateReadyCountdown();
             if (!IsFrozen)

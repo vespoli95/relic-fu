@@ -169,8 +169,8 @@ Arena
 Arena Depth
 Profundidade da arena
 
-Arena Map (0=Rot,1-10)
-Arena (0 = rodízio, 1-10)
+Arena Map (0=Rot,1-14)
+Arena (0 = rodízio, 1-14)
 
 Arena Width
 Largura da arena
@@ -256,6 +256,9 @@ Ruína dos Espinhos
 Brass Meridian
 Meridiano de Latão
 
+Break through the hedges to open a shortcut.
+Quebre as cercas vivas para abrir um atalho.
+
 Breakable Walls
 Muros quebráveis
 
@@ -276,6 +279,9 @@ ESCOLHA SUA CLASSE
 
 CINDER NOVA!
 NOVA DE BRASAS!
+
+Climb the stairs to fight from high ground.
+Suba a escada para lutar lá de cima.
 
 CLOSE (ESC)
 FECHAR (ESC)
@@ -475,11 +481,17 @@ F1 ou Tab
 F11 switches it too.
 F11 também alterna.
 
+Fall in and the current sweeps you away.
+Se cair, a correnteza leva você.
+
 FAULT LINE!
 FENDA!
 
 FIRST TO
 META
+
+Foxfire Hollow
+Vale dos fogos-fátuos
 
 FPS counter
 Contador de FPS
@@ -811,6 +823,9 @@ CORPO A CORPO: um golpe amplo causa 2 de dano a cada inimigo à sua frente.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 CORPO A CORPO: duas adagas causam 2 de dano. Das sombras, 5 de dano.
 
+Miller’s Weir
+Represa do moleiro
+
 MMB
 CLIQUE MEIO
 
@@ -948,6 +963,9 @@ E-mail e pasta de registros abertos.
 
 Opening your game...
 Abrindo sua partida...
+
+Orrery of Saints
+Planetário dos santos
 
 Outlasted
 Superados
@@ -1471,6 +1489,9 @@ A sala está fechada.
 The title, lobby and battle themes.
 Os temas do título, da sala e do combate.
 
+The White Stair
+A escada branca
+
 There are eight fighters and six relics to try.
 Há oito lutadores e seis relíquias para experimentar.
 
@@ -1521,6 +1542,9 @@ ESPERANDO O ANFITRIÃO
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Cuidado onde pisa nas ilhas e pontes.
 
 WEAPON
 ARMA

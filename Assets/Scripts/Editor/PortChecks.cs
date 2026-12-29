@@ -53,17 +53,18 @@ namespace RelicRumble.EditorTools
                 Check(shader != null && (!checkShaderSupport || shader.isSupported), name + " shader");
             }
 
-            Check(ArenaThemeBlueprints.Count == 10, "arena count");
+            Check(ArenaThemeBlueprints.Count == 14, "arena count");
             for (int i = 1; i <= ArenaThemeBlueprints.Count; i++)
             {
                 var arena = ArenaThemeBlueprints.Get(i);
                 Check(arena.Id == i && arena.SpawnLayout.Length == 8 && arena.Pads.Length >= 2 == arena.Hazard, arena.Name);
+                if (i > 10) Check(Resources.Load<Texture2D>("Scenery/Menus/Realm" + i) != null, arena.Name + " preview");
                 Check(Resources.Load<Texture2D>("Arenas/" + i) != null, arena.Name + " floor");
                 Check(Resources.Load<TextAsset>("Scenery/" + i) != null, arena.Name + " scenery");
                 Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");
             }
 
-            Debug.Log("Relic Rumble validated eight fighter packs, ten arenas, audio and shaders.");
+            Debug.Log("Relic Rumble validated eight fighter packs, fourteen arenas, audio and shaders.");
         }
 
         [MenuItem("Tools/RelicRumble/Capture every screen", true)]

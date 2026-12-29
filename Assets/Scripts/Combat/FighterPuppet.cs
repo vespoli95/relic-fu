@@ -30,7 +30,7 @@ namespace RelicRumble.Combat
             return new FighterFrame {
                 Slot = SlotIndex, Health = CurrentHealth, Relic = (int)ActiveRelic, Flags = flags,
                 Position = transform.position, Ground = _groundY, Yaw = transform.eulerAngles.y,
-                Pose = Mathf.Max(0, System.Array.IndexOf(Poses, _pose)), Progress = _poseProgress,
+                Pose = _fell ? Poses.Length : Mathf.Max(0, System.Array.IndexOf(Poses, _pose)), Progress = _poseProgress,
                 Primary = PrimaryCooldownNormalized, Ability = AbilityCooldownNormalized, Dash = DashCooldownNormalized,
                 Charge = ChargeNormalized, ActiveSeconds = AbilityActiveSecondsRemaining
             };
@@ -75,7 +75,8 @@ namespace RelicRumble.Combat
             if (IsAlive && !from.Has(FighterFlags.Alive))
             {
                 IsAlive = false;
-                HideBody();
+                if (from.Pose == Poses.Length) StartCoroutine(FallAway(ArenaBuilder.Instance.Fall));
+                else HideBody();
             }
             if (!IsAlive) return;
             if (hurt) TriggerHitFlash();

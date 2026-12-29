@@ -28,6 +28,10 @@ namespace RelicRumble.Tests
         private Gamepad _pad;
         private Mouse _mouse;
 
+        // Unity may reuse the fixture after GameTest removes its input devices.
+        [SetUp]
+        public void ClearDevices() => (_keys, _pad, _mouse) = (null, null, null);
+
         /// <summary>Holds a direction on the ground, and maybe one button.</summary>
         private void Hold(Vector3 way, Key key = Key.None, GamepadButton? button = null)
         {

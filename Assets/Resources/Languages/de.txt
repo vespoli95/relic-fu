@@ -169,8 +169,8 @@ Arena
 Arena Depth
 Arena: Tiefe
 
-Arena Map (0=Rot,1-10)
-Arena (0 = Wechsel, 1–10)
+Arena Map (0=Rot,1-14)
+Arena (0 = Wechsel, 1–14)
 
 Arena Width
 Arena: Breite
@@ -256,6 +256,9 @@ Dornenruine
 Brass Meridian
 Messingmeridian
 
+Break through the hedges to open a shortcut.
+Durchbrich die Hecken für eine Abkürzung.
+
 Breakable Walls
 Zerstörbare Mauern
 
@@ -276,6 +279,9 @@ WÄHLE DEINE KLASSE
 
 CINDER NOVA!
 GLUTNOVA!
+
+Climb the stairs to fight from high ground.
+Steig die Stufen hoch und kämpfe von oben.
 
 CLOSE (ESC)
 ZU (ESC)
@@ -475,11 +481,17 @@ F1 oder Tab
 F11 switches it too.
 F11 schaltet es auch um.
 
+Fall in and the current sweeps you away.
+Fällst du hinein, reißt dich die Strömung mit.
+
 FAULT LINE!
 ERDSPALTE!
 
 FIRST TO
 ZIEL
+
+Foxfire Hollow
+Irrlichttal
 
 FPS counter
 FPS-Anzeige
@@ -811,6 +823,9 @@ NAHKAMPF: Ein weiter Schwung macht 2 Schaden bei allen direkt vor dir.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 NAHKAMPF: Zwei Dolche machen 2 Schaden. Aus dem Schatten macht ein Hieb 5 Schaden.
 
+Miller’s Weir
+Mühlenwehr
+
 MMB
 MMT
 
@@ -948,6 +963,9 @@ Mailprogramm und Protokollordner geöffnet.
 
 Opening your game...
 Dein Spiel wird geöffnet...
+
+Orrery of Saints
+Planetarium der Heiligen
 
 Outlasted
 Überlebt
@@ -1471,6 +1489,9 @@ Der Raum ist geschlossen.
 The title, lobby and battle themes.
 Die Themen von Titel, Lobby und Kampf.
 
+The White Stair
+Die weiße Treppe
+
 There are eight fighters and six relics to try.
 Acht Kämpfer und sechs Relikte warten auf dich.
 
@@ -1521,6 +1542,9 @@ WARTEN AUF DEN HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Pass auf den Inseln und Brücken auf, wo du hintrittst.
 
 WEAPON
 WAFFE

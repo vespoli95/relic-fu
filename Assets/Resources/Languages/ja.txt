@@ -169,8 +169,8 @@ Arena
 Arena Depth
 アリーナの奥行き
 
-Arena Map (0=Rot,1-10)
-アリーナ（0＝順番、1～10）
+Arena Map (0=Rot,1-14)
+アリーナ（0＝順番、1～14）
 
 Arena Width
 アリーナの幅
@@ -256,6 +256,9 @@ Bramble Ruin
 Brass Meridian
 真鍮の子午線
 
+Break through the hedges to open a shortcut.
+生け垣を壊して近道を作ろう。
+
 Breakable Walls
 壊れる壁
 
@@ -276,6 +279,9 @@ CHOOSE YOUR MYSTICAL CLASS
 
 CINDER NOVA!
 燼の新星！
+
+Climb the stairs to fight from high ground.
+階段を上って高台で戦おう。
 
 CLOSE (ESC)
 閉じる (ESC)
@@ -475,11 +481,17 @@ F1かTab
 F11 switches it too.
 F11でも切り替えられます。
 
+Fall in and the current sweeps you away.
+水に落ちると流されてしまうぞ。
+
 FAULT LINE!
 地割れ！
 
 FIRST TO
 目標
+
+Foxfire Hollow
+狐火の谷
 
 FPS counter
 FPS表示
@@ -811,6 +823,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 近接：二本の短剣で2ダメージ。影からの一撃は5ダメージ。
 
+Miller’s Weir
+水車小屋の堰
+
 MMB
 中クリック
 
@@ -948,6 +963,9 @@ Opened your email app and log folder.
 
 Opening your game...
 ゲームを開いています...
+
+Orrery of Saints
+聖人の天球儀
 
 Outlasted
 生き残り
@@ -1471,6 +1489,9 @@ The room is closed.
 The title, lobby and battle themes.
 タイトル、ロビー、戦闘の曲。
 
+The White Stair
+白の階段
+
 There are eight fighters and six relics to try.
 8人のファイターと6つのレリックを試してみよう。
 
@@ -1521,6 +1542,9 @@ WAITING FOR THE HOST
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+島や橋では足元に気をつけよう。
 
 WEAPON
 武器
