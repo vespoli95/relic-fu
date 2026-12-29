@@ -601,10 +601,13 @@ namespace RelicRumble.EditorTools
             foreach (var shape in UnityEngine.Object.FindObjectsByType<MeshFilter>())
                 Check(shape.name == "Holy Bolt" || shape.sharedMesh == null || (shape.sharedMesh.name != "Sphere" && shape.sharedMesh.name != "Capsule"), $"{shape.name} is a plain {shape.sharedMesh?.name}");
             foreach (var burst in UnityEngine.Object.FindObjectsByType<TransientBurstEffect>())
-                Check(Inks.All.Contains(burst.Color), "a burst is not in one of the theme's inks: " + burst.Color);
+                Check(IsInk(burst.Color), "a burst is not in one of the theme's inks: " + burst.Color);
             foreach (var ring in UnityEngine.Object.FindObjectsByType<InkRing>())
-                Check(ring.name == "BowAimLine" || ring.Color == Inks.Danger || Inks.All.Contains(ring.Color), $"{ring.name} is not in one of the theme's inks: {ring.Color}");
+                Check(ring.name == "BowAimLine" || ring.Color == Inks.Danger || IsInk(ring.Color), $"{ring.name} is not in one of the theme's inks: {ring.Color}");
         }
+
+        /// <summary>One of the theme's inks, or the color of a relic.</summary>
+        private static bool IsInk(Color color) => Inks.All.Contains(color) || Inks.Pastels.Any(pastel => pastel.Main == color);
 
         /// <summary>In sudden death, the edge you see is where it starts to kill.</summary>
         private static void CheckSuddenDeath(float radius)

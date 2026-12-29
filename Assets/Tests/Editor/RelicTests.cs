@@ -241,6 +241,7 @@ namespace RelicRumble.Tests
             Fight(ClassId.Bandit);
             var meshes = new HashSet<Mesh>();
             var inks = new HashSet<Color>();
+            var shapes = new HashSet<object>();
             var outline = Get<List<Material>>(Hero, "_instanceMaterials").Find(m => m.GetFloat("_Cull") == 1);
             var dark = outline.color;
             foreach (var kind in Relics.All)
@@ -248,7 +249,8 @@ namespace RelicRumble.Tests
                 Assert.IsNotEmpty(Relics.Name(kind));
                 Assert.IsNotEmpty(Relics.Effect(kind));
                 Assert.IsNotNull(Resources.Load<Texture2D>("Scenery/Relics/" + kind), kind + " has no picture");
-                CollectionAssert.Contains(Inks.All, Relics.Ink(kind));
+                Assert.AreEqual(Relics.Ink(kind), Inks.Snap(Relics.Ink(kind)), kind + " changes color in bursts and texts");
+                CollectionAssert.DoesNotContain(Inks.All, Relics.Ink(kind), kind + " has the color of ordinary effects");
                 Assert.IsTrue(inks.Add(Relics.Ink(kind)), kind + " has the color of another relic");
                 var shrine = RelicShrine.Spawn(There + Vector3.back * 6, kind);
                 yield return Frames(3);
@@ -258,7 +260,12 @@ namespace RelicRumble.Tests
                 // The same aura around the relic and around whoever takes it.
                 var aura = shrine.GetComponentInChildren<RelicAura>();
                 Assert.AreEqual(Relics.Ink(kind), aura.Ink);
-                foreach (var part in aura.GetComponentsInChildren<MeshFilter>()) Assert.Greater(part.sharedMesh.vertexCount, 3, part.name + " is empty");
+                var shades = Relics.Shades(kind);
+                foreach (var part in aura.GetComponentsInChildren<MeshFilter>())
+                {
+                    CollectionAssert.IsSubsetOf(new[] { shades.Light, shades.Main, shades.Deep, shades.Line }, part.sharedMesh.colors, part.name + " is not drawn in the relic's shades");
+                }
+                Assert.IsTrue(shapes.Add(Get<object>(aura, "_shape")), kind + " has the pattern of another relic");
                 Object.Destroy(shrine.gameObject);
                 Hero.TakeRelic(kind);
                 yield return Frames(2);
@@ -282,6 +289,19 @@ namespace RelicRumble.Tests
             Assert.IsEmpty(Object.FindObjectsByType<RelicAura>());
             Assert.Less(Vector4.Distance(dark, outline.color), .02f, "the outline stayed colored");
             Assert.IsEmpty(Relics.Name(RelicKind.None) + Relics.Effect(RelicKind.None));
+        }
+
+        [Test] public void OnlyRelicsArePastel()
+        {
+            foreach (var ink in Inks.All) Assert.AreEqual(ink, Inks.Snap(ink));
+            Assert.AreEqual(Inks.Ivory, Inks.Snap(Color.white));
+            Assert.AreEqual(Inks.Gold, Inks.Snap(new Color(1f, .85f, .25f)));
+            foreach (var pastel in Inks.Pastels)
+            {
+                // A guest gets them rounded.
+                var sent = pastel.Main + new Color(.001f, -.001f, .001f, 0);
+                Assert.AreEqual(pastel.Main, Inks.Snap(sent));
+            }
         }
 
         [UnityTest] public IEnumerator AGuestSeesRelicsWaitingAndCarried() => Play(Guest());

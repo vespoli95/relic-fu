@@ -5,7 +5,7 @@ namespace RelicRumble.Core
 {
     /// <summary>
     /// The colors of the game's theme, a digitized medieval manuscript. Effects use these flat inks, a dark outline,
-    /// square tiles and a few steps a second. Class and team rings and each arena's rune color are the exceptions.
+    /// square tiles and a few steps a second. Class and team rings, each arena's rune color and relics are the exceptions.
     /// </summary>
     public static class Inks
     {
@@ -17,14 +17,37 @@ namespace RelicRumble.Core
 
         public static readonly Color[] All = { Gold, Ember, Ivory, Leaf, Teal, Ice, Violet, Oak, Iron };
 
+        /// <summary>Three shades of one soft color, and a dark line that goes with them. Only for relics.</summary>
+        public readonly struct Pastel
+        {
+            public readonly Color Light, Main, Deep;
+            public Color Line => new(Deep.r * .36f, Deep.g * .36f, Deep.b * .36f);
+            internal Pastel(int light, int main, int deep) => (Light, Main, Deep) = (Hex(light), Hex(main), Hex(deep));
+        }
+
+        public static readonly Pastel Blue = new(0xEDF8FF, 0xB5DDF8, 0x86BBE6), Pink = new(0xFFEBED, 0xFBBBC6, 0xEC92A6),
+            Mint = new(0xEBFBE6, 0xB7E8BC, 0x86CD9E), Butter = new(0xFFF3BE, 0xFBDC80, 0xEDB865),
+            Lavender = new(0xF5EDFF, 0xD5BEF8, 0xAF95E4), Pearl = new(0xFFFFFF, 0xFFF0E6, 0xF3CCBC);
+
+        public static readonly Pastel[] Pastels = { Blue, Pink, Mint, Butter, Lavender, Pearl };
+
         public static float TileMeters => ConfigManager.Current.visuals.effectTileMeters;
         private static Material _tiles, _outline;
 
         private static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 
-        /// <summary>The ink closest to any color, so older calls and online messages need no colors of their own.</summary>
+        /// <summary>
+        /// The ink closest to any color, so older calls and online messages need no colors of their own.
+        /// A relic's pastel stays as it is, but nothing else turns into one.
+        /// </summary>
         public static Color Snap(Color color)
         {
+            foreach (var pastel in Pastels)
+            {
+                var main = pastel.Main;
+                // Online messages round a color a little.
+                if (Mathf.Abs(main.r - color.r) + Mathf.Abs(main.g - color.g) + Mathf.Abs(main.b - color.b) < .01f) return main;
+            }
             var best = Gold;
             float nearest = float.MaxValue;
             foreach (var ink in All)

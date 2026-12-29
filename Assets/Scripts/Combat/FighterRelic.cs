@@ -96,7 +96,7 @@ namespace RelicRumble.Combat
                 _kicked.Add(rival);
                 BreakStealth();
                 SoundFX.Play(SfxType.RelicFoot, .9f);
-                VisualFactory.SpawnBurst(rival.transform.position + Vector3.up * .5f, Inks.Violet, 12, 7f, .3f, .2f);
+                VisualFactory.SpawnBurst(rival.transform.position + Vector3.up * .5f, Relics.Ink(RelicKind.GoldenFoot), 12, 7f, .3f, .2f);
                 rival.ReceiveHit(this, _dashDir, RelicRules.footDamage, Relics.Name(RelicKind.GoldenFoot));
             }
         }
@@ -119,7 +119,7 @@ namespace RelicRumble.Combat
             Net.OnlineFx.Angel(SlotIndex, at);
             StrikeWithAngel(at);
             SoundFX.Play(SfxType.RelicAngel, .85f);
-            VisualFactory.SpawnBurst(at + Vector3.up * .9f, Inks.Ivory, 12, 6f, .35f, .2f);
+            VisualFactory.SpawnBurst(at + Vector3.up * .9f, Relics.Ink(RelicKind.Angel), 12, 6f, .35f, .2f);
             nearest.ReceiveHit(this, at - transform.position, RelicRules.angelDamage, Relics.Name(RelicKind.Angel));
         }
 
@@ -136,14 +136,14 @@ namespace RelicRumble.Combat
             if (ActiveRelic == RelicKind.SilverArm)
             {
                 SoundFX.Play(SfxType.RelicArm, .8f);
-                VisualFactory.SpawnBurst(rival.transform.position + Vector3.up * .8f, Inks.Ice, 10, 9f, .3f, .2f);
+                VisualFactory.SpawnBurst(rival.transform.position + Vector3.up * .8f, Relics.Ink(RelicKind.SilverArm), 10, 9f, .3f, .2f);
             }
             if (ActiveRelic != RelicKind.BloodPhial || _relicTimer > 0f || CurrentHealth >= MaxHealth) return;
             _relicTimer = RelicRules.phialSeconds;
             Heal();
             SoundFX.Play(SfxType.RelicPhial, .75f);
-            VisualFactory.SpawnBurst(transform.position + Vector3.up * .9f, Inks.Ember, 8, 4f, .35f, .18f);
-            FloatingTextOverlay.Spawn(transform.position, "+1 HEART", Inks.Ember, .85f);
+            VisualFactory.SpawnBurst(transform.position + Vector3.up * .9f, Relics.Ink(RelicKind.BloodPhial), 8, 4f, .35f, .18f);
+            FloatingTextOverlay.Spawn(transform.position, "+1 HEART", Relics.Ink(RelicKind.BloodPhial), .85f);
         }
 
         /// <summary>After someone hit this fighter, who is still standing.</summary>
@@ -152,7 +152,7 @@ namespace RelicRumble.Combat
             if (ActiveRelic != RelicKind.Thorn || attacker == null || attacker == this || _pricking || attacker.IsInvulnerable) return;
             _pricking = true;
             SoundFX.Play(SfxType.RelicThorn, .8f);
-            VisualFactory.SpawnBurst(attacker.transform.position + Vector3.up * .8f, Inks.Leaf, 10, 6f, .3f, .18f);
+            VisualFactory.SpawnBurst(attacker.transform.position + Vector3.up * .8f, Relics.Ink(RelicKind.Thorn), 10, 6f, .3f, .18f);
             attacker.ReceiveHit(this, attacker.transform.position - transform.position, RelicRules.thornDamage, Relics.Name(RelicKind.Thorn));
             _pricking = false;
         }
@@ -161,9 +161,9 @@ namespace RelicRumble.Combat
         {
             ShowRelic(RelicKind.None);
             SoundFX.Play(SfxType.RelicSkull, 1f, 0f);
-            VisualFactory.SpawnBurst(transform.position + Vector3.up, Inks.Gold, 24, 9f, .5f, .26f);
-            VisualFactory.SpawnRingPulse(transform.position, Inks.Gold, .4f, 3.2f, .45f);
-            FloatingTextOverlay.Spawn(transform.position, "SAVED!", Inks.Gold, 1.6f);
+            VisualFactory.SpawnBurst(transform.position + Vector3.up, Relics.Ink(RelicKind.GoldenSkull), 24, 9f, .5f, .26f);
+            VisualFactory.SpawnRingPulse(transform.position, Relics.Ink(RelicKind.GoldenSkull), .4f, 3.2f, .45f);
+            FloatingTextOverlay.Spawn(transform.position, "SAVED!", Relics.Ink(RelicKind.GoldenSkull), 1.6f);
         }
     }
 }

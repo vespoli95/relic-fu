@@ -19,7 +19,7 @@
 
 **Style rule.** Arena props follow lines 1 to 4 too.
 
-1. **Colour:** only these flat inks: gold `F2C23D`, ember `F07A1E`, ivory `FFF6CE`, leaf `7CC242`, teal `2FB5C4`, ice `BFEAF2`, violet `A66BE0`, oak `8A5A2E`, iron `4A505E`, plus outline `090B12`. Exceptions: class and team rings, and each arena's rune colour, which is painted into its floor.
+1. **Colour:** only these flat inks: gold `F2C23D`, ember `F07A1E`, ivory `FFF6CE`, leaf `7CC242`, teal `2FB5C4`, ice `BFEAF2`, violet `A66BE0`, oak `8A5A2E`, iron `4A505E`, plus outline `090B12`. Exceptions: class and team rings, each arena's rune colour, which is painted into its floor, and relics, which have pastels and clean-cut auras (`pastel-auras.md`).
 2. **Shape:** straight-cut pieces only: square tile, dart, diamond, cross, shield, open ring, or a symbol built from tiles. No spheres, capsules or filled see-through discs. The Priest's bolt is the one exception: Ant asked for the old one back.
 3. **Edge and glow:** a dark outline on everything. Only fire, runes, relics and the core of a spell are brighter than their ink, and nothing turns white except a hit flash.
 4. **Digitized:** built on a 0.15 m tile (about 5 pixels at 1080p; 0.1 m for shots), and animated at 12 steps a second. Positions, hit areas and warning sizes still move smoothly.

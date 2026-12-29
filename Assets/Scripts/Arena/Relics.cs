@@ -41,14 +41,16 @@ namespace RelicRumble.Arena
         };
 
         /// <summary>The color of its aura and of its texts. Each relic has one of its own.</summary>
-        public static Color Ink(RelicKind kind) => kind switch
+        public static Color Ink(RelicKind kind) => Shades(kind).Main;
+
+        internal static Inks.Pastel Shades(RelicKind kind) => kind switch
         {
-            RelicKind.SilverArm => Inks.Ice,
-            RelicKind.BloodPhial => Inks.Ember,
-            RelicKind.Thorn => Inks.Leaf,
-            RelicKind.GoldenFoot => Inks.Violet,
-            RelicKind.Angel => Inks.Ivory,
-            _ => Inks.Gold
+            RelicKind.SilverArm => Inks.Blue,
+            RelicKind.BloodPhial => Inks.Pink,
+            RelicKind.Thorn => Inks.Mint,
+            RelicKind.GoldenFoot => Inks.Lavender,
+            RelicKind.Angel => Inks.Pearl,
+            _ => Inks.Butter
         };
 
         // ---- The last thing that happened, for the picture on the screen ----
@@ -212,35 +214,85 @@ namespace RelicRumble.Arena
     }
 
     /// <summary>
-    /// A glow in a relic's color, around the relic while it waits and around the fighter who has it: light on the floor that thins
-    /// out in tiles, and flames that lick up around them, tall behind and low in front so that they never cover anyone.
-    /// A fighter's outline takes the same color.
+    /// An aura in a relic's three pastel shades, around the relic while it waits and around the fighter who has it: a ring on the
+    /// floor with shapes of its own for each relic, and a crown of flames behind, which stay low at the sides so that they never
+    /// cover anyone. A fighter's outline takes the same color.
     /// </summary>
     internal sealed class RelicAura : MonoBehaviour
     {
-        private const float Tile = .11f;
-        private const int Flames = 26, Sparks = 14;
+        private const float Turn = 2f * Mathf.PI, ShapeSize = .4f;
+        private const int Sides = 56, Rays = 32, Shapes = 8, Flames = 9, Sparkles = 10;
+        // A flame's width on its way up, and how far up that is.
+        private static readonly float[] Up = { 0f, .1f, .24f, .42f, .6f, .78f, .9f, 1f }, Wide = { .45f, .8f, 1f, .93f, .7f, .4f, .2f, 0f };
+
         private FighterController _owner; // Null around a relic that waits
         private Transform _floor;
-        private Mesh _light, _flames;
+        private Mesh _pattern, _flames;
         private bool _visible = true;
         private float _shown = -1f, _radius, _height;
+        private Inks.Pastel _ink;
+        private Piece[] _shape;
 
-        public Color Ink { get; private set; }
+        public Color Ink => _ink.Main;
         public bool Visible => _visible;
+
+        // ---- The shapes ----
+
+        /// <summary>A flat piece with four corners, across and outward, and a slightly larger copy for the dark line around it.</summary>
+        private sealed class Piece
+        {
+            public readonly int Shade; // 0 light, 1 main, 2 deep
+            public readonly Vector2[] Corners = new Vector2[4], Line = new Vector2[4];
+
+            public Piece(int shade, params float[] at)
+            {
+                Shade = shade;
+                var middle = Vector2.zero;
+                for (int i = 0; i < 4; i++) middle += (Corners[i] = new Vector2(at[i * 2], at[i * 2 + 1])) * .25f;
+                for (int i = 0; i < 4; i++) Line[i] = Corners[i] + (Corners[i] - middle).normalized * .13f;
+            }
+        }
+
+        private static readonly Piece[] Gem = {
+            new(1, 0,0, .46f,.55f, 0,1.3f, -.46f,.55f), new(2, 0,0, .46f,.55f, 0,.55f, 0,.55f), new(0, -.46f,.55f, 0,.55f, 0,1.3f, 0,1.3f) };
+        private static readonly Piece[] Drop = {
+            new(2, 0,-.05f, .4f,.72f, .27f,1.12f, 0,1.25f), new(1, 0,-.05f, 0,1.25f, -.27f,1.12f, -.4f,.72f),
+            new(0, -.2f,.68f, -.08f,.72f, -.08f,1f, -.2f,.95f) };
+        private static readonly Piece[] ThornyLeaf = {
+            new(0, 0,.1f, .16f,.45f, 0,1.4f, -.16f,.45f), new(2, .06f,.05f, .62f,.35f, .72f,.88f, .2f,.6f),
+            new(1, -.06f,.05f, -.2f,.6f, -.72f,.88f, -.62f,.35f) };
+        private static readonly Piece[] SunRay = {
+            new(2, 0,0, .24f,0, 0,1.45f, 0,1.45f), new(0, 0,0, 0,1.45f, 0,1.45f, -.24f,0),
+            new(1, .36f,0, .66f,0, .62f,.75f, .62f,.75f), new(1, -.36f,0, -.62f,.75f, -.62f,.75f, -.66f,0) };
+        private static readonly Piece[] Chevrons = {
+            new(2, 0,.35f, .55f,0, .55f,.3f, 0,.7f), new(1, 0,.35f, 0,.7f, -.55f,.3f, -.55f,0),
+            new(1, 0,.95f, .45f,.62f, .45f,.88f, 0,1.3f), new(0, 0,.95f, 0,1.3f, -.45f,.88f, -.45f,.62f) };
+        private static readonly Piece[] Feathers = {
+            new(0, 0,0, .17f,.6f, 0,1.4f, -.17f,.6f), new(1, .08f,0, .42f,.42f, .62f,1.12f, .2f,.62f),
+            new(1, -.08f,0, -.2f,.62f, -.62f,1.12f, -.42f,.42f) };
+
+        private static Piece[] ShapeOf(RelicKind kind) => kind switch
+        {
+            RelicKind.SilverArm => Gem,
+            RelicKind.BloodPhial => Drop,
+            RelicKind.Thorn => ThornyLeaf,
+            RelicKind.GoldenFoot => Chevrons,
+            RelicKind.Angel => Feathers,
+            _ => SunRay
+        };
 
         public static RelicAura Create(Transform parent, RelicKind kind, float radius, float height, FighterController owner = null)
         {
             var aura = new GameObject("RelicAura").AddComponent<RelicAura>();
             aura.transform.SetParent(parent, false);
-            aura.Ink = Relics.Ink(kind);
+            aura._ink = Relics.Shades(kind);
+            aura._shape = ShapeOf(kind);
             aura._owner = owner;
             aura._radius = radius;
             aura._height = height;
             aura._floor = new GameObject("Floor").transform;
             aura._floor.SetParent(aura.transform, false);
-            InkRing.Create(aura._floor, "Ring", InkRing.Kind.Ring, aura.Ink, .06f, radius);
-            aura._light = Draw(aura._floor, "Light");
+            aura._pattern = Draw(aura._floor, "Pattern");
             aura._flames = Draw(aura.transform, "Flames");
             aura.LateUpdate();
             return aura;
@@ -260,9 +312,6 @@ namespace RelicRumble.Arena
             return mesh;
         }
 
-        // The same for the same numbers, from 0 to 1.
-        private static float Hash(float a, float b) => Mathf.Repeat(Mathf.Sin(a * 12.99f + b * 78.23f) * 43758.55f, 1f);
-
         private void LateUpdate()
         {
             transform.rotation = Quaternion.identity;
@@ -272,55 +321,141 @@ namespace RelicRumble.Arena
                 _visible = visible;
                 foreach (Transform part in transform) part.gameObject.SetActive(visible);
             }
-            // The light stays on the ground when its fighter jumps.
+            // The ring stays on the ground when its fighter jumps.
             if (_owner != null) _floor.position = new Vector3(transform.position.x, _owner.GroundHeight, transform.position.z);
             float time = Inks.Step(Time.time);
             if (time == _shown || !visible) return;
             _shown = time;
 
             var tiles = CombatShapes.TileMesh.Shared;
-            float reach = _radius * 1.7f;
-            int cells = Mathf.CeilToInt(reach / Tile);
-            // Fewer and fewer tiles toward the edge. They change a few times a second, so the light shimmers.
-            float turn = Mathf.Floor(time * 4f);
-            for (int z = -cells; z <= cells; z++)
-            for (int x = -cells; x <= cells; x++)
-            {
-                float far = new Vector2(x, z).magnitude * Tile;
-                if (far < _radius || far > reach) continue;
-                float share = 1f - (far - _radius) / (reach - _radius);
-                if (Hash(x + 50, z + 50 + turn * .37f) < share * share * .62f)
-                    tiles.Add(new Vector3(x * Tile, .05f, z * Tile), Vector2.zero, Tile * .5f, Ink, true);
-            }
-            tiles.Build(_light);
-
-            for (int i = 0; i < Flames; i++)
-            {
-                float angle = i * 2f * Mathf.PI / Flames, back = Mathf.Sin(angle) * .5f + .5f;
-                float flicker = .62f + .38f * Mathf.Sin(time * 6.3f + i * 2.4f) * Mathf.Sin(time * 4.1f + i * 1.7f);
-                float tall = _height * .72f * Mathf.Lerp(.1f, 1f, back) * flicker;
-                int count = Mathf.CeilToInt(tall / .13f);
-                for (int k = 0; k < count; k++)
-                {
-                    float share = k / (float)count;
-                    var foot = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (_radius * (.96f - .22f * share));
-                    tiles.Add(foot + Vector3.up * (.08f + share * tall), Vector2.zero, Mathf.Lerp(.085f, .03f, share), Ink);
-                }
-            }
-            for (int i = 0; i < Sparks; i++)
-            {
-                float speed = .55f + .5f * Hash(i, 1f), age = time * speed + Hash(i, 2f), up = Mathf.Repeat(age, 1f);
-                float around = 2f * Mathf.PI * Hash(i, Mathf.Floor(age)), out_ = _radius * (.92f - .2f * up);
-                float half = .065f * Mathf.Min(1f, 1.5f * (1f - up));
-                if (half > .02f)
-                    tiles.Add(new Vector3(Mathf.Cos(around) * out_, .1f + up * _height, Mathf.Sin(around) * out_), Vector2.zero, half, Ink);
-            }
+            DrawPattern(tiles, time);
+            tiles.Build(_pattern);
+            for (int i = 0; i < Flames; i++) DrawFlame(tiles, i, time);
+            for (int i = 0; i < Sparkles; i++) DrawSparkle(tiles, i, time);
             tiles.Build(_flames);
+        }
+
+        // ---- On the floor ----
+
+        private static void Band(CombatShapes.TileMesh tiles, float inner, float outer, float y, Color ink)
+        {
+            Vector3 At(int i, float r) => new(Mathf.Cos(i * Turn / Sides) * r, y, Mathf.Sin(i * Turn / Sides) * r);
+            for (int i = 0; i < Sides; i++) tiles.Quad(At(i, inner), At(i, outer), At(i + 1, outer), At(i + 1, inner), ink);
+        }
+
+        /// <summary>Puts a piece on the floor in one direction, starting at a distance from the middle.</summary>
+        private static void Lay(CombatShapes.TileMesh tiles, float angle, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float y, float from, float size, Color ink)
+        {
+            float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
+            Vector3 At(Vector2 p)
+            {
+                float far = from + p.y * size, across = p.x * size;
+                return new Vector3(cos * far + sin * across, y, sin * far - cos * across);
+            }
+            tiles.Quad(At(a), At(b), At(c), At(d), ink);
+        }
+
+        private static void Diamond(CombatShapes.TileMesh tiles, float angle, float half, float length, float y, float from, Color ink) =>
+            Lay(tiles, angle, new Vector2(0, -length), new Vector2(half, 0), new Vector2(0, length), new Vector2(-half, 0), y, from, 1f, ink);
+
+        private Color Shade(int shade) => shade == 0 ? _ink.Light : shade == 1 ? _ink.Main : _ink.Deep;
+
+        private void DrawPattern(CombatShapes.TileMesh tiles, float time)
+        {
+            float turn = time * .3f;
+            var line = _ink.Line;
+            Band(tiles, _radius - .17f, _radius + .06f, .05f, line);
+            Band(tiles, _radius - .135f, _radius - .06f, .053f, _ink.Deep);
+            Band(tiles, _radius - .06f, _radius + .025f, .053f, _ink.Light);
+
+            // Rows of diamonds that shrink outward. Each row swells a moment after the one inside it.
+            for (int row = 0; row < 5; row++)
+            {
+                float half = (.074f - .0115f * row) * (.85f + .15f * Mathf.Sin(time * 3f - row * 1.1f));
+                var ink = Shade((row + 1) / 2);
+                for (int i = 0; i < Rays; i++)
+                    Diamond(tiles, (i + .5f * (row % 2)) * Turn / Rays - turn * .5f, half, half * 1.3f, .047f, _radius + .18f + row * .16f, ink);
+            }
+
+            for (int i = 0; i < Shapes; i++)
+            {
+                float angle = i * Turn / Shapes + turn;
+                foreach (var piece in _shape)
+                {
+                    var p = piece.Line;
+                    Lay(tiles, angle, p[0], p[1], p[2], p[3], .056f, _radius + .1f, ShapeSize, line);
+                    p = piece.Corners;
+                    Lay(tiles, angle, p[0], p[1], p[2], p[3], .059f, _radius + .1f, ShapeSize, Shade(piece.Shade));
+                }
+                // A stud on the ring between two shapes.
+                float between = angle + .5f * Turn / Shapes;
+                Diamond(tiles, between, .075f, .075f, .0605f, _radius - .045f, line);
+                Diamond(tiles, between, .045f, .045f, .062f, _radius - .045f, _ink.Light);
+            }
+        }
+
+        // ---- In the air ----
+
+        /// <summary>A flame with a dark line, a bright side, a shaded side and a pale heart.</summary>
+        private void DrawFlame(CombatShapes.TileMesh tiles, int i, float time)
+        {
+            const float line = .035f;
+            float angle = (-4f + 188f * i / (Flames - 1)) * Mathf.Deg2Rad, back = Mathf.Max(0f, Mathf.Sin(angle));
+            bool small = i % 2 == 1;
+            float flicker = 1f + .13f * Mathf.Sin(time * 3.6f + i * 2.4f) + .05f * Mathf.Sin(time * 7.1f + i);
+            float tall = _height * (.15f + .29f * back) * (small ? .72f : 1f) * flicker;
+            float half = (.13f + .1f * back) * (_radius / 1.1f) * (small ? .85f : 1f);
+            var foot = new Vector3(Mathf.Cos(angle) * _radius * .98f, .07f, Mathf.Sin(angle) * _radius * .98f);
+
+            // It sways more toward its tip, and those at the sides lean out.
+            float Middle(int k) => (Mathf.Sin(Up[k] * 3.4f - time * 4f + i * 1.9f) * .075f + Mathf.Cos(angle) * .1f * Up[k]) * Up[k] * 1.6f;
+            int last = Up.Length - 1;
+            // From one side to the other, as shares of the half width.
+            void Strip(float left, float right, float edge, float rise, float lift, Color ink)
+            {
+                Vector2 At(int k, float side, float way)
+                {
+                    bool tip = edge > 0f && k == last;
+                    return new Vector2(Middle(k) + half * Wide[k] * side + (tip ? 0f : edge * way), Up[k] * tall * rise + lift + (tip ? edge * 2.2f : 0f));
+                }
+                for (int k = 0; k < last; k++) tiles.Quad(foot, At(k, left, -1f), At(k, right, 1f), At(k + 1, right, 1f), At(k + 1, left, -1f), ink);
+            }
+            Strip(-1f, 1f, line, 1f, 0f, _ink.Line);
+            Strip(-1f, 0f, 0f, 1f, 0f, _ink.Main);
+            Strip(0f, 1f, 0f, 1f, 0f, _ink.Deep);
+            Strip(-.42f, .3f, 0f, .72f, tall * .02f, _ink.Light);
+
+            // An ember that has just left the tip.
+            float gone = Mathf.Repeat(time * .9f + i * .37f, 1f), size = .05f * (1f - gone);
+            if (size > .012f) tiles.Add(foot, new Vector2(Middle(last), tall + .08f + gone * .4f), size, _ink.Main);
+        }
+
+        // The same for the same numbers, from 0 to 1.
+        private static float Hash(float a, float b) => Mathf.Repeat(Mathf.Sin(a * 12.99f + b * 78.23f) * 43758.55f, 1f);
+
+        /// <summary>A small cross that rises and twinkles.</summary>
+        private void DrawSparkle(CombatShapes.TileMesh tiles, int i, float time)
+        {
+            const float half = .031f;
+            float age = time * (.34f + .26f * Hash(i, 1f)) + Hash(i, 2f), up = Mathf.Repeat(age, 1f);
+            float around = Turn * Hash(i, Mathf.Floor(age)), far = _radius * (1.12f - .2f * up);
+            var at = new Vector3(Mathf.Cos(around) * far, .15f + up * _height * .8f, Mathf.Sin(around) * far);
+            int arms = up > .12f && up < .85f ? 2 - Mathf.Abs((int)(time * 6f + i) % 4 - 2) : 0;
+            tiles.Add(at, Vector2.zero, half, _ink.Light);
+            for (int arm = 1; arm <= arms; arm++)
+            {
+                float reach = arm * half * 2f;
+                var ink = arm < arms ? _ink.Light : _ink.Main;
+                tiles.Add(at, new Vector2(reach, 0), half, ink);
+                tiles.Add(at, new Vector2(-reach, 0), half, ink);
+                tiles.Add(at, new Vector2(0, reach), half, ink);
+                tiles.Add(at, new Vector2(0, -reach), half, ink);
+            }
         }
 
         private void OnDestroy()
         {
-            Destroy(_light);
+            Destroy(_pattern);
             Destroy(_flames);
         }
     }

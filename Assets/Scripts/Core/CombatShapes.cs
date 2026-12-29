@@ -135,6 +135,28 @@ namespace RelicRumble.Core
                 _triangles.Add(j); _triangles.Add(j+3); _triangles.Add(j+2);
             }
 
+            /// <summary>Any shape with four corners, in order around it.</summary>
+            public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ink) =>
+                Quad(a, b, c, d, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, ink);
+
+            /// <summary>The same at one point, facing the camera. Of two at the same point, the later one is in front.</summary>
+            public void Quad(Vector3 point, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color ink) =>
+                Quad(point, point, point, point, a, b, c, d, ink);
+
+            private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 e, Vector2 f, Vector2 g, Vector2 h, Color ink)
+            {
+                int j = _points.Count;
+                _points.Add(a); _points.Add(b); _points.Add(c); _points.Add(d);
+                _places.Add(e); _places.Add(f); _places.Add(g); _places.Add(h);
+                for (int i = 0; i < 4; i++)
+                {
+                    _corners.Add(new Vector3(0,0,2));
+                    _inks.Add(ink);
+                }
+                _triangles.Add(j); _triangles.Add(j+2); _triangles.Add(j+1);
+                _triangles.Add(j); _triangles.Add(j+3); _triangles.Add(j+2);
+            }
+
             public Mesh Build(Mesh mesh = null)
             {
                 mesh ??= new Mesh();
