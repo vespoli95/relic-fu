@@ -169,8 +169,8 @@ Arena
 Arena Depth
 Fondo de la arena
 
-Arena Map (0=Rot,1-10)
-Arena (0 = rotar, 1-10)
+Arena Map (0=Rot,1-14)
+Arena (0 = rotar, 1-14)
 
 Arena Width
 Ancho de la arena
@@ -256,6 +256,9 @@ Ruina de Zarzas
 Brass Meridian
 Meridiano de Latón
 
+Break through the hedges to open a shortcut.
+Rompe los setos para abrir un atajo.
+
 Breakable Walls
 Muros rompibles
 
@@ -276,6 +279,9 @@ ELIGE TU CLASE
 
 CINDER NOVA!
 ¡NOVA DE CENIZAS!
+
+Climb the stairs to fight from high ground.
+Sube las escaleras para luchar desde lo alto.
 
 CLOSE (ESC)
 CERRAR (ESC)
@@ -475,11 +481,17 @@ F1 o Tab
 F11 switches it too.
 F11 también lo cambia.
 
+Fall in and the current sweeps you away.
+Si te caes, la corriente te arrastra.
+
 FAULT LINE!
 ¡FALLA!
 
 FIRST TO
 META
+
+Foxfire Hollow
+Valle de los fuegos fatuos
 
 FPS counter
 Contador de FPS
@@ -811,6 +823,9 @@ CUERPO A CUERPO: un amplio tajo hace 2 de daño a cada rival que tengas delante.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 CUERPO A CUERPO: dos dagas hacen 2 de daño. Desde las sombras, 5 de daño.
 
+Miller’s Weir
+Presa del molinero
+
 MMB
 CLIC CEN.
 
@@ -948,6 +963,9 @@ Se abrieron tu correo y la carpeta de registros.
 
 Opening your game...
 Abriendo tu partida...
+
+Orrery of Saints
+Planetario de los santos
 
 Outlasted
 Superados
@@ -1471,6 +1489,9 @@ La sala está cerrada.
 The title, lobby and battle themes.
 Los temas del título, la sala y el combate.
 
+The White Stair
+La escalera blanca
+
 There are eight fighters and six relics to try.
 Hay ocho luchadores y seis reliquias por probar.
 
@@ -1521,6 +1542,9 @@ ESPERANDO AL ANFITRIÓN
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Mira dónde pisas en las islas y los puentes.
 
 WEAPON
 ARMA

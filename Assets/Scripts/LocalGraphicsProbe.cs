@@ -80,7 +80,7 @@ public class LocalGraphicsProbe : MonoBehaviour
         mm.ReturnToLobby();
         yield return null;
         cfg.match.battleTitleSeconds=cfg.match.entranceSeconds=0;
-        for(int id=1;id<=10;id++)
+        for(int id=1;id<=RelicRumble.Arena.ArenaThemeBlueprints.Count;id++)
         {
             cfg.arena.arenaPreset=id;
             mm.StartNewMatch();

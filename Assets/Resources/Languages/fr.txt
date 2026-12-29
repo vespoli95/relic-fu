@@ -169,8 +169,8 @@ Arène
 Arena Depth
 Profondeur de l’arène
 
-Arena Map (0=Rot,1-10)
-Arène (0 = rotation, 1-10)
+Arena Map (0=Rot,1-14)
+Arène (0 = rotation, 1-14)
 
 Arena Width
 Largeur de l’arène
@@ -256,6 +256,9 @@ Ruine aux Ronces
 Brass Meridian
 Méridien de Laiton
 
+Break through the hedges to open a shortcut.
+Brise les haies pour ouvrir un raccourci.
+
 Breakable Walls
 Murs destructibles
 
@@ -276,6 +279,9 @@ CHOISIS TA CLASSE
 
 CINDER NOVA!
 NOVA DE BRAISES !
+
+Climb the stairs to fight from high ground.
+Monte les marches pour combattre en hauteur.
 
 CLOSE (ESC)
 FERMER (ÉCHAP)
@@ -475,11 +481,17 @@ F1 ou Tab
 F11 switches it too.
 F11 fait la même chose.
 
+Fall in and the current sweeps you away.
+Si tu tombes, le courant t’emporte.
+
 FAULT LINE!
 FAILLE !
 
 FIRST TO
 OBJECTIF
+
+Foxfire Hollow
+Le vallon des feux follets
 
 FPS counter
 Compteur de FPS
@@ -811,6 +823,9 @@ MÊLÉE : un large coup d’épée inflige 2 dégâts à chaque ennemi devant t
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 MÊLÉE : deux dagues infligent 2 dégâts. Depuis l’ombre, 5 dégâts.
 
+Miller’s Weir
+Le barrage du meunier
+
 MMB
 CLIC M.
 
@@ -948,6 +963,9 @@ Messagerie et dossier des journaux ouverts.
 
 Opening your game...
 Ouverture de ta partie...
+
+Orrery of Saints
+Le planétaire des saints
 
 Outlasted
 Survécus
@@ -1471,6 +1489,9 @@ Le salon est fermé.
 The title, lobby and battle themes.
 Les thèmes du titre, du salon et des combats.
 
+The White Stair
+L’escalier blanc
+
 There are eight fighters and six relics to try.
 Il y a huit combattants et six reliques à essayer.
 
@@ -1521,6 +1542,9 @@ EN ATTENTE DE L’HÔTE
 
 WASD
 WASD
+
+Watch your step on the islands and bridges.
+Sur les îles et les ponts, regarde où tu mets les pieds.
 
 WEAPON
 ARME

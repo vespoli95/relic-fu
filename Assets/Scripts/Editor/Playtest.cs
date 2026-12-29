@@ -107,6 +107,7 @@ namespace RelicRumble.EditorTools
             cfg.match.enableRelicShrines = shrines;
             cfg.arena.smallMaxFighters = small;
             yield return Attempt(match, "Arena sizes", BothSizes(match));
+            yield return Attempt(match, "Open edges", OpenEdges(match));
             yield return Attempt(match, "Breakable wall", BreakWall(match));
             yield return Attempt(match, "Walking in", WalkIn(match));
             cfg.match.entranceSeconds = cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = 0f;
@@ -285,6 +286,40 @@ namespace RelicRumble.EditorTools
             Results.Add($"{ArenaThemeBlueprints.Count} arenas fit at both sizes");
         }
 
+        private static IEnumerator OpenEdges(MatchManager match)
+        {
+            var cfg = ConfigManager.Current.arena;
+            int preset = cfg.arenaPreset, small = cfg.smallMaxFighters;
+            foreach (int size in new[] { 0, 4 })
+            foreach (int id in new[] { 11, 14 })
+            {
+                cfg.smallMaxFighters = size;
+                cfg.arenaPreset = id;
+                StartMatch(match, ClassId.Ranger, ClassId.Templar, ClassId.Ranger, ClassId.Templar);
+                foreach (var f in match.Fighters) Control(f, new ScriptedInput());
+                // Both channels, or just off a satellite and the side of a diagonal crossing.
+                var a = match.Fighters[0];
+                var b = match.Fighters[1];
+                float w = ArenaBuilder.Width, d = ArenaBuilder.Depth;
+                a.TeleportTo(new Vector3((id == 11 ? -.18f : -.32f)*w, 0, 0));
+                b.TeleportTo(new Vector3(.18f*w, 0, id == 11 ? 0 : -.035f*d));
+                yield return Until(() => !a.IsAlive && !b.IsAlive, .5f, "both falls should knock out");
+                Check(a.Falling && b.Falling && match.Fighters.Count(f => f.IsAlive) == 2, "missing fall or extra knockout");
+                var first = a.transform.Find($"Visual_{a.ClassDef.Id}");
+                var second = b.transform.Find($"Visual_{b.ClassDef.Id}");
+                bool VisibleExit(Transform body) => body.gameObject.activeInHierarchy &&
+                    (id == 11 ? body.position.z < -4f : body.position.y < -.75f);
+                yield return Until(() => VisibleExit(first) && VisibleExit(second), 1, "fighters disappeared without being swept away or dropping");
+                yield return Until(() => !a.Falling && !b.Falling, 2, "the fall did not finish");
+                Check(!first.gameObject.activeSelf && !second.gameObject.activeSelf, "a fallen fighter stayed visible");
+                Check(match.IsGameplayActive && a.CurrentHealth == 0 && b.CurrentHealth == 0, "a fall changed the wrong result");
+                match.ReturnToLobby();
+                yield return null;
+            }
+            cfg.arenaPreset = preset;
+            cfg.smallMaxFighters = small;
+        }
+
         private static void CheckSize(int fighters)
         {
             var cfg = ConfigManager.Current.arena;
@@ -331,6 +366,16 @@ namespace RelicRumble.EditorTools
                         $"{place}{box.name} touches a platform");
             }
 
+            if (bp.Id >= 11) goals.Add(("emblem", Vector3.zero));
+            if (bp.Id == 13)
+                foreach (int side in new[] { -1, 1 }) goals.Add(("flank", new Vector3(w * .34f * side, 0, 0)));
+            foreach (var span in arena.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Crossing")))
+            {
+                goals.Add((span.name, span.position));
+                Check(!arena.OverGap(span.position, 1.1f), place + "narrow or missing " + span.name);
+            }
+            if (bp.Fall != FallKind.None)
+                Check(goals.Count(g => g.name.StartsWith("Crossing")) == 4, place + "missing crossing");
             CheckProps(arena, place);
             CheckWalls(arena, bp, place);
             CheckGate(arena, bp, place);
@@ -356,7 +401,7 @@ namespace RelicRumble.EditorTools
                 {
                     var next = cell + way;
                     var at = new Vector3(next.x * step, 0, next.y * step);
-                    if (reached.Contains(next) || arena.SampleGroundElevation(at.x, at.z, 10f) > .15f ||
+                    if (reached.Contains(next) || arena.OverGap(at, .45f) || arena.SampleGroundElevation(at.x, at.z, 10f) > .15f ||
                         Physics.CheckSphere(at + Vector3.up * .6f, .45f, 1 << 0, QueryTriggerInteraction.Ignore)) continue;
                     reached.Add(next);
                     open.Enqueue(next);
@@ -447,6 +492,14 @@ namespace RelicRumble.EditorTools
             var bridge = arena.GetComponentInChildren<Drawbridge>();
             Check(bridge != null && bridge.Open == 0, place + "there is no raised drawbridge");
             Check(bridge.transform.position == arena.Gate && arena.Gate.z < ArenaBuilder.Depth * -.3f, place + "the drawbridge is not at the bottom");
+            if (bp.Id >= 11)
+            {
+                var moat = arena.GetComponentInChildren<ArenaMoat>();
+                Check(moat != null, place + "missing outer moat");
+                float middle = arena.Gate.z - Drawbridge.Hinge - Drawbridge.Length * .5f;
+                float water = moat.Beyond(arena.Gate.x, middle);
+                Check(water > 0 && water < ArenaMoat.Width, place + "the drawbridge does not cross the moat");
+            }
             // The wall is closed behind it, and goes on for at least a tower's width on both sides.
             const float side = Drawbridge.HalfWidth + 1.1f;
             for (float x = -side; x <= side; x += side * .5f)
@@ -477,7 +530,7 @@ namespace RelicRumble.EditorTools
                     for (int j = 0; j <= count; j++)
                     {
                         var at = Vector3.Lerp(way[k - 1], way[k], j / (float)count);
-                        Check(!arena.IsInMoat(at) && arena.SampleGroundElevation(at.x, at.z, 10f) < .15f && !Physics.CheckSphere(at + Vector3.up * .8f, .2f, 1 << 0, QueryTriggerInteraction.Ignore),
+                        Check(!arena.IsInMoat(at) && !arena.OverGap(at) && arena.SampleGroundElevation(at.x, at.z, 10f) < .15f && !Physics.CheckSphere(at + Vector3.up * .8f, .2f, 1 << 0, QueryTriggerInteraction.Ignore),
                             $"{place}something is in the way to spawn {i + 1}");
                     }
                 }
@@ -768,6 +821,7 @@ namespace RelicRumble.EditorTools
             int ownGoal = ConfigManager.Current.match.pointsToWin, hostGoal = ownGoal == 7 ? 3 : 7;
             var theirs = JsonUtility.FromJson<GameConfigData>(JsonUtility.ToJson(ConfigManager.Current));
             theirs.match.pointsToWin = hostGoal;
+            theirs.arena.arenaPreset = 14;
             var seats = Enumerable.Range(0, OnlineRoom.Seats).Select(i => new OnlineSeatInfo {
                 joined = i < 3, bot = i == 1 || i > 2, online = i == 2, connected = true, name = "Seat " + i, classId = 7 - i, team = i % 2
             }).ToArray();
@@ -785,6 +839,8 @@ namespace RelicRumble.EditorTools
             yield return Online(() => room.IsGuest, 5f, "the game did not join", () => room.Notice);
             CompareLobby(match, seats);
             Check(room.OwnSeat == 2 && ConfigManager.Current.match.pointsToWin == hostGoal, "the game did not take the host's rules");
+
+            Check(ConfigManager.Current.arena.arenaPreset == 14, "the guest lost the host's Orrery selection");
 
             // Only the guest's own seat can change, and only by asking the host.
             match.SetSlotClass(1, ClassId.Ranger);

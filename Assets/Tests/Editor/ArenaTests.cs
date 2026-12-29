@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using RelicRumble.Arena;
+using RelicRumble.Classes;
 using RelicRumble.Combat;
 using RelicRumble.Config;
 using RelicRumble.Core;
@@ -15,7 +16,7 @@ namespace RelicRumble.Tests
     /// <summary>What the arenas do to fighters.</summary>
     public class ArenaTests : DuelTest
     {
-        private static int[] Arenas => Enumerable.Range(1, 10).ToArray();
+        private static int[] Arenas => Enumerable.Range(1, ArenaThemeBlueprints.Count).ToArray();
 
         [UnityTest] public IEnumerator EveryArenaShowsItsOwnProps() => Play(Props());
         private IEnumerator Props()
@@ -187,6 +188,48 @@ namespace RelicRumble.Tests
                     if (t.parent != null && t.parent.name == "Stretched" && ArenaCastle.Outside.Any(o => t.name.StartsWith(o)))
                         Assert.Greater(moat.Beyond(t.position.x, t.position.z), ArenaMoat.Width, $"{place}{t.name} stands in the water");
                 }
+            }
+        }
+
+        [UnityTest] public IEnumerator NewArenasOpenThroughTheGate([Values(11,12,13,14)] int id) => Play(Opening(id));
+        private IEnumerator Opening(int id)
+        {
+            Config.arena.arenaPreset = id;
+            Config.match.entranceSeconds = 7;
+            Config.match.roundStartCountdown = 3;
+            foreach (int count in new[] { 4, 8 })
+            {
+                Playtest.Seat(Match, ClassCatalog.All.Take(count).Select(def => def.Id).ToArray());
+                Match.StartNewMatch();
+                var arena = ArenaBuilder.Instance;
+                var bridge = arena.GetComponentInChildren<Drawbridge>();
+                Assert.IsNotNull(arena.GetComponentInChildren<ArenaMoat>());
+                Assert.AreEqual(7f, Match.EntranceRemaining);
+                var crossed = new HashSet<int>();
+                yield return Until(() =>
+                {
+                    foreach (var fighter in Match.Fighters)
+                    {
+                        var at = fighter.transform.position;
+                        float outside = arena.Gate.z - at.z;
+                        if (outside > Drawbridge.Hinge && outside < Drawbridge.Hinge + Drawbridge.Length)
+                        {
+                            Assert.Less(Mathf.Abs(at.x - arena.Gate.x), Drawbridge.HalfWidth);
+                            Assert.Greater(Entrance.BridgeAt(Match.EntranceElapsed, count), .9f);
+                            crossed.Add(fighter.SlotIndex);
+                        }
+                        if (outside < -.1f) Assert.IsFalse(arena.OverGap(at) || arena.IsInMoat(at));
+                    }
+                    return Match.EntranceRemaining <= 0;
+                }, "The opening walk never ended", 20);
+                Assert.AreEqual(count, crossed.Count);
+                Assert.AreEqual(0f, bridge.Open);
+                foreach (var fighter in Match.Fighters)
+                    Assert.Less(Vector3.Distance(fighter.transform.position, arena.GetSpawnPoint(fighter.SlotIndex)), .05f);
+                Match.StartNextRound();
+                Assert.AreEqual(0f, Match.EntranceRemaining);
+                Match.ReturnToLobby();
+                yield return null;
             }
         }
 
@@ -427,10 +470,112 @@ namespace RelicRumble.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator NewArenasRotateAndKeepDryRoutes() => Play(Realms());
+        private IEnumerator Realms()
+        {
+            Fight(ClassId.Ranger);
+            var arena = ArenaBuilder.Instance;
+            Config.arena.arenaPreset = 0;
+            foreach (int round in new[] { 10, 11, 12, 13, 14, 15 })
+            {
+                arena.BuildArena(round);
+                Assert.AreEqual(round == 15 ? 1 : round, arena.CurrentArenaThemeIndex);
+            }
+            foreach (int id in new[] { 11, 12, 13, 14 })
+            foreach (int limit in new[] { 0, 4 })
+            {
+                Config.arena.arenaPreset = id;
+                Config.arena.smallMaxFighters = limit;
+                arena.BuildArena();
+                Assert.AreEqual(id, arena.CurrentArenaThemeIndex);
+                Assert.AreEqual(limit == 4, ArenaBuilder.IsSmall);
+                for (int j = 0; j < 8; j++)
+                {
+                    var at = arena.GetSpawnPoint(j);
+                    Assert.IsFalse(arena.OverGap(at, .5f));
+                    for (int k = 0; k < 100 && at.magnitude > 1; k++)
+                    {
+                        at = arena.Routes.Next(at, Vector3.zero);
+                        Assert.IsFalse(arena.OverGap(at, .45f));
+                    }
+                    Assert.LessOrEqual(at.magnitude, 1, $"Arena {id}, spawn {j} has no path to the centre");
+                }
+                for (int j = 0; j < 12; j++)
+                    Assert.IsFalse(arena.OverGap(arena.GetRandomSafeInteriorPoint(), .5f));
+            }
+            Config.arena.arenaPreset = 1;
+            arena.BuildArena();
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator OpenEdgesCarryFightersAway([Values(11,14)] int id) => Play(OverEdge(id));
+        private IEnumerator OverEdge(int id)
+        {
+            Fight(ClassId.Ranger, arena: id);
+            var arena = ArenaBuilder.Instance;
+            Rival.TeleportTo(Vector3.zero);
+            Hero.TeleportTo(Vector3.right * (id == 11 ? 5.9f : 6.95f));
+            Assert.IsFalse(arena.OverGap(Hero.transform.position));
+            yield return Settle();
+            int kills = Match.Slots[Rival.SlotIndex].MatchKills;
+            Hero.ReceiveHit(Rival, Vector3.right, 1, "Attack");
+            Hero.ApplyKnockback(Vector3.right * 10);
+            for (int step = 0; Hero.IsAlive && step < 20; step++) yield return null;
+            Assert.IsFalse(Hero.IsAlive);
+            Assert.IsTrue(Hero.Falling);
+            Assert.AreEqual(kills + 1, Match.Slots[Rival.SlotIndex].MatchKills);
+            Assert.IsTrue(Rival.IsAlive);
+            var frame = Hero.Capture();
+            Rival.BecomePuppet();
+            Rival.Follow(frame, frame, 0, .016f);
+            Assert.IsTrue(Rival.Falling, "guest should see the fall");
+            Assert.IsFalse(Rival.IsAlive);
+            for (int step = 0; Hero.Falling && step < 150; step++) yield return null;
+            Assert.IsFalse(Hero.Falling);
+            Assert.AreEqual(0, Hero.CurrentHealth);
+            Fight(ClassId.Ranger, arena: id);
+            Assert.IsTrue(Hero.IsAlive && !Hero.Falling);
+        }
+
+        [UnityTest] public IEnumerator TheWeirHasDrySpansAndDeepChannels() => Play(CrossWeir());
+        private IEnumerator CrossWeir()
+        {
+            Fight(ClassId.Ranger, arena: 11);
+            var arena = ArenaBuilder.Instance;
+            Rival.TeleportTo(Vector3.zero);
+            foreach (var span in arena.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Crossing")))
+            {
+                Hero.TeleportTo(span.position);
+                yield return null;
+                Assert.IsTrue(Hero.IsAlive && !Hero.IsSwimming);
+                Assert.IsTrue(arena.OverGap(span.position + Vector3.forward * 2.7f));
+            }
+            Hero.TeleportTo(Vector3.right * 5.9f);
+            Mine.Frame.JumpPressed = true;
+            Mine.Frame.Move = Vector2.right;
+            for (int j = 0; j < 25 && !arena.OverGap(Hero.transform.position); j++) yield return null;
+            Assert.IsTrue(Hero.IsAirborne && arena.OverGap(Hero.transform.position));
+            Assert.IsTrue(Hero.IsAlive, "only landing in a gap is lethal");
+            Hero.TeleportTo(Vector3.left * 3);
+        }
+
+        [UnityTest] public IEnumerator AShortcutOpensThroughTheHedges() => Play(Hedge());
+        private IEnumerator Hedge()
+        {
+            Fight(ClassId.Ranger, arena: 13, walls: 4);
+            var arena = ArenaBuilder.Instance;
+            var wall = arena.GetComponentsInChildren<BreakableWall>().Single(w => w.name == "BreakableWall_2_0");
+            var at = wall.transform.position;
+            Assert.AreEqual(BreakableWall.Height, arena.SampleGroundElevation(at.x, at.z, 10));
+            BreakableWall.HitNear(at, .5f, BreakableWall.Strength);
+            yield return null;
+            Assert.AreEqual(0, arena.SampleGroundElevation(at.x, at.z, 10));
+        }
+
         [UnityTest] public IEnumerator PlatformsBlockAndCarry() => Play(Platforms());
         private IEnumerator Platforms()
         {
-            foreach (int id in new[] { 1, 4, 7, 9 })
+            foreach (int id in new[] { 1, 4, 7, 9, 12 })
             {
                 Fight(ClassId.Ranger, arena: id);
                 var arena = ArenaBuilder.Instance;
@@ -466,9 +611,9 @@ namespace RelicRumble.Tests
     {
         [Test] public void NoTwoArenasShareACastle()
         {
-            var castles = Enumerable.Range(1, 10).Select(id => string.Join(" ", ArenaThemeBlueprints.Get(id).Castle.Select(p => p.Model).OrderBy(m => m))).ToArray();
+            var castles = Enumerable.Range(1, ArenaThemeBlueprints.Count).Select(id => string.Join(" ", ArenaThemeBlueprints.Get(id).Castle.Select(p => p.Model).OrderBy(m => m))).ToArray();
             Assert.AreEqual(castles.Length, castles.Distinct().Count());
-            foreach (int id in Enumerable.Range(1, 10))
+            foreach (int id in Enumerable.Range(1, ArenaThemeBlueprints.Count))
             {
                 Assert.AreEqual(1, ArenaThemeBlueprints.Get(id).Castle.Count(p => p.Model == "gatehouse"));
                 Assert.Greater(ArenaThemeBlueprints.Get(id).Castle.Length, 1, "a castle is more than its gate");

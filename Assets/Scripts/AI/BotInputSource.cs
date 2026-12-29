@@ -32,6 +32,33 @@ namespace RelicRumble.AI
 
         public FighterInputFrame PollInput(FighterController self)
         {
+            var frame = Decide(self);
+            var arena = ArenaBuilder.Instance;
+            if (self == null || !self.IsAlive || arena == null || arena.Fall == FallKind.None) return frame;
+
+            // Include early decisions such as a projectile dodge. Check the whole dash,
+            // including the distance needed to brake after it leaves the bridge.
+            var move = new Vector3(frame.Move.x, 0, frame.Move.y).normalized;
+            var at = self.transform.position;
+            if (move != Vector3.zero && arena.OverGap(at + move * 1.35f, .35f))
+            {
+                var next = arena.Routes.Next(at, Vector3.zero);
+                frame.Move = new Vector2(next.x - at.x, next.z - at.z).normalized;
+                frame.DashPressed = false;
+            }
+            if (frame.DashPressed)
+            {
+                var cfg = ConfigManager.Current.movement;
+                float stop = cfg.dashSpeed * (cfg.dashDuration + cfg.dashSpeed / (2 * Mathf.Max(1f, cfg.acceleration)));
+                if (move == Vector3.zero) move = self.FacingDirection;
+                for (float step = .5f; step < stop + .5f; step += .5f)
+                    if (arena.OverGap(at + move * step, .45f)) { frame.DashPressed = false; break; }
+            }
+            return frame;
+        }
+
+        private FighterInputFrame Decide(FighterController self)
+        {
             FighterInputFrame frame = default;
             if (self == null || !self.IsAlive || MatchManager.Instance == null)
                 return frame;
@@ -153,7 +180,8 @@ namespace RelicRumble.AI
                 _routeTimer = .18f + Random.value * .08f;
                 Vector3 start = self.transform.position, toGoal = goal - start;
                 toGoal.y = 0f;
-                _detour = Classes.ClassAbilityRunner.IsBlocked(start, goal, self.FighterScale) ||
+                _detour = Arena.ArenaBuilder.Instance.OverGap(start + toGoal.normalized * Mathf.Min(2.8f, toGoal.magnitude), .5f) ||
+                    Classes.ClassAbilityRunner.IsBlocked(start, goal, self.FighterScale) ||
                     Physics.SphereCast(start + Vector3.up * .55f, self.FighterScale * .47f, toGoal.sqrMagnitude > .0001f ? toGoal.normalized : Vector3.forward,
                         out _, Mathf.Min(toGoal.magnitude, 1.6f), 1 << 0, QueryTriggerInteraction.Ignore);
                 if (_detour) _waypoint = Arena.ArenaBuilder.Instance.Routes.Next(start, goal);
@@ -173,6 +201,13 @@ namespace RelicRumble.AI
             if (self.transform.position.magnitude > maxR)
             {
                 move += (-self.transform.position.normalized) * 1.5f;
+            }
+            var arena = Arena.ArenaBuilder.Instance;
+            if (arena != null && arena.OverGap(self.transform.position + move.normalized * 1.6f, .45f))
+            {
+                var next = arena.Routes.Next(self.transform.position, goal);
+                move = next - self.transform.position;
+                move.y = 0;
             }
             if (move.sqrMagnitude > 0.01f)
             {

@@ -281,6 +281,9 @@ namespace RelicRumble.Arena
                         t.localRotation = rotation * Quaternion.Euler((-.08f-Mathf.Sin(time*3.1f+phase)*.12f)*Mathf.Rad2Deg,
                             0,Mathf.Cos(time*2.3f+phase)*.06f*Mathf.Rad2Deg);
                         break;
+                    case 5:
+                        t.localRotation = Quaternion.Euler(90, 0, 0) * Quaternion.AngleAxis(time * 64f, Vector3.up);
+                        break;
                     case 4:
                         float f = 1 + Mathf.Sin(time*11+phase)*.12f;
                         t.localScale = new Vector3(.72f*f,.85f*(2-f*.85f),.72f*f);
