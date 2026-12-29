@@ -36,6 +36,7 @@
   - Shown: mockups, not captures, of the three arenas at both sizes, close-ups, a clip with sound, and the arena cards in English and Russian. The game's own arena and trap code ran against stand-ins for Unity, and was drawn with its models, floors and lighting formulas. The two sounds come from the game's own code.
   - In that stand-in, every spawn can be reached around the traps, and running straight across is safe for all eight classes. The slowest can still be hit when they run from corner to corner.
   - The pictures on the arena cards don't show the traps. They are older than the castles too.
-  - Not tested yet: anything in Unity. The new tests first run on GitHub.
+  - On `dev` as `c4397e5`, then `850ecdf`. The first push failed two of the new tests. Bots could clip a trap's corner, so they now keep 1.87 m from its middle. The dash test started while the fighter was still sliding from the jump before, so it now waits.
+  - GitHub then passed everything: build, unit tests (95.8% coverage), combat playtest and online matches (one computer and the internet). Not tested: how it looks, sounds and feels in the running game.
   - The balance gate doesn't run for this push, because no character changed. Its duels will include the traps the next time it runs.
 - **Playtest verdict** (Ant, before merging to main):
