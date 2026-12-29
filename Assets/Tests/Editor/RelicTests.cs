@@ -291,19 +291,6 @@ namespace RelicRumble.Tests
             Assert.IsEmpty(Relics.Name(RelicKind.None) + Relics.Effect(RelicKind.None));
         }
 
-        [Test] public void OnlyRelicsArePastel()
-        {
-            foreach (var ink in Inks.All) Assert.AreEqual(ink, Inks.Snap(ink));
-            Assert.AreEqual(Inks.Ivory, Inks.Snap(Color.white));
-            Assert.AreEqual(Inks.Gold, Inks.Snap(new Color(1f, .85f, .25f)));
-            foreach (var pastel in Inks.Pastels)
-            {
-                // A guest gets them rounded.
-                var sent = pastel.Main + new Color(.001f, -.001f, .001f, 0);
-                Assert.AreEqual(pastel.Main, Inks.Snap(sent));
-            }
-        }
-
         [UnityTest] public IEnumerator AGuestSeesRelicsWaitingAndCarried() => Play(Guest());
         private IEnumerator Guest()
         {
@@ -339,6 +326,23 @@ namespace RelicRumble.Tests
             Hero.Follow(from, from, 0, .03f);
             Assert.AreEqual(RelicKind.None, Hero.ActiveRelic);
             yield return null;
+        }
+    }
+
+    /// <summary>These need no match, so they are not with the tests that start one.</summary>
+    public class RelicColorTests
+    {
+        [Test] public void OnlyRelicsArePastel()
+        {
+            foreach (var ink in Inks.All) Assert.AreEqual(ink, Inks.Snap(ink));
+            Assert.AreEqual(Inks.Ivory, Inks.Snap(Color.white));
+            Assert.AreEqual(Inks.Gold, Inks.Snap(new Color(1f, .85f, .25f)));
+            foreach (var pastel in Inks.Pastels)
+            {
+                // A guest gets them rounded.
+                var sent = pastel.Main + new Color(.001f, -.001f, .001f, 0);
+                Assert.AreEqual(pastel.Main, Inks.Snap(sent));
+            }
         }
     }
 }
