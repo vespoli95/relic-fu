@@ -1,8 +1,8 @@
 # Relic Rumble software factory
 
-**Version:** v0, workbench. **Status:** first feature on `dev`.
+**Version:** v0, workbench. **Status:** features on `main`.
 
-A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec whose brief left something open, looks at or listens to every art and audio change before it is pushed, and playtests `dev` before anything goes to `main`.
+A repeatable way to turn an idea into a tested, playable change. An AI coding agent does the writing and building. Anthony approves each spec whose brief left something open, and looks at or listens to every change players can see or hear before it is pushed to `main`.
 
 ## The loop
 
@@ -13,25 +13,22 @@ flowchart LR
   Q -- yes --> D
   Q -- no --> C{Anthony approves?}
   C -- no --> B
-  C -- yes --> D[Build on dev]
+  C -- yes --> D[Build]
   D --> T{Changes any text?}
   T -- no --> V{Changes what players see or hear?}
   T -- yes --> X[Translate it into every language]
   X --> V
-  V -- no --> P[Push to dev]
+  V -- no --> P[Push to main]
   V -- yes --> R{Anthony looks and listens: go ahead?}
   R -- fix --> D
   R -- yes --> P
-  P --> E{GitHub build and playtest pass?}
+  P --> E{GitHub build and tests pass?}
   E -- no --> D
   E -- yes --> W{Characters changed?}
-  W -- no --> F
+  W -- no --> G[Anthony releases when he wants]
   W -- yes --> Z{Everyone wins 25% to 75% of bot duels?}
   Z -- no, adjust them --> D
-  Z -- yes --> F{Prod track playtest: ship it?}
-  F -- fix --> D
-  F -- not fun --> B
-  F -- yes --> G[Anthony merges to main]
+  Z -- yes --> G
 ```
 
 1. **Brief.** Anthony describes the feature to the agent in a paragraph, for example: *"New feature: ..."*. No file or template to fill in.
@@ -41,16 +38,15 @@ flowchart LR
    - **Not clear, or in doubt:** the agent stops. Anthony replies with changes or *"approved"*, and the agent updates the spec and sets its status.
 
    This skips only the spec approval. The other gates still apply.
-4. **Build.** The agent builds the approved spec and its tests on the latest `dev` and fills in the notes.
+4. **Build.** The agent builds the approved spec and its tests on the latest `main` and fills in the notes.
 5. **Translate.** Only if the change adds, rewords or removes text players can see, in the game, on phones, or in the credits or privacy page. The agent updates every language the game has, in the same push. A fix that changes the text again repeats this step. The rules are in `AGENTS.md`.
 6. **Gate 2, look and listen.** Only for changes a player can see or hear, in either lane. Before committing, the agent shows Anthony the before and after of each one: screenshots, a short clip if it moves, and playable audio. For text, it lists the new English next to the French and shows the screen in English and in the language with the tightest fit. It says which are real captures and which are mockups. Anthony replies with fixes or *"go ahead"*. After a fix, the agent shows it again.
-7. **Push.** The agent commits only this feature's files with the spec and pushes to `dev`. No local check is needed. GitHub builds and playtests every push, and the agent fixes it if either fails.
-8. **Balance gate.** Only when the characters changed. GitHub runs it by itself on the same push: bots fight 112 duels, every character against every other one four times, each in a random arena from random places. Anyone who wins more than 75% or less than 25% of their duels fails it.
+7. **Push.** The agent commits only this feature's files with the spec and pushes to `main`. No local check is needed. GitHub builds and unit-tests every push, and the agent fixes it if either fails.
+8. **Balance gate.** Only when the characters changed. It is part of the staging track, which runs every Sunday or when started by hand: bots fight 112 duels, every character against every other one four times, each in a random arena from random places. Anyone who wins more than 75% or less than 25% of their duels fails it.
    - The agent then adjusts the characters outside the limits, in small steps, and pushes again until it passes. It never changes the limits, the duels or the bots to get there.
    - It tells Anthony each number it changed, and the win rates before and after. If a text mentions the number, steps 5 and 6 apply.
    - After three tries without a pass, it stops and asks him.
-9. **Gate 3, prod track.** Before promoting to `main`, play the current `dev` build and write a verdict in the spec of every feature it contains. One playtest can cover several features.
-10. **Ship.** When every verdict is `ship`, Anthony merges `dev` into `main` and publishes. Agents never do this. A `fix`, `new spec` or `drop` verdict is resolved on `dev` first.
+9. **Release.** Anthony starts the prod track when he wants to publish. Agents never do this.
 
 Work on one feature at a time. Unity can't open the same project folder twice.
 
@@ -63,19 +59,18 @@ flowchart TD
   L -- Art and audio --> A1[Edit or replace files in Assets/]
   A1 --> A3[Show before and after]
   C1 -- changes look or sound --> A3
-  C1 -- nothing to see or hear --> P[Push to dev]
+  C1 -- nothing to see or hear --> P[Push to main]
   A3 --> G{Go ahead?}
   G -- fix --> L
   G -- yes --> P
-  P --> K[GitHub build and playtest]
-  K --> T[Playtest before main]
+  P --> K[GitHub build and tests]
 ```
 
 Images, fonts, shaders, C# and audio files can be edited or replaced directly. The fighter rigs, arena scenery and combat effects are compressed `.bytes` files, so they can't be opened in an art tool. To change one, replace it with a normal Unity asset and update the code that loads it.
 
 ## What gets checked
 
-GitHub's build on `dev` proves that the C# compiles and the Windows game builds. Unity then plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about 2.5 minutes):
+Every push to `main` is built and unit-tested, which proves that the C# compiles and the Windows game builds. On the staging and prod tracks, Unity also plays the game with no screen (`Assets/Scripts/Editor/Playtest.cs`, about 2.5 minutes):
 
 - **Each of the eight characters** has to move, land a basic attack, use its ability and win a duel.
 - **Four and eight bots** each fight one full round, which has to end with at least one knockout.
@@ -88,9 +83,9 @@ It checks that combat works, not that it looks right or feels good. The result i
 
 Each feature adds the tests in its spec to the same playtest, in the same push as the feature. Together they have to fit in the step's 4-minute limit.
 
-**Balance playtest** (`Assets/Scripts/Editor/PlaytestBalance.cs`): the duels of the balance gate, in their own job beside the build. It runs unless the same characters already passed. `.github/scripts/characters.py` lists what counts as a character change: their code, and the class, combat and movement numbers in `game_config.json`. The run's page shows who beat whom. Each character has only 28 duels, so a result near a limit is partly luck, and bots don't play like people.
+**Balance playtest** (`Assets/Scripts/Editor/PlaytestBalance.cs`): the duels of the balance gate, in their own job on the staging and prod tracks. It runs unless the same characters already passed. `.github/scripts/characters.py` lists what counts as a character change: their code, and the class, combat and movement numbers in `game_config.json`. The run's page shows who beat whom. Each character has only 28 duels, so a result near a limit is partly luck, and bots don't play like people.
 
-Gate 2 catches art and audio that look or sound wrong. Everything else is found in the playtest.
+Gate 2 catches art and audio that look or sound wrong. How the game feels to play isn't checked by any step.
 
 **Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. They also draw the main screens in every language and fail if a text there has no translation, gets too small or is cut off. They can't tell whether a translation is right, or see a screen no test draws. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
 
@@ -113,8 +108,8 @@ After each feature, add one line to the log below. If the same problem appears t
 
 ## Log
 
-| Date | Feature | Verdict | Rounds of fixes | What to change in the factory |
-| --- | --- | --- | --- | --- |
+| Date | Feature | Rounds of fixes | What to change in the factory |
+| --- | --- | --- | --- |
 
 ## Decisions
 
@@ -138,3 +133,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-25 | Translate every text change in the same push, before look and listen | Untranslated text shows in English, and in Quebec the French version can't lag behind the English one |
 | 2026-12-28 | A clear brief skips the spec approval | Anthony asked for it. The spec is still written and shown, so he can still step in |
 | 2026-12-28 | Balance gate: bot duels when the characters change, and nobody wins more than 75% or less than 25% | Anthony asked for it. He chose about 100 duels from random places to keep it quick |
+| 2026-12-29 | No playtest by Anthony, and no verdicts in specs | He asked for it. There is one branch now, so nothing waits on `dev`. GitHub's automatic playtest stays |
