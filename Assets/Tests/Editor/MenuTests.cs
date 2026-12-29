@@ -277,7 +277,7 @@ namespace RelicRumble.Tests
             Drawer.SetOpen(true, SettingsMenu.Page.Controls);
             yield return Frames(2);
 
-            // Row 0 = Vibration (58px), Row 1 = Controls for (58px), Category (42px), then 8 K1 bind rows (33px each).
+            // Row 0 = Vibration (58px), Row 1 = Controls for (58px), Category (42px), then 7 K1 bind rows (33px each).
             // Attack is bind index 4 (MoveUp..MoveRight = 0..3, Attack = 4). Center Y = 147 + 58 + 58 + 42 + 4*33 + 16.5 = 453.5.
             float BindY(int index) => 147 + 58 + 58 + 42 + index * 33 + 16.5f;
 
@@ -289,13 +289,13 @@ namespace RelicRumble.Tests
             Assert.IsFalse(Drawer.IsListening);
             Assert.AreEqual("F", mine.controls.k1Attack);
 
-            // Clash refusal: trying to bind K1 Jump (index 5) to F is refused.
+            // Clash refusal: trying to bind K1 Leap (index 5) to F is refused.
             Click(Drawer, 159 + 625, BindY(5));
             yield return Press(kb, Key.F);
             Assert.AreEqual("Space", mine.controls.k1Jump, "clashing key should be refused");
             Assert.AreEqual("That key is already used.", Get<string>(Drawer, "_toastMessage"));
 
-            // Reserved key refusal: trying to bind K1 Jump to F1 is refused (and does not close Settings).
+            // Reserved key refusal: trying to bind K1 Leap to F1 is refused (and does not close Settings).
             Click(Drawer, 159 + 625, BindY(5));
             yield return Press(kb, Key.F1);
             Assert.IsTrue(Drawer.IsOpen, "F1 while listening should not close Settings");
@@ -307,8 +307,8 @@ namespace RelicRumble.Tests
             yield return Press(kb, Key.Escape);
             Assert.IsTrue(Drawer.IsOpen && !Drawer.IsListening, "Esc should cancel listening, not close Settings");
 
-            // Bind K1 Ability (index 7) to Right mouse button.
-            Click(Drawer, 159 + 625, BindY(7));
+            // Bind K1 Ability (index 6) to Right mouse button.
+            Click(Drawer, 159 + 625, BindY(6));
             yield return Frames(2);
             InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
             yield return Frames(2);
@@ -322,7 +322,7 @@ namespace RelicRumble.Tests
             yield return Press(kb, Key.O);
             Assert.AreEqual("O", mine.controls.k2Attack);
 
-            // Navigate strictly with Gamepad: switch Controls for to Gamepad, cancel with Start, bind Attack to RightShoulder, refuse clash on Jump.
+            // Navigate strictly with Gamepad: switch Controls for to Gamepad, cancel with Start, bind Attack to RightShoulder, refuse clash on Leap.
             yield return Press(pad, GamepadButton.DpadDown); // Row 1 (Controls for)
             yield return Press(pad, GamepadButton.DpadLeft); // Keyboard 1
             yield return Press(pad, GamepadButton.DpadLeft); // Gamepad
@@ -335,7 +335,7 @@ namespace RelicRumble.Tests
             yield return Press(pad, GamepadButton.South); // Listen again
             yield return Press(pad, GamepadButton.RightShoulder);
             Assert.AreEqual("RightShoulder", mine.controls.padAttack);
-            yield return Press(pad, GamepadButton.DpadDown); // Jump
+            yield return Press(pad, GamepadButton.DpadDown); // Leap
             yield return Press(pad, GamepadButton.South);
             yield return Press(pad, GamepadButton.RightShoulder); // Clash!
             Assert.AreEqual("West", mine.controls.padJump, "clashing gamepad button should be refused");

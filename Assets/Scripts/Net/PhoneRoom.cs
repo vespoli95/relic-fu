@@ -194,7 +194,7 @@ namespace RelicRumble.Net
         [Serializable] private class State
         {
             public string type, roomCode, matchState, arenaName, banner, name, blessing;
-            public bool teamMode, ready, alive, isAirborne, paused, wonRound;
+            public bool teamMode, ready, alive, paused, wonRound;
             public int slotIndex, classId, teamIndex, maxPlayers, roundNumber, wins, pointsToWin, hp, maxHp;
             public int joinedCount, connectedPhoneCount, readyPhoneCount, lobbyAutoStartSec;
             public float primaryCd, abilityCd, abilityActiveRem, dashCd, chargeNorm;
@@ -263,7 +263,6 @@ namespace RelicRumble.Net
             state.dashCd = fighter?.DashCooldownNormalized ?? 0;
             state.abilityActiveRem = fighter?.AbilityActiveSecondsRemaining ?? 0;
             state.chargeNorm = fighter?.ChargeNormalized ?? 0;
-            state.isAirborne = fighter?.IsAirborne ?? false;
             state.joinedCount = mm.Slots.Count(s => s.IsJoined);
             state.readyPhoneCount = mm.Slots.Count(s => s.Phone?.Ready == true);
             state.connectedPhoneCount = mm.Slots.Count(s => s.Phone?.Connected == true);

@@ -76,9 +76,6 @@ CIOS EGIDY!
 AI BOT
 BOT
 
-AIRBORNE!
-W powietrzu!
-
 ALL PHONES READY — STARTING IN {0}...
 TELEFONY GOTOWE — START ZA {0}...
 
@@ -382,9 +379,6 @@ Księżycowy kostur
 D-pad
 Krzyżak
 
-DASH
-ZRYW
-
 DEFLECTED!
 ODBITE!
 
@@ -393,18 +387,6 @@ NIE
 
 DOUBLE KO! DRAW ROUND
 PODWÓJNE KO! REMIS
-
-Dash
-Zryw
-
-Dash Duration (s)
-Czas zrywu (s)
-
-Dash Recovery (s)
-Odnowienie zrywu (s)
-
-Dash Speed
-Szybkość zrywu
 
 Dawnkeeper
 Strażnik Świtu
@@ -415,8 +397,8 @@ Mistrz odbić: {0} (odbicia: {1})
 Destructible Crates
 Kruche skrzynie
 
-Dodge / Moats
-Unik
+Dodge / Walls / Moats
+Unik / Mury / Fosy
 
 Down
 Dół
@@ -529,20 +511,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Wypuszcza wachlarz 5 przebijających strzał (środkowa 2 obrażenia, boczne 1) i odskakuje w tył.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-Migający lód spowalnia. Przeskocz go lub przebiegnij zrywem.
+Flashing ice slows fighters. Leap over the freeze.
+Migający lód spowalnia. Przeskocz go.
 
 Flashing sand traps pull grounded fighters toward the center.
 Migające pułapki z piasku ciągną stojących na ziemi do środka.
 
-Flip / Hop
-Salto
-
 Follows your monitor, so the picture never tears.
 Dopasowuje się do monitora, by obraz się nie rwał.
-
-For a moment, nothing can hurt you.
-Przez chwilę nic nie może cię zranić.
 
 For everything you read. Online, everyone sees their own.
 Dla wszystkich tekstów. Online każdy widzi swój język.
@@ -658,14 +634,11 @@ Jeśli poczta się nie otworzy, napisz na:
 Invite code
 Kod zaproszenia
 
+It clears low walls, and for a moment nothing can hurt you.
+Pokonasz niskie mury i przez chwilę nic nie może cię zranić.
+
 It strikes nearby rivals
 Razi pobliskich rywali
-
-It takes you over low walls.
-Tak pokonasz niskie mury.
-
-JUMP
-SKOK
 
 Jackal Vault
 Krypta Szakala
@@ -678,12 +651,6 @@ Dołącz
 
 Joining the game...
 Dołączanie do gry...
-
-Jump
-Skok
-
-Jump clear when the furnace vents flash red.
-Odskocz, gdy wyloty pieca migają na czerwono.
 
 KEYS 2
 KLAW. 2
@@ -709,6 +676,9 @@ Klawiatura 1
 Keyboard 2
 Klawiatura 2
 
+LEAP
+SKOK
+
 LINE BREAK • PUSH
 PĘKNIĘCIE • ODRZUT
 
@@ -727,8 +697,23 @@ Gaj Latarni
 Leaderboard
 Wyniki
 
-Leave / Dash
-Wyjście / Zryw
+Leap
+Skok
+
+Leap Duration (s)
+Czas skoku (s)
+
+Leap Recovery (s)
+Odnowienie skoku (s)
+
+Leap Speed
+Szybkość skoku
+
+Leap clear when the furnace vents flash red.
+Odskocz, gdy wyloty pieca migają na czerwono.
+
+Leave
+Wyjście
 
 Leave [Esc]
 Wyjdź [Esc]
@@ -772,8 +757,8 @@ Licencje
 Lightning
 Piorun
 
-Lightning strikes flashing seals. Jump clear or dash through.
-Pioruny biją w migające pieczęcie. Odskocz albo przebiegnij zrywem.
+Lightning strikes flashing seals. Leap clear.
+Pioruny biją w migające pieczęcie. Odskocz.
 
 Lobby
 Lobby
@@ -1543,8 +1528,8 @@ Wejdź na nią. Relikwie wzmacniają cię do końca rundy.
 Warlord
 Wódz
 
-Water slows you down. Dash across it or jump over.
-Woda cię spowalnia. Pokonaj ją zrywem albo przeskocz.
+Water slows you down. Leap over it.
+Woda cię spowalnia. Przeskocz ją.
 
 Where you walk
 Kierunek marszu
@@ -1591,9 +1576,6 @@ Jesteś w grze. Znajomi mogą dołączyć tym samym kodem.
 You're ready!
 Wszystko gotowe!
 
-Your dash hurts rivals
-Twój zryw rani rywali
-
 Your gamepad shakes at your knockouts.
 Pad wibruje przy twoich KO.
 
@@ -1605,6 +1587,9 @@ Twoje ciosy odrzucają daleko
 
 Your installation ID: {0}
 Twój identyfikator instalacji: {0}
+
+Your leap hurts rivals
+Twój skok rani rywali
 
 Your online player ID: {0}
 Twój identyfikator gracza online: {0}

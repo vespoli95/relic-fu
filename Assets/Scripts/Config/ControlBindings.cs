@@ -11,7 +11,7 @@ namespace RelicRumble.Config
     public enum BindAction
     {
         MoveUp, MoveDown, MoveLeft, MoveRight,
-        Attack, Jump, Dash, Ability
+        Attack, Leap, Ability
     }
 
     /// <summary>
@@ -34,12 +34,12 @@ namespace RelicRumble.Config
         public static readonly BindAction[] KeyboardActions =
         {
             BindAction.MoveUp, BindAction.MoveDown, BindAction.MoveLeft, BindAction.MoveRight,
-            BindAction.Attack, BindAction.Jump, BindAction.Dash, BindAction.Ability
+            BindAction.Attack, BindAction.Leap, BindAction.Ability
         };
 
         public static readonly BindAction[] GamepadActions =
         {
-            BindAction.Attack, BindAction.Jump, BindAction.Dash, BindAction.Ability
+            BindAction.Attack, BindAction.Leap, BindAction.Ability
         };
 
         private static readonly HashSet<Key> ReservedKeys = new()
@@ -71,13 +71,14 @@ namespace RelicRumble.Config
             ["South"] = "Bottom button", ["West"] = "Left button", ["East"] = "Right button", ["North"] = "Top button"
         };
 
+        // The leap buttons keep the name they had as jump buttons, so remapped ones in saved settings still work.
         public string k1Up = "W", k1Down = "S", k1Left = "A", k1Right = "D";
-        public string k1Attack = MouseLeft, k1Jump = "Space", k1Dash = "LeftShift", k1Ability = "E";
+        public string k1Attack = MouseLeft, k1Jump = "Space", k1Ability = "E";
 
         public string k2Up = "UpArrow", k2Down = "DownArrow", k2Left = "LeftArrow", k2Right = "RightArrow";
-        public string k2Attack = "RightShift", k2Jump = "Period", k2Dash = "RightCtrl", k2Ability = "Enter";
+        public string k2Attack = "RightShift", k2Jump = "Period", k2Ability = "Enter";
 
-        public string padAttack = "South", padJump = "West", padDash = "East", padAbility = "North";
+        public string padAttack = "South", padJump = "West", padAbility = "North";
 
         public static BindAction[] ActionsFor(BindDevice device) =>
             device == BindDevice.Gamepad ? GamepadActions : KeyboardActions;
@@ -101,20 +102,17 @@ namespace RelicRumble.Config
             (BindDevice.Keyboard1, BindAction.MoveLeft) => k1Left,
             (BindDevice.Keyboard1, BindAction.MoveRight) => k1Right,
             (BindDevice.Keyboard1, BindAction.Attack) => k1Attack,
-            (BindDevice.Keyboard1, BindAction.Jump) => k1Jump,
-            (BindDevice.Keyboard1, BindAction.Dash) => k1Dash,
+            (BindDevice.Keyboard1, BindAction.Leap) => k1Jump,
             (BindDevice.Keyboard1, BindAction.Ability) => k1Ability,
             (BindDevice.Keyboard2, BindAction.MoveUp) => k2Up,
             (BindDevice.Keyboard2, BindAction.MoveDown) => k2Down,
             (BindDevice.Keyboard2, BindAction.MoveLeft) => k2Left,
             (BindDevice.Keyboard2, BindAction.MoveRight) => k2Right,
             (BindDevice.Keyboard2, BindAction.Attack) => k2Attack,
-            (BindDevice.Keyboard2, BindAction.Jump) => k2Jump,
-            (BindDevice.Keyboard2, BindAction.Dash) => k2Dash,
+            (BindDevice.Keyboard2, BindAction.Leap) => k2Jump,
             (BindDevice.Keyboard2, BindAction.Ability) => k2Ability,
             (BindDevice.Gamepad, BindAction.Attack) => padAttack,
-            (BindDevice.Gamepad, BindAction.Jump) => padJump,
-            (BindDevice.Gamepad, BindAction.Dash) => padDash,
+            (BindDevice.Gamepad, BindAction.Leap) => padJump,
             (BindDevice.Gamepad, BindAction.Ability) => padAbility,
             _ => ""
         };
@@ -128,20 +126,17 @@ namespace RelicRumble.Config
                 case (BindDevice.Keyboard1, BindAction.MoveLeft): k1Left = code; break;
                 case (BindDevice.Keyboard1, BindAction.MoveRight): k1Right = code; break;
                 case (BindDevice.Keyboard1, BindAction.Attack): k1Attack = code; break;
-                case (BindDevice.Keyboard1, BindAction.Jump): k1Jump = code; break;
-                case (BindDevice.Keyboard1, BindAction.Dash): k1Dash = code; break;
+                case (BindDevice.Keyboard1, BindAction.Leap): k1Jump = code; break;
                 case (BindDevice.Keyboard1, BindAction.Ability): k1Ability = code; break;
                 case (BindDevice.Keyboard2, BindAction.MoveUp): k2Up = code; break;
                 case (BindDevice.Keyboard2, BindAction.MoveDown): k2Down = code; break;
                 case (BindDevice.Keyboard2, BindAction.MoveLeft): k2Left = code; break;
                 case (BindDevice.Keyboard2, BindAction.MoveRight): k2Right = code; break;
                 case (BindDevice.Keyboard2, BindAction.Attack): k2Attack = code; break;
-                case (BindDevice.Keyboard2, BindAction.Jump): k2Jump = code; break;
-                case (BindDevice.Keyboard2, BindAction.Dash): k2Dash = code; break;
+                case (BindDevice.Keyboard2, BindAction.Leap): k2Jump = code; break;
                 case (BindDevice.Keyboard2, BindAction.Ability): k2Ability = code; break;
                 case (BindDevice.Gamepad, BindAction.Attack): padAttack = code; break;
-                case (BindDevice.Gamepad, BindAction.Jump): padJump = code; break;
-                case (BindDevice.Gamepad, BindAction.Dash): padDash = code; break;
+                case (BindDevice.Gamepad, BindAction.Leap): padJump = code; break;
                 case (BindDevice.Gamepad, BindAction.Ability): padAbility = code; break;
             }
         }
@@ -235,8 +230,7 @@ namespace RelicRumble.Config
         public string DockCap(BindDevice device, BindAction action)
         {
             string code = Get(device, action);
-            if (device == BindDevice.Keyboard1 && action == BindAction.Jump && code == "Space") return "SPACE";
-            if (device == BindDevice.Keyboard1 && action == BindAction.Dash && code == "LeftShift") return "SHIFT";
+            if (device == BindDevice.Keyboard1 && action == BindAction.Leap && code == "Space") return "SPACE";
             return Words.Upper(ActionCap(device, action));
         }
 
@@ -277,8 +271,7 @@ namespace RelicRumble.Config
             BindAction.MoveLeft => "Move left",
             BindAction.MoveRight => "Move right",
             BindAction.Attack => "Attack",
-            BindAction.Jump => "Jump",
-            BindAction.Dash => "Dash",
+            BindAction.Leap => "Leap",
             BindAction.Ability => "Ability",
             _ => ""
         };

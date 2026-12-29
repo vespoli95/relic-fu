@@ -24,11 +24,11 @@ namespace RelicRumble.Tests
         public void ControlsSurviveTheTrip()
         {
             var sent = new ControlsFrame { Round = 3 };
-            sent.Add(new FighterInputFrame { ThrowPressed = true, ThrowHeld = true, DashPressed = true });
-            sent.Add(new FighterInputFrame { Move = new Vector2(.6f, -.8f), Aim = Vector2.up, ThrowReleased = true, JumpPressed = true, AbilityPressed = true,
+            sent.Add(new FighterInputFrame { ThrowPressed = true, ThrowHeld = true, LeapPressed = true });
+            sent.Add(new FighterInputFrame { Move = new Vector2(.6f, -.8f), Aim = Vector2.up, ThrowReleased = true, AbilityPressed = true,
                 HasCursorWorldPos = true, CursorWorldPos = new Vector3(4.5f, 0, -7.25f) });
             Assert.IsTrue(ControlsFrame.TryRead(sent.Write(), out var got));
-            Assert.AreEqual((3, 1, 1, 1, 1, 1), ((int)got.Round, (int)got.Press, (int)got.Release, (int)got.Dash, (int)got.Jump, (int)got.Ability));
+            Assert.AreEqual((3, 1, 1, 1, 1), ((int)got.Round, (int)got.Press, (int)got.Release, (int)got.Leap, (int)got.Ability));
             Assert.IsTrue(got.HasCursor && !got.Held);
             Assert.Less((got.Move - new Vector2(.6f, -.8f)).magnitude, .02f);
             Assert.Less((got.Cursor - new Vector3(4.5f, 0, -7.25f)).magnitude, .02f);
@@ -79,18 +79,18 @@ namespace RelicRumble.Tests
             var seat = new OnlineSeat { Peer = 2 };
             var controls = new ControlsFrame();
             seat.Input.Apply(controls);
-            controls.Add(new FighterInputFrame { ThrowPressed = true, DashPressed = true });
+            controls.Add(new FighterInputFrame { ThrowPressed = true, LeapPressed = true });
             controls.Add(new FighterInputFrame { ThrowReleased = true });
             seat.Input.Apply(controls);
             seat.Input.Apply(controls); // The same message twice
             var first = seat.Input.PollInput(null);
-            Assert.IsTrue(first.ThrowPressed && first.ThrowHeld && first.ThrowReleased && first.DashPressed && !first.JumpPressed);
+            Assert.IsTrue(first.ThrowPressed && first.ThrowHeld && first.ThrowReleased && first.LeapPressed && !first.AbilityPressed);
             var second = seat.Input.PollInput(null);
-            Assert.IsFalse(second.ThrowPressed || second.DashPressed);
+            Assert.IsFalse(second.ThrowPressed || second.LeapPressed);
             seat.Input.Reset();
-            controls.Add(new FighterInputFrame { JumpPressed = true });
+            controls.Add(new FighterInputFrame { LeapPressed = true });
             seat.Input.Apply(controls);
-            Assert.IsFalse(seat.Input.PollInput(null).JumpPressed, "presses from before a new round should be forgotten");
+            Assert.IsFalse(seat.Input.PollInput(null).LeapPressed, "presses from before a new round should be forgotten");
         }
 
         [Test]

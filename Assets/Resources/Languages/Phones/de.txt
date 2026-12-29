@@ -1,3 +1,6 @@
+LEAP
+SPRUNG
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Wische oben auf dem Controller nach oben. Bleibt die Adressleiste in Safari sichtbar, tippe dort auf das Seitenmenü und dann auf „Symbolleiste ausblenden“ (je nach Version unter …). Für einen Controller im Vollbild wähle Teilen → Zum Home-Bildschirm und starte ihn von dort.
 
@@ -288,15 +291,6 @@ Gesamt
 
 ATK:
 ANGRIFF:
-
-DASH
-SPRINT
-
-FLIP
-SALTO
-
-JUMP
-SPRUNG
 
 Wins
 Siege

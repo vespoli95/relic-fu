@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 namespace RelicRumble.Core
 {
     /// <summary>What the tutorial teaches, in order.</summary>
-    public enum Lesson { Move, Attack, Jump, Dash, Ability, TakeRelic, Throw, Fight }
+    public enum Lesson { Move, Attack, Leap, Ability, TakeRelic, Throw, Fight }
 
     /// <summary>
     /// A practice round for one player against a training bot. Each lesson waits until the fighter has really made its move.
@@ -18,7 +18,7 @@ namespace RelicRumble.Core
     /// </summary>
     public sealed class Tutorial
     {
-        public const int Lessons = 8;
+        public const int Lessons = 7;
         /// <summary>How long a finished lesson stays on the screen.</summary>
         public const float PraiseSeconds = .9f;
         private const float WalkMeters = 5f;
@@ -99,7 +99,7 @@ namespace RelicRumble.Core
             DoneFor = -1f;
             _walked = 0f;
             _lastSpot = Player.transform.position;
-            _input.HasJumped = false;
+            _input.HasLeapt = false;
             if (lesson == Lesson.Ability) Player.Recharge(1f); // It may have been tried before.
             if (lesson != Lesson.Fight) return;
             Fill(Player);
@@ -137,8 +137,7 @@ namespace RelicRumble.Core
         {
             Lesson.Move => _walked >= WalkMeters,
             Lesson.Attack => struck,
-            Lesson.Jump => _input.HasJumped && Player.IsAirborne,
-            Lesson.Dash => Player.IsDashing,
+            Lesson.Leap => _input.HasLeapt && Player.IsAirborne,
             Lesson.Ability => Player.AbilityCooldownNormalized > 0f,
             Lesson.TakeRelic => Player.ActiveRelic == RelicKind.SilverArm,
             Lesson.Throw => struck,
@@ -174,7 +173,7 @@ namespace RelicRumble.Core
     {
         public bool OnPad { get; private set; }
         public bool IsWalking { get; private set; }
-        public bool HasJumped;
+        public bool HasLeapt;
         private HumanInputSource _source = new(0, 0);
         private int _pad;
 
@@ -196,7 +195,7 @@ namespace RelicRumble.Core
             }
             var frame = _source.PollInput(fighter);
             IsWalking = frame.Move.sqrMagnitude > .04f;
-            HasJumped |= frame.JumpPressed;
+            HasLeapt |= frame.LeapPressed;
             return frame;
         }
 

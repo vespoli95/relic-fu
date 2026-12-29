@@ -78,7 +78,7 @@ namespace RelicRumble.AI
                             if (self.ClassDef.Id == ClassId.Templar && self.AbilityCooldownNormalized <= 0f)
                                 frame.AbilityPressed = true;
                             else
-                                frame.DashPressed = true;
+                                frame.LeapPressed = true;
                         }
                         return frame;
                     }
@@ -129,7 +129,7 @@ namespace RelicRumble.AI
                     move = dirToTarget * 1.0f + strafe * 0.45f;
                     if (decisionTick && distToTarget > 6.0f && distToTarget < 11f && self.DashCooldownNormalized <= 0f && Random.value < diff * 0.08f)
                     {
-                        frame.DashPressed = true;
+                        frame.LeapPressed = true;
                     }
                 }
                 else
@@ -138,15 +138,15 @@ namespace RelicRumble.AI
                     if (distToTarget > 10.5f) move += dirToTarget * 0.72f;
                     else if (distToTarget < 3.4f) move -= dirToTarget * 0.60f;
                 }
-                // With the Golden Foot, a dash is an attack.
+                // With the Golden Foot, a leap is an attack.
                 if (decisionTick && self.ActiveRelic == RelicKind.GoldenFoot && distToTarget < 3.2f && self.DashCooldownNormalized <= 0f && Random.value < diff)
                 {
                     move = dirToTarget;
-                    frame.DashPressed = true;
+                    frame.LeapPressed = true;
                 }
             }
 
-            // Route around the cutouts in the arenas and jump onto high ground.
+            // Route around the cutouts in the arenas and leap onto high ground.
             _routeTimer -= dt;
             if (_routeTimer <= 0 && Arena.ArenaBuilder.Instance != null)
             {
@@ -163,7 +163,7 @@ namespace RelicRumble.AI
                 var turn = _waypoint - self.transform.position;
                 turn.y = 0;
                 if (turn.sqrMagnitude > .08f) move = turn.normalized;
-                if (goal.y > .8f && (goal - self.transform.position).magnitude < 4.5f) frame.JumpPressed = true;
+                if (goal.y > .8f && LandsHigh(self, move)) frame.LeapPressed = true;
             }
 
             if (_careful) move = SpikeTrap.WayAround(self.transform.position, move);
@@ -179,10 +179,6 @@ namespace RelicRumble.AI
                 move.Normalize();
                 float moveScale = 0.68f + diff * 0.28f;
                 frame.Move = new Vector2(move.x, move.z) * moveScale;
-                if (decisionTick && Random.value < 0.08f + diff * 0.08f)
-                {
-                    frame.JumpPressed = true;
-                }
             }
 
             // 4. Class-specific Primary Attack
@@ -320,6 +316,15 @@ namespace RelicRumble.AI
         }
 
         /// <summary>The wait before the next attack. Quick classes attack more often, like they do for players.</summary>
+        /// <summary>Whether a leap this way would end on a platform or a wall, and not beyond it.</summary>
+        private static bool LandsHigh(FighterController self, Vector3 way)
+        {
+            if (self.DashCooldownNormalized > 0f || way.sqrMagnitude < .01f) return false;
+            float run = ConfigManager.Current.movement.baseMoveSpeed * self.Tuning.moveSpeedMultiplier;
+            Vector3 end = self.transform.position + way.normalized * FighterController.LeapMeters(run);
+            return Arena.ArenaBuilder.Instance.SampleGroundElevation(end.x, end.z, 10f) > .8f;
+        }
+
         private static float AttackPause(FighterController self, float diff) =>
             (0.55f + (1f - diff) * 0.95f) * Random.Range(0.75f, 1.25f) / Mathf.Max(0.4f, self.Tuning.attackSpeedMultiplier);
 

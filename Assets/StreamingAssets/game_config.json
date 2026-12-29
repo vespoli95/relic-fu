@@ -1,5 +1,5 @@
 {
-    "configVersion": 8,
+    "configVersion": 9,
     "match": {
         "pointsToWin": 5,
         "roundTimeSeconds": 30.0,
@@ -24,7 +24,7 @@
     "movement": {
         "baseMoveSpeed": 6.8,
         "acceleration": 44.0,
-        "dashSpeed": 17.5,
+        "dashSpeed": 10.9,
         "dashDuration": 0.18,
         "dashRecoveryDelay": 1,
         "dashInvulnDuration": 0.2,

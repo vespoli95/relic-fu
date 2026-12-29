@@ -176,8 +176,8 @@ namespace RelicRumble.Tests
             yield return Settle();
             Mine.Frame.AbilityPressed = true;
             yield return Until(() => Hero.IsStealthed, "did not vanish", 1);
-            Mine.Frame.JumpPressed = true;
-            yield return Until(() => Hero.transform.position.y > .5f, "did not jump", 1);
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Hero.transform.position.y > .5f, "did not leap", 1);
             float usual = Shot(Hero).distance;
             Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
             yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 1);

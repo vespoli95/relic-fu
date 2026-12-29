@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RelicRumble.Net
 {
-    // Fields mirror web/src/net/protocol.ts. JsonUtility populates them from JSON.
+    // Fields mirror what the phone page (Controller.bytes) sends. JsonUtility populates them from JSON.
 #pragma warning disable CS0649
     [System.Serializable]
     internal class PhonePacket
@@ -13,7 +13,7 @@ namespace RelicRumble.Net
         public string type, clientId, name, action;
         public int seq, classId, delta;
         public float moveX, moveZ, aimX, aimZ;
-        public bool attackHeld, attackPressed, attackReleased, jumpPressed, dashPressed, abilityPressed;
+        public bool attackHeld, attackPressed, attackReleased, leapPressed, abilityPressed;
         public double t;
     }
 #pragma warning restore CS0649
@@ -61,8 +61,7 @@ namespace RelicRumble.Net
             _frame.ThrowReleased |= p.attackReleased || (!p.attackHeld && _frame.ThrowHeld);
             _frame.ThrowHeld = p.attackHeld;
             _frame.AbilityPressed |= p.abilityPressed;
-            _frame.JumpPressed |= p.jumpPressed;
-            _frame.DashPressed |= p.dashPressed;
+            _frame.LeapPressed |= p.leapPressed;
         }
 
         public FighterInputFrame PollInput(FighterController fighter)
@@ -72,7 +71,7 @@ namespace RelicRumble.Net
             var result = _frame;
             result.Aim = _actionAim ?? _frame.Aim;
             _actionAim = null;
-            _frame.ThrowPressed = _frame.ThrowReleased = _frame.DashPressed = _frame.JumpPressed = _frame.AbilityPressed = false;
+            _frame.ThrowPressed = _frame.ThrowReleased = _frame.LeapPressed = _frame.AbilityPressed = false;
             return result;
         }
     }

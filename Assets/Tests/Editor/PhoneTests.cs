@@ -117,7 +117,7 @@ namespace RelicRumble.Tests
             {
                 // The phone's Z runs down the screen.
                 float z = start.z > 0 ? 1 : -1;
-                ada.Send($"{{\"type\":\"input\",\"seq\":{seq++},\"moveZ\":{z},\"aimZ\":{z},\"attackHeld\":true,\"dashPressed\":{(seq == 5 ? "true" : "false")}}}");
+                ada.Send($"{{\"type\":\"input\",\"seq\":{seq++},\"moveZ\":{z},\"aimZ\":{z},\"attackHeld\":true,\"leapPressed\":{(seq == 5 ? "true" : "false")}}}");
                 return (fighter.transform.position - start).magnitude > 1.5f;
             }, "the phone did not move its fighter");
             yield return Until(() => ada.Last("haptic") != null, "the phone never buzzed");

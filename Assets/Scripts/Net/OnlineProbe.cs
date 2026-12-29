@@ -159,15 +159,15 @@ namespace RelicRumble.Net
             for (int i = 0; i < 4 && own != null && own.IsAlive; i++)
             {
                 float pressed = Time.realtimeSinceStartup;
-                _hands.Jump = true;
+                _hands.Leap = true;
                 while (own != null && own.IsAlive && !own.IsAirborne && Time.realtimeSinceStartup < pressed + 2) yield return null;
                 if (own == null || !own.IsAlive) break;
-                if (!own.IsAirborne) throw new InvalidOperationException("a jump never showed");
+                if (!own.IsAirborne) throw new InvalidOperationException("a leap never showed");
                 waits.Add(Time.realtimeSinceStartup - pressed);
                 while (own != null && own.IsAlive && own.IsAirborne) yield return null;
                 for (float end = Time.realtimeSinceStartup + .2f; Time.realtimeSinceStartup < end;) yield return null;
             }
-            if (waits.Count == 0) throw new InvalidOperationException("the guest was knocked out before it could jump");
+            if (waits.Count == 0) throw new InvalidOperationException("the guest was knocked out before it could leap");
             _hands.Playing = true;
             for (float end = Time.realtimeSinceStartup + 2; Time.realtimeSinceStartup < end;) yield return null;
 
@@ -193,18 +193,18 @@ namespace RelicRumble.Net
                 $"standing {fighter != null && fighter.IsAlive}, wins {s.Score}, KOs {s.MatchKills}, points {s.Points}, rank {s.Rank}";
         }));
 
-        /// <summary>Jumps when told to, then plays like a bot.</summary>
+        /// <summary>Leaps when told to, then plays like a bot.</summary>
         private sealed class Hands : IInputSource
         {
             private readonly BotInputSource _bot = new();
-            public bool Jump, Playing;
+            public bool Leap, Playing;
 
             public FighterInputFrame PollInput(FighterController fighter)
             {
                 if (Playing) return _bot.PollInput(fighter);
-                bool jump = Jump;
-                Jump = false;
-                return new FighterInputFrame { JumpPressed = jump };
+                bool leap = Leap;
+                Leap = false;
+                return new FighterInputFrame { LeapPressed = leap };
             }
         }
 

@@ -33,6 +33,7 @@ namespace RelicRumble.Combat
         public int CurrentHealth { get; private set; } = 5;
         public bool IsAlive { get; private set; } = true;
         public float FighterScale { get; private set; } = 1f;
+        /// <summary>The fast start of a leap.</summary>
         public bool IsDashing => _dashTimer > 0f;
         public bool IsAirborne => _isAirborne;
         public bool IsInvulnerable => _invulnTimer > 0f;
@@ -78,6 +79,7 @@ namespace RelicRumble.Combat
         private float _dashCooldownTimer;
         private float _invulnTimer;
         private Vector3 _dashDir;
+        private float _leapSpeed;
 
         private float _abilityCooldownTimer;
         public bool IsSwimming => !IsDashing && !_isAirborne && _groundY <= 0.06f &&
@@ -98,8 +100,7 @@ namespace RelicRumble.Combat
         private bool _isFlipping;
         private float _flipProgress;
         private float _coyoteTimer;
-        private float _jumpBufferTimer;
-        private float _jumpCooldownTimer;
+        private float _leapBufferTimer;
 
         // Class buff / debuff timers
         private float _aegisTimer;
@@ -292,8 +293,7 @@ namespace RelicRumble.Combat
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(_facing, Vector3.up), turnStep);
             }
 
-            HandleDashInput(frame);
-            HandleJumpInput(frame);
+            HandleLeapInput(frame);
             HandleAbilityInput(frame);
             HandlePrimaryAttackInput(frame, dt);
             Vector3 before = transform.position;
@@ -315,8 +315,7 @@ namespace RelicRumble.Combat
             if (_attackAnimTimer > 0f) _attackAnimTimer -= dt;
             if (_snarePopupCooldown > 0f) _snarePopupCooldown -= dt;
             if (_coyoteTimer > 0f) _coyoteTimer -= dt;
-            if (_jumpBufferTimer > 0f) _jumpBufferTimer -= dt;
-            if (_jumpCooldownTimer > 0f) _jumpCooldownTimer -= dt;
+            if (_leapBufferTimer > 0f) _leapBufferTimer -= dt;
 
             if (_hitFlashTimer > 0f)
             {
@@ -341,46 +340,53 @@ namespace RelicRumble.Combat
             }
         }
 
-        private void HandleDashInput(FighterInputFrame frame)
+        /// <summary>
+        /// One press jumps, and while moving it also dashes that way. Standing still, it goes straight up.
+        /// </summary>
+        private void HandleLeapInput(FighterInputFrame frame)
         {
-            if (!frame.DashPressed || _dashCooldownTimer > 0f || _dashTimer > 0f) return;
+            if (frame.LeapPressed)
+                _leapBufferTimer = 0.12f;
+
+            if (_leapBufferTimer <= 0f || _dashCooldownTimer > 0f || _dashTimer > 0f || (_isAirborne && _coyoteTimer <= 0f)) return;
 
             var moveCfg = ConfigManager.Current.movement;
-            Vector3 dir = frame.Move.sqrMagnitude > 0.04f
-                ? new Vector3(frame.Move.x, 0f, frame.Move.y).normalized
-                : _facing;
+            bool forward = frame.Move.sqrMagnitude > 0.04f;
+            if (forward)
+            {
+                _dashDir = new Vector3(frame.Move.x, 0f, frame.Move.y).normalized;
+                // Never slower than a fighter who is already running faster, such as a hidden Bandit.
+                _leapSpeed = Mathf.Max(moveCfg.dashSpeed, new Vector2(_velocity.x, _velocity.z).magnitude);
+                _dashTimer = moveCfg.dashDuration;
+                _kicked.Clear();
+            }
 
-            _dashDir = dir;
-            (_input as Net.PhoneInput)?.Haptic("dash");
-            _dashTimer = moveCfg.dashDuration;
-            _dashCooldownTimer = moveCfg.dashRecoveryDelay;
-            _kicked.Clear();
+            _velY = JumpVelocity;
+            _isAirborne = true;
+            _coyoteTimer = 0f;
+            _leapBufferTimer = 0f;
+            _dashCooldownTimer = moveCfg.dashRecoveryDelay + (forward ? 0f : moveCfg.dashDuration);
             _invulnTimer = Mathf.Max(_invulnTimer, moveCfg.dashInvulnDuration);
             _isDrawingBow = false;
+            _jumpVariant = (_jumpVariant+1)%3;
+            _isFlipping = true;
+            _flipProgress = 0f;
 
+            (_input as Net.PhoneInput)?.Haptic("leap");
+            VisualFactory.SpawnBurst(new Vector3(transform.position.x, _posY + 0.12f, transform.position.z), new Color(0.92f, 0.90f, 0.85f), 6, 3.8f, 0.22f, 0.11f);
+            SoundFX.Play(SfxType.Jump, 0.55f);
+            if (!forward) return;
             VisualFactory.SpawnBurst(transform.position + Vector3.up * (0.6f * FighterScale), ClassDef.AccentColor, 7, 5f, 0.24f, 0.14f);
             SoundFX.Play(SfxType.Dash, 0.75f);
         }
 
-        private void HandleJumpInput(FighterInputFrame frame)
+        /// <summary>How far a leap goes from takeoff to landing on flat ground, for someone who keeps running at this speed.</summary>
+        internal static float LeapMeters(float runSpeed)
         {
-            if (frame.JumpPressed)
-                _jumpBufferTimer = 0.12f;
-
-            if (_jumpBufferTimer > 0f && _jumpCooldownTimer <= 0f && (!_isAirborne || _coyoteTimer > 0f))
-            {
-                _velY = JumpVelocity;
-                _isAirborne = true;
-                _coyoteTimer = 0f;
-                _jumpBufferTimer = 0f;
-                _jumpCooldownTimer = 0.14f;
-                _jumpVariant = (_jumpVariant+1)%3;
-                _isFlipping = true;
-                _flipProgress = 0f;
-
-                VisualFactory.SpawnBurst(new Vector3(transform.position.x, _posY + 0.12f, transform.position.z), new Color(0.92f, 0.90f, 0.85f), 6, 3.8f, 0.22f, 0.11f);
-                SoundFX.Play(SfxType.Jump, 0.55f);
-            }
+            var cfg = ConfigManager.Current.movement;
+            float air = 2f * JumpVelocity / JumpGravity, burst = Mathf.Min(cfg.dashDuration, air), top = Mathf.Max(cfg.dashSpeed, runSpeed);
+            float braking = Mathf.Min((top - runSpeed) / Mathf.Max(1f, cfg.acceleration), air - burst);
+            return top * burst + (top - cfg.acceleration * braking * .5f) * braking + runSpeed * (air - burst - braking);
         }
 
         private void HandleAbilityInput(FighterInputFrame frame)
@@ -607,7 +613,7 @@ namespace RelicRumble.Combat
 
             if (_dashTimer > 0f)
             {
-                _velocity = _dashDir * moveCfg.dashSpeed;
+                _velocity = _dashDir * _leapSpeed;
             }
             else
             {

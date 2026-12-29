@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 ボット
 
-AIRBORNE!
-空中！
-
 ALL PHONES READY — STARTING IN {0}...
 全員準備完了 — {0}秒後に開始...
 
@@ -382,9 +379,6 @@ Crescent Staff
 D-pad
 十字キー
 
-DASH
-ダッシュ
-
 DEFLECTED!
 はじいた！
 
@@ -393,18 +387,6 @@ DISABLED
 
 DOUBLE KO! DRAW ROUND
 ダブルKO！引き分け
-
-Dash
-ダッシュ
-
-Dash Duration (s)
-ダッシュ時間（秒）
-
-Dash Recovery (s)
-ダッシュ回復（秒）
-
-Dash Speed
-ダッシュ速度
 
 Dawnkeeper
 暁の守り手
@@ -415,8 +397,8 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 壊れる木箱
 
-Dodge / Moats
-回避
+Dodge / Walls / Moats
+回避 / 壁 / 堀
 
 Down
 下
@@ -529,20 +511,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 貫通する矢を扇状に5本放ち（中央2、外側1ダメージ）、後ろへ跳んで逃れる。
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-光る氷は動きを遅くする。ダッシュかジャンプで越えよう。
+Flashing ice slows fighters. Leap over the freeze.
+光る氷は動きを遅くする。跳び越えよう。
 
 Flashing sand traps pull grounded fighters toward the center.
 光る流砂は地上のファイターを中心へ引き寄せる。
 
-Flip / Hop
-宙返り
-
 Follows your monitor, so the picture never tears.
 モニターに合わせるので、画面が乱れません。
-
-For a moment, nothing can hurt you.
-ほんの一瞬、何も当たらなくなる。
 
 For everything you read. Online, everyone sees their own.
 すべての文字に使います。オンラインでは各自の言語で表示されます。
@@ -658,14 +634,11 @@ If no mail app opens, write to:
 Invite code
 招待コード
 
+It clears low walls, and for a moment nothing can hurt you.
+低い壁を越えられ、ほんの一瞬、何も当たらなくなる。
+
 It strikes nearby rivals
 近くの敵を攻撃する
-
-It takes you over low walls.
-低い壁を飛び越えられる。
-
-JUMP
-ジャンプ
 
 Jackal Vault
 ジャッカルの墓所
@@ -678,12 +651,6 @@ Join game
 
 Joining the game...
 ゲームに参加中...
-
-Jump
-ジャンプ
-
-Jump clear when the furnace vents flash red.
-炉の噴き出し口が赤く光ったら跳んで逃げよう。
 
 KEYS 2
 キー2
@@ -709,6 +676,9 @@ Keyboard 1
 Keyboard 2
 キーボード2
 
+LEAP
+跳躍
+
 LINE BREAK • PUSH
 地割れ • 押し出し
 
@@ -727,8 +697,23 @@ Lantern Grove
 Leaderboard
 順位表
 
-Leave / Dash
-退出 / ダッシュ
+Leap
+跳躍
+
+Leap Duration (s)
+跳躍時間（秒）
+
+Leap Recovery (s)
+跳躍回復（秒）
+
+Leap Speed
+跳躍速度
+
+Leap clear when the furnace vents flash red.
+炉の噴き出し口が赤く光ったら跳んで逃げよう。
+
+Leave
+退出
 
 Leave [Esc]
 退出 [Esc]
@@ -772,8 +757,8 @@ Licences
 Lightning
 雷
 
-Lightning strikes flashing seals. Jump clear or dash through.
-雷は光る紋章に落ちる。跳んで離れるか、ダッシュで抜けよう。
+Lightning strikes flashing seals. Leap clear.
+雷は光る紋章に落ちる。跳んで離れよう。
 
 Lobby
 ロビー
@@ -1543,8 +1528,8 @@ Walk into it. Relics make you stronger until the round ends.
 Warlord
 武将
 
-Water slows you down. Dash across it or jump over.
-水の中では遅くなる。ダッシュかジャンプで越えよう。
+Water slows you down. Leap over it.
+水の中では遅くなる。跳び越えよう。
 
 Where you walk
 歩く方向
@@ -1591,9 +1576,6 @@ You're in. Friends can join with the same code.
 You're ready!
 準備完了！
 
-Your dash hurts rivals
-ダッシュで敵を傷つける
-
 Your gamepad shakes at your knockouts.
 KOするとパッドが振動します。
 
@@ -1605,6 +1587,9 @@ Your hits throw rivals far
 
 Your installation ID: {0}
 インストールID：{0}
+
+Your leap hurts rivals
+跳躍で敵を傷つける
 
 Your online player ID: {0}
 オンラインのプレイヤーID：{0}

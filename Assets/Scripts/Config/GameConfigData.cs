@@ -26,7 +26,7 @@ namespace RelicRumble.Config
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 8;
+        public int configVersion = 9;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -197,7 +197,7 @@ namespace RelicRumble.Config
             cfg.match.enableRelicShrines = true;
             cfg.match.shrineSpawnInterval = 6.5f;
             cfg.movement.baseMoveSpeed = 8.8f;
-            cfg.movement.dashSpeed = 22f;
+            cfg.movement.dashSpeed = 14f;
             cfg.movement.dashRecoveryDelay = 0.6f;
             cfg.combat.arrowMaxSpeed = 30f;
             cfg.combat.fireballSpeed = 18f;
@@ -254,7 +254,8 @@ namespace RelicRumble.Config
     {
         public float baseMoveSpeed = 6.8f;
         public float acceleration = 44f;
-        public float dashSpeed = 17.5f;
+        // The fast start of a leap. With braking it covers 3.3 m, half of what the old dash did.
+        public float dashSpeed = 10.9f;
         public float dashDuration = 0.18f;
         [UnityEngine.Serialization.FormerlySerializedAs("dashCooldown")]
         public float dashRecoveryDelay = 1f;

@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 BOT
 
-AIRBORNE!
-¡En el aire!
-
 ALL PHONES READY — STARTING IN {0}...
 MÓVILES LISTOS — EMPIEZA EN {0}...
 
@@ -382,9 +379,6 @@ Bastón creciente
 D-pad
 Cruceta
 
-DASH
-EMBESTIDA
-
 DEFLECTED!
 ¡DESVIADO!
 
@@ -393,18 +387,6 @@ NO
 
 DOUBLE KO! DRAW ROUND
 ¡DOBLE KO! EMPATE
-
-Dash
-Embestida
-
-Dash Duration (s)
-Duración de embestida (s)
-
-Dash Recovery (s)
-Recarga de embestida (s)
-
-Dash Speed
-Velocidad de embestida
 
 Dawnkeeper
 Guardián del Alba
@@ -415,8 +397,8 @@ Maestro del desvío: {0} (desvíos: {1})
 Destructible Crates
 Cajas rompibles
 
-Dodge / Moats
-Esquivar
+Dodge / Walls / Moats
+Esquivar / Muros / Fosos
 
 Down
 Abajo
@@ -529,20 +511,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Dispara un abanico de 5 flechas perforantes (centro 2 de daño, lados 1) y salta hacia atrás.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-El hielo que parpadea ralentiza. Embiste o salta sobre la escarcha.
+Flashing ice slows fighters. Leap over the freeze.
+El hielo que parpadea ralentiza. Salta sobre la escarcha.
 
 Flashing sand traps pull grounded fighters toward the center.
 Las trampas de arena que parpadean arrastran al centro.
 
-Flip / Hop
-Voltereta
-
 Follows your monitor, so the picture never tears.
 Sigue a tu monitor para que la imagen nunca se corte.
-
-For a moment, nothing can hurt you.
-Por un momento, nada puede herirte.
 
 For everything you read. Online, everyone sees their own.
 Para todo lo que lees. En línea, cada uno ve la suya.
@@ -658,14 +634,11 @@ Si no se abre tu correo, escribe a:
 Invite code
 Código de invitación
 
+It clears low walls, and for a moment nothing can hurt you.
+Pasas sobre los muros bajos y, por un momento, nada puede herirte.
+
 It strikes nearby rivals
 Ataca a los rivales cercanos
-
-It takes you over low walls.
-Así pasas por encima de los muros bajos.
-
-JUMP
-SALTO
 
 Jackal Vault
 Cripta del Chacal
@@ -678,12 +651,6 @@ Unirse
 
 Joining the game...
 Entrando en la partida...
-
-Jump
-Saltar
-
-Jump clear when the furnace vents flash red.
-Salta cuando los respiraderos del horno parpadeen en rojo.
 
 KEYS 2
 TECLAS 2
@@ -709,6 +676,9 @@ Teclado 1
 Keyboard 2
 Teclado 2
 
+LEAP
+SALTO
+
 LINE BREAK • PUSH
 GRIETA • EMPUJE
 
@@ -727,8 +697,23 @@ Arboleda de los Faroles
 Leaderboard
 Clasificación
 
-Leave / Dash
-Salir / Embestida
+Leap
+Salto
+
+Leap Duration (s)
+Duración del salto (s)
+
+Leap Recovery (s)
+Recarga del salto (s)
+
+Leap Speed
+Velocidad del salto
+
+Leap clear when the furnace vents flash red.
+Salta cuando los respiraderos del horno parpadeen en rojo.
+
+Leave
+Salir
 
 Leave [Esc]
 Salir [Esc]
@@ -772,8 +757,8 @@ Licencias
 Lightning
 Rayo
 
-Lightning strikes flashing seals. Jump clear or dash through.
-Caen rayos en los sellos que parpadean. Salta o embiste.
+Lightning strikes flashing seals. Leap clear.
+Caen rayos en los sellos que parpadean. Aléjate de un salto.
 
 Lobby
 Sala
@@ -1543,8 +1528,8 @@ Camina hasta ella. Las reliquias te hacen más fuerte hasta que acaba la ronda.
 Warlord
 Caudillo
 
-Water slows you down. Dash across it or jump over.
-El agua te frena. Crúzala con una embestida o salta por encima.
+Water slows you down. Leap over it.
+El agua te frena. Salta por encima.
 
 Where you walk
 Hacia donde caminas
@@ -1591,9 +1576,6 @@ Ya estás dentro. Tus amigos pueden unirse con el mismo código.
 You're ready!
 ¡Todo listo!
 
-Your dash hurts rivals
-Tu embestida hiere a los rivales
-
 Your gamepad shakes at your knockouts.
 El mando vibra con tus KO.
 
@@ -1605,6 +1587,9 @@ Tus golpes lanzan lejos
 
 Your installation ID: {0}
 Tu ID de instalación: {0}
+
+Your leap hurts rivals
+Tu salto hiere a los rivales
 
 Your online player ID: {0}
 Tu ID de jugador en línea: {0}

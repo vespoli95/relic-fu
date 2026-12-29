@@ -643,15 +643,11 @@ namespace RelicRumble.UI
             {
                 if (action == BindAction.Attack && code == ControlBindings.MouseLeft && !b.UsesKeyboard("J"))
                     return Words.Pack("or {0}", Words.Raw("J"));
-                if (action == BindAction.Dash && code == "LeftShift" && !b.UsesKeyboard("L"))
-                    return Words.Pack("or {0}", Words.Raw("L"));
                 if (action == BindAction.Ability && code == "E" && !b.UsesKeyboard(ControlBindings.MouseRight))
                     return Words.Pack("or {0}", "Right click");
             }
             else if (device == BindDevice.Gamepad)
             {
-                if (action == BindAction.Dash && code == "East" && !b.UsesPad("LeftTrigger"))
-                    return Words.Pack("or {0}", Words.Raw("LB / LT"));
                 if (action == BindAction.Ability && code == "North" && !b.UsesPad("RightTrigger"))
                     return Words.Pack("or {0}", Words.Raw("RB / RT"));
             }

@@ -29,7 +29,7 @@ npm run preview
 
 ### Browser arenas and fighters
 
-Open **Arena** in Match Rules to preview the ten layouts, lock one for the match or rotate through all ten. The countdown shows the special rule for the current arena. Floating crystals mark available powers. Jump or dash clear of flashing traps.
+Open **Arena** in Match Rules to preview the ten layouts, lock one for the match or rotate through all ten. The countdown shows the special rule for the current arena. Floating crystals mark available powers. Leap clear of flashing traps.
 
 | Arena | Special rule |
 | --- | --- |
@@ -186,8 +186,7 @@ Press the bottom face button on a gamepad to join. D-pad left and right change c
 | Move | Left stick or D-pad | WASD | Arrows |
 | Aim | Right stick | Mouse | Movement direction |
 | Attack | Bottom face button | Left click or J | Right Shift or Numpad 1 |
-| Jump | Left face button | Space | Period or Numpad 2 |
-| Dash | Right face button or left trigger | Left Shift or L | Right Ctrl or Numpad 3 |
+| Leap (hold a direction, or stand still to go straight up) | Left face button | Space | Period or Numpad 2 |
 | Class ability | Top face button or right trigger | Right click or E | Enter or Numpad 0 |
 | Pause or resume | Start | Esc | Esc |
 

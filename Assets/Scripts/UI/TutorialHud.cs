@@ -14,8 +14,7 @@ namespace RelicRumble.UI
         {
             ("Walk around", "That's you, the Templar."),
             ("Hit the training bot", "Get close and face it. It won't fight back yet."),
-            ("Jump", "It takes you over low walls."),
-            ("Dash", "For a moment, nothing can hurt you."),
+            ("Leap", "It clears low walls, and for a moment nothing can hurt you."),
             ("Use your ability", "Every fighter has one. It needs time to recharge."),
             ("Take the relic", "Walk into it. Relics make you stronger until the round ends."),
             ("Send the bot flying", "With the Silver Arm, your hits throw rivals far."),
@@ -32,8 +31,7 @@ namespace RelicRumble.UI
                 Lesson.Attack or Lesson.Throw or Lesson.Fight => onPad
                     ? new[] { b.TutorialCap(device, BindAction.Attack) }
                     : new[] { "Mouse", b.TutorialCap(device, BindAction.Attack) },
-                Lesson.Jump => new[] { b.TutorialCap(device, BindAction.Jump) },
-                Lesson.Dash => new[] { b.TutorialCap(device, BindAction.Dash) },
+                Lesson.Leap => new[] { b.TutorialCap(device, BindAction.Leap) },
                 _ => new[] { b.TutorialCap(device, BindAction.Ability) }
             };
         }
