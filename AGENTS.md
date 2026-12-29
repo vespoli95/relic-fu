@@ -33,4 +33,5 @@
   - Never change the limits, the duels or the bots to get a pass. After three tries without one, stop and ask the user.
   - Tell the user each number you changed, and the win rates before and after.
   - If you add a file that decides how strong a character is, list it in `.github/scripts/characters.py`.
+- **Steam release checklist (`factory/STEAM_RELEASE.md`).** Whenever a change satisfies an item on `factory/STEAM_RELEASE.md`, check it off (`- [x]`) with the date in the same commit, and update any notes there if the change affects what remains.
 - For any other feature or bug fix that is implemented: automatically commit & push to `origin dev`. Commit only the files your change touched. No local check is needed, and don't wait for a playtest. GitHub builds and playtests every push to `dev`: look at the result, and if it fails, fix it and push again. If a character's attack or ability changes on purpose, update the playtest in the same commit. Never loosen it just to make it pass. Say what you couldn't test.
