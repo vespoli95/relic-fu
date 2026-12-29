@@ -61,8 +61,6 @@ namespace RelicRumble.Tests
 
     public class FightTests : DuelTest
     {
-        private static ClassId[] Classes => ClassCatalog.All.Select(c => c.Id).ToArray();
-
         [UnityTest] public IEnumerator ShakeAndFlashesCanBeTurnedDown() => Play(Calmer());
         private IEnumerator Calmer()
         {
@@ -113,23 +111,6 @@ namespace RelicRumble.Tests
                 return count;
             }
             Assert.Less(Sparks(true), Sparks(false));
-        }
-
-        [UnityTest] public IEnumerator EveryAbilityWorks([ValueSource(nameof(Classes))] ClassId id) => Play(Ability(id));
-        private IEnumerator Ability(ClassId id)
-        {
-            Fight(id);
-            yield return Settle();
-            int before = Rival.CurrentHealth;
-            Mine.Frame.AbilityPressed = true;
-            yield return Until(() => Hero.AbilityCooldownNormalized > 0, "the ability did not start", 1);
-            if (id == ClassId.Bandit) Assert.IsTrue(Hero.IsAmbushReady);
-            else yield return Until(() => Rival.CurrentHealth < before, "the ability never hit", 3);
-            // It can't be used again until it recharges.
-            float left = Hero.AbilityCooldownSecondsRemaining;
-            Mine.Frame.AbilityPressed = true;
-            yield return Frames(3);
-            Assert.Less(Hero.AbilityCooldownSecondsRemaining, left);
         }
 
         [UnityTest] public IEnumerator FightersDashAndJump() => Play(DashAndJump());

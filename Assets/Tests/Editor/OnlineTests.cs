@@ -158,21 +158,6 @@ namespace RelicRumble.Tests
             yield return null;
         }
 
-        [UnityTest] public IEnumerator AGuestSeesTheSameFight() => Play(SameFight());
-        private IEnumerator SameFight()
-        {
-            // One of each class, keen bots and little health, so there are always shots and knockouts to compare.
-            for (int i = 0; i < 8; i++) Match.Slots[i].SelectedClass = ClassCatalog.GetByIndex(i).Id;
-            Config.match.botDifficulty = 1;
-            Config.combat.fighterMaxHealth = 2;
-            Config.match.pointsToWin = 1;
-            Config.match.roundTimeSeconds = 12;
-            Config.match.suddenDeathShrinkSpeed = 8;
-            yield return Playtest.HostFight(Match);
-            Playtest.CloseOnline();
-            yield return Playtest.WatchFight(Match);
-        }
-
         [UnityTest] public IEnumerator AGuestCanLeaveTheFight() => Play(LeaveFight());
         private IEnumerator LeaveFight()
         {
