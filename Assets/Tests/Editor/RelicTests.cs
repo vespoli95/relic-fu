@@ -106,25 +106,25 @@ namespace RelicRumble.Tests
             Assert.IsFalse(Rival.IsAlive, "it saved a fighter from sudden death");
         }
 
-        [UnityTest] public IEnumerator TheGoldenFootKicksWithADash([ValueSource(nameof(MeleeAndRanged))] ClassId id) => Play(Foot(id));
+        [UnityTest] public IEnumerator TheGoldenFootKicksWithALeap([ValueSource(nameof(MeleeAndRanged))] ClassId id) => Play(Foot(id));
         private IEnumerator Foot(ClassId id)
         {
             Fight(id);
-            IEnumerator Dash()
+            IEnumerator Leap()
             {
                 Hero.TeleportTo(Here);
                 Rival.TeleportTo(Here + Vector3.left * 2);
                 yield return Wait(1.2f);
                 Mine.Frame.Move = Vector2.left;
-                Mine.Frame.DashPressed = true;
+                Mine.Frame.LeapPressed = true;
                 yield return Wait(.4f);
                 Mine.Frame.Move = default;
             }
-            yield return Dash();
-            Assert.AreEqual(Rival.MaxHealth, Rival.CurrentHealth, "a plain dash hurt");
+            yield return Leap();
+            Assert.AreEqual(Rival.MaxHealth, Rival.CurrentHealth, "a plain leap hurt");
             Hero.TakeRelic(RelicKind.GoldenFoot);
-            yield return Dash();
-            Assert.AreEqual(Rival.MaxHealth - Config.relics.footDamage, Rival.CurrentHealth, "a dash should hurt once");
+            yield return Leap();
+            Assert.AreEqual(Rival.MaxHealth - Config.relics.footDamage, Rival.CurrentHealth, "a leap should hurt once");
         }
 
         [UnityTest] public IEnumerator TheAngelStrikesTheNearestRivalInSight([ValueSource(nameof(MeleeAndRanged))] ClassId id) => Play(Angel(id));
@@ -273,9 +273,9 @@ namespace RelicRumble.Tests
                 Assert.IsTrue(Aura(Hero).Visible);
                 Assert.Less(Vector4.Distance(Relics.Ink(kind).linear, outline.color), .02f, "the outline kept another color");
             }
-            // It stays on the ground under a jump, and a bot who hides hides it too.
-            Mine.Frame.JumpPressed = true;
-            yield return Until(() => Hero.transform.position.y > .5f, "did not jump", 1);
+            // It stays on the ground under a leap, and a bot who hides hides it too.
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Hero.transform.position.y > .5f, "did not leap", 1);
             yield return null;
             Assert.Less(Aura(Hero).transform.Find("Floor").position.y, .1f, "the light jumped along");
             Assert.IsTrue(Hero.IsBot);

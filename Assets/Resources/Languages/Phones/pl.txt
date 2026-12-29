@@ -1,3 +1,6 @@
+LEAP
+SKOK
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Przesuń palcem w górę po nagłówku pada. Jeśli pasek adresu w Safari nadal jest widoczny, dotknij menu strony, a potem „Ukryj pasek narzędzi” (w niektórych wersjach pod …). Aby mieć pada na pełnym ekranie, wybierz Udostępnij → Do ekranu początkowego i uruchom go stamtąd.
 
@@ -288,15 +291,6 @@ Razem
 
 ATK:
 ATAK:
-
-DASH
-ZRYW
-
-FLIP
-SALTO
-
-JUMP
-SKOK
 
 Wins
 Wygrane

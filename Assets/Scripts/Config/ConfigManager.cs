@@ -269,6 +269,13 @@ namespace RelicRumble.Config
                 cfg.classes.witch.abilityDescription = defaults.witch.abilityDescription;
                 cfg.configVersion = 8;
             }
+            if (cfg.configVersion < 9)
+            {
+                // A leap goes half as far as the dash did. Only the two speeds the game itself used are changed.
+                if (Mathf.Approximately(cfg.movement.dashSpeed, 17.5f)) cfg.movement.dashSpeed = new MovementConfig().dashSpeed;
+                else if (Mathf.Approximately(cfg.movement.dashSpeed, 22f)) cfg.movement.dashSpeed = GameConfigData.CreateHyperChaosPreset().movement.dashSpeed;
+                cfg.configVersion = 9;
+            }
 
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
@@ -343,9 +350,9 @@ namespace RelicRumble.Config
 
                 // Movement
                 new SliderDescriptor { Category = "Movement", Label = "Base Move Speed", Min = 4f, Max = 14f, Getter = c => c.movement.baseMoveSpeed, Setter = (c, v) => c.movement.baseMoveSpeed = v },
-                new SliderDescriptor { Category = "Movement", Label = "Dash Speed", Min = 10f, Max = 32f, Getter = c => c.movement.dashSpeed, Setter = (c, v) => c.movement.dashSpeed = v },
-                new SliderDescriptor { Category = "Movement", Label = "Dash Duration (s)", Min = 0.08f, Max = 0.35f, Getter = c => c.movement.dashDuration, Setter = (c, v) => c.movement.dashDuration = v },
-                new SliderDescriptor { Category = "Movement", Label = "Dash Recovery (s)", Min = 0f, Max = 3f, Getter = c => c.movement.dashRecoveryDelay, Setter = (c, v) => c.movement.dashRecoveryDelay = v },
+                new SliderDescriptor { Category = "Movement", Label = "Leap Speed", Min = 6f, Max = 32f, Getter = c => c.movement.dashSpeed, Setter = (c, v) => c.movement.dashSpeed = v },
+                new SliderDescriptor { Category = "Movement", Label = "Leap Duration (s)", Min = 0.08f, Max = 0.35f, Getter = c => c.movement.dashDuration, Setter = (c, v) => c.movement.dashDuration = v },
+                new SliderDescriptor { Category = "Movement", Label = "Leap Recovery (s)", Min = 0f, Max = 3f, Getter = c => c.movement.dashRecoveryDelay, Setter = (c, v) => c.movement.dashRecoveryDelay = v },
 
                 // Combat
                 new SliderDescriptor { Category = "Combat", Label = "Fighter Max HP", Min = 1, Max = 12, WholeNumbers = true, Getter = c => c.combat.fighterMaxHealth, Setter = (c, v) => c.combat.fighterMaxHealth = Mathf.RoundToInt(v) },

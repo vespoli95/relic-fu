@@ -78,17 +78,20 @@ namespace RelicRumble.Combat
             else if (ActiveRelic == RelicKind.Angel && _relicTimer <= 0f) SendAngel();
         }
 
-        private bool CanReach(FighterController rival) =>
+        private bool CanReach(FighterController rival, float height = 1.8f) =>
             rival != null && rival != this && rival.IsAlive && !rival.IsInvulnerable && !IsProtectedAlly(rival) &&
-            Mathf.Abs(rival.transform.position.y - transform.position.y) < 1.8f &&
+            Mathf.Abs(rival.transform.position.y - transform.position.y) < height &&
             !ClassAbilityRunner.IsBlocked(transform.position, rival.transform.position, FighterScale);
+
+        // A leap rises 1.95 m, and its kick still reaches someone on the ground.
+        private const float LeapReachesDown = 2.1f;
 
         private void Kick(Vector3 before)
         {
             foreach (var rival in MatchManager.Instance.Fighters)
             {
-                if (_kicked.Contains(rival) || !CanReach(rival)) continue;
-                // Anywhere along this frame's step, because a dash covers more than half a meter in one.
+                if (_kicked.Contains(rival) || !CanReach(rival, LeapReachesDown)) continue;
+                // Anywhere along this frame's step, because a leap covers more than half a meter in one.
                 Vector3 path = transform.position - before, way = rival.transform.position - before;
                 path.y = way.y = 0f;
                 if (path.sqrMagnitude > .0001f) way -= path * Mathf.Clamp01(Vector3.Dot(way, path) / path.sqrMagnitude);

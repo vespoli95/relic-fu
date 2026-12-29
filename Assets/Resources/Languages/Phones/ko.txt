@@ -1,3 +1,6 @@
+LEAP
+도약
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 컨트롤러 위쪽을 위로 쓸어 올리세요. Safari 주소창이 계속 보이면 주소창의 페이지 메뉴를 누르고 "도구 막대 가리기"를 누르세요(일부 버전은 … 안에 있어요). 전체 화면으로 쓰려면 공유 → 홈 화면에 추가를 고르고 거기서 여세요.
 
@@ -288,15 +291,6 @@ Total
 
 ATK:
 공격:
-
-DASH
-대시
-
-FLIP
-공중제비
-
-JUMP
-점프
 
 Wins
 승리

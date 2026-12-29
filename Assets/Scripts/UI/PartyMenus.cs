@@ -30,17 +30,16 @@ namespace RelicRumble.UI
             {
                 ("D-pad","Class"),("Start","Start / Pause"),
                 (b.ActionCap(BindDevice.Gamepad,BindAction.Attack),"Attack"),
-                (b.ActionCap(BindDevice.Gamepad,BindAction.Jump),"Jump"),
-                (b.ActionCap(BindDevice.Gamepad,BindAction.Dash),b.padDash == "East" ? "Leave / Dash" : "Dash"),
+                (b.ActionCap(BindDevice.Gamepad,BindAction.Leap),"Leap"),
+                (ControlBindings.ShortLabel("East"),"Leave"),
                 (b.ActionCap(BindDevice.Gamepad,BindAction.Ability),"Ability")
             };
             return new[]
             {
                 (b.MoveCap(),"Move"),("Mouse","Aim"),
                 (b.ActionCap(BindDevice.Keyboard1,BindAction.Attack),"Attack"),
-                (b.ActionCap(BindDevice.Keyboard1,BindAction.Jump),"Jump"),
-                (b.ActionCap(BindDevice.Keyboard1,BindAction.Ability),"Ability"),
-                (b.ActionCap(BindDevice.Keyboard1,BindAction.Dash),"Dash")
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Leap),"Leap"),
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Ability),"Ability")
             };
         }
 

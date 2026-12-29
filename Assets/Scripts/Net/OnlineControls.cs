@@ -11,7 +11,7 @@ namespace RelicRumble.Net
     /// </summary>
     internal struct ControlsFrame
     {
-        public byte Round, Press, Release, Dash, Jump, Ability;
+        public byte Round, Press, Release, Leap, Ability;
         public bool Held, HasCursor;
         public Vector2 Move, Aim;
         public Vector3 Cursor;
@@ -26,8 +26,7 @@ namespace RelicRumble.Net
             Cursor = input.CursorWorldPos;
             if (input.ThrowPressed) Press++;
             if (input.ThrowReleased) Release++;
-            if (input.DashPressed) Dash++;
-            if (input.JumpPressed) Jump++;
+            if (input.LeapPressed) Leap++;
             if (input.AbilityPressed) Ability++;
         }
 
@@ -36,7 +35,7 @@ namespace RelicRumble.Net
             var stream = new MemoryStream(24);
             var to = new BinaryWriter(stream);
             to.Write((byte)OnlinePacket.Controls);
-            to.Write(Round); to.Write(Press); to.Write(Release); to.Write(Dash); to.Write(Jump); to.Write(Ability);
+            to.Write(Round); to.Write(Press); to.Write(Release); to.Write(Leap); to.Write(Ability);
             to.Write((byte)((Held ? 1 : 0) | (HasCursor ? 2 : 0)));
             to.Meters(Move.x); to.Meters(Move.y); to.Meters(Aim.x); to.Meters(Aim.y);
             to.Meters(Cursor.x); to.Meters(Cursor.z);
@@ -46,11 +45,11 @@ namespace RelicRumble.Net
         public static bool TryRead(byte[] bytes, out ControlsFrame frame)
         {
             frame = default;
-            if (bytes.Length != 20) return false;
+            if (bytes.Length != 19) return false;
             using var from = new BinaryReader(new MemoryStream(bytes));
             from.ReadByte();
             frame.Round = from.ReadByte(); frame.Press = from.ReadByte(); frame.Release = from.ReadByte();
-            frame.Dash = from.ReadByte(); frame.Jump = from.ReadByte(); frame.Ability = from.ReadByte();
+            frame.Leap = from.ReadByte(); frame.Ability = from.ReadByte();
             byte flags = from.ReadByte();
             frame.Held = (flags & 1) != 0;
             frame.HasCursor = (flags & 2) != 0;
@@ -79,8 +78,7 @@ namespace RelicRumble.Net
             {
                 _frame.ThrowPressed |= controls.Press != _last.Press;
                 _frame.ThrowReleased |= controls.Release != _last.Release;
-                _frame.DashPressed |= controls.Dash != _last.Dash;
-                _frame.JumpPressed |= controls.Jump != _last.Jump;
+                _frame.LeapPressed |= controls.Leap != _last.Leap;
                 _frame.AbilityPressed |= controls.Ability != _last.Ability;
             }
             _started = true;
@@ -108,7 +106,7 @@ namespace RelicRumble.Net
             var now = _frame;
             // A tap can start and end between two messages.
             now.ThrowHeld |= now.ThrowPressed;
-            _frame.ThrowPressed = _frame.ThrowReleased = _frame.DashPressed = _frame.JumpPressed = _frame.AbilityPressed = false;
+            _frame.ThrowPressed = _frame.ThrowReleased = _frame.LeapPressed = _frame.AbilityPressed = false;
             return now;
         }
     }

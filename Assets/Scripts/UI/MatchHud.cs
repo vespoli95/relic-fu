@@ -612,9 +612,8 @@ namespace RelicRumble.UI
             else atkSub = "Homing bolt (1 dmg)";
 
             bool drawing = cls.Archetype==AttackArchetype.RangedBow && p1.ChargeNormalized>.01f;
-            Tile(221,170,atkTitle,atkSub,drawing ? p1.ChargeNormalized : priReady,cls.AccentColor);
-            Tile(399,112,Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Jump),"JUMP"),p1.IsAirborne ? "AIRBORNE!" : "Flip / Hop",p1.IsAirborne ? .55f : 1,new Color(.56f,.91f,.73f));
-            Tile(519,118,Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Dash),"DASH"),p1.DashCooldownNormalized>.01f ? "Recharging..." : "Dodge / Moats",1-p1.DashCooldownNormalized,new Color(.67f,.91f,1));
+            Tile(221,224,atkTitle,atkSub,drawing ? p1.ChargeNormalized : priReady,cls.AccentColor);
+            Tile(453,184,Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Leap),"LEAP"),p1.DashCooldownNormalized>.01f ? "Recharging..." : "Dodge / Walls / Moats",1-p1.DashCooldownNormalized,new Color(.67f,.91f,1));
 
             bool ready = p1.AbilityCooldownNormalized<=.01f;
             float active = p1.AbilityActiveSecondsRemaining;

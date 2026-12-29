@@ -133,6 +133,27 @@ namespace RelicRumble.Tests
         }
 
         [Test]
+        public void SavesFromBeforeTheLeapGetItsSpeedAndKeepTheirButtons()
+        {
+            foreach (var (old, now) in new[] { (17.5f, new MovementConfig().dashSpeed), (22f, GameConfigData.CreateHyperChaosPreset().movement.dashSpeed), (25f, 25f) })
+            {
+                var cfg = GameConfigData.CreateDefault();
+                (cfg.configVersion, cfg.movement.dashSpeed) = (8, old);
+                ConfigManager.Sanitize(cfg);
+                Assert.AreEqual(now, cfg.movement.dashSpeed, "only the game's own speeds should change");
+            }
+
+            // The jump button someone chose is their leap button now. Their dash button is free again.
+            PersonalSettings.Save();
+            string file = File.ReadAllText(PersonalSettings.FilePath);
+            StringAssert.Contains("\"k1Jump\": \"Space\"", file);
+            File.WriteAllText(PersonalSettings.FilePath, file.Replace("\"k1Jump\": \"Space\"", "\"k1Jump\": \"C\", \"k1Dash\": \"V\""));
+            var binds = PersonalSettings.Load().controls;
+            Assert.AreEqual("C", binds.Get(BindDevice.Keyboard1, BindAction.Leap));
+            Assert.IsFalse(binds.UsesKeyboard("V"));
+        }
+
+        [Test]
         public void SettingsSaveReloadAndReset()
         {
             ConfigManager.Load();
@@ -196,11 +217,11 @@ namespace RelicRumble.Tests
             Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.Attack, "F"));
 
             // Clashes on same device and across Keyboard 1 / Keyboard 2 are refused.
-            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Jump, "F"), "same-device clash should be refused");
-            Assert.IsFalse(b.TrySet(BindDevice.Keyboard2, BindAction.Jump, "F"), "cross-keyboard clash should be refused");
-            Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.Jump, "RightShoulder"), "gamepad clash should be refused");
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Leap, "F"), "same-device clash should be refused");
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard2, BindAction.Leap, "F"), "cross-keyboard clash should be refused");
+            Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.Leap, "RightShoulder"), "gamepad clash should be refused");
             // Reserved keys and invalid inputs are refused.
-            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Jump, "Escape"));
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Leap, "Escape"));
             Assert.IsFalse(b.TrySet(BindDevice.Keyboard2, BindAction.Attack, ControlBindings.MouseLeft));
             Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.MoveUp, "South"));
             Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.Attack, "Start"));

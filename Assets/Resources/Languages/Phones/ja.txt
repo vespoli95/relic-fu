@@ -1,3 +1,6 @@
+LEAP
+跳躍
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 コントローラーの上部を上へスワイプしてください。Safariのアドレスバーが残るときは、アドレスバーのページメニューから「ツールバーを非表示」をタップします（バージョンによっては…の中）。全画面で使うには「共有」→「ホーム画面に追加」を選び、そこから開いてください。
 
@@ -288,15 +291,6 @@ Total
 
 ATK:
 攻撃：
-
-DASH
-ダッシュ
-
-FLIP
-宙返り
-
-JUMP
-ジャンプ
 
 Wins
 勝利

@@ -76,9 +76,6 @@ COLPO DELL’EGIDA!
 AI BOT
 BOT
 
-AIRBORNE!
-In aria!
-
 ALL PHONES READY — STARTING IN {0}...
 TELEFONI PRONTI — INIZIO TRA {0}...
 
@@ -388,9 +385,6 @@ Bastone crescente
 D-pad
 Croce
 
-DASH
-SCATTO
-
 DEFLECTED!
 DEVIATO!
 
@@ -399,18 +393,6 @@ NO
 
 DOUBLE KO! DRAW ROUND
 DOPPIO KO! PAREGGIO
-
-Dash
-Scatto
-
-Dash Duration (s)
-Durata scatto (s)
-
-Dash Recovery (s)
-Recupero scatto (s)
-
-Dash Speed
-Velocità scatto
 
 Dawnkeeper
 Custode dell’Alba
@@ -421,8 +403,8 @@ Maestro della deviazione: {0} (deviazioni: {1})
 Destructible Crates
 Casse distruttibili
 
-Dodge / Moats
-Schivata
+Dodge / Walls / Moats
+Schivata / Muri / Fossati
 
 Down
 Giù
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Scocca un ventaglio di 5 frecce perforanti (2 danni al centro, 1 ai lati) e balza all’indietro.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-Il ghiaccio che lampeggia rallenta. Scatta o salta oltre il gelo.
+Flashing ice slows fighters. Leap over the freeze.
+Il ghiaccio che lampeggia rallenta. Salta oltre il gelo.
 
 Flashing sand traps pull grounded fighters toward the center.
 Le trappole di sabbia lampeggianti trascinano al centro.
 
-Flip / Hop
-Capriola
-
 Follows your monitor, so the picture never tears.
 Segue il monitor, così l’immagine non si spezza mai.
-
-For a moment, nothing can hurt you.
-Per un attimo niente può ferirti.
 
 For everything you read. Online, everyone sees their own.
 Per tutto ciò che leggi. Online ognuno vede la propria.
@@ -670,14 +646,11 @@ Se non si apre la posta, scrivi a:
 Invite code
 Codice d’invito
 
+It clears low walls, and for a moment nothing can hurt you.
+Superi i muretti e per un attimo niente può ferirti.
+
 It strikes nearby rivals
 Colpisce i rivali vicini
-
-It takes you over low walls.
-Ti porta oltre i muretti.
-
-JUMP
-SALTO
 
 Jackal Vault
 Cripta dello Sciacallo
@@ -690,12 +663,6 @@ Unisciti
 
 Joining the game...
 Ingresso nella partita...
-
-Jump
-Salto
-
-Jump clear when the furnace vents flash red.
-Salta via quando le bocche della fornace lampeggiano di rosso.
 
 KEYS 2
 TASTI 2
@@ -721,6 +688,9 @@ Tastiera 1
 Keyboard 2
 Tastiera 2
 
+LEAP
+BALZO
+
 LINE BREAK • PUSH
 CREPA • SPINTA
 
@@ -739,8 +709,23 @@ Boschetto delle Lanterne
 Leaderboard
 Classifica
 
-Leave / Dash
-Esci / Scatto
+Leap
+Balzo
+
+Leap Duration (s)
+Durata balzo (s)
+
+Leap Recovery (s)
+Recupero balzo (s)
+
+Leap Speed
+Velocità balzo
+
+Leap clear when the furnace vents flash red.
+Salta via quando le bocche della fornace lampeggiano di rosso.
+
+Leave
+Esci
 
 Leave [Esc]
 Esci [Esc]
@@ -784,8 +769,8 @@ Licenze
 Lightning
 Fulmine
 
-Lightning strikes flashing seals. Jump clear or dash through.
-I fulmini colpiscono i sigilli lampeggianti. Salta o scatta.
+Lightning strikes flashing seals. Leap clear.
+I fulmini colpiscono i sigilli lampeggianti. Salta via.
 
 Lobby
 Lobby
@@ -1567,8 +1552,8 @@ Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
 Warlord
 Condottiero
 
-Water slows you down. Dash across it or jump over.
-L’acqua ti rallenta. Attraversala con uno scatto o saltala.
+Water slows you down. Leap over it.
+L’acqua ti rallenta. Superala con un balzo.
 
 Where you walk
 Dove cammini
@@ -1615,9 +1600,6 @@ Ci sei. Gli amici possono unirsi con lo stesso codice.
 You're ready!
 Tutto pronto!
 
-Your dash hurts rivals
-Il tuo scatto ferisce i rivali
-
 Your gamepad shakes at your knockouts.
 Il gamepad vibra ai tuoi KO.
 
@@ -1629,6 +1611,9 @@ I tuoi colpi scagliano lontano
 
 Your installation ID: {0}
 Il tuo ID di installazione: {0}
+
+Your leap hurts rivals
+Il tuo balzo ferisce i rivali
 
 Your online player ID: {0}
 Il tuo ID giocatore online: {0}

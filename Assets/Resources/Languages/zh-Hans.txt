@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 电脑
 
-AIRBORNE!
-腾空！
-
 ALL PHONES READY — STARTING IN {0}...
 手机全部就绪 — {0}秒后开始...
 
@@ -388,9 +385,6 @@ Crescent Staff
 D-pad
 十字键
 
-DASH
-冲刺
-
 DEFLECTED!
 弹开！
 
@@ -399,18 +393,6 @@ DISABLED
 
 DOUBLE KO! DRAW ROUND
 双双倒地！平局
-
-Dash
-冲刺
-
-Dash Duration (s)
-冲刺时长（秒）
-
-Dash Recovery (s)
-冲刺恢复（秒）
-
-Dash Speed
-冲刺速度
 
 Dawnkeeper
 黎明守护者
@@ -421,8 +403,8 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 可破坏的箱子
 
-Dodge / Moats
-闪避
+Dodge / Walls / Moats
+闪避 / 矮墙 / 护城河
 
 Down
 下
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 射出扇形的5支穿透箭（中间2点伤害，两侧1点），并向后跃到安全处。
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-闪烁的冰会减速。冲刺或跳过去。
+Flashing ice slows fighters. Leap over the freeze.
+闪烁的冰会减速。跳过去。
 
 Flashing sand traps pull grounded fighters toward the center.
 闪烁的流沙会把地面上的战士拉向中心。
 
-Flip / Hop
-空翻
-
 Follows your monitor, so the picture never tears.
 跟随显示器刷新，画面不会撕裂。
-
-For a moment, nothing can hurt you.
-在这一瞬间，什么都伤不到你。
 
 For everything you read. Online, everyone sees their own.
 用于所有文字。联机时每个人看到自己的语言。
@@ -670,14 +646,11 @@ If no mail app opens, write to:
 Invite code
 邀请代码
 
+It clears low walls, and for a moment nothing can hurt you.
+可以越过矮墙，而且一瞬间什么都伤不到你。
+
 It strikes nearby rivals
 它会攻击附近的对手
-
-It takes you over low walls.
-可以越过矮墙。
-
-JUMP
-跳跃
 
 Jackal Vault
 胡狼墓窟
@@ -690,12 +663,6 @@ Join game
 
 Joining the game...
 正在加入游戏...
-
-Jump
-跳跃
-
-Jump clear when the furnace vents flash red.
-熔炉喷口闪红光时快跳开。
 
 KEYS 2
 键盘2
@@ -721,6 +688,9 @@ Keyboard 1
 Keyboard 2
 键盘2
 
+LEAP
+飞跃
+
 LINE BREAK • PUSH
 裂地 • 击退
 
@@ -739,8 +709,23 @@ Lantern Grove
 Leaderboard
 排行榜
 
-Leave / Dash
-离开 / 冲刺
+Leap
+飞跃
+
+Leap Duration (s)
+飞跃时长（秒）
+
+Leap Recovery (s)
+飞跃恢复（秒）
+
+Leap Speed
+飞跃速度
+
+Leap clear when the furnace vents flash red.
+熔炉喷口闪红光时快跳开。
+
+Leave
+离开
 
 Leave [Esc]
 离开 [Esc]
@@ -784,8 +769,8 @@ Licences
 Lightning
 闪电
 
-Lightning strikes flashing seals. Jump clear or dash through.
-闪电会劈中闪烁的符印。跳开或冲刺穿过。
+Lightning strikes flashing seals. Leap clear.
+闪电会劈中闪烁的符印。快跳开。
 
 Lobby
 大厅
@@ -1567,8 +1552,8 @@ Walk into it. Relics make you stronger until the round ends.
 Warlord
 督军
 
-Water slows you down. Dash across it or jump over.
-水会让你减速。冲刺穿过或跳过去。
+Water slows you down. Leap over it.
+水会让你减速。跳过去。
 
 Where you walk
 移动方向
@@ -1615,9 +1600,6 @@ You're in. Friends can join with the same code.
 You're ready!
 准备好了！
 
-Your dash hurts rivals
-你的冲刺会伤害对手
-
 Your gamepad shakes at your knockouts.
 你击倒对手时手柄会震动。
 
@@ -1629,6 +1611,9 @@ Your hits throw rivals far
 
 Your installation ID: {0}
 你的安装ID：{0}
+
+Your leap hurts rivals
+你的飞跃会伤害对手
 
 Your online player ID: {0}
 你的联机玩家ID：{0}

@@ -28,7 +28,7 @@ namespace RelicRumble.Tests
             public FighterInputFrame PollInput(FighterController self)
             {
                 var now = Frame;
-                Frame.DashPressed = Frame.JumpPressed = Frame.AbilityPressed = Frame.ThrowPressed = Frame.ThrowReleased = false;
+                Frame.LeapPressed = Frame.AbilityPressed = Frame.ThrowPressed = Frame.ThrowReleased = false;
                 return now;
             }
         }
@@ -114,23 +114,88 @@ namespace RelicRumble.Tests
             Assert.Less(Sparks(true), Sparks(false));
         }
 
-        [UnityTest] public IEnumerator FightersDashAndJump() => Play(DashAndJump());
-        private IEnumerator DashAndJump()
+        [UnityTest] public IEnumerator FightersLeap() => Play(Leaps());
+        private IEnumerator Leaps()
         {
-            Fight(ClassId.Bandit);
+            Fight(ClassId.Pyromancer);
+            Rival.TeleportTo(new Vector3(15, 0, -10)); // Out of the way
             yield return Settle();
+
+            // A tap forward: up and away at once, protected, and half as far as the old dash (6.6 m).
+            Vector3 start = Hero.transform.position;
             Mine.Frame.Move = Vector2.left;
-            Mine.Frame.DashPressed = true;
-            yield return Frames(2);
-            Assert.IsTrue(Hero.IsDashing && Hero.IsInvulnerable);
+            Mine.Frame.LeapPressed = true;
+            yield return Frames(1);
+            Mine.Frame.Move = default;
+            yield return Frames(1);
+            Assert.IsTrue(Hero.IsDashing && Hero.IsAirborne && Hero.IsInvulnerable);
             Assert.Greater(Hero.DashCooldownNormalized, 0);
             int health = Hero.CurrentHealth;
             Hero.ReceiveHit(Rival, Vector3.right, 1, "test");
-            Assert.AreEqual(health, Hero.CurrentHealth, "a dash should dodge hits");
-            Mine.Frame = default;
-            Mine.Frame.JumpPressed = true;
-            yield return Until(() => Hero.IsAirborne, "did not jump", 1);
+            Assert.AreEqual(health, Hero.CurrentHealth, "a leap should dodge hits");
             yield return Until(() => !Hero.IsAirborne, "never landed", 2);
+            Assert.AreEqual(3.3f, start.x - Hero.transform.position.x, .35f, "a leap should go half as far as the dash did");
+
+            // Not again until it has recharged.
+            Mine.Frame.LeapPressed = true;
+            yield return Frames(4);
+            Assert.IsFalse(Hero.IsAirborne, "it leapt before it had recharged");
+            yield return Wait(1.2f);
+            Assert.AreEqual(0, Hero.DashCooldownNormalized);
+
+            // Standing still, straight up.
+            start = Hero.transform.position;
+            Mine.Frame.LeapPressed = true;
+            yield return Frames(2);
+            Assert.IsTrue(Hero.IsAirborne && Hero.IsInvulnerable);
+            Assert.IsFalse(Hero.IsDashing, "a leap on the spot went somewhere");
+            float top = 0;
+            yield return Until(() => { top = Mathf.Max(top, Hero.transform.position.y); return !Hero.IsAirborne; }, "never landed", 2);
+            Assert.AreEqual(1.95f, top, .2f, "it should go as high as the old jump");
+            Assert.Less(Vector3.Distance(start, Hero.transform.position), .1f, "it did not land where it started");
+            Assert.Greater(Hero.DashCooldownNormalized, 0, "going straight up needs to recharge too");
+
+            // Holding the direction all the way. Bots use the same number to see where they would land.
+            yield return Wait(1.3f);
+            Hero.TeleportTo(Here);
+            yield return Settle();
+            Mine.Frame.Move = Vector2.left;
+            yield return Wait(.3f);
+            start = Hero.transform.position;
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Hero.IsAirborne, "did not leap", 1);
+            yield return Until(() => !Hero.IsAirborne, "never landed", 2);
+            Mine.Frame.Move = default;
+            float run = Config.movement.baseMoveSpeed * Hero.Tuning.moveSpeedMultiplier;
+            Assert.AreEqual(FighterController.LeapMeters(run), start.x - Hero.transform.position.x, .5f);
+        }
+
+        [UnityTest] public IEnumerator ALeapLetsGoOfTheBowAndNeverSlowsAFastFighter() => Play(LeapDetails());
+        private IEnumerator LeapDetails()
+        {
+            Fight(ClassId.Ranger);
+            Rival.TeleportTo(new Vector3(15, 0, -10));
+            yield return Settle();
+            Mine.Frame.ThrowPressed = Mine.Frame.ThrowHeld = true;
+            yield return Wait(.2f);
+            Assert.Greater(Hero.ChargeNormalized, 0);
+            Mine.Frame.ThrowHeld = false;
+            Mine.Frame.LeapPressed = true;
+            yield return Frames(1);
+            Assert.AreEqual(0, Hero.ChargeNormalized, "the bow is still drawn");
+
+            Fight(ClassId.Bandit);
+            Rival.TeleportTo(new Vector3(15, 0, -10));
+            yield return Settle();
+            Config.movement.baseMoveSpeed = 12;
+            Mine.Frame.Move = Vector2.left;
+            yield return Wait(.35f);
+            float before = Get<Vector3>(Hero, "_velocity").magnitude;
+            Assert.Greater(before, Config.movement.dashSpeed);
+            Mine.Frame.LeapPressed = true;
+            yield return Frames(2);
+            Assert.IsTrue(Hero.IsDashing);
+            Assert.GreaterOrEqual(Get<Vector3>(Hero, "_velocity").magnitude, before - .01f, "the leap slowed them down");
         }
 
         [UnityTest] public IEnumerator MeleeHitsWhatIsInFrontAndInReach() => Play(Melee());

@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 BOT
 
-AIRBORNE!
-In der Luft!
-
 ALL PHONES READY — STARTING IN {0}...
 ALLE HANDYS BEREIT — START IN {0}...
 
@@ -388,9 +385,6 @@ Sichelstab
 D-pad
 Steuerkreuz
 
-DASH
-SPRINT
-
 DEFLECTED!
 ABGEWEHRT!
 
@@ -399,18 +393,6 @@ AUS
 
 DOUBLE KO! DRAW ROUND
 DOPPEL-K. O.! UNENTSCHIEDEN
-
-Dash
-Sprint
-
-Dash Duration (s)
-Sprint: Dauer (s)
-
-Dash Recovery (s)
-Sprint: Erholung (s)
-
-Dash Speed
-Sprint: Tempo
 
 Dawnkeeper
 Hüter der Dämmerung
@@ -421,8 +403,8 @@ Meister der Abwehr: {0} (abgewehrt: {1})
 Destructible Crates
 Zerstörbare Kisten
 
-Dodge / Moats
-Ausweichen
+Dodge / Walls / Moats
+Ausweichen / Mauern / Gräben
 
 Down
 Runter
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Schießt einen Fächer aus 5 durchschlagenden Pfeilen (Mitte 2 Schaden, außen 1) und springt nach hinten.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-Blinkendes Eis bremst. Sprinte oder spring über den Frost.
+Flashing ice slows fighters. Leap over the freeze.
+Blinkendes Eis bremst. Spring über den Frost.
 
 Flashing sand traps pull grounded fighters toward the center.
 Blinkende Sandfallen ziehen alle am Boden zur Mitte.
 
-Flip / Hop
-Salto
-
 Follows your monitor, so the picture never tears.
 Folgt deinem Bildschirm, damit das Bild nie zerreißt.
-
-For a moment, nothing can hurt you.
-Einen Moment lang kann dich nichts verletzen.
 
 For everything you read. Online, everyone sees their own.
 Für alles, was du liest. Online sehen alle ihre eigene Sprache.
@@ -670,14 +646,11 @@ Falls kein Mailprogramm öffnet, schreib an:
 Invite code
 Einladungscode
 
+It clears low walls, and for a moment nothing can hurt you.
+Du kommst über niedrige Mauern, und kurz kann dich nichts verletzen.
+
 It strikes nearby rivals
 Er schlägt nahe Rivalen
-
-It takes you over low walls.
-So kommst du über niedrige Mauern.
-
-JUMP
-SPRUNG
 
 Jackal Vault
 Schakalgruft
@@ -690,12 +663,6 @@ Beitreten
 
 Joining the game...
 Trete dem Spiel bei...
-
-Jump
-Springen
-
-Jump clear when the furnace vents flash red.
-Spring weg, wenn die Ofenschlote rot blinken.
 
 KEYS 2
 TASTEN 2
@@ -721,6 +688,9 @@ Tastatur 1
 Keyboard 2
 Tastatur 2
 
+LEAP
+SPRUNG
+
 LINE BREAK • PUSH
 SPALTE • STOSS
 
@@ -739,8 +709,23 @@ Laternenhain
 Leaderboard
 Rangliste
 
-Leave / Dash
-Gehen / Sprint
+Leap
+Sprung
+
+Leap Duration (s)
+Sprung: Dauer (s)
+
+Leap Recovery (s)
+Sprung: Erholung (s)
+
+Leap Speed
+Sprung: Tempo
+
+Leap clear when the furnace vents flash red.
+Spring weg, wenn die Ofenschlote rot blinken.
+
+Leave
+Gehen
 
 Leave [Esc]
 Gehen [Esc]
@@ -784,8 +769,8 @@ Lizenzen
 Lightning
 Blitz
 
-Lightning strikes flashing seals. Jump clear or dash through.
-Blitze treffen blinkende Siegel. Spring weg oder sprinte hindurch.
+Lightning strikes flashing seals. Leap clear.
+Blitze treffen blinkende Siegel. Spring weg.
 
 Lobby
 Lobby
@@ -1567,8 +1552,8 @@ Lauf hinein. Relikte stärken dich bis zum Ende der Runde.
 Warlord
 Kriegsherr
 
-Water slows you down. Dash across it or jump over.
-Wasser bremst dich. Sprinte hindurch oder spring darüber.
+Water slows you down. Leap over it.
+Wasser bremst dich. Spring darüber.
 
 Where you walk
 Laufrichtung
@@ -1615,9 +1600,6 @@ Du bist dabei. Freunde können mit demselben Code beitreten.
 You're ready!
 Du bist bereit!
 
-Your dash hurts rivals
-Dein Sprint verletzt Rivalen
-
 Your gamepad shakes at your knockouts.
 Dein Gamepad vibriert bei deinen K. o.
 
@@ -1629,6 +1611,9 @@ Schleudert Rivalen weit weg
 
 Your installation ID: {0}
 Deine Installations-ID: {0}
+
+Your leap hurts rivals
+Dein Sprung verletzt Rivalen
 
 Your online player ID: {0}
 Deine Online-Spieler-ID: {0}

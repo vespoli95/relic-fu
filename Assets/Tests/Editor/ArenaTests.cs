@@ -390,7 +390,7 @@ namespace RelicRumble.Tests
             Assert.Greater(Quaternion.Angle(turned, fountain.transform.Find("Water").localRotation), 1, "the water stands still");
         }
 
-        [UnityTest] public IEnumerator FightersJumpOverAWallAndCutItDown() => Play(Wall());
+        [UnityTest] public IEnumerator FightersLeapOverAWallAndCutItDown() => Play(Wall());
         private IEnumerator Wall()
         {
             Fight(ClassId.Warlord, walls: 4);
@@ -405,8 +405,8 @@ namespace RelicRumble.Tests
 
             Hero.TeleportTo(at - across * 1.2f);
             Mine.Frame.Move = way;
-            Mine.Frame.JumpPressed = true;
-            yield return Until(() => Vector3.Dot(Hero.transform.position - at, across) > 1.2f, "could not jump over the wall", 2);
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Vector3.Dot(Hero.transform.position - at, across) > 1.2f, "could not leap over the wall", 2);
             Mine.Frame.Move = default;
             Assert.AreEqual(BreakableWall.Strength, wall.Left);
 
@@ -550,8 +550,12 @@ namespace RelicRumble.Tests
                 Assert.IsTrue(Hero.IsAlive && !Hero.IsSwimming);
                 Assert.IsTrue(arena.OverGap(span.position + Vector3.forward * 2.7f));
             }
+            // Bots leap along their own bank, not into the channel or over it.
+            Hero.TeleportTo(Vector3.right * 3);
+            Assert.IsFalse(AI.BotInputSource.CanLeap(Hero, Vector3.right));
+            Assert.IsTrue(AI.BotInputSource.CanLeap(Hero, Vector3.left));
             Hero.TeleportTo(Vector3.right * 5.9f);
-            Mine.Frame.JumpPressed = true;
+            Mine.Frame.LeapPressed = true;
             Mine.Frame.Move = Vector2.right;
             for (int j = 0; j < 25 && !arena.OverGap(Hero.transform.position); j++) yield return null;
             Assert.IsTrue(Hero.IsAirborne && arena.OverGap(Hero.transform.position));

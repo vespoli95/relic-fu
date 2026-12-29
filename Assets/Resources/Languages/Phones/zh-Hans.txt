@@ -1,3 +1,6 @@
+LEAP
+飞跃
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 在手柄顶部向上滑动。如果Safari的地址栏仍然显示，请点按地址栏中的页面菜单，再点“隐藏工具栏”（某些版本在…里）。想要全屏手柄，请选择“共享”→“添加到主屏幕”，并从那里打开。
 
@@ -288,15 +291,6 @@ Total
 
 ATK:
 攻击：
-
-DASH
-冲刺
-
-FLIP
-空翻
-
-JUMP
-跳跃
 
 Wins
 胜场

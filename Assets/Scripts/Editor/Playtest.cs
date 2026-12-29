@@ -893,9 +893,9 @@ namespace RelicRumble.EditorTools
             int taps = 0;
             yield return Online(() =>
             {
-                ada.Steer(new FighterInputFrame { JumpPressed = taps++ == 3 }, match.CountRound, true);
+                ada.Steer(new FighterInputFrame { LeapPressed = taps++ == 3 }, match.CountRound, true);
                 return fighter.IsAirborne;
-            }, 5f, "a guest's jump did not arrive");
+            }, 5f, "a guest's leap did not arrive");
 
             var late = Guest("late", "Late");
             yield return Online(() => late.Ended != null, 10f, "a new player was not refused mid-match");

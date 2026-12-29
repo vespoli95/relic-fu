@@ -1,3 +1,6 @@
+LEAP
+ПРЫЖОК
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Смахни вверх по шапке пульта. Если адресная строка в Safari не исчезла, коснись в ней меню страницы, затем «Скрыть панель инструментов» (в некоторых версиях внутри …). Чтобы играть на весь экран, выбери «Поделиться» → «На экран „Домой“» и запускай оттуда.
 
@@ -288,15 +291,6 @@ Total
 
 ATK:
 АТАКА:
-
-DASH
-РЫВОК
-
-FLIP
-САЛЬТО
-
-JUMP
-ПРЫЖОК
 
 Wins
 Победы

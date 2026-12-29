@@ -76,9 +76,6 @@ FRAPPE DE L’ÉGIDE !
 AI BOT
 BOT
 
-AIRBORNE!
-En l’air !
-
 ALL PHONES READY — STARTING IN {0}...
 TÉLÉPHONES PRÊTS — DÉBUT DANS {0}...
 
@@ -388,9 +385,6 @@ Bâton croissant
 D-pad
 Croix
 
-DASH
-RUÉE
-
 DEFLECTED!
 DÉVIÉ !
 
@@ -399,18 +393,6 @@ NON
 
 DOUBLE KO! DRAW ROUND
 DOUBLE K.-O. ! ÉGALITÉ
-
-Dash
-Ruée
-
-Dash Duration (s)
-Durée de la ruée (s)
-
-Dash Recovery (s)
-Recharge de la ruée (s)
-
-Dash Speed
-Vitesse de la ruée
 
 Dawnkeeper
 Gardien de l’Aube
@@ -421,8 +403,8 @@ Maître de la parade : {0} (parades : {1})
 Destructible Crates
 Caisses destructibles
 
-Dodge / Moats
-Esquive
+Dodge / Walls / Moats
+Esquive / Murs / Douves
 
 Down
 Bas
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Tire un éventail de 5 flèches perçantes (2 dégâts au centre, 1 sur les côtés) et bondit en arrière.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-La glace qui clignote ralentit. Rue-toi ou saute par-dessus.
+Flashing ice slows fighters. Leap over the freeze.
+La glace qui clignote ralentit. Bondis par-dessus.
 
 Flashing sand traps pull grounded fighters toward the center.
 Les pièges de sable clignotants attirent vers le centre.
 
-Flip / Hop
-Salto
-
 Follows your monitor, so the picture never tears.
 Suit ton écran pour que l’image ne se déchire jamais.
-
-For a moment, nothing can hurt you.
-Pendant un instant, rien ne peut te blesser.
 
 For everything you read. Online, everyone sees their own.
 Pour tout ce que tu lis. En ligne, chacun voit la sienne.
@@ -670,14 +646,11 @@ Si aucune messagerie ne s’ouvre, écris à :
 Invite code
 Code d’invitation
 
+It clears low walls, and for a moment nothing can hurt you.
+Tu passes les murets, et un instant, rien ne peut te blesser.
+
 It strikes nearby rivals
 Il frappe les rivaux proches
-
-It takes you over low walls.
-Tu passes par-dessus les murets.
-
-JUMP
-SAUT
 
 Jackal Vault
 Caveau du Chacal
@@ -690,12 +663,6 @@ Rejoindre
 
 Joining the game...
 Connexion à la partie...
-
-Jump
-Saut
-
-Jump clear when the furnace vents flash red.
-Saute quand les bouches du fourneau clignotent en rouge.
 
 KEYS 2
 CLAVIER 2
@@ -721,6 +688,9 @@ Clavier 1
 Keyboard 2
 Clavier 2
 
+LEAP
+BOND
+
 LINE BREAK • PUSH
 FAILLE • POUSSÉE
 
@@ -739,8 +709,23 @@ Bosquet des Lanternes
 Leaderboard
 Classement
 
-Leave / Dash
-Quitter / Ruée
+Leap
+Bond
+
+Leap Duration (s)
+Durée du bond (s)
+
+Leap Recovery (s)
+Recharge du bond (s)
+
+Leap Speed
+Vitesse du bond
+
+Leap clear when the furnace vents flash red.
+Bondis quand les bouches du fourneau clignotent en rouge.
+
+Leave
+Quitter
 
 Leave [Esc]
 Quitter [Échap]
@@ -784,8 +769,8 @@ Licences
 Lightning
 Foudre
 
-Lightning strikes flashing seals. Jump clear or dash through.
-La foudre frappe les sceaux clignotants. Saute ou rue-toi.
+Lightning strikes flashing seals. Leap clear.
+La foudre frappe les sceaux clignotants. Bondis hors de portée.
 
 Lobby
 Salon
@@ -1567,8 +1552,8 @@ Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
 Warlord
 Conquérant
 
-Water slows you down. Dash across it or jump over.
-L’eau te ralentit. Traverse-la d’une ruée ou saute par-dessus.
+Water slows you down. Leap over it.
+L’eau te ralentit. Bondis par-dessus.
 
 Where you walk
 Où tu marches
@@ -1615,9 +1600,6 @@ Tu y es. Tes amis peuvent rejoindre avec le même code.
 You're ready!
 Tout est prêt !
 
-Your dash hurts rivals
-Ta ruée blesse les rivaux
-
 Your gamepad shakes at your knockouts.
 Ta manette vibre à tes K.-O.
 
@@ -1629,6 +1611,9 @@ Tes coups projettent au loin
 
 Your installation ID: {0}
 Ton identifiant d’installation : {0}
+
+Your leap hurts rivals
+Ton bond blesse les rivaux
 
 Your online player ID: {0}
 Ton identifiant en ligne : {0}

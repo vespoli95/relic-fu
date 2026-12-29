@@ -479,7 +479,7 @@
     {
       "Id": 2,
       "Name": "Sunken Moat Keep",
-      "Hint": "Water slows you down. Dash across it or jump over.",
+      "Hint": "Water slows you down. Leap over it.",
       "Hazard": false,
       "Pads": [],
       "SpawnLayout": [
@@ -1834,7 +1834,7 @@
       "Id": 5,
       "Name": "Cinder Forge",
       "Rune": "lava",
-      "Hint": "Jump clear when the furnace vents flash red.",
+      "Hint": "Leap clear when the furnace vents flash red.",
       "RuneColor": {
         "r": 1,
         "g": 0.294124,
@@ -2278,7 +2278,7 @@
       "Id": 6,
       "Name": "Frostglass Fjord",
       "Rune": "frost",
-      "Hint": "Flashing ice slows fighters. Dash or jump over the freeze.",
+      "Hint": "Flashing ice slows fighters. Leap over the freeze.",
       "RuneColor": {
         "r": 0.172555,
         "g": 0.729415,
@@ -3971,7 +3971,7 @@
       "Id": 10,
       "Name": "Tempest Crown",
       "Rune": "storm",
-      "Hint": "Lightning strikes flashing seals. Jump clear or dash through.",
+      "Hint": "Lightning strikes flashing seals. Leap clear.",
       "RuneColor": {
         "r": 0.427457,
         "g": 1,

@@ -245,7 +245,7 @@ namespace RelicRumble.EditorTools
             File.WriteAllText(FuzzReport, sb.ToString());
         }
 
-        /// <summary>Deterministic chaotic input source that mashes movement, aim, attacks, jumps, dashes and abilities.</summary>
+        /// <summary>Deterministic chaotic input source that mashes movement, aim, attacks, leaps and abilities.</summary>
         private sealed class ChaoticFuzzInput : IInputSource
         {
             private readonly System.Random _rng;
@@ -271,8 +271,7 @@ namespace RelicRumble.EditorTools
                     ThrowHeld = _holding,
                     ThrowPressed = _holding && !prevHold,
                     ThrowReleased = !_holding && prevHold,
-                    JumpPressed = _rng.Next(12) == 0,
-                    DashPressed = _rng.Next(12) == 0,
+                    LeapPressed = _rng.Next(6) == 0,
                     AbilityPressed = _rng.Next(15) == 0
                 };
             }

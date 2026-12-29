@@ -35,7 +35,7 @@ namespace RelicRumble.Arena
             RelicKind.BloodPhial => "Your hits heal you",
             RelicKind.Thorn => "Whoever hits you gets hurt",
             RelicKind.GoldenSkull => "Survive one knockout",
-            RelicKind.GoldenFoot => "Your dash hurts rivals",
+            RelicKind.GoldenFoot => "Your leap hurts rivals",
             RelicKind.Angel => "It strikes nearby rivals",
             _ => ""
         };

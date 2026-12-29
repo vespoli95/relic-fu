@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 봇
 
-AIRBORNE!
-공중!
-
 ALL PHONES READY — STARTING IN {0}...
 모두 준비 완료 — {0}초 뒤 시작...
 
@@ -388,9 +385,6 @@ Crescent Staff
 D-pad
 십자키
 
-DASH
-대시
-
 DEFLECTED!
 튕겨 냈다!
 
@@ -399,18 +393,6 @@ DISABLED
 
 DOUBLE KO! DRAW ROUND
 더블 KO! 무승부
-
-Dash
-대시
-
-Dash Duration (s)
-대시 시간 (초)
-
-Dash Recovery (s)
-대시 회복 (초)
-
-Dash Speed
-대시 속도
 
 Dawnkeeper
 새벽의 수호자
@@ -421,8 +403,8 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 부서지는 상자
 
-Dodge / Moats
-회피
+Dodge / Walls / Moats
+회피 / 벽 / 해자
 
 Down
 아래
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 관통 화살 5발을 부채꼴로 쏘고(가운데 피해 2, 바깥 1) 뒤로 뛰어 피해요.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-깜박이는 얼음은 느리게 해요. 대시나 점프로 넘으세요.
+Flashing ice slows fighters. Leap over the freeze.
+깜박이는 얼음은 느리게 해요. 뛰어넘으세요.
 
 Flashing sand traps pull grounded fighters toward the center.
 깜박이는 모래 함정은 땅에 있는 전사를 가운데로 끌어당겨요.
 
-Flip / Hop
-공중제비
-
 Follows your monitor, so the picture never tears.
 모니터에 맞춰서 화면이 찢어지지 않아요.
-
-For a moment, nothing can hurt you.
-잠깐 동안 아무 피해도 받지 않아요.
 
 For everything you read. Online, everyone sees their own.
 모든 글에 적용돼요. 온라인에서는 각자 자기 언어로 봐요.
@@ -670,14 +646,11 @@ If no mail app opens, write to:
 Invite code
 초대 코드
 
+It clears low walls, and for a moment nothing can hurt you.
+낮은 벽을 뛰어넘고, 잠깐 동안 아무 피해도 받지 않아요.
+
 It strikes nearby rivals
 가까운 상대를 공격해요
-
-It takes you over low walls.
-낮은 벽을 뛰어넘을 수 있어요.
-
-JUMP
-점프
 
 Jackal Vault
 자칼의 묘실
@@ -690,12 +663,6 @@ Join game
 
 Joining the game...
 게임에 참가하는 중...
-
-Jump
-점프
-
-Jump clear when the furnace vents flash red.
-용광로 분출구가 붉게 깜박이면 뛰어서 피하세요.
 
 KEYS 2
 키보드2
@@ -721,6 +688,9 @@ Keyboard 1
 Keyboard 2
 키보드 2
 
+LEAP
+도약
+
 LINE BREAK • PUSH
 균열 • 밀쳐내기
 
@@ -739,8 +709,23 @@ Lantern Grove
 Leaderboard
 순위표
 
-Leave / Dash
-나가기 / 대시
+Leap
+도약
+
+Leap Duration (s)
+도약 시간 (초)
+
+Leap Recovery (s)
+도약 회복 (초)
+
+Leap Speed
+도약 속도
+
+Leap clear when the furnace vents flash red.
+용광로 분출구가 붉게 깜박이면 뛰어서 피하세요.
+
+Leave
+나가기
 
 Leave [Esc]
 나가기 [Esc]
@@ -784,8 +769,8 @@ Licences
 Lightning
 번개
 
-Lightning strikes flashing seals. Jump clear or dash through.
-번개가 깜박이는 인장에 떨어져요. 뛰어서 피하거나 대시로 지나가세요.
+Lightning strikes flashing seals. Leap clear.
+번개가 깜박이는 인장에 떨어져요. 뛰어서 피하세요.
 
 Lobby
 로비
@@ -1567,8 +1552,8 @@ Walk into it. Relics make you stronger until the round ends.
 Warlord
 전쟁군주
 
-Water slows you down. Dash across it or jump over.
-물속에서는 느려져요. 대시나 점프로 넘으세요.
+Water slows you down. Leap over it.
+물속에서는 느려져요. 뛰어넘으세요.
 
 Where you walk
 걷는 방향
@@ -1615,9 +1600,6 @@ You're in. Friends can join with the same code.
 You're ready!
 준비됐어요!
 
-Your dash hurts rivals
-대시로 상대를 다치게 해요
-
 Your gamepad shakes at your knockouts.
 KO할 때 게임패드가 진동해요.
 
@@ -1629,6 +1611,9 @@ Your hits throw rivals far
 
 Your installation ID: {0}
 내 설치 ID: {0}
+
+Your leap hurts rivals
+도약으로 상대를 다치게 해요
 
 Your online player ID: {0}
 내 온라인 플레이어 ID: {0}

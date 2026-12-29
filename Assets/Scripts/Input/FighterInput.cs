@@ -16,8 +16,7 @@ namespace RelicRumble.Input
         public bool ThrowHeld;
         public bool ThrowPressed;
         public bool ThrowReleased;
-        public bool DashPressed;
-        public bool JumpPressed;
+        public bool LeapPressed;
         public bool AbilityPressed;
     }
 
@@ -28,7 +27,7 @@ namespace RelicRumble.Input
 
     /// <summary>
     /// Poll one assigned gamepad or one of the two keyboard layouts.
-    /// South attacks, west jumps, east dashes and north uses the class ability.
+    /// South attacks, west leaps and north uses the class ability.
     /// </summary>
     public class HumanInputSource : IInputSource
     {
@@ -127,13 +126,7 @@ namespace RelicRumble.Input
                     if (rightStick.magnitude > 0.2f) frame.Aim = rightStick;
 
                     frame.ThrowHeld |= ReadPad(pad, binds.padAttack, false);
-                    frame.JumpPressed |= ReadPad(pad, binds.padJump, true);
-                    frame.DashPressed |= ReadPad(pad, binds.padDash, true);
-                    if (binds.padDash == "East")
-                    {
-                        if (!binds.UsesPad("LeftShoulder")) frame.DashPressed |= pad.leftShoulder.wasPressedThisFrame;
-                        if (!binds.UsesPad("LeftTrigger")) frame.DashPressed |= pad.leftTrigger.wasPressedThisFrame;
-                    }
+                    frame.LeapPressed |= ReadPad(pad, binds.padJump, true);
                     frame.AbilityPressed |= ReadPad(pad, binds.padAbility, true);
                     if (binds.padAbility == "North")
                     {
@@ -159,11 +152,7 @@ namespace RelicRumble.Input
                 if (binds.k1Attack == ControlBindings.MouseLeft && kb != null && !binds.UsesKeyboard("J"))
                     frame.ThrowHeld |= kb.jKey.isPressed;
 
-                frame.JumpPressed |= ReadK1(kb, mouse, binds.k1Jump, true);
-
-                frame.DashPressed |= ReadK1(kb, mouse, binds.k1Dash, true);
-                if (binds.k1Dash == "LeftShift" && kb != null && !binds.UsesKeyboard("L"))
-                    frame.DashPressed |= kb.lKey.wasPressedThisFrame;
+                frame.LeapPressed |= ReadK1(kb, mouse, binds.k1Jump, true);
 
                 frame.AbilityPressed |= ReadK1(kb, mouse, binds.k1Ability, true);
                 if (binds.k1Ability == "E")
@@ -196,10 +185,8 @@ namespace RelicRumble.Input
                     if (!binds.UsesKeyboard("Numpad1")) frame.ThrowHeld |= kb.numpad1Key.isPressed;
                     if (!binds.UsesKeyboard("Slash")) frame.ThrowHeld |= kb.slashKey.isPressed;
                 }
-                frame.JumpPressed |= ReadKey(kb, binds.k2Jump, true);
-                if (binds.k2Jump == "Period" && !binds.UsesKeyboard("Numpad2")) frame.JumpPressed |= kb.numpad2Key.wasPressedThisFrame;
-                frame.DashPressed |= ReadKey(kb, binds.k2Dash, true);
-                if (binds.k2Dash == "RightCtrl" && !binds.UsesKeyboard("Numpad3")) frame.DashPressed |= kb.numpad3Key.wasPressedThisFrame;
+                frame.LeapPressed |= ReadKey(kb, binds.k2Jump, true);
+                if (binds.k2Jump == "Period" && !binds.UsesKeyboard("Numpad2")) frame.LeapPressed |= kb.numpad2Key.wasPressedThisFrame;
                 frame.AbilityPressed |= ReadKey(kb, binds.k2Ability, true);
                 if (binds.k2Ability == "Enter" && !binds.UsesKeyboard("Numpad0")) frame.AbilityPressed |= kb.numpad0Key.wasPressedThisFrame;
             }

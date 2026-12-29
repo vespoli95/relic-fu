@@ -61,7 +61,7 @@ namespace RelicRumble.Tests
             yield return Until(() => Hero.CurrentHealth == health - SpikeTrap.Damage * 2, "it never went off again");
         }
 
-        [UnityTest] public IEnumerator RunningJumpingAndDashingGetPastATrap() => Play(Crossing());
+        [UnityTest] public IEnumerator RunningAndLeapingGetPastATrap() => Play(Crossing());
         private IEnumerator Crossing()
         {
             var trap = Arm(ClassId.Templar); // The slowest
@@ -80,23 +80,23 @@ namespace RelicRumble.Tests
             Hero.TeleportTo(at + Vector3.right * 3);
             Mine.Frame.Move = Vector2.left;
             yield return Until(() => Hero.transform.position.x < at.x + 1.6f, "did not walk");
-            Mine.Frame.JumpPressed = true;
-            yield return Until(() => Hero.transform.position.x < at.x - 1.3f, "could not jump over the trap");
-            Assert.IsTrue(trap.IsReady, "jumping over it should not set it off");
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Hero.transform.position.x < at.x - 1.3f, "could not leap over the trap");
+            Assert.IsTrue(trap.IsReady, "leaping over it should not set it off");
             Mine.Frame.Move = default;
 
             // Through spikes that are up. A teleport keeps the fighter's speed, so stop first.
             yield return Settle();
             Hero.TeleportTo(at + Vector3.right * 1.5f);
             yield return Wait(1.2f);
-            Assert.IsTrue(trap.IsReady && !trap.Covers(Hero.transform.position), "the dash should start beside the trap");
-            Assert.AreEqual(Hero.MaxHealth, Hero.CurrentHealth, "it hurt before the dash");
+            Assert.IsTrue(trap.IsReady && !trap.Covers(Hero.transform.position), "the leap should start beside the trap");
+            Assert.AreEqual(Hero.MaxHealth, Hero.CurrentHealth, "it hurt before the leap");
             Set(trap, "_left", SpikeTrap.Rest + SpikeTrap.Stay);
             Mine.Frame.Move = Vector2.left;
-            Mine.Frame.DashPressed = true;
-            yield return Until(() => Hero.transform.position.x < at.x - 1.25f, "could not dash through the spikes");
+            Mine.Frame.LeapPressed = true;
+            yield return Until(() => Hero.transform.position.x < at.x - 1.25f, "could not leap over the spikes");
             Assert.IsTrue(trap.IsUp);
-            Assert.AreEqual(Hero.MaxHealth, Hero.CurrentHealth, "a dash should get through");
+            Assert.AreEqual(Hero.MaxHealth, Hero.CurrentHealth, "a leap should get past them");
         }
 
         private static float SlowestSpeed() => ClassCatalog.All.Min(def => Config.GetClassTuning(def.Id).moveSpeedMultiplier);

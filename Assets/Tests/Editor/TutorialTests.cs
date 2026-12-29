@@ -118,12 +118,9 @@ namespace RelicRumble.Tests
             yield return WalkTo(() => new Vector3(3, 0, 2.6f), () => Tutorial.IsLessonDone, "walking did not count");
             yield return Reach(Lesson.Attack);
             yield return HitUntil(() => Tutorial.IsLessonDone, "never hit the bot");
-            yield return Reach(Lesson.Jump);
+            yield return Reach(Lesson.Leap);
             yield return Use(Key.Space, GamepadButton.West);
-            Passed(Lesson.Jump);
-            yield return Reach(Lesson.Dash);
-            yield return Use(Key.LeftShift, GamepadButton.East);
-            Passed(Lesson.Dash);
+            Passed(Lesson.Leap);
             yield return Reach(Lesson.Ability);
             yield return Use(Key.E, GamepadButton.North);
             Passed(Lesson.Ability);

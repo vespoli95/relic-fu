@@ -76,9 +76,6 @@ AEGIS SLAM!
 AI BOT
 БОТ
 
-AIRBORNE!
-В воздухе!
-
 ALL PHONES READY — STARTING IN {0}...
 ТЕЛЕФОНЫ ГОТОВЫ — СТАРТ ЧЕРЕЗ {0}...
 
@@ -388,9 +385,6 @@ Crescent Staff
 D-pad
 Крестовина
 
-DASH
-РЫВОК
-
 DEFLECTED!
 ОТБИТО!
 
@@ -399,18 +393,6 @@ DISABLED
 
 DOUBLE KO! DRAW ROUND
 ДВОЙНОЙ КО! НИЧЬЯ
-
-Dash
-Рывок
-
-Dash Duration (s)
-Длительность рывка (с)
-
-Dash Recovery (s)
-Перезарядка рывка (с)
-
-Dash Speed
-Скорость рывка
 
 Dawnkeeper
 Хранитель Рассвета
@@ -421,8 +403,8 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 Хрупкие ящики
 
-Dodge / Moats
-Уклонение
+Dodge / Walls / Moats
+Уклонение / Стены / Рвы
 
 Down
 Вниз
@@ -541,20 +523,14 @@ Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Веер из 5 пробивающих стрел (средняя — 2 урона, остальные — 1) и прыжок назад в безопасность.
 
-Flashing ice slows fighters. Dash or jump over the freeze.
-Мигающий лёд замедляет. Перепрыгни его или проскочи рывком.
+Flashing ice slows fighters. Leap over the freeze.
+Мигающий лёд замедляет. Перепрыгни его.
 
 Flashing sand traps pull grounded fighters toward the center.
 Мигающие ловушки из песка тянут стоящих на земле к центру.
 
-Flip / Hop
-Сальто
-
 Follows your monitor, so the picture never tears.
 Подстраивается под монитор, чтобы картинка не рвалась.
-
-For a moment, nothing can hurt you.
-На миг ничто не может тебя ранить.
 
 For everything you read. Online, everyone sees their own.
 Для всех текстов. По сети каждый видит свой язык.
@@ -670,14 +646,11 @@ If no mail app opens, write to:
 Invite code
 Код приглашения
 
+It clears low walls, and for a moment nothing can hurt you.
+Ты перелетишь низкие стены, и на миг ничто не может тебя ранить.
+
 It strikes nearby rivals
 Он бьёт врагов рядом
-
-It takes you over low walls.
-Так ты перелетишь низкие стены.
-
-JUMP
-ПРЫЖОК
 
 Jackal Vault
 Склеп Шакала
@@ -690,12 +663,6 @@ Join game
 
 Joining the game...
 Вход в игру...
-
-Jump
-Прыжок
-
-Jump clear when the furnace vents flash red.
-Отпрыгни, когда жерла печи замигают красным.
 
 KEYS 2
 КЛАВ. 2
@@ -721,6 +688,9 @@ Keyboard 1
 Keyboard 2
 Клавиатура 2
 
+LEAP
+ПРЫЖОК
+
 LINE BREAK • PUSH
 РАЗЛОМ • ОТБРОС
 
@@ -739,8 +709,23 @@ Lantern Grove
 Leaderboard
 Таблица лидеров
 
-Leave / Dash
-Выйти / Рывок
+Leap
+Прыжок
+
+Leap Duration (s)
+Длительность прыжка (с)
+
+Leap Recovery (s)
+Перезарядка прыжка (с)
+
+Leap Speed
+Скорость прыжка
+
+Leap clear when the furnace vents flash red.
+Отпрыгни, когда жерла печи замигают красным.
+
+Leave
+Выйти
 
 Leave [Esc]
 Выйти [Esc]
@@ -784,8 +769,8 @@ Licences
 Lightning
 Молния
 
-Lightning strikes flashing seals. Jump clear or dash through.
-Молнии бьют в мигающие печати. Отпрыгни или проскочи рывком.
+Lightning strikes flashing seals. Leap clear.
+Молнии бьют в мигающие печати. Отпрыгни.
 
 Lobby
 Лобби
@@ -1567,8 +1552,8 @@ Walk into it. Relics make you stronger until the round ends.
 Warlord
 Воевода
 
-Water slows you down. Dash across it or jump over.
-Вода замедляет. Проскочи её рывком или перепрыгни.
+Water slows you down. Leap over it.
+Вода замедляет. Перепрыгни её.
 
 Where you walk
 Куда идёшь
@@ -1615,9 +1600,6 @@ You're in. Friends can join with the same code.
 You're ready!
 Всё готово!
 
-Your dash hurts rivals
-Твой рывок ранит врагов
-
 Your gamepad shakes at your knockouts.
 Геймпад вибрирует при твоих КО.
 
@@ -1629,6 +1611,9 @@ Your hits throw rivals far
 
 Your installation ID: {0}
 ID установки: {0}
+
+Your leap hurts rivals
+Твой прыжок ранит врагов
 
 Your online player ID: {0}
 Твой сетевой ID игрока: {0}

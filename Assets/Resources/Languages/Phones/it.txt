@@ -1,3 +1,6 @@
+LEAP
+BALZO
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Scorri verso l’alto sull’intestazione del gamepad. Se in Safari la barra degli indirizzi resta visibile, tocca il menu della pagina e poi «Nascondi barra degli strumenti» (sotto … in alcune versioni). Per il gamepad a schermo intero, scegli Condividi → Aggiungi alla schermata Home e aprilo da lì.
 
@@ -288,15 +291,6 @@ Totale
 
 ATK:
 ATTACCO:
-
-DASH
-SCATTO
-
-FLIP
-CAPRIOLA
-
-JUMP
-SALTO
 
 Wins
 Vittorie

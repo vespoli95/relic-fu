@@ -1,3 +1,6 @@
+LEAP
+SALTO
+
 Swipe up on the controller header. If the address bar stays visible in Safari, tap the page menu in the address bar, then Hide Toolbar (under … on some versions). For a full-screen controller, choose Share → Add to Home Screen and launch it from there.
 Desliza hacia arriba en la parte superior del mando. Si la barra de direcciones sigue visible en Safari, toca el menú de la página y luego «Ocultar barra de herramientas» (en algunas versiones, dentro de …). Para usarlo a pantalla completa, elige Compartir → Añadir a pantalla de inicio y ábrelo desde ahí.
 
@@ -288,15 +291,6 @@ Total
 
 ATK:
 ATAQUE:
-
-DASH
-EMBESTIDA
-
-FLIP
-VOLTERETA
-
-JUMP
-SALTO
 
 Wins
 Victorias
