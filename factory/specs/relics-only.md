@@ -35,5 +35,12 @@
   - Shown: mockups, not captures, of the six arenas and three fountains before and after, and the arena cards in English and German. Drawn outside Unity with the game's models, floors, lighting formulas and camera.
   - Not in the spec: the old seals were also in the pictures on the arena cards (`Menus/Arenas.jpg`, `ArenasSelected.jpg`), so they are painted out there. Those pictures are older than the castles and still show the old scenery.
   - `Bare/9_1.png` had a piece of a seal's line in it, so it changed too. "+1 HEART" stays, for the Blood Phial. The three `centerpiece` models are deleted.
-  - The game code compiles against Unity's own libraries. The tests were only checked for compile errors, with stand-ins for the Editor. They have not run: they need Unity.
+  - On `dev` as `e93eff6`. GitHub passed everything on the first try: build, unit tests, combat playtest, online matches and character balance. Not tested: how it looks in the running game.
+  - Win rates in GitHub's 112 duels, last measured run before (`0378b75`) and after. No character's numbers changed. Each fights only 28 duels, so several points are luck.
+
+| | Templar | Warlord | Priest | Bandit | Ranger | Witch | Necromancer | Pyromancer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 71% | 64% | 57% | 54% | 46% | 43% | 36% | 29% |
+| After | 57% | 54% | 50% | 57% | 50% | 39% | 61% | 32% |
+
 - **Playtest verdict** (Ant, before merging to main):
