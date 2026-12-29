@@ -1609,6 +1609,12 @@ Deine Installations-ID: {0}
 Your online player ID: {0}
 Deine Online-Spieler-ID: {0}
 
+[LMB] {0}
+[LMT] {0}
+
+[RMB / E] {0}
+[RMT / E] {0}
+
 or Scan Phone QR
 oder QR-Code scannen
 

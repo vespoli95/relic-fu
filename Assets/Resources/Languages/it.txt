@@ -1609,6 +1609,12 @@ Il tuo ID di installazione: {0}
 Your online player ID: {0}
 Il tuo ID giocatore online: {0}
 
+[LMB] {0}
+[SX] {0}
+
+[RMB / E] {0}
+[DX] {0}
+
 or Scan Phone QR
 o scansiona il QR
 

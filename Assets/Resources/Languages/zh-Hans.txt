@@ -1609,6 +1609,12 @@ Your installation ID: {0}
 Your online player ID: {0}
 你的联机玩家ID：{0}
 
+[LMB] {0}
+[左键] {0}
+
+[RMB / E] {0}
+[右键 / E] {0}
+
 or Scan Phone QR
 或用手机扫码
 

@@ -1609,6 +1609,12 @@ Ton identifiant d’installation : {0}
 Your online player ID: {0}
 Ton identifiant en ligne : {0}
 
+[LMB] {0}
+[CLIC G.] {0}
+
+[RMB / E] {0}
+[CLIC D.] {0}
+
 or Scan Phone QR
 ou scanne le QR
 

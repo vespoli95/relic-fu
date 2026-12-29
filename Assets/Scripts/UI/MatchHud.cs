@@ -602,7 +602,7 @@ namespace RelicRumble.UI
             var binds = PersonalSettings.Current.controls;
             var device = mm.Slots[p1.SlotIndex].Pad >= 0 ? BindDevice.Gamepad : BindDevice.Keyboard1;
             float priReady = 1f - p1.PrimaryCooldownNormalized;
-            string atkTitle = Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Attack),Words.Upper(cls.BasicAttackName));
+            string atkTitle = binds.DockTitle(device,BindAction.Attack,Words.Upper(cls.BasicAttackName));
             string atkSub;
             if (p1.IsAmbushReady) atkSub = "Ambush (5 dmg)";
             else if (cls.IsMelee) atkSub = Words.Pack("{0} (2 dmg)",cls.BasicAttackName);
@@ -621,7 +621,7 @@ namespace RelicRumble.UI
             string status = active>.05f ? Words.Pack("ACTIVE {0}s",active.ToString("0.0")) : ready ? "READY!" : Words.Pack("{0}s",p1.AbilityCooldownSecondsRemaining.ToString("0.0"));
             DrawRect(new Rect(645,top+11,414,height-20),new Color(.25f,.15f,.08f,.95f));
             DrawRect(new Rect(645,top+11,5,height-20),cls.AccentColor);
-            Text(new Rect(660,top+16,164,19),Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Ability),Words.Upper(cls.Tuning.abilityName)),13,Cream,TextAnchor.MiddleLeft);
+            Text(new Rect(660,top+16,164,19),binds.DockTitle(device,BindAction.Ability,Words.Upper(cls.Tuning.abilityName)),13,Cream,TextAnchor.MiddleLeft);
             var role = new Rect(828,top+17,116,17);
             DrawRect(role,cls.AccentColor*.34f);
             Text(role,cls.AbilityRoleTag,10,Cream);

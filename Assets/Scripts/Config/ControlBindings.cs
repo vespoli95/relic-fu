@@ -240,6 +240,17 @@ namespace RelicRumble.Config
             return Words.Upper(ActionCap(device, action));
         }
 
+        /// <summary>Action title for the match dock, preserving compact localized defaults when unbound.</summary>
+        public string DockTitle(BindDevice device, BindAction action, string label)
+        {
+            if (device == BindDevice.Keyboard1)
+            {
+                if (action == BindAction.Attack && k1Attack == MouseLeft) return Words.Pack("[LMB] {0}", label);
+                if (action == BindAction.Ability && k1Ability == "E" && !UsesKeyboard(MouseRight)) return Words.Pack("[RMB / E] {0}", label);
+            }
+            return Words.Pack("[{0}] {1}", DockCap(device, action), label);
+        }
+
         /// <summary>Short movement summary for Keyboard 1 (e.g. "WASD", or the 4 bound keys if remapped).</summary>
         public string MoveCap()
         {

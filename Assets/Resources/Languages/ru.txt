@@ -1609,6 +1609,12 @@ ID установки: {0}
 Your online player ID: {0}
 Твой сетевой ID игрока: {0}
 
+[LMB] {0}
+[ЛКМ] {0}
+
+[RMB / E] {0}
+[ПКМ / E] {0}
+
 or Scan Phone QR
 или сканируй QR
 

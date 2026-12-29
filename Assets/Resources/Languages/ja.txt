@@ -1609,6 +1609,12 @@ Your installation ID: {0}
 Your online player ID: {0}
 オンラインのプレイヤーID：{0}
 
+[LMB] {0}
+[左] {0}
+
+[RMB / E] {0}
+[右 / E] {0}
+
 or Scan Phone QR
 またはQRをスキャン
 

@@ -1609,6 +1609,12 @@ Your installation ID: {0}
 Your online player ID: {0}
 내 온라인 플레이어 ID: {0}
 
+[LMB] {0}
+[좌] {0}
+
+[RMB / E] {0}
+[우 / E] {0}
+
 or Scan Phone QR
 또는 QR 스캔
 
