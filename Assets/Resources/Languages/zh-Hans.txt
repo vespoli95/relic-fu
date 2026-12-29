@@ -1,36 +1,6 @@
 + ADD BOT
 + 电脑
 
-Angel
-天使
-
-A relic appears!
-遗物出现了！
-
-Blood Phial
-圣血瓶
-
-Golden Foot
-金足
-
-Golden Skull
-金颅骨
-
-Grates click before the spikes shoot up. Keep moving.
-铁栅咔哒一响，尖刺就会弹出。不要停下。
-
-It strikes nearby rivals
-它会攻击附近的对手
-
-RELICS
-遗物
-
-SAVED!
-得救了！
-
-Silver Arm
-银臂
-
 + Slot {0} — Add Bot
 + {0}号位 — 添加电脑
 
@@ -72,6 +42,9 @@ Silver Arm
 
 A bot will fight for you. Code {0} lets you back in.
 电脑会替你战斗。用代码{0}可以回来。
+
+A relic appears!
+遗物出现了！
 
 A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
 屋顶上的盗贼，化作一缕烟消失，再用双匕首出击。
@@ -118,12 +91,6 @@ AMBUSH READY — strike from stealth for 5 damage!
 AMBUSH!
 伏击！
 
-Ambush (5 dmg)
-伏击（5点伤害）
-
-Again
-再来一次
-
 ARENA
 竞技场
 
@@ -157,14 +124,23 @@ Accessibility
 Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
 灰烬尖塔的侍僧，投掷爆裂火球，把庭院烧成焦土。
 
+Action
+操作
+
 Active Config: {0}
 当前文件：{0}
 
 Aegis Slam
 圣盾猛击
 
+Again
+再来一次
+
 Aim
 瞄准
+
+Aim: {0}  •  Pause: {1}  •  Settings: {2}
+瞄准：{0}  •  暂停：{1}  •  设置：{2}
 
 Alchemist Barrel
 炼金桶
@@ -174,6 +150,12 @@ All
 
 All of this is off until you change it. It only changes what you see on this PC.
 这里默认全部关闭，由你决定开启。只影响这台电脑上的画面。
+
+Ambush (5 dmg)
+伏击（5点伤害）
+
+Angel
+天使
 
 Applied {0} preset!
 已应用“{0}”预设！
@@ -195,9 +177,6 @@ Arena Width
 
 Arrow Max Speed
 箭矢最高速度
-
-Arrow keys
-方向键
 
 Attack
 攻击
@@ -250,6 +229,9 @@ Before you play online
 Blades, spells, voices and horns.
 刀剑、法术、人声和号角。
 
+Blood Phial
+圣血瓶
+
 Bluetooth gamepad
 蓝牙手柄
 
@@ -279,6 +261,9 @@ Breakable Walls
 
 Breaker of the Forge
 破炉者
+
+Button
+按键
 
 CHECK TEAMS
 检查队伍
@@ -367,6 +352,12 @@ Continue
 Controls
 操作
 
+Controls for
+控制设备
+
+Copy email
+复制邮箱
+
 Couldn't reach the online service. Check your connection and try again.
 无法连接联机服务。请检查网络后重试。
 
@@ -390,6 +381,9 @@ Crescent Staff
 
 D-pad
 十字键
+
+DASH
+冲刺
 
 DEFLECTED!
 弹开！
@@ -424,6 +418,9 @@ Destructible Crates
 Dodge / Moats
 闪避
 
+Down
+下
+
 Drawing {0}% (2 dmg!)
 蓄力 {0}%（2点伤害！）
 
@@ -445,14 +442,17 @@ Ember Witch
 Empty Slot
 空位
 
+Enter
+回车
+
 Enter code
 输入代码
 
-Enter or Num 0
-回车或小键盘0
+Esc
+Esc
 
-Esc
-Esc
+Esc to cancel
+按Esc取消
 
 Every fighter has one. It needs time to recharge.
 每位战士都有一个技能，用过后需要时间恢复。
@@ -480,9 +480,6 @@ FAULT LINE!
 
 FIRST TO
 目标
-
-For a moment, nothing can hurt you.
-在这一瞬间，什么都伤不到你。
 
 FPS counter
 显示FPS
@@ -544,6 +541,9 @@ Flip / Hop
 Follows your monitor, so the picture never tears.
 跟随显示器刷新，画面不会撕裂。
 
+For a moment, nothing can hurt you.
+在这一瞬间，什么都伤不到你。
+
 For everything you read. Online, everyone sees their own.
 用于所有文字。联机时每个人看到自己的语言。
 
@@ -583,11 +583,17 @@ Gamepad {0}
 Get close and face it. It won't fight back yet.
 靠近并面向它。它现在还不会还手。
 
+Golden Foot
+金足
+
+Golden Skull
+金颅骨
+
+Grates click before the spikes shoot up. Keep moving.
+铁栅咔哒一响，尖刺就会弹出。不要停下。
+
 Gravelord
 墓穴领主
-
-Hit the training bot
-攻击陪练电脑
 
 HOLY BOLTS • HASTE
 光弹 • 加速
@@ -603,6 +609,9 @@ HUNTER'S VOLLEY!
 
 Highwayman
 拦路大盗
+
+Hit the training bot
+攻击陪练电脑
 
 Hit-Stop (s)
 命中停顿（秒）
@@ -643,11 +652,20 @@ Hyper Chaos
 Ice Lance
 冰枪
 
+If no mail app opens, write to:
+如果邮件应用没有打开，请发信至：
+
 Invite code
 邀请代码
 
+It strikes nearby rivals
+它会攻击附近的对手
+
 It takes you over low walls.
 可以越过矮墙。
+
+JUMP
+跳跃
 
 Jackal Vault
 胡狼墓窟
@@ -682,20 +700,14 @@ Keep playing
 Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
 灯笼林黎明仪式的守护者，他的祷告唤来晨光。
 
+Key
+按键
+
 Keyboard 1
 键盘1
 
 Keyboard 2
 键盘2
-
-Leave tutorial
-退出教程
-
-Left click
-鼠标左键
-
-Left stick
-左摇杆
 
 LINE BREAK • PUSH
 裂地 • 击退
@@ -727,14 +739,29 @@ Leave game
 Leave the game?
 要离开游戏吗？
 
-Left Shift or L
-左Shift或L
+Leave tutorial
+退出教程
+
+Left
+左
+
+Left Alt
+左Alt
+
+Left Ctrl
+左Ctrl
+
+Left Shift
+左Shift
 
 Left button
 左方按键
 
-Left click or J
-鼠标左键或J
+Left click
+鼠标左键
+
+Left stick
+左摇杆
 
 Left stick or D-pad
 左摇杆或十字键
@@ -760,13 +787,13 @@ Local game
 Local games stay on this PC and your own network, apart from crash and error reports.
 除崩溃和错误报告外，本地游戏只留在这台电脑和你自己的网络里。
 
+Log folder: {0}
+日志文件夹：{0}
+
 Longbow Arrow
 长弓之箭
 
 MAIN MENU
-主菜单
-
-Main menu
 主菜单
 
 MATCH RULES
@@ -784,6 +811,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 近战：双匕首造成2点伤害。从暗影中出手造成5点伤害。
 
+MMB
+中键
+
 MODE
 模式
 
@@ -795,6 +825,9 @@ MOON TEAM (AZURE)
 
 Mace Sweep
 战锤横扫
+
+Main menu
+主菜单
 
 Master volume
 主音量
@@ -814,6 +847,9 @@ Melee Cooldown (s)
 Melee Reach
 近战距离
 
+Middle click
+鼠标中键
+
 Moon
 月亮
 
@@ -825,6 +861,21 @@ Move
 
 Move Speed Mult
 移动速度倍率
+
+Move down
+向下移动
+
+Move left
+向左移动
+
+Move right
+向右移动
+
+Move up
+向上移动
+
+Move: {0}  •  Aim: {1}  •  Pause: {2}  •  Settings: {3}
+移动：{0}  •  瞄准：{1}  •  暂停：{2}  •  设置：{3}
 
 Movement
 移动
@@ -856,6 +907,9 @@ No room
 Nobody else is here yet.
 还没有其他人。
 
+Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
+游戏不会自动发送任何内容。这会打开一封附带游戏版本、Windows版本、显卡和语言的邮件草稿，并打开日志文件夹。
+
 OFF
 关
 
@@ -886,6 +940,12 @@ Online games run through Unity's servers. Unity gets your IP address and gives y
 Online play isn't set up in this build yet.
 这个版本还没有设置联机功能。
 
+Open email & logs
+打开邮件和日志
+
+Opened your email app and log folder.
+已打开邮件应用和日志文件夹。
+
 Opening your game...
 正在打开你的游戏...
 
@@ -906,9 +966,6 @@ PHONE QR (UP TO 8)
 
 PHONES {0}/8  •  {1}
 手机 {0}/8  •  {1}
-
-Play a local game
-玩本地游戏
 
 PRIMARY MELEE
 近战攻击
@@ -931,8 +988,8 @@ Pause [Esc]
 Paused
 已暂停
 
-Period or Num 2
-句号键或小键盘2
+Period
+句号键
 
 Phoenix Flame Staff
 凤凰烈焰杖
@@ -940,11 +997,17 @@ Phoenix Flame Staff
 Phone Controllers — Scan to Join
 手机当手柄 — 扫码加入
 
+Pick a device to view or change its buttons.
+选择设备以查看或更改按键。
+
 Piercing ice (1 dmg)
 穿透冰晶（1点伤害）
 
 Pillar Count
 柱子数量
+
+Play a local game
+玩本地游戏
 
 Play online
 联机游戏
@@ -963,6 +1026,12 @@ Power Arrow
 
 Presets:
 预设：
+
+Press a button...
+请按按键...
+
+Press a key...
+请按按键...
 
 Press any button to start
 按任意键开始
@@ -1018,14 +1087,23 @@ REBUILD ARENA
 RECONN...
 重连中...
 
+RELICS
+遗物
+
 RELOAD FROM DISK
 从文件重新加载
+
+REPORT A BUG
+反馈问题
 
 RESET DEFAULTS
 恢复默认
 
 RESET THIS PAGE
 重置本页
+
+RMB
+右键
 
 RMB / E
 右键 / E
@@ -1072,6 +1150,9 @@ Reloaded game_config.json!
 Rematch
 再战一场
 
+Report a bug
+反馈问题
+
 Reset to defaults!
 已恢复默认！
 
@@ -1084,14 +1165,23 @@ Resume
 Return to party
 返回大厅
 
-Right Ctrl or Num 3
-右Ctrl或小键盘3
+Right
+右
 
-Right Shift or Num 1
-右Shift或小键盘1
+Right Alt
+右Alt
 
-Right button or left trigger
-右方按键或左扳机
+Right Ctrl
+右Ctrl
+
+Right Shift
+右Shift
+
+Right button
+右方按键
+
+Right click
+鼠标右键
 
 Right click or E
 鼠标右键或E
@@ -1111,17 +1201,17 @@ Round Time (s)
 SAVE CONFIG
 保存
 
-Send the bot flying
-把电脑击飞
+SAVED!
+得救了！
 
 SETTINGS
 设置
 
+SHIFT
+SHIFT
+
 SHOCKWAVE • SHIELD
 冲击波 • 护盾
-
-Smash the crates to take away your rivals' cover.
-打碎箱子，让对手无处藏身。
 
 SMOKE BOMB! (AMBUSH READY)
 烟雾弹！（伏击就绪）
@@ -1132,11 +1222,11 @@ SNARED!
 SOUL BLINK!
 灵魂闪现！
 
+SPACE
+空格
+
 SPEED
 速度
-
-Spikes
-尖刺
 
 START BRAWL
 开打
@@ -1150,9 +1240,6 @@ START NOW ({0}s)
 STEALTH • AMBUSH
 隐身 • 伏击
 
-Step {0} of {1}
-第{0}步，共{1}步
-
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 突然死亡 — 留在符文圈内！
 
@@ -1164,9 +1251,6 @@ SUN
 
 SUN TEAM (GOLD)
 太阳队（金）
-
-Survive one knockout
-可挺过一次击倒
 
 SWITCH NETWORK
 切换网络
@@ -1183,6 +1267,9 @@ Screen shake
 Select
 Select
 
+Send the bot flying
+把电脑击飞
+
 Send this code to your friends. They choose Play online and enter it.
 把这个代码发给朋友。他们选择“联机游戏”并输入即可。
 
@@ -1198,6 +1285,9 @@ Shows frames per second during a match.
 Shrine Spawn Interval (s)
 祭坛出现间隔（秒）
 
+Silver Arm
+银臂
+
 Slayer Award: {0} ({1} KOs)
 击倒王：{0}（{1}次）
 
@@ -1212,6 +1302,9 @@ Small Arena Up To (fighters)
 
 Small Arena Width
 小竞技场宽度
+
+Smash the crates to take away your rivals' cover.
+打碎箱子，让对手无处藏身。
 
 Smoke Bomb
 烟雾弹
@@ -1240,14 +1333,23 @@ Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks throu
 Space
 空格
 
+Spikes
+尖刺
+
 Start
 Start
 
 Start / Pause
 开始 / 暂停
 
+Start to cancel
+按Start取消
+
 Starting Ward Charges
 开局护盾数
+
+Step {0} of {1}
+第{0}步，共{1}步
 
 Sudden Death Ring
 死亡之环
@@ -1264,6 +1366,9 @@ Sunken Moat Keep
 Sunstone Courtyard
 日石庭院
 
+Survive one knockout
+可挺过一次击倒
+
 Swing the mace in a wide, short arc for 2 damage.
 挥动战锤，短距离大范围横扫，造成2点伤害。
 
@@ -1273,9 +1378,6 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 森林神射手
 
-Take the relic
-拿起遗物
-
 TEAMS (SUN vs MOON)
 组队（太阳对月亮）
 
@@ -1284,6 +1386,9 @@ TEST IN BROWSER
 
 Tactical Duel
 战术对决
+
+Take the relic
+拿起遗物
 
 Team Mode
 组队模式
@@ -1303,6 +1408,9 @@ Tempest Crown
 Templar
 圣殿骑士
 
+That button is already used.
+这个按键已被使用。
+
 That game didn't answer. Check the code and your connection.
 那场游戏没有回应。请检查代码和网络。
 
@@ -1311,6 +1419,12 @@ That game is a different version of Relic Rumble. Everyone needs the same build.
 
 That game is full.
 那场游戏已满。
+
+That key can't be used.
+无法使用这个按键。
+
+That key is already used.
+这个按键已被使用。
 
 That match has already started. Join when it ends.
 对战已经开始，请等结束后再加入。
@@ -1342,6 +1456,9 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 余烬熔炉最后的铁匠，每一锤都如攻城的钟声。
 
+The log file can contain your Windows user name. Attach it only if you want to.
+日志文件可能包含你的Windows用户名。请仅在愿意时附上。
+
 The online connection was lost, so your game has closed.
 联机连接中断，你的游戏已关闭。
 
@@ -1366,8 +1483,8 @@ Thorn
 Thorn Pod
 荆棘荚
 
-Top button or right trigger
-上方按键或右扳机
+Top button
+上方按键
 
 Tuning
 数值
@@ -1380,6 +1497,9 @@ Twin Dagger Slash
 
 Twin Steel Daggers
 精钢双匕
+
+Up
+上
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 最多8位朋友可以把手机横过来当手柄 — 无需安装应用。
@@ -1399,26 +1519,11 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 WAITING FOR THE HOST
 等待房主
 
-Walk around
-四处走走
-
-Walk into it. Relics make you stronger until the round ends.
-走过去就能拿到。遗物会让你变强，直到回合结束。
-
 WASD
 WASD
-
-Water slows you down. Dash across it or jump over.
-水会让你减速。冲刺穿过或跳过去。
 
 WEAPON
 武器
-
-Whoever hits you gets hurt
-击中你的人会受伤
-
-Win the fight
-赢下这场战斗
 
 WINDOWED
 窗口
@@ -1429,11 +1534,26 @@ Waiting for a player
 Waiting for the host...
 等待房主...
 
+Walk around
+四处走走
+
+Walk into it. Relics make you stronger until the round ends.
+走过去就能拿到。遗物会让你变强，直到回合结束。
+
 Warlord
 督军
 
+Water slows you down. Dash across it or jump over.
+水会让你减速。冲刺穿过或跳过去。
+
 Where you walk
 移动方向
+
+Whoever hits you gets hurt
+击中你的人会受伤
+
+Win the fight
+赢下这场战斗
 
 Wins
 胜场
@@ -1453,18 +1573,6 @@ Wraith Bomb
 YOU
 你
 
-You're ready!
-准备好了！
-
-Your dash hurts rivals
-你的冲刺会伤害对手
-
-Your hits heal you
-你的攻击会治疗你
-
-Your hits throw rivals far
-你的攻击会把对手击飞很远
-
 YOUR NAME
 你的名字
 
@@ -1480,8 +1588,20 @@ You lost the connection to the host. Join again with the same code.
 You're in. Friends can join with the same code.
 你已加入。朋友可以用同一代码加入。
 
+You're ready!
+准备好了！
+
+Your dash hurts rivals
+你的冲刺会伤害对手
+
 Your gamepad shakes at your knockouts.
 你击倒对手时手柄会震动。
+
+Your hits heal you
+你的攻击会治疗你
+
+Your hits throw rivals far
+你的攻击会把对手击飞很远
 
 Your installation ID: {0}
 你的安装ID：{0}
@@ -1489,29 +1609,14 @@ Your installation ID: {0}
 Your online player ID: {0}
 你的联机玩家ID：{0}
 
-[LMB] {0}
-[左键] {0}
-
-[RMB / E] {0}
-[右键 / E] {0}
-
-[SHIFT] DASH
-[SHIFT] 冲刺
-
-[SPACE] JUMP
-[空格] 跳跃
-
 or Scan Phone QR
 或用手机扫码
 
 or share the code
 或分享代码
 
-{0}: {1}
-{0}：{1}
-
-{0} has it!
-{0}拿到了！
+or {0}
+或 {0}
 
 {0}  FPS
 {0}  FPS
@@ -1546,11 +1651,17 @@ or share the code
 {0} felled {1} ({2})
 {0}击倒了{1}（{2}）
 
+{0} has it!
+{0}拿到了！
+
 {0} of {1} players are here.
 已有{0} / {1}名玩家。
 
 {0}/{1}HP
 {0}/{1}
+
+{0}: {1}
+{0}：{1}
 
 {0}s CD
 {0}秒

@@ -55,7 +55,7 @@ namespace RelicRumble.UI
             if (_settings != null && _settings.IsOpen)
             {
                 if (IsOnlineGuest) OnlineWatch.HandsOff = true;
-                if (HumanInputSource.WasMenuTogglePressed() || WasPadSelectPressed()) _settings.SetOpen(false);
+                if (!_settings.CapturesInput && (HumanInputSource.WasMenuTogglePressed() || WasPadSelectPressed())) _settings.SetOpen(false);
                 else _settings.ReadKeys();
                 return;
             }

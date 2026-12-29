@@ -2,7 +2,7 @@
 
 Relic Rumble n’a ni compte ni publicité. Il envoie des rapports de plantage et d’erreur à Unity, même en partie locale. Les parties en ligne ont aussi besoin des serveurs d’Unity, qui voient ton adresse IP.
 
-Cette page a été modifiée pour la dernière fois le 25 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespolidev@gmail.com pour toute question sur tes données.
+Cette page a été modifiée pour la dernière fois le 29 décembre 2026. Anthony Vespoli est responsable du jeu et de ce qui est écrit ici. Écris à antvespolidev@gmail.com pour toute question sur tes données.
 
 # Ce qui reste sur ce PC
 
@@ -25,6 +25,8 @@ Si tu choisis « JEU EN LIGNE (PONT WEBRTC) », le pont s’ouvre dans ton nav
 # Le moteur du jeu
 
 Unity reçoit des rapports de plantage et d’erreur, des données techniques de base sur ton PC et le jeu, et un identifiant d’installation aléatoire. Nous nous en servons pour corriger les problèmes. Unity conserve les données personnelles pendant 90 jours. Tu ne peux pas désactiver cet envoi dans le jeu.
+
+Si tu utilises « Signaler un bug » dans Réglages, rien n’est envoyé tout seul. Cela ouvre un brouillon dans ton application de messagerie vers antvespolidev@gmail.com avec des infos de base sur ton PC et le jeu, ainsi que le dossier des journaux. Si tu choisis de l’envoyer, nous n’utilisons ce que tu envoies (y compris le fichier journal, qui peut contenir ton nom d’utilisateur Windows) que pour corriger le problème.
 
 # Enfants
 

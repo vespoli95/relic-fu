@@ -2,7 +2,7 @@
 
 Relic Rumble nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
 
-Ta strona została ostatnio zmieniona 25 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
+Ta strona została ostatnio zmieniona 29 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
 
 # Co zostaje na tym komputerze
 
@@ -25,6 +25,8 @@ Jeśli wybierzesz „GRA ONLINE (MOST WEBRTC)”, most otworzy się w przegląda
 # Silnik gry
 
 Unity otrzymuje raporty o awariach i błędach, podstawowe dane techniczne o twoim komputerze i grze oraz losowy identyfikator instalacji. Używamy ich do naprawiania problemów. Unity przechowuje dane osobowe przez 90 dni. W grze nie można tego wyłączyć.
+
+Gdy użyjesz opcji „Zgłoś błąd” w Ustawieniach, nic nie jest wysyłane automatycznie. Otwiera się tylko szkic wiadomości w twojej aplikacji pocztowej na adres antvespolidev@gmail.com z podstawowymi danymi komputera i gry oraz folder z logami. Jeśli zdecydujesz się go wysłać, wykorzystujemy przesłane dane (w tym plik logu, który może zawierać twoją nazwę użytkownika Windows) wyłącznie do naprawy błędu.
 
 # Dzieci
 

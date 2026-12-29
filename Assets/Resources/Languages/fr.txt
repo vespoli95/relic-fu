@@ -1,36 +1,6 @@
 + ADD BOT
 + BOT
 
-Angel
-Ange
-
-A relic appears!
-Une relique apparaît !
-
-Blood Phial
-Fiole de sang
-
-Golden Foot
-Pied d’or
-
-Golden Skull
-Crâne d’or
-
-Grates click before the spikes shoot up. Keep moving.
-La grille clique, puis les pics jaillissent. Ne t’arrête pas.
-
-It strikes nearby rivals
-Il frappe les rivaux proches
-
-RELICS
-RELIQUES
-
-SAVED!
-SAUVÉ !
-
-Silver Arm
-Bras d’argent
-
 + Slot {0} — Add Bot
 + Place {0} — Ajouter un bot
 
@@ -72,6 +42,9 @@ Anneau de feu de 4,8 m : 2 dégâts, fort recul et 6 flaques de feu.
 
 A bot will fight for you. Code {0} lets you back in.
 Un bot combattra à ta place. Le code {0} te permet de revenir.
+
+A relic appears!
+Une relique apparaît !
 
 A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
 Voleur des toits qui disparaît dans un nuage de fumée et frappe avec deux dagues.
@@ -118,12 +91,6 @@ EMBUSCADE PRÊTE — frappe depuis l’ombre : 5 dégâts !
 AMBUSH!
 EMBUSCADE !
 
-Ambush (5 dmg)
-Embuscade (5 dégâts)
-
-Again
-Recommencer
-
 ARENA
 ARÈNE
 
@@ -157,14 +124,23 @@ Accessibilité
 Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
 Acolyte de la Flèche de Cendre. Lance des boules de feu et embrase la cour.
 
+Action
+Action
+
 Active Config: {0}
 Fichier actif : {0}
 
 Aegis Slam
 Frappe de l’Égide
 
+Again
+Recommencer
+
 Aim
 Viser
+
+Aim: {0}  •  Pause: {1}  •  Settings: {2}
+Viser : {0}  •  Pause : {1}  •  Réglages : {2}
 
 Alchemist Barrel
 Baril d’alchimiste
@@ -174,6 +150,12 @@ Tout
 
 All of this is off until you change it. It only changes what you see on this PC.
 Tout est désactivé tant que tu n’y touches pas. Cela ne change que ce que tu vois sur ce PC.
+
+Ambush (5 dmg)
+Embuscade (5 dégâts)
+
+Angel
+Ange
 
 Applied {0} preset!
 Préréglage « {0} » appliqué !
@@ -195,9 +177,6 @@ Largeur de l’arène
 
 Arrow Max Speed
 Vitesse max. des flèches
-
-Arrow keys
-Flèches
 
 Attack
 Attaque
@@ -250,6 +229,9 @@ Avant de jouer en ligne
 Blades, spells, voices and horns.
 Lames, sorts, voix et cors.
 
+Blood Phial
+Fiole de sang
+
 Bluetooth gamepad
 Manette Bluetooth
 
@@ -279,6 +261,9 @@ Murs destructibles
 
 Breaker of the Forge
 Briseur de forge
+
+Button
+Bouton
 
 CHECK TEAMS
 VÉRIFIE LES ÉQUIPES
@@ -367,6 +352,12 @@ Continuer
 Controls
 Commandes
 
+Controls for
+Commandes pour
+
+Copy email
+Copier l’adresse
+
 Couldn't reach the online service. Check your connection and try again.
 Service en ligne injoignable. Vérifie ta connexion et réessaie.
 
@@ -390,6 +381,9 @@ Bâton croissant
 
 D-pad
 Croix
+
+DASH
+RUÉE
 
 DEFLECTED!
 DÉVIÉ !
@@ -424,6 +418,9 @@ Caisses destructibles
 Dodge / Moats
 Esquive
 
+Down
+Bas
+
 Drawing {0}% (2 dmg!)
 Tendu à {0} % (2 dégâts !)
 
@@ -445,14 +442,17 @@ Sorcière des Braises
 Empty Slot
 Place libre
 
+Enter
+Entrée
+
 Enter code
 Entre le code
 
-Enter or Num 0
-Entrée ou Num 0
-
 Esc
 Échap
+
+Esc to cancel
+Échap pour annuler
 
 Every fighter has one. It needs time to recharge.
 Chaque combattant en a un. Il met un moment à se recharger.
@@ -480,9 +480,6 @@ FAILLE !
 
 FIRST TO
 OBJECTIF
-
-For a moment, nothing can hurt you.
-Pendant un instant, rien ne peut te blesser.
 
 FPS counter
 Compteur de FPS
@@ -544,6 +541,9 @@ Salto
 Follows your monitor, so the picture never tears.
 Suit ton écran pour que l’image ne se déchire jamais.
 
+For a moment, nothing can hurt you.
+Pendant un instant, rien ne peut te blesser.
+
 For everything you read. Online, everyone sees their own.
 Pour tout ce que tu lis. En ligne, chacun voit la sienne.
 
@@ -583,11 +583,17 @@ Manette {0}
 Get close and face it. It won't fight back yet.
 Approche-toi et tourne-toi vers lui. Il ne se défend pas encore.
 
+Golden Foot
+Pied d’or
+
+Golden Skull
+Crâne d’or
+
+Grates click before the spikes shoot up. Keep moving.
+La grille clique, puis les pics jaillissent. Ne t’arrête pas.
+
 Gravelord
 Seigneur des Tombes
-
-Hit the training bot
-Frappe le bot d’entraînement
 
 HOLY BOLTS • HASTE
 LUMIÈRE • HÂTE
@@ -603,6 +609,9 @@ VOLÉE DU CHASSEUR !
 
 Highwayman
 Détrousseur
+
+Hit the training bot
+Frappe le bot d’entraînement
 
 Hit-Stop (s)
 Arrêt à l’impact (s)
@@ -643,11 +652,20 @@ Chaos total
 Ice Lance
 Lance de glace
 
+If no mail app opens, write to:
+Si aucune messagerie ne s’ouvre, écris à :
+
 Invite code
 Code d’invitation
 
+It strikes nearby rivals
+Il frappe les rivaux proches
+
 It takes you over low walls.
 Tu passes par-dessus les murets.
+
+JUMP
+SAUT
 
 Jackal Vault
 Caveau du Chacal
@@ -682,20 +700,14 @@ Continuer
 Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
 Gardien du rite de l’aube au Bosquet des Lanternes. Ses prières appellent la lumière du matin.
 
+Key
+Touche
+
 Keyboard 1
 Clavier 1
 
 Keyboard 2
 Clavier 2
-
-Leave tutorial
-Quitter le tutoriel
-
-Left click
-Clic gauche
-
-Left stick
-Stick gauche
 
 LINE BREAK • PUSH
 FAILLE • POUSSÉE
@@ -727,14 +739,29 @@ Quitter la partie
 Leave the game?
 Quitter la partie ?
 
-Left Shift or L
-Maj gauche ou L
+Leave tutorial
+Quitter le tutoriel
+
+Left
+Gauche
+
+Left Alt
+Alt gauche
+
+Left Ctrl
+Ctrl gauche
+
+Left Shift
+Maj gauche
 
 Left button
 Bouton de gauche
 
-Left click or J
-Clic gauche ou J
+Left click
+Clic gauche
+
+Left stick
+Stick gauche
 
 Left stick or D-pad
 Stick gauche ou croix
@@ -760,14 +787,14 @@ Partie locale
 Local games stay on this PC and your own network, apart from crash and error reports.
 Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports de plantage et d’erreur.
 
+Log folder: {0}
+Dossier des journaux : {0}
+
 Longbow Arrow
 Flèche d’arc long
 
 MAIN MENU
 MENU
-
-Main menu
-Menu principal
 
 MATCH RULES
 RÈGLES
@@ -784,6 +811,9 @@ MÊLÉE : un large coup d’épée inflige 2 dégâts à chaque ennemi devant t
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 MÊLÉE : deux dagues infligent 2 dégâts. Depuis l’ombre, 5 dégâts.
 
+MMB
+CLIC M.
+
 MODE
 MODE
 
@@ -795,6 +825,9 @@ MOON TEAM (AZURE)
 
 Mace Sweep
 Balayage de masse
+
+Main menu
+Menu principal
 
 Master volume
 Volume général
@@ -814,6 +847,9 @@ Recharge en mêlée (s)
 Melee Reach
 Portée en mêlée
 
+Middle click
+Clic milieu
+
 Moon
 Lune
 
@@ -825,6 +861,21 @@ Bouger
 
 Move Speed Mult
 Vitesse (x)
+
+Move down
+Aller en bas
+
+Move left
+Aller à gauche
+
+Move right
+Aller à droite
+
+Move up
+Aller en haut
+
+Move: {0}  •  Aim: {1}  •  Pause: {2}  •  Settings: {3}
+Bouger : {0}  •  Viser : {1}  •  Pause : {2}  •  Réglages : {3}
 
 Movement
 Déplacement
@@ -856,6 +907,9 @@ Pas de salon
 Nobody else is here yet.
 Personne d’autre pour l’instant.
 
+Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
+Rien n’est envoyé tout seul. Cela ouvre un brouillon avec la version du jeu, la version de Windows, ta carte graphique et ta langue, ainsi que le dossier des journaux.
+
 OFF
 NON
 
@@ -886,6 +940,12 @@ Les parties en ligne passent par les serveurs d’Unity. Unity reçoit ton adres
 Online play isn't set up in this build yet.
 Le jeu en ligne n’est pas encore configuré dans cette version.
 
+Open email & logs
+Ouvrir mail et journaux
+
+Opened your email app and log folder.
+Messagerie et dossier des journaux ouverts.
+
 Opening your game...
 Ouverture de ta partie...
 
@@ -906,9 +966,6 @@ QR TÉL. (JUSQU’À 8)
 
 PHONES {0}/8  •  {1}
 TÉL. {0}/8  •  {1}
-
-Play a local game
-Jouer en local
 
 PRIMARY MELEE
 MÊLÉE
@@ -931,8 +988,8 @@ Pause [Échap]
 Paused
 En pause
 
-Period or Num 2
-Point ou Num 2
+Period
+Point
 
 Phoenix Flame Staff
 Bâton du phénix
@@ -940,11 +997,17 @@ Bâton du phénix
 Phone Controllers — Scan to Join
 Téléphones en manettes — Scanne pour jouer
 
+Pick a device to view or change its buttons.
+Choisis un appareil pour voir ou changer ses touches.
+
 Piercing ice (1 dmg)
 Glace perçante (1 dégât)
 
 Pillar Count
 Nombre de piliers
+
+Play a local game
+Jouer en local
 
 Play online
 Jouer en ligne
@@ -963,6 +1026,12 @@ Flèche puissante
 
 Presets:
 Préréglages :
+
+Press a button...
+Appuie sur un bouton...
+
+Press a key...
+Appuie sur une touche...
 
 Press any button to start
 Appuie sur un bouton pour commencer
@@ -1018,14 +1087,23 @@ REFAIRE L’ARÈNE
 RECONN...
 RECONN...
 
+RELICS
+RELIQUES
+
 RELOAD FROM DISK
 RECHARGER LE FICHIER
+
+REPORT A BUG
+SIGNALER UN BUG
 
 RESET DEFAULTS
 RÉINITIALISER
 
 RESET THIS PAGE
 RÉINITIALISER LA PAGE
+
+RMB
+CLIC D.
 
 RMB / E
 CLIC D. / E
@@ -1072,6 +1150,9 @@ game_config.json rechargé !
 Rematch
 Revanche
 
+Report a bug
+Signaler un bug
+
 Reset to defaults!
 Valeurs rétablies !
 
@@ -1084,14 +1165,23 @@ Reprendre
 Return to party
 Retour au salon
 
-Right Ctrl or Num 3
-Ctrl droit ou Num 3
+Right
+Droite
 
-Right Shift or Num 1
-Maj droite ou Num 1
+Right Alt
+Alt droit
 
-Right button or left trigger
-Bouton de droite ou gâchette gauche
+Right Ctrl
+Ctrl droit
+
+Right Shift
+Maj droite
+
+Right button
+Bouton de droite
+
+Right click
+Clic droit
 
 Right click or E
 Clic droit ou E
@@ -1111,17 +1201,17 @@ Durée d’une manche (s)
 SAVE CONFIG
 ENREGISTRER
 
-Send the bot flying
-Envoie voler le bot
+SAVED!
+SAUVÉ !
 
 SETTINGS
 RÉGLAGES
 
+SHIFT
+MAJ
+
 SHOCKWAVE • SHIELD
 ONDE • BOUCLIER
-
-Smash the crates to take away your rivals' cover.
-Brise les caisses pour priver tes rivaux d’abri.
 
 SMOKE BOMB! (AMBUSH READY)
 FUMIGÈNE ! (EMBUSCADE PRÊTE)
@@ -1132,11 +1222,11 @@ PIÉGÉ !
 SOUL BLINK!
 SAUT D’ÂME !
 
+SPACE
+ESPACE
+
 SPEED
 VITESSE
-
-Spikes
-Pics
 
 START BRAWL
 C’EST PARTI
@@ -1150,9 +1240,6 @@ COMMENCER ({0} s)
 STEALTH • AMBUSH
 OMBRE • EMBUSCADE
 
-Step {0} of {1}
-Étape {0} sur {1}
-
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MORT SUBITE — RESTE DANS L’ANNEAU DE RUNES !
 
@@ -1164,9 +1251,6 @@ SOLEIL
 
 SUN TEAM (GOLD)
 ÉQUIPE SOLEIL (OR)
-
-Survive one knockout
-Tu survis à un K.-O.
 
 SWITCH NETWORK
 CHANGER DE RÉSEAU
@@ -1183,6 +1267,9 @@ Secousses de l’écran
 Select
 Select
 
+Send the bot flying
+Envoie voler le bot
+
 Send this code to your friends. They choose Play online and enter it.
 Envoie ce code à tes amis. Ils choisissent Jouer en ligne et l’entrent.
 
@@ -1198,6 +1285,9 @@ Affiche les images par seconde pendant le combat.
 Shrine Spawn Interval (s)
 Intervalle des sanctuaires (s)
 
+Silver Arm
+Bras d’argent
+
 Slayer Award: {0} ({1} KOs)
 Plus de K.-O. : {0} ({1})
 
@@ -1212,6 +1302,9 @@ Petite arène jusqu’à (joueurs)
 
 Small Arena Width
 Largeur petite arène
+
+Smash the crates to take away your rivals' cover.
+Brise les caisses pour priver tes rivaux d’abri.
 
 Smoke Bomb
 Fumigène
@@ -1240,14 +1333,23 @@ Souverain de la Crypte aux Murmures. Ses traits d’âme tournent et lui travers
 Space
 Espace
 
+Spikes
+Pics
+
 Start
 Start
 
 Start / Pause
 Départ / Pause
 
+Start to cancel
+Start pour annuler
+
 Starting Ward Charges
 Boucliers au départ
+
+Step {0} of {1}
+Étape {0} sur {1}
 
 Sudden Death Ring
 Anneau mortel
@@ -1264,6 +1366,9 @@ Fort des Douves
 Sunstone Courtyard
 Cour de la Pierre de Soleil
 
+Survive one knockout
+Tu survis à un K.-O.
+
 Swing the mace in a wide, short arc for 2 damage.
 Un coup de masse large et court inflige 2 dégâts.
 
@@ -1273,9 +1378,6 @@ Gardien juré de la Citadelle du Soleil. Perce les lignes ennemies avec espadon 
 Sylvan Marksman
 Tireur Sylvestre
 
-Take the relic
-Prends la relique
-
 TEAMS (SUN vs MOON)
 ÉQUIPES (SOLEIL / LUNE)
 
@@ -1284,6 +1386,9 @@ TESTER ICI
 
 Tactical Duel
 Duel tactique
+
+Take the relic
+Prends la relique
 
 Team Mode
 Mode équipes
@@ -1303,6 +1408,9 @@ Couronne des Tempêtes
 Templar
 Templier
 
+That button is already used.
+Ce bouton est déjà utilisé.
+
 That game didn't answer. Check the code and your connection.
 Cette partie n’a pas répondu. Vérifie le code et ta connexion.
 
@@ -1311,6 +1419,12 @@ Cette partie utilise une autre version de Relic Rumble. Il faut tous la même.
 
 That game is full.
 Cette partie est complète.
+
+That key can't be used.
+Cette touche ne peut pas être utilisée.
+
+That key is already used.
+Cette touche est déjà utilisée.
 
 That match has already started. Join when it ends.
 Ce match a déjà commencé. Rejoins-le quand il sera fini.
@@ -1342,6 +1456,9 @@ Le dernier debout gagne la manche.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Dernier forgeron de la Forge des Braises. Chaque coup sonne comme un tocsin.
 
+The log file can contain your Windows user name. Attach it only if you want to.
+Le fichier journal peut contenir ton nom d’utilisateur Windows. Joins-le seulement si tu le souhaites.
+
 The online connection was lost, so your game has closed.
 La connexion a été perdue : ta partie est fermée.
 
@@ -1366,8 +1483,8 @@ Thorn
 Thorn Pod
 Cosse d’épines
 
-Top button or right trigger
-Bouton du haut ou gâchette droite
+Top button
+Bouton du haut
 
 Tuning
 Équilibrage
@@ -1380,6 +1497,9 @@ Dagues jumelles
 
 Twin Steel Daggers
 Deux dagues d’acier
+
+Up
+Haut
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Jusqu’à 8 amis jouent avec leur téléphone à l’horizontale — sans rien installer.
@@ -1399,26 +1519,11 @@ Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’omb
 WAITING FOR THE HOST
 EN ATTENTE DE L’HÔTE
 
-Walk around
-Déplace-toi
-
-Walk into it. Relics make you stronger until the round ends.
-Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
-
 WASD
 WASD
-
-Water slows you down. Dash across it or jump over.
-L’eau te ralentit. Traverse-la d’une ruée ou saute par-dessus.
 
 WEAPON
 ARME
-
-Whoever hits you gets hurt
-Qui te frappe se blesse
-
-Win the fight
-Gagne le combat
 
 WINDOWED
 FENÊTRE
@@ -1429,11 +1534,26 @@ En attente d’un joueur
 Waiting for the host...
 En attente de l’hôte...
 
+Walk around
+Déplace-toi
+
+Walk into it. Relics make you stronger until the round ends.
+Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
+
 Warlord
 Conquérant
 
+Water slows you down. Dash across it or jump over.
+L’eau te ralentit. Traverse-la d’une ruée ou saute par-dessus.
+
 Where you walk
 Où tu marches
+
+Whoever hits you gets hurt
+Qui te frappe se blesse
+
+Win the fight
+Gagne le combat
 
 Wins
 Victoires
@@ -1453,18 +1573,6 @@ Bombe spectrale
 YOU
 TOI
 
-You're ready!
-Tout est prêt !
-
-Your dash hurts rivals
-Ta ruée blesse les rivaux
-
-Your hits heal you
-Tes coups te soignent
-
-Your hits throw rivals far
-Tes coups projettent au loin
-
 YOUR NAME
 TON NOM
 
@@ -1480,8 +1588,20 @@ Tu as perdu la connexion avec l’hôte. Reviens avec le même code.
 You're in. Friends can join with the same code.
 Tu y es. Tes amis peuvent rejoindre avec le même code.
 
+You're ready!
+Tout est prêt !
+
+Your dash hurts rivals
+Ta ruée blesse les rivaux
+
 Your gamepad shakes at your knockouts.
 Ta manette vibre à tes K.-O.
+
+Your hits heal you
+Tes coups te soignent
+
+Your hits throw rivals far
+Tes coups projettent au loin
 
 Your installation ID: {0}
 Ton identifiant d’installation : {0}
@@ -1489,29 +1609,14 @@ Ton identifiant d’installation : {0}
 Your online player ID: {0}
 Ton identifiant en ligne : {0}
 
-[LMB] {0}
-[CLIC G.] {0}
-
-[RMB / E] {0}
-[CLIC D.] {0}
-
-[SHIFT] DASH
-[MAJ] RUÉE
-
-[SPACE] JUMP
-[ESPACE] SAUT
-
 or Scan Phone QR
 ou scanne le QR
 
 or share the code
 ou partage le code
 
-{0}: {1}
-{0} : {1}
-
-{0} has it!
-{0} l’a prise !
+or {0}
+ou {0}
 
 {0}  FPS
 {0}  FPS
@@ -1546,11 +1651,17 @@ ou partage le code
 {0} felled {1} ({2})
 {0} a terrassé {1} ({2})
 
+{0} has it!
+{0} l’a prise !
+
 {0} of {1} players are here.
 {0} joueurs sur {1} sont là.
 
 {0}/{1}HP
 {0}/{1} PV
+
+{0}: {1}
+{0} : {1}
 
 {0}s CD
 {0} s

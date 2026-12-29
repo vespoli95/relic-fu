@@ -30,6 +30,7 @@ namespace RelicRumble.Config
         public bool showFps = true;
 
         public bool vibration = true;
+        public ControlBindings controls = new();
 
         // Accessibility. Nothing here changes the game until someone asks for it.
         public float shake = 1f;
@@ -92,6 +93,8 @@ namespace RelicRumble.Config
             if (Array.IndexOf(FrameLimits, frameLimit) < 0) frameLimit = 60;
             onlineId ??= "";
             language ??= "";
+            controls ??= new ControlBindings();
+            controls.Sanitize();
         }
 
         // ---- Screen ----

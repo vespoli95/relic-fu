@@ -285,8 +285,37 @@ namespace RelicRumble.Tests
             foreach (SettingsMenu.Page page in Enum.GetValues(typeof(SettingsMenu.Page)))
             {
                 Drawer.SetOpen(true, page);
-                Compare("settings: " + page, Drawer);
+                if (page == SettingsMenu.Page.Controls)
+                {
+                    foreach (BindDevice device in Enum.GetValues(typeof(BindDevice)))
+                    {
+                        Set(Drawer, "_controlDevice", device);
+                        Compare("settings: Controls " + device, Drawer);
+                    }
+                    Set(Drawer, "_controlDevice", BindDevice.Keyboard1);
+                    Set(Drawer, "_listening", true);
+                    Set(Drawer, "_listenDevice", BindDevice.Keyboard1);
+                    Set(Drawer, "_listenAction", BindAction.Attack);
+                    Compare("settings: listening key", Drawer);
+                    Set(Drawer, "_controlDevice", BindDevice.Gamepad);
+                    Set(Drawer, "_listenDevice", BindDevice.Gamepad);
+                    Compare("settings: listening pad", Drawer);
+                    Set(Drawer, "_listening", false);
+                    foreach (string msg in new[] { "That key is already used.", "That button is already used.", "That key can't be used." })
+                    {
+                        Set(Drawer, "_toastMessage", msg);
+                        Compare("settings: toast " + msg, Drawer);
+                    }
+                    Set(Drawer, "_toastMessage", "");
+                }
+                else Compare("settings: " + page, Drawer);
             }
+            Drawer.SetOpen(true, SettingsMenu.Page.Sound);
+            Drawer.OpenBugReport();
+            Compare("report a bug", Drawer);
+            Set(Drawer, "_bugOpened", true);
+            Compare("report a bug opened", Drawer);
+            Set(Drawer, "_bugOpen", false);
             Drawer.SetOpen(false);
 
             PersonalSettings.Current.privacySeen = 0;

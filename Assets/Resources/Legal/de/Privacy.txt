@@ -2,7 +2,7 @@
 
 Relic Rumble hat kein Konto und keine Werbung. Es sendet Absturz- und Fehlerberichte an Unity, auch bei lokalen Spielen. Online-Spiele brauchen außerdem die Server von Unity, die deine IP-Adresse sehen.
 
-Diese Seite wurde zuletzt am 25. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespolidev@gmail.com.
+Diese Seite wurde zuletzt am 29. Dezember 2026 geändert. Anthony Vespoli ist für das Spiel und für das verantwortlich, was hier steht. Schreib bei Fragen zu deinen Daten an antvespolidev@gmail.com.
 
 # Was auf diesem PC bleibt
 
@@ -25,6 +25,8 @@ Wenn du „ONLINE SPIELEN (WEBRTC-BRÜCKE)“ wählst, öffnet sich die Brücke 
 # Die Spiel-Engine
 
 Unity erhält Absturz- und Fehlerberichte, grundlegende technische Daten zu deinem PC und zum Spiel sowie eine zufällige Installations-ID. Wir nutzen das, um Probleme zu beheben. Unity bewahrt personenbezogene Daten 90 Tage lang auf. Im Spiel kannst du das nicht abschalten.
+
+Wenn du in den Einstellungen „Fehler melden“ nutzt, wird nichts von selbst gesendet. Es öffnet eine E-Mail-Vorlage in deinem eigenen Mailprogramm an antvespolidev@gmail.com mit einfachen PC- und Spieldaten sowie den Protokollordner. Wenn du sie abschickst, nutzen wir das Gesendete (einschließlich einer Protokolldatei, die deinen Windows-Benutzernamen enthalten kann) nur, um das Problem zu beheben.
 
 # Kinder
 

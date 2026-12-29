@@ -9,18 +9,34 @@ namespace RelicRumble.UI
     // The tutorial on the screen: its glowing button in the main menu, the lesson at the bottom of the practice round, and its end.
     public partial class PartyHudUI
     {
-        // Each lesson's name, why it matters, and its buttons on a keyboard and on a gamepad.
-        private static readonly (string title, string why, string[] keys, string[] pad)[] LessonTexts =
+        // Each lesson's name and why it matters. Its buttons follow the live bindings.
+        private static readonly (string title, string why)[] LessonTexts =
         {
-            ("Walk around", "That's you, the Templar.", new[] {"WASD"}, new[] {"Left stick"}),
-            ("Hit the training bot", "Get close and face it. It won't fight back yet.", new[] {"Mouse","Left click"}, new[] {"A"}),
-            ("Jump", "It takes you over low walls.", new[] {"Space"}, new[] {"X"}),
-            ("Dash", "For a moment, nothing can hurt you.", new[] {"Shift"}, new[] {"B"}),
-            ("Use your ability", "Every fighter has one. It needs time to recharge.", new[] {"Right click or E"}, new[] {"Y"}),
-            ("Take the relic", "Walk into it. Relics make you stronger until the round ends.", new[] {"WASD"}, new[] {"Left stick"}),
-            ("Send the bot flying", "With the Silver Arm, your hits throw rivals far.", new[] {"Mouse","Left click"}, new[] {"A"}),
-            ("Win the fight", "The last one standing wins the round.", new[] {"Mouse","Left click"}, new[] {"A"})
+            ("Walk around", "That's you, the Templar."),
+            ("Hit the training bot", "Get close and face it. It won't fight back yet."),
+            ("Jump", "It takes you over low walls."),
+            ("Dash", "For a moment, nothing can hurt you."),
+            ("Use your ability", "Every fighter has one. It needs time to recharge."),
+            ("Take the relic", "Walk into it. Relics make you stronger until the round ends."),
+            ("Send the bot flying", "With the Silver Arm, your hits throw rivals far."),
+            ("Win the fight", "The last one standing wins the round.")
         };
+
+        private static string[] LessonCaps(Lesson lesson, bool onPad)
+        {
+            var b = PersonalSettings.Current.controls;
+            var device = onPad ? BindDevice.Gamepad : BindDevice.Keyboard1;
+            return lesson switch
+            {
+                Lesson.Move or Lesson.TakeRelic => new[] { onPad ? "Left stick" : b.MoveCap() },
+                Lesson.Attack or Lesson.Throw or Lesson.Fight => onPad
+                    ? new[] { b.TutorialCap(device, BindAction.Attack) }
+                    : new[] { "Mouse", b.TutorialCap(device, BindAction.Attack) },
+                Lesson.Jump => new[] { b.TutorialCap(device, BindAction.Jump) },
+                Lesson.Dash => new[] { b.TutorialCap(device, BindAction.Dash) },
+                _ => new[] { b.TutorialCap(device, BindAction.Ability) }
+            };
+        }
         private static readonly string[] TickTiles =
         {
             "..........##",
@@ -161,7 +177,7 @@ namespace RelicRumble.UI
 
         private void DrawLesson(Tutorial tutorial)
         {
-            var (title,why,keys,pad) = LessonTexts[(int)tutorial.Lesson];
+            var (title,why) = LessonTexts[(int)tutorial.Lesson];
             var r = new Rect(300,606,680,98);
             Frame("Scroll",r);
 
@@ -179,7 +195,7 @@ namespace RelicRumble.UI
             else Text(seal,Words.Raw(((int)tutorial.Lesson+1).ToString()),36,Cream,font:_grenze);
 
             // The buttons, from the right.
-            var caps = tutorial.OnPad ? pad : keys;
+            var caps = LessonCaps(tutorial.Lesson,tutorial.OnPad);
             float left = r.xMax-22;
             for (int i=caps.Length-1;i>=0;i--)
             {

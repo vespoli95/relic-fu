@@ -23,10 +23,26 @@ namespace RelicRumble.UI
         private static readonly Color MeleeInk = new Color32(111,22,14,255);
         private static readonly Color RangedInk = new Color32(31,69,36,255);
 
-        private static readonly (string key, string action)[] KeyboardHints =
-            {("WASD","Move"),("Mouse","Aim"),("LMB","Attack"),("Space","Jump"),("RMB / E","Ability"),("Shift","Dash")};
-        private static readonly (string key, string action)[] PadHints =
-            {("D-pad","Class"),("Start","Start / Pause"),("A","Attack"),("X","Jump"),("B","Leave / Dash"),("Y","Ability")};
+        private static (string key, string action)[] FooterHints(bool pad)
+        {
+            var b = PersonalSettings.Current.controls;
+            if (pad) return new[]
+            {
+                ("D-pad","Class"),("Start","Start / Pause"),
+                (b.ActionCap(BindDevice.Gamepad,BindAction.Attack),"Attack"),
+                (b.ActionCap(BindDevice.Gamepad,BindAction.Jump),"Jump"),
+                (b.ActionCap(BindDevice.Gamepad,BindAction.Dash),b.padDash == "East" ? "Leave / Dash" : "Dash"),
+                (b.ActionCap(BindDevice.Gamepad,BindAction.Ability),"Ability")
+            };
+            return new[]
+            {
+                (b.MoveCap(),"Move"),("Mouse","Aim"),
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Attack),"Attack"),
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Jump),"Jump"),
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Ability),"Ability"),
+                (b.ActionCap(BindDevice.Keyboard1,BindAction.Dash),"Dash")
+            };
+        }
 
         private float _copiedUntil;
 
@@ -238,9 +254,11 @@ namespace RelicRumble.UI
             Stat(649,"ABILITY CD",Mathf.Max(.25f,(6.5f-tuning.abilityCooldown)*.32f));
 
             y += 54;
-            DrawSkill(y,"Skill",focus.Pad >= 0 ? "A" : "LMB",hero.BasicAttackName,
+            var binds = PersonalSettings.Current.controls;
+            var device = focus.Pad >= 0 ? BindDevice.Gamepad : BindDevice.Keyboard1;
+            DrawSkill(y,"Skill",binds.ActionCap(device,BindAction.Attack),hero.BasicAttackName,
                 hero.IsMelee ? "PRIMARY MELEE" : "PRIMARY SHOT",hero.BasicAttackSummary,null);
-            DrawSkill(y+85,"Signature",focus.Pad >= 0 ? "Y" : "RMB / E",tuning.abilityName,
+            DrawSkill(y+85,"Signature",binds.ActionCap(device,BindAction.Ability),tuning.abilityName,
                 hero.AbilityRoleTag,tuning.abilityDescription,Words.Pack("{0}s CD",tuning.abilityCooldown.ToString("0.0")));
         }
 
@@ -409,7 +427,7 @@ namespace RelicRumble.UI
         {
             var mm = MatchManager.Instance;
             float x = 37;
-            foreach (var (key,action) in mm.Slots.Exists(s => s.Pad >= 0) ? PadHints : KeyboardHints)
+            foreach (var (key,action) in FooterHints(mm.Slots.Exists(s => s.Pad >= 0)))
             {
                 float cap = Width(key,11)+16, width = Width(action,13,_medium)+3;
                 Piece("Key",new Rect(x,668,cap,21));

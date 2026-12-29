@@ -2,7 +2,7 @@
 
 Relic Rumble no tiene cuentas ni anuncios. Envía informes de fallos y errores a Unity, incluso en las partidas locales. Las partidas en línea también necesitan los servidores de Unity, que ven tu dirección IP.
 
-Esta página se cambió por última vez el 25 de diciembre de 2026. Anthony Vespoli es responsable del juego y de lo que se dice aquí. Escribe a antvespolidev@gmail.com si tienes cualquier pregunta sobre tus datos.
+Esta página se cambió por última vez el 29 de diciembre de 2026. Anthony Vespoli es responsable del juego y de lo que se dice aquí. Escribe a antvespolidev@gmail.com si tienes cualquier pregunta sobre tus datos.
 
 # Lo que se queda en este PC
 
@@ -25,6 +25,8 @@ Si eliges «JUEGO EN LÍNEA (PUENTE WEBRTC)», el puente se abre en tu navegador
 # El motor del juego
 
 Unity recibe informes de fallos y errores, datos técnicos básicos sobre tu PC y el juego, y un ID de instalación aleatorio. Los usamos para corregir problemas. Unity conserva los datos personales durante 90 días. No puedes desactivar este envío en el juego.
+
+Si usas «Informar de un error» en Ajustes, no se envía nada automáticamente. Solo abre un borrador de correo en tu aplicación hacia antvespolidev@gmail.com con datos básicos del PC y del juego, y abre la carpeta de registros. Si decides enviarlo, solo usamos lo que mandes (incluido el registro, que puede contener tu nombre de usuario de Windows) para corregir el problema.
 
 # Menores
 

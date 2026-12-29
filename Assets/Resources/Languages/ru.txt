@@ -1,36 +1,6 @@
 + ADD BOT
 + БОТ
 
-Angel
-Ангел
-
-A relic appears!
-Появилась реликвия!
-
-Blood Phial
-Сосуд с кровью
-
-Golden Foot
-Золотая стопа
-
-Golden Skull
-Золотой череп
-
-Grates click before the spikes shoot up. Keep moving.
-Решётка щёлкнет, и вылетят шипы. Не стой на месте.
-
-It strikes nearby rivals
-Он бьёт врагов рядом
-
-RELICS
-РЕЛИКВИИ
-
-SAVED!
-СПАСЕНИЕ!
-
-Silver Arm
-Рука из серебра
-
 + Slot {0} — Add Bot
 + Место {0} — добавить бота
 
@@ -72,6 +42,9 @@ Silver Arm
 
 A bot will fight for you. Code {0} lets you back in.
 За тебя сражается бот. Вернуться можно по коду {0}.
+
+A relic appears!
+Появилась реликвия!
 
 A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
 Вор с крыш: исчезает в клубах дыма и бьёт двумя кинжалами.
@@ -118,12 +91,6 @@ AMBUSH READY — strike from stealth for 5 damage!
 AMBUSH!
 ЗАСАДА!
 
-Ambush (5 dmg)
-Засада (урон 5)
-
-Again
-Ещё раз
-
 ARENA
 АРЕНА
 
@@ -157,14 +124,23 @@ Accessibility
 Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
 Послушник Пепельного Шпиля. Мечет взрывные огненные шары и выжигает двор.
 
+Action
+Действие
+
 Active Config: {0}
 Активный файл: {0}
 
 Aegis Slam
 Удар Эгиды
 
+Again
+Ещё раз
+
 Aim
 Прицел
+
+Aim: {0}  •  Pause: {1}  •  Settings: {2}
+Прицел: {0}  •  Пауза: {1}  •  Настройки: {2}
 
 Alchemist Barrel
 Бочка алхимика
@@ -174,6 +150,12 @@ All
 
 All of this is off until you change it. It only changes what you see on this PC.
 Здесь всё выключено, пока ты сам не включишь. Меняется только картинка на этом ПК.
+
+Ambush (5 dmg)
+Засада (урон 5)
+
+Angel
+Ангел
 
 Applied {0} preset!
 Набор «{0}» применён!
@@ -195,9 +177,6 @@ Arena Width
 
 Arrow Max Speed
 Макс. скорость стрелы
-
-Arrow keys
-Стрелки
 
 Attack
 Атака
@@ -250,6 +229,9 @@ Before you play online
 Blades, spells, voices and horns.
 Клинки, заклинания, голоса и рога.
 
+Blood Phial
+Сосуд с кровью
+
 Bluetooth gamepad
 Геймпад Bluetooth
 
@@ -279,6 +261,9 @@ Breakable Walls
 
 Breaker of the Forge
 Сокрушитель Кузницы
+
+Button
+Кнопка
 
 CHECK TEAMS
 ПРОВЕРЬ КОМАНДЫ
@@ -367,6 +352,12 @@ Continue
 Controls
 Управление
 
+Controls for
+Управление
+
+Copy email
+Копировать почту
+
 Couldn't reach the online service. Check your connection and try again.
 Сетевая служба недоступна. Проверь соединение и попробуй ещё раз.
 
@@ -390,6 +381,9 @@ Crescent Staff
 
 D-pad
 Крестовина
+
+DASH
+РЫВОК
 
 DEFLECTED!
 ОТБИТО!
@@ -424,6 +418,9 @@ Destructible Crates
 Dodge / Moats
 Уклонение
 
+Down
+Вниз
+
 Drawing {0}% (2 dmg!)
 Натяжение {0} % (урон 2!)
 
@@ -445,14 +442,17 @@ Ember Witch
 Empty Slot
 Свободно
 
+Enter
+Enter
+
 Enter code
 Введи код
 
-Enter or Num 0
-Enter или Num 0
+Esc
+Esc
 
-Esc
-Esc
+Esc to cancel
+Esc для отмены
 
 Every fighter has one. It needs time to recharge.
 Оно есть у каждого бойца. Ему нужно время на перезарядку.
@@ -480,9 +480,6 @@ FAULT LINE!
 
 FIRST TO
 ДО
-
-For a moment, nothing can hurt you.
-На миг ничто не может тебя ранить.
 
 FPS counter
 Счётчик FPS
@@ -544,6 +541,9 @@ Flip / Hop
 Follows your monitor, so the picture never tears.
 Подстраивается под монитор, чтобы картинка не рвалась.
 
+For a moment, nothing can hurt you.
+На миг ничто не может тебя ранить.
+
 For everything you read. Online, everyone sees their own.
 Для всех текстов. По сети каждый видит свой язык.
 
@@ -583,11 +583,17 @@ Gamepad {0}
 Get close and face it. It won't fight back yet.
 Подойди и повернись к нему. Пока он не отвечает.
 
+Golden Foot
+Золотая стопа
+
+Golden Skull
+Золотой череп
+
+Grates click before the spikes shoot up. Keep moving.
+Решётка щёлкнет, и вылетят шипы. Не стой на месте.
+
 Gravelord
 Владыка Могил
-
-Hit the training bot
-Ударь учебного бота
 
 HOLY BOLTS • HASTE
 СВЕТ • УСКОРЕНИЕ
@@ -603,6 +609,9 @@ HUNTER'S VOLLEY!
 
 Highwayman
 Головорез
+
+Hit the training bot
+Ударь учебного бота
 
 Hit-Stop (s)
 Пауза при ударе (с)
@@ -643,11 +652,20 @@ Hyper Chaos
 Ice Lance
 Ледяное копьё
 
+If no mail app opens, write to:
+Если почта не открылась, напиши на:
+
 Invite code
 Код приглашения
 
+It strikes nearby rivals
+Он бьёт врагов рядом
+
 It takes you over low walls.
 Так ты перелетишь низкие стены.
+
+JUMP
+ПРЫЖОК
 
 Jackal Vault
 Склеп Шакала
@@ -682,20 +700,14 @@ Keep playing
 Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
 Хранитель рассветного обряда в Роще Фонарей. Его молитвы призывают утренний свет.
 
+Key
+Клавиша
+
 Keyboard 1
 Клавиатура 1
 
 Keyboard 2
 Клавиатура 2
-
-Leave tutorial
-Выйти из обучения
-
-Left click
-Левый щелчок
-
-Left stick
-Левый стик
 
 LINE BREAK • PUSH
 РАЗЛОМ • ОТБРОС
@@ -727,14 +739,29 @@ Leave game
 Leave the game?
 Выйти из игры?
 
-Left Shift or L
-Левый Shift или L
+Leave tutorial
+Выйти из обучения
+
+Left
+Влево
+
+Left Alt
+Левый Alt
+
+Left Ctrl
+Левый Ctrl
+
+Left Shift
+Левый Shift
 
 Left button
 Левая кнопка
 
-Left click or J
-Левый щелчок или J
+Left click
+Левый щелчок
+
+Left stick
+Левый стик
 
 Left stick or D-pad
 Левый стик или крестовина
@@ -760,14 +787,14 @@ Local game
 Local games stay on this PC and your own network, apart from crash and error reports.
 Местные игры остаются на этом ПК и в твоей сети, кроме отчётов о сбоях и ошибках.
 
+Log folder: {0}
+Папка журнала: {0}
+
 Longbow Arrow
 Стрела из лука
 
 MAIN MENU
 МЕНЮ
-
-Main menu
-Главное меню
 
 MATCH RULES
 ПРАВИЛА
@@ -784,6 +811,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 БЛИЖНИЙ БОЙ: два кинжала, урон 2. Удар из тени — урон 5.
 
+MMB
+СКМ
+
 MODE
 РЕЖИМ
 
@@ -795,6 +825,9 @@ MOON TEAM (AZURE)
 
 Mace Sweep
 Взмах булавой
+
+Main menu
+Главное меню
 
 Master volume
 Общая громкость
@@ -814,6 +847,9 @@ Melee Cooldown (s)
 Melee Reach
 Дальность вблизи
 
+Middle click
+Средний щелчок
+
 Moon
 Луна
 
@@ -825,6 +861,21 @@ Move
 
 Move Speed Mult
 Скорость бега (x)
+
+Move down
+Вниз
+
+Move left
+Влево
+
+Move right
+Вправо
+
+Move up
+Вверх
+
+Move: {0}  •  Aim: {1}  •  Pause: {2}  •  Settings: {3}
+Движение: {0}  •  Прицел: {1}  •  Пауза: {2}  •  Настройки: {3}
 
 Movement
 Движение
@@ -856,6 +907,9 @@ No room
 Nobody else is here yet.
 Пока больше никого нет.
 
+Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
+Ничего не отправляется само. Откроется черновик письма с версией игры, версией Windows, видеокартой и языком, а также папка с журналом.
+
 OFF
 ВЫКЛ
 
@@ -886,6 +940,12 @@ Online games run through Unity's servers. Unity gets your IP address and gives y
 Online play isn't set up in this build yet.
 В этой версии игра по сети ещё не настроена.
 
+Open email & logs
+Открыть почту и журнал
+
+Opened your email app and log folder.
+Почта и папка с журналом открыты.
+
 Opening your game...
 Открываем твою игру...
 
@@ -906,9 +966,6 @@ QR ДЛЯ ТЕЛЕФОНОВ (ДО 8)
 
 PHONES {0}/8  •  {1}
 ТЕЛЕФОНЫ {0}/8  •  {1}
-
-Play a local game
-Местная игра
 
 PRIMARY MELEE
 БЛИЖНИЙ БОЙ
@@ -931,8 +988,8 @@ Pause [Esc]
 Paused
 Пауза
 
-Period or Num 2
-Точка или Num 2
+Period
+Точка
 
 Phoenix Flame Staff
 Посох феникса
@@ -940,11 +997,17 @@ Phoenix Flame Staff
 Phone Controllers — Scan to Join
 Телефоны-геймпады — сканируй и играй
 
+Pick a device to view or change its buttons.
+Выбери устройство, чтобы посмотреть или изменить кнопки.
+
 Piercing ice (1 dmg)
 Пробивающий лёд (урон 1)
 
 Pillar Count
 Число колонн
+
+Play a local game
+Местная игра
 
 Play online
 Играть по сети
@@ -963,6 +1026,12 @@ Power Arrow
 
 Presets:
 Наборы:
+
+Press a button...
+Нажми кнопку...
+
+Press a key...
+Нажми клавишу...
 
 Press any button to start
 Нажми любую кнопку
@@ -1018,14 +1087,23 @@ REBUILD ARENA
 RECONN...
 СВЯЗЬ...
 
+RELICS
+РЕЛИКВИИ
+
 RELOAD FROM DISK
 ИЗ ФАЙЛА
+
+REPORT A BUG
+СООБЩИТЬ ОБ ОШИБКЕ
 
 RESET DEFAULTS
 СБРОСИТЬ
 
 RESET THIS PAGE
 СБРОСИТЬ СТРАНИЦУ
+
+RMB
+ПКМ
 
 RMB / E
 ПКМ / E
@@ -1072,6 +1150,9 @@ game_config.json загружен!
 Rematch
 Реванш
 
+Report a bug
+Сообщить об ошибке
+
 Reset to defaults!
 Всё сброшено!
 
@@ -1084,14 +1165,23 @@ Resume
 Return to party
 Назад в лобби
 
-Right Ctrl or Num 3
-Правый Ctrl или Num 3
+Right
+Вправо
 
-Right Shift or Num 1
-Правый Shift или Num 1
+Right Alt
+Правый Alt
 
-Right button or left trigger
-Правая кнопка или левый курок
+Right Ctrl
+Правый Ctrl
+
+Right Shift
+Правый Shift
+
+Right button
+Правая кнопка
+
+Right click
+Правый щелчок
 
 Right click or E
 Правый щелчок или E
@@ -1111,17 +1201,17 @@ Round Time (s)
 SAVE CONFIG
 СОХРАНИТЬ
 
-Send the bot flying
-Отбрось бота подальше
+SAVED!
+СПАСЕНИЕ!
 
 SETTINGS
 НАСТРОЙКИ
 
+SHIFT
+SHIFT
+
 SHOCKWAVE • SHIELD
 ВОЛНА • ЩИТ
-
-Smash the crates to take away your rivals' cover.
-Разбей ящики, чтобы лишить врагов укрытия.
 
 SMOKE BOMB! (AMBUSH READY)
 ДЫМ! (ЗАСАДА ГОТОВА)
@@ -1132,11 +1222,11 @@ SNARED!
 SOUL BLINK!
 СКАЧОК ДУШИ!
 
+SPACE
+ПРОБЕЛ
+
 SPEED
 СКОРОСТЬ
-
-Spikes
-Шипы
 
 START BRAWL
 НАЧАТЬ БОЙ
@@ -1150,9 +1240,6 @@ START NOW ({0}s)
 STEALTH • AMBUSH
 СКРЫТНОСТЬ • ЗАСАДА
 
-Step {0} of {1}
-Шаг {0} из {1}
-
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 ВНЕЗАПНАЯ СМЕРТЬ — ОСТАВАЙСЯ В КРУГЕ РУН!
 
@@ -1164,9 +1251,6 @@ SUN
 
 SUN TEAM (GOLD)
 КОМАНДА СОЛНЦА (ЗОЛОТО)
-
-Survive one knockout
-Ты переживёшь один КО
 
 SWITCH NETWORK
 ДРУГАЯ СЕТЬ
@@ -1183,6 +1267,9 @@ Screen shake
 Select
 Select
 
+Send the bot flying
+Отбрось бота подальше
+
 Send this code to your friends. They choose Play online and enter it.
 Отправь этот код друзьям. Пусть выберут «Играть по сети» и введут его.
 
@@ -1198,6 +1285,9 @@ Shows frames per second during a match.
 Shrine Spawn Interval (s)
 Появление алтарей (с)
 
+Silver Arm
+Рука из серебра
+
 Slayer Award: {0} ({1} KOs)
 Больше всех КО: {0} ({1})
 
@@ -1212,6 +1302,9 @@ Small Arena Up To (fighters)
 
 Small Arena Width
 Ширина малой арены
+
+Smash the crates to take away your rivals' cover.
+Разбей ящики, чтобы лишить врагов укрытия.
 
 Smoke Bomb
 Дымовая Бомба
@@ -1240,14 +1333,23 @@ Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks throu
 Space
 Пробел
 
+Spikes
+Шипы
+
 Start
 Start
 
 Start / Pause
 Старт / Пауза
 
+Start to cancel
+Start для отмены
+
 Starting Ward Charges
 Щиты в начале
+
+Step {0} of {1}
+Шаг {0} из {1}
 
 Sudden Death Ring
 Кольцо смерти
@@ -1264,6 +1366,9 @@ Sunken Moat Keep
 Sunstone Courtyard
 Солнечный Двор
 
+Survive one knockout
+Ты переживёшь один КО
+
 Swing the mace in a wide, short arc for 2 damage.
 Широкий короткий взмах булавой: урон 2.
 
@@ -1273,9 +1378,6 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 Лесной стрелок
 
-Take the relic
-Возьми реликвию
-
 TEAMS (SUN vs MOON)
 КОМАНДЫ (СОЛНЦЕ / ЛУНА)
 
@@ -1284,6 +1386,9 @@ TEST IN BROWSER
 
 Tactical Duel
 Дуэль
+
+Take the relic
+Возьми реликвию
 
 Team Mode
 Командная игра
@@ -1303,6 +1408,9 @@ Tempest Crown
 Templar
 Храмовник
 
+That button is already used.
+Эта кнопка уже занята.
+
 That game didn't answer. Check the code and your connection.
 Игра не ответила. Проверь код и соединение.
 
@@ -1311,6 +1419,12 @@ That game is a different version of Relic Rumble. Everyone needs the same build.
 
 That game is full.
 В этой игре нет мест.
+
+That key can't be used.
+Эту клавишу нельзя назначить.
+
+That key is already used.
+Эта клавиша уже занята.
 
 That match has already started. Join when it ends.
 Этот матч уже начался. Входи, когда он закончится.
@@ -1342,6 +1456,9 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Последний кузнец Кузницы Жара. Каждый удар молота гудит, как набат.
 
+The log file can contain your Windows user name. Attach it only if you want to.
+Файл журнала может содержать твоё имя пользователя Windows. Прикрепляй его только по желанию.
+
 The online connection was lost, so your game has closed.
 Соединение потеряно, поэтому твоя игра закрыта.
 
@@ -1366,8 +1483,8 @@ Thorn
 Thorn Pod
 Шипастый стручок
 
-Top button or right trigger
-Верхняя кнопка или правый курок
+Top button
+Верхняя кнопка
 
 Tuning
 Баланс
@@ -1380,6 +1497,9 @@ Twin Dagger Slash
 
 Twin Steel Daggers
 Два стальных кинжала
+
+Up
+Вверх
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 До 8 друзей играют с телефона, повернув его набок, — ничего не нужно устанавливать.
@@ -1399,26 +1519,11 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 WAITING FOR THE HOST
 ЖДЁМ ХОСТА
 
-Walk around
-Походи вокруг
-
-Walk into it. Relics make you stronger until the round ends.
-Подойди к ней вплотную. Реликвии усиливают тебя до конца раунда.
-
 WASD
 WASD
-
-Water slows you down. Dash across it or jump over.
-Вода замедляет. Проскочи её рывком или перепрыгни.
 
 WEAPON
 ОРУЖИЕ
-
-Whoever hits you gets hurt
-Кто ударит тебя, ранит себя
-
-Win the fight
-Победи в бою
 
 WINDOWED
 В ОКНЕ
@@ -1429,11 +1534,26 @@ Waiting for a player
 Waiting for the host...
 Ждём хоста...
 
+Walk around
+Походи вокруг
+
+Walk into it. Relics make you stronger until the round ends.
+Подойди к ней вплотную. Реликвии усиливают тебя до конца раунда.
+
 Warlord
 Воевода
 
+Water slows you down. Dash across it or jump over.
+Вода замедляет. Проскочи её рывком или перепрыгни.
+
 Where you walk
 Куда идёшь
+
+Whoever hits you gets hurt
+Кто ударит тебя, ранит себя
+
+Win the fight
+Победи в бою
 
 Wins
 Победы
@@ -1453,18 +1573,6 @@ Wraith Bomb
 YOU
 ТЫ
 
-You're ready!
-Всё готово!
-
-Your dash hurts rivals
-Твой рывок ранит врагов
-
-Your hits heal you
-Твои удары лечат тебя
-
-Your hits throw rivals far
-Удар отбрасывает далеко
-
 YOUR NAME
 ТВОЁ ИМЯ
 
@@ -1480,8 +1588,20 @@ You lost the connection to the host. Join again with the same code.
 You're in. Friends can join with the same code.
 Ты в игре. Друзья могут войти с тем же кодом.
 
+You're ready!
+Всё готово!
+
+Your dash hurts rivals
+Твой рывок ранит врагов
+
 Your gamepad shakes at your knockouts.
 Геймпад вибрирует при твоих КО.
+
+Your hits heal you
+Твои удары лечат тебя
+
+Your hits throw rivals far
+Удар отбрасывает далеко
 
 Your installation ID: {0}
 ID установки: {0}
@@ -1489,29 +1609,14 @@ ID установки: {0}
 Your online player ID: {0}
 Твой сетевой ID игрока: {0}
 
-[LMB] {0}
-[ЛКМ] {0}
-
-[RMB / E] {0}
-[ПКМ / E] {0}
-
-[SHIFT] DASH
-[SHIFT] РЫВОК
-
-[SPACE] JUMP
-[ПРОБЕЛ] ПРЫЖОК
-
 or Scan Phone QR
 или сканируй QR
 
 or share the code
 или передай код
 
-{0}: {1}
-{0}: {1}
-
-{0} has it!
-Реликвия у {0}!
+or {0}
+или {0}
 
 {0}  FPS
 {0}  FPS
@@ -1546,11 +1651,17 @@ or share the code
 {0} felled {1} ({2})
 {0} одолевает: {1} ({2})
 
+{0} has it!
+Реликвия у {0}!
+
 {0} of {1} players are here.
 Игроков: {0} из {1}.
 
 {0}/{1}HP
 {0}/{1}
+
+{0}: {1}
+{0}: {1}
 
 {0}s CD
 {0} с

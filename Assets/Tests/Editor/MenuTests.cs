@@ -267,6 +267,143 @@ namespace RelicRumble.Tests
             Assert.AreEqual(MatchState.Lobby, Match.State);
         }
 
+        [UnityTest] public IEnumerator ControlsCanBeRemappedWithMouseKeyboardAndGamepad() => Play(RemapUi());
+        private IEnumerator RemapUi()
+        {
+            var kb = Plug<Keyboard>();
+            var mouse = Plug<Mouse>();
+            var pad = Plug<Gamepad>();
+            var mine = PersonalSettings.Current;
+            Drawer.SetOpen(true, SettingsMenu.Page.Controls);
+            yield return Frames(2);
+
+            // Row 0 = Vibration (58px), Row 1 = Controls for (58px), Category (42px), then 8 K1 bind rows (33px each).
+            // Attack is bind index 4 (MoveUp..MoveRight = 0..3, Attack = 4). Center Y = 147 + 58 + 58 + 42 + 4*33 + 16.5 = 453.5.
+            float BindY(int index) => 147 + 58 + 58 + 42 + index * 33 + 16.5f;
+
+            // Remap K1 Attack to F via mouse click + key press.
+            Click(Drawer, 159 + 625, BindY(4));
+            Assert.IsTrue(Drawer.IsListening, "clicking Attack did not start listening");
+            Draw(Drawer);
+            yield return Press(kb, Key.F);
+            Assert.IsFalse(Drawer.IsListening);
+            Assert.AreEqual("F", mine.controls.k1Attack);
+
+            // Clash refusal: trying to bind K1 Jump (index 5) to F is refused.
+            Click(Drawer, 159 + 625, BindY(5));
+            yield return Press(kb, Key.F);
+            Assert.AreEqual("Space", mine.controls.k1Jump, "clashing key should be refused");
+            Assert.AreEqual("That key is already used.", Get<string>(Drawer, "_toastMessage"));
+
+            // Reserved key refusal: trying to bind K1 Jump to F1 is refused (and does not close Settings).
+            Click(Drawer, 159 + 625, BindY(5));
+            yield return Press(kb, Key.F1);
+            Assert.IsTrue(Drawer.IsOpen, "F1 while listening should not close Settings");
+            Assert.AreEqual("Space", mine.controls.k1Jump);
+            Assert.AreEqual("That key can't be used.", Get<string>(Drawer, "_toastMessage"));
+
+            // Escape cancels listening without closing Settings.
+            Click(Drawer, 159 + 625, BindY(5));
+            yield return Press(kb, Key.Escape);
+            Assert.IsTrue(Drawer.IsOpen && !Drawer.IsListening, "Esc should cancel listening, not close Settings");
+
+            // Bind K1 Ability (index 7) to Right mouse button.
+            Click(Drawer, 159 + 625, BindY(7));
+            yield return Frames(2);
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
+            yield return Frames(2);
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Frames(2);
+            Assert.AreEqual(ControlBindings.MouseRight, mine.controls.k1Ability);
+
+            // Switch to Keyboard 2 (Controls for >) and remap Attack (index 4) to O.
+            Click(Drawer, 159 + 733, SettingY(1));
+            Click(Drawer, 159 + 625, BindY(4));
+            yield return Press(kb, Key.O);
+            Assert.AreEqual("O", mine.controls.k2Attack);
+
+            // Navigate strictly with Gamepad: switch Controls for to Gamepad, cancel with Start, bind Attack to RightShoulder, refuse clash on Jump.
+            yield return Press(pad, GamepadButton.DpadDown); // Row 1 (Controls for)
+            yield return Press(pad, GamepadButton.DpadLeft); // Keyboard 1
+            yield return Press(pad, GamepadButton.DpadLeft); // Gamepad
+            yield return Press(pad, GamepadButton.DpadDown); // Attack
+            yield return Press(pad, GamepadButton.South); // Start listening
+            Assert.IsTrue(Drawer.IsListening);
+            Draw(Drawer);
+            yield return Press(pad, GamepadButton.Start); // Cancel listening
+            Assert.IsFalse(Drawer.IsListening);
+            yield return Press(pad, GamepadButton.South); // Listen again
+            yield return Press(pad, GamepadButton.RightShoulder);
+            Assert.AreEqual("RightShoulder", mine.controls.padAttack);
+            yield return Press(pad, GamepadButton.DpadDown); // Jump
+            yield return Press(pad, GamepadButton.South);
+            yield return Press(pad, GamepadButton.RightShoulder); // Clash!
+            Assert.AreEqual("West", mine.controls.padJump, "clashing gamepad button should be refused");
+            Assert.AreEqual("That button is already used.", Get<string>(Drawer, "_toastMessage"));
+
+            // Verify match HUD follows the remapped K1 Attack key ([F]).
+            Drawer.SetOpen(false);
+            Playtest.Seat(Match, ClassId.Templar, ClassId.Ranger);
+            Match.Slots[0].IsBot = false;
+            Match.StartNewMatch();
+            yield return Until(() => Match.IsGameplayActive, "the match did not start");
+            var seen = new System.Collections.Generic.List<string>();
+            PartyHudUI.Drawn = (text, _, _, _) => seen.Add(text);
+            try { Draw(Ui); }
+            finally { PartyHudUI.Drawn = null; }
+            Assert.IsTrue(seen.Any(t => t.StartsWith("[F] ")), "match HUD did not show remapped [F] attack hint");
+            Match.ReturnToLobby();
+
+            // RESET THIS PAGE restores all remapped bindings back to defaults.
+            Drawer.SetOpen(true, SettingsMenu.Page.Controls);
+            Click(Drawer, 240, 630);
+            Assert.AreEqual(ControlBindings.MouseLeft, mine.controls.k1Attack);
+            Assert.AreEqual("RightShift", mine.controls.k2Attack);
+            Assert.AreEqual("South", mine.controls.padAttack);
+            Drawer.SetOpen(false);
+        }
+
+        [UnityTest] public IEnumerator BugReportOpensCopiesAndClosesByMouseKeyboardAndGamepad() => Play(BugReportUi());
+        private IEnumerator BugReportUi()
+        {
+            var pad = Plug<Gamepad>();
+            var opened = new System.Collections.Generic.List<string>();
+            BugReport.OpenUrl = opened.Add;
+            try
+            {
+                Drawer.SetOpen(true, SettingsMenu.Page.Sound);
+                yield return Frames(2);
+
+                // Mouse flow: click REPORT A BUG, open email & logs, copy email, back.
+                Click(Drawer, 1020, 630);
+                Assert.IsTrue(Drawer.IsBugReportOpen, "REPORT A BUG did not open the modal");
+                Draw(Drawer);
+                Click(Drawer, 415, 529); // Open email & logs
+                Assert.AreEqual(2, opened.Count, "Open email & logs should open mailto and log folder");
+                StringAssert.StartsWith("mailto:" + BugReport.Email, opened[0]);
+                Draw(Drawer);
+                Click(Drawer, 660, 529); // Copy email
+                Assert.AreEqual(BugReport.Email, GUIUtility.systemCopyBuffer);
+                Click(Drawer, 886, 529); // Back
+                Assert.IsFalse(Drawer.IsBugReportOpen);
+                Assert.IsTrue(Drawer.IsOpen, "closing bug report should stay in Settings");
+
+                // Gamepad flow: down to bottom bar, right to REPORT A BUG, confirm, copy email, East to close.
+                for (int i = 0; i < 3; i++) yield return Press(pad, GamepadButton.DpadDown);
+                yield return Press(pad, GamepadButton.DpadRight);
+                yield return Press(pad, GamepadButton.South);
+                Assert.IsTrue(Drawer.IsBugReportOpen, "gamepad did not open Report a bug");
+                GUIUtility.systemCopyBuffer = "";
+                yield return Press(pad, GamepadButton.DpadRight);
+                yield return Press(pad, GamepadButton.South);
+                Assert.AreEqual(BugReport.Email, GUIUtility.systemCopyBuffer, "gamepad did not copy email");
+                yield return Press(pad, GamepadButton.East);
+                Assert.IsFalse(Drawer.IsBugReportOpen, "B did not close Report a bug");
+                Drawer.SetOpen(false);
+            }
+            finally { BugReport.OpenUrl = null; }
+        }
+
         [UnityTest] public IEnumerator ThePrivacyNoticeComesBeforeAnythingOnline() => Play(Notice());
         private IEnumerator Notice()
         {

@@ -1,36 +1,6 @@
 + ADD BOT
 + ボット
 
-Angel
-天使
-
-A relic appears!
-レリックが現れた！
-
-Blood Phial
-聖血の小瓶
-
-Golden Foot
-黄金の足
-
-Golden Skull
-黄金の髑髏
-
-Grates click before the spikes shoot up. Keep moving.
-格子がカチッと鳴ると、鉄の針が飛び出す。止まらず進もう。
-
-It strikes nearby rivals
-近くの敵を攻撃する
-
-RELICS
-レリック
-
-SAVED!
-助かった！
-
-Silver Arm
-銀の腕
-
 + Slot {0} — Add Bot
 + 枠{0} — ボットを追加
 
@@ -72,6 +42,9 @@ Silver Arm
 
 A bot will fight for you. Code {0} lets you back in.
 ボットが代わりに戦います。コード{0}で戻れます。
+
+A relic appears!
+レリックが現れた！
 
 A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
 煙とともに消え、二本の短剣で斬りつける屋根の上の盗人。
@@ -118,12 +91,6 @@ AMBUSH READY — strike from stealth for 5 damage!
 AMBUSH!
 奇襲！
 
-Ambush (5 dmg)
-奇襲（5ダメージ）
-
-Again
-もう一度
-
 ARENA
 アリーナ
 
@@ -157,14 +124,23 @@ Accessibility
 Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
 灰の尖塔の修行者。爆ぜる火の玉を投げ、中庭を焼きつくす。
 
+Action
+アクション
+
 Active Config: {0}
 使用中のファイル：{0}
 
 Aegis Slam
 神盾の一撃
 
+Again
+もう一度
+
 Aim
 狙う
+
+Aim: {0}  •  Pause: {1}  •  Settings: {2}
+狙う：{0}  •  一時停止：{1}  •  設定：{2}
 
 Alchemist Barrel
 錬金術師の樽
@@ -174,6 +150,12 @@ All
 
 All of this is off until you change it. It only changes what you see on this PC.
 変更するまですべてオフです。このPCの見た目だけが変わります。
+
+Ambush (5 dmg)
+奇襲（5ダメージ）
+
+Angel
+天使
 
 Applied {0} preset!
 プリセット「{0}」を適用しました！
@@ -195,9 +177,6 @@ Arena Width
 
 Arrow Max Speed
 矢の最高速度
-
-Arrow keys
-矢印キー
 
 Attack
 攻撃
@@ -250,6 +229,9 @@ Before you play online
 Blades, spells, voices and horns.
 剣、呪文、声、角笛。
 
+Blood Phial
+聖血の小瓶
+
 Bluetooth gamepad
 Bluetoothパッド
 
@@ -279,6 +261,9 @@ Breakable Walls
 
 Breaker of the Forge
 鍛冶場の破壊者
+
+Button
+ボタン
 
 CHECK TEAMS
 チームを確認
@@ -367,6 +352,12 @@ Continue
 Controls
 操作
 
+Controls for
+操作デバイス
+
+Copy email
+メールをコピー
+
 Couldn't reach the online service. Check your connection and try again.
 オンラインサービスに接続できません。接続を確認して、もう一度お試しください。
 
@@ -390,6 +381,9 @@ Crescent Staff
 
 D-pad
 十字キー
+
+DASH
+ダッシュ
 
 DEFLECTED!
 はじいた！
@@ -424,6 +418,9 @@ Destructible Crates
 Dodge / Moats
 回避
 
+Down
+下
+
 Drawing {0}% (2 dmg!)
 引き絞り {0}%（2ダメージ！）
 
@@ -445,14 +442,17 @@ Ember Witch
 Empty Slot
 空き枠
 
+Enter
+Enter
+
 Enter code
 コードを入力
 
-Enter or Num 0
-EnterかNum 0
+Esc
+Esc
 
-Esc
-Esc
+Esc to cancel
+Escでキャンセル
 
 Every fighter has one. It needs time to recharge.
 どのファイターにも一つある。使うと回復に時間がかかる。
@@ -480,9 +480,6 @@ FAULT LINE!
 
 FIRST TO
 目標
-
-For a moment, nothing can hurt you.
-ほんの一瞬、何も当たらなくなる。
 
 FPS counter
 FPS表示
@@ -544,6 +541,9 @@ Flip / Hop
 Follows your monitor, so the picture never tears.
 モニターに合わせるので、画面が乱れません。
 
+For a moment, nothing can hurt you.
+ほんの一瞬、何も当たらなくなる。
+
 For everything you read. Online, everyone sees their own.
 すべての文字に使います。オンラインでは各自の言語で表示されます。
 
@@ -583,11 +583,17 @@ Gamepad {0}
 Get close and face it. It won't fight back yet.
 近づいて相手のほうを向こう。まだ反撃してこない。
 
+Golden Foot
+黄金の足
+
+Golden Skull
+黄金の髑髏
+
+Grates click before the spikes shoot up. Keep moving.
+格子がカチッと鳴ると、鉄の針が飛び出す。止まらず進もう。
+
 Gravelord
 墓場の主
-
-Hit the training bot
-練習用ボットを攻撃しよう
 
 HOLY BOLTS • HASTE
 光弾 • 加速
@@ -603,6 +609,9 @@ HUNTER'S VOLLEY!
 
 Highwayman
 追い剥ぎ
+
+Hit the training bot
+練習用ボットを攻撃しよう
 
 Hit-Stop (s)
 ヒットストップ（秒）
@@ -643,11 +652,20 @@ Hyper Chaos
 Ice Lance
 氷の槍
 
+If no mail app opens, write to:
+メールが開かない場合はこちらへ：
+
 Invite code
 招待コード
 
+It strikes nearby rivals
+近くの敵を攻撃する
+
 It takes you over low walls.
 低い壁を飛び越えられる。
+
+JUMP
+ジャンプ
 
 Jackal Vault
 ジャッカルの墓所
@@ -682,20 +700,14 @@ Keep playing
 Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
 灯籠の森で暁の儀式を守る者。その祈りは朝の光を呼ぶ。
 
+Key
+キー
+
 Keyboard 1
 キーボード1
 
 Keyboard 2
 キーボード2
-
-Leave tutorial
-チュートリアルを終える
-
-Left click
-左クリック
-
-Left stick
-左スティック
 
 LINE BREAK • PUSH
 地割れ • 押し出し
@@ -727,14 +739,29 @@ Leave game
 Leave the game?
 ゲームを退出しますか？
 
-Left Shift or L
-左ShiftかL
+Leave tutorial
+チュートリアルを終える
+
+Left
+左
+
+Left Alt
+左Alt
+
+Left Ctrl
+左Ctrl
+
+Left Shift
+左Shift
 
 Left button
 左ボタン
 
-Left click or J
-左クリックかJ
+Left click
+左クリック
+
+Left stick
+左スティック
 
 Left stick or D-pad
 左スティックか十字キー
@@ -760,14 +787,14 @@ Local game
 Local games stay on this PC and your own network, apart from crash and error reports.
 クラッシュやエラーの報告を除き、ローカルゲームはこのPCと自分のネットワークの中だけで動きます。
 
+Log folder: {0}
+ログフォルダ：{0}
+
 Longbow Arrow
 長弓の矢
 
 MAIN MENU
 メニュー
-
-Main menu
-メインメニュー
 
 MATCH RULES
 ルール
@@ -784,6 +811,9 @@ MELEE: A wide greatsword swing deals 2 damage to each foe in front.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 近接：二本の短剣で2ダメージ。影からの一撃は5ダメージ。
 
+MMB
+中クリック
+
 MODE
 モード
 
@@ -795,6 +825,9 @@ MOON TEAM (AZURE)
 
 Mace Sweep
 メイス払い
+
+Main menu
+メインメニュー
 
 Master volume
 全体の音量
@@ -814,6 +847,9 @@ Melee Cooldown (s)
 Melee Reach
 近接の届く距離
 
+Middle click
+中クリック
+
 Moon
 月
 
@@ -825,6 +861,21 @@ Move
 
 Move Speed Mult
 移動速度（倍率）
+
+Move down
+下へ移動
+
+Move left
+左へ移動
+
+Move right
+右へ移動
+
+Move up
+上へ移動
+
+Move: {0}  •  Aim: {1}  •  Pause: {2}  •  Settings: {3}
+移動：{0}  •  狙う：{1}  •  一時停止：{2}  •  設定：{3}
 
 Movement
 移動
@@ -856,6 +907,9 @@ No room
 Nobody else is here yet.
 まだ誰もいません。
 
+Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
+自動で送信されることはありません。ゲームのバージョン、Windowsのバージョン、グラフィックボード、言語が入った下書きメールとログフォルダを開きます。
+
 OFF
 オフ
 
@@ -886,6 +940,12 @@ Online games run through Unity's servers. Unity gets your IP address and gives y
 Online play isn't set up in this build yet.
 このバージョンではまだオンラインプレイの準備ができていません。
 
+Open email & logs
+メールとログを開く
+
+Opened your email app and log folder.
+メールアプリとログフォルダを開きました。
+
 Opening your game...
 ゲームを開いています...
 
@@ -906,9 +966,6 @@ PHONE QR (UP TO 8)
 
 PHONES {0}/8  •  {1}
 スマホ {0}/8  •  {1}
-
-Play a local game
-ローカルで遊ぶ
 
 PRIMARY MELEE
 近接攻撃
@@ -931,8 +988,8 @@ Pause [Esc]
 Paused
 ポーズ中
 
-Period or Num 2
-ピリオドかNum 2
+Period
+ピリオド
 
 Phoenix Flame Staff
 不死鳥の炎の杖
@@ -940,11 +997,17 @@ Phoenix Flame Staff
 Phone Controllers — Scan to Join
 スマホがコントローラー — スキャンして参加
 
+Pick a device to view or change its buttons.
+操作を確認・変更するデバイスを選んでください。
+
 Piercing ice (1 dmg)
 貫く氷（1ダメージ）
 
 Pillar Count
 柱の数
+
+Play a local game
+ローカルで遊ぶ
 
 Play online
 オンラインで遊ぶ
@@ -963,6 +1026,12 @@ Power Arrow
 
 Presets:
 プリセット：
+
+Press a button...
+ボタンを押してください...
+
+Press a key...
+キーを押してください...
 
 Press any button to start
 何かボタンを押してね
@@ -1018,14 +1087,23 @@ REBUILD ARENA
 RECONN...
 再接続中
 
+RELICS
+レリック
+
 RELOAD FROM DISK
 ファイルから再読込
+
+REPORT A BUG
+不具合を報告
 
 RESET DEFAULTS
 初期設定に戻す
 
 RESET THIS PAGE
 このページをリセット
+
+RMB
+右クリック
 
 RMB / E
 右クリック / E
@@ -1072,6 +1150,9 @@ game_config.jsonを読み込みました！
 Rematch
 再戦
 
+Report a bug
+不具合を報告
+
 Reset to defaults!
 初期設定に戻しました！
 
@@ -1084,14 +1165,23 @@ Resume
 Return to party
 ロビーに戻る
 
-Right Ctrl or Num 3
-右CtrlかNum 3
+Right
+右
 
-Right Shift or Num 1
-右ShiftかNum 1
+Right Alt
+右Alt
 
-Right button or left trigger
-右ボタンか左トリガー
+Right Ctrl
+右Ctrl
+
+Right Shift
+右Shift
+
+Right button
+右ボタン
+
+Right click
+右クリック
 
 Right click or E
 右クリックかE
@@ -1111,17 +1201,17 @@ Round Time (s)
 SAVE CONFIG
 保存
 
-Send the bot flying
-ボットを吹き飛ばそう
+SAVED!
+助かった！
 
 SETTINGS
 設定
 
+SHIFT
+SHIFT
+
 SHOCKWAVE • SHIELD
 衝撃波 • 盾
-
-Smash the crates to take away your rivals' cover.
-木箱を壊して、敵の隠れ場所をなくそう。
 
 SMOKE BOMB! (AMBUSH READY)
 煙玉！（奇襲準備完了）
@@ -1132,11 +1222,11 @@ SNARED!
 SOUL BLINK!
 魂の跳躍！
 
+SPACE
+SPACE
+
 SPEED
 速さ
-
-Spikes
-鉄の針
 
 START BRAWL
 対戦開始
@@ -1150,9 +1240,6 @@ START NOW ({0}s)
 STEALTH • AMBUSH
 隠密 • 奇襲
 
-Step {0} of {1}
-ステップ {0} / {1}
-
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 サドンデス — ルーンの輪から出るな！
 
@@ -1164,9 +1251,6 @@ SUN
 
 SUN TEAM (GOLD)
 太陽チーム（金）
-
-Survive one knockout
-一度だけKOに耐える
 
 SWITCH NETWORK
 ネットワーク変更
@@ -1183,6 +1267,9 @@ Screen shake
 Select
 Select
 
+Send the bot flying
+ボットを吹き飛ばそう
+
 Send this code to your friends. They choose Play online and enter it.
 このコードを友だちに送ろう。「オンラインで遊ぶ」を選んで入力してもらいます。
 
@@ -1198,6 +1285,9 @@ Shows frames per second during a match.
 Shrine Spawn Interval (s)
 祠の出現間隔（秒）
 
+Silver Arm
+銀の腕
+
 Slayer Award: {0} ({1} KOs)
 最多KO：{0}（{1}回）
 
@@ -1212,6 +1302,9 @@ Small Arena Up To (fighters)
 
 Small Arena Width
 小アリーナの幅
+
+Smash the crates to take away your rivals' cover.
+木箱を壊して、敵の隠れ場所をなくそう。
 
 Smoke Bomb
 煙玉
@@ -1240,14 +1333,23 @@ Sovereign of the Whispering Crypt. Unleashes curving soul bolts and blinks throu
 Space
 スペース
 
+Spikes
+鉄の針
+
 Start
 Start
 
 Start / Pause
 開始 / ポーズ
 
+Start to cancel
+Startでキャンセル
+
 Starting Ward Charges
 開始時の盾の数
+
+Step {0} of {1}
+ステップ {0} / {1}
 
 Sudden Death Ring
 死の輪
@@ -1264,6 +1366,9 @@ Sunken Moat Keep
 Sunstone Courtyard
 太陽石の中庭
 
+Survive one knockout
+一度だけKOに耐える
+
 Swing the mace in a wide, short arc for 2 damage.
 メイスを近く広く振り払い、2ダメージ。
 
@@ -1273,9 +1378,6 @@ Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword 
 Sylvan Marksman
 森の射手
 
-Take the relic
-レリックを取ろう
-
 TEAMS (SUN vs MOON)
 チーム（太陽 対 月）
 
@@ -1284,6 +1386,9 @@ TEST IN BROWSER
 
 Tactical Duel
 一騎打ち
+
+Take the relic
+レリックを取ろう
 
 Team Mode
 チーム戦
@@ -1303,6 +1408,9 @@ Tempest Crown
 Templar
 テンプル騎士
 
+That button is already used.
+そのボタンはすでに使われています。
+
 That game didn't answer. Check the code and your connection.
 ゲームから応答がありません。コードと接続を確認してください。
 
@@ -1311,6 +1419,12 @@ That game is a different version of Relic Rumble. Everyone needs the same build.
 
 That game is full.
 そのゲームは満員です。
+
+That key can't be used.
+そのキーは使えません。
+
+That key is already used.
+そのキーはすでに使われています。
 
 That match has already started. Join when it ends.
 対戦はもう始まっています。終わってから参加してください。
@@ -1342,6 +1456,9 @@ The last one standing wins the round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 残り火の鍛冶場の最後の鍛冶師。槌の一打ちは攻城の鐘のように響く。
 
+The log file can contain your Windows user name. Attach it only if you want to.
+ログファイルにはWindowsのユーザー名が含まれることがあります。必要な場合のみ添付してください。
+
 The online connection was lost, so your game has closed.
 接続が切れたため、ゲームを閉じました。
 
@@ -1366,8 +1483,8 @@ Thorn
 Thorn Pod
 茨のさや
 
-Top button or right trigger
-上ボタンか右トリガー
+Top button
+上ボタン
 
 Tuning
 調整
@@ -1380,6 +1497,9 @@ Twin Dagger Slash
 
 Twin Steel Daggers
 鋼の双剣
+
+Up
+上
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 最大8人のスマホが横向きのコントローラーに — アプリは不要です。
@@ -1399,26 +1519,11 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 WAITING FOR THE HOST
 ホストを待っています
 
-Walk around
-歩いてみよう
-
-Walk into it. Relics make you stronger until the round ends.
-歩いて触れるだけ。ラウンドが終わるまで強くなれる。
-
 WASD
 WASD
-
-Water slows you down. Dash across it or jump over.
-水の中では遅くなる。ダッシュかジャンプで越えよう。
 
 WEAPON
 武器
-
-Whoever hits you gets hurt
-攻撃してきた敵が傷つく
-
-Win the fight
-戦いに勝とう
 
 WINDOWED
 ウィンドウ
@@ -1429,11 +1534,26 @@ Waiting for a player
 Waiting for the host...
 ホストを待っています...
 
+Walk around
+歩いてみよう
+
+Walk into it. Relics make you stronger until the round ends.
+歩いて触れるだけ。ラウンドが終わるまで強くなれる。
+
 Warlord
 武将
 
+Water slows you down. Dash across it or jump over.
+水の中では遅くなる。ダッシュかジャンプで越えよう。
+
 Where you walk
 歩く方向
+
+Whoever hits you gets hurt
+攻撃してきた敵が傷つく
+
+Win the fight
+戦いに勝とう
 
 Wins
 勝利
@@ -1453,18 +1573,6 @@ Wraith Bomb
 YOU
 あなた
 
-You're ready!
-準備完了！
-
-Your dash hurts rivals
-ダッシュで敵を傷つける
-
-Your hits heal you
-攻撃が当たると回復する
-
-Your hits throw rivals far
-攻撃で敵を遠くへ吹き飛ばす
-
 YOUR NAME
 あなたの名前
 
@@ -1480,8 +1588,20 @@ You lost the connection to the host. Join again with the same code.
 You're in. Friends can join with the same code.
 参加しました。友だちも同じコードで参加できます。
 
+You're ready!
+準備完了！
+
+Your dash hurts rivals
+ダッシュで敵を傷つける
+
 Your gamepad shakes at your knockouts.
 KOするとパッドが振動します。
+
+Your hits heal you
+攻撃が当たると回復する
+
+Your hits throw rivals far
+攻撃で敵を遠くへ吹き飛ばす
 
 Your installation ID: {0}
 インストールID：{0}
@@ -1489,29 +1609,14 @@ Your installation ID: {0}
 Your online player ID: {0}
 オンラインのプレイヤーID：{0}
 
-[LMB] {0}
-[左] {0}
-
-[RMB / E] {0}
-[右 / E] {0}
-
-[SHIFT] DASH
-[SHIFT] ダッシュ
-
-[SPACE] JUMP
-[SPACE] ジャンプ
-
 or Scan Phone QR
 またはQRをスキャン
 
 or share the code
 またはコードを共有
 
-{0}: {1}
-{0}：{1}
-
-{0} has it!
-{0}が手に入れた！
+or {0}
+または {0}
 
 {0}  FPS
 {0}  FPS
@@ -1546,11 +1651,17 @@ or share the code
 {0} felled {1} ({2})
 {0}が{1}を倒した（{2}）
 
+{0} has it!
+{0}が手に入れた！
+
 {0} of {1} players are here.
 {1}人中{0}人が参加中。
 
 {0}/{1}HP
 {0}/{1}
+
+{0}: {1}
+{0}：{1}
 
 {0}s CD
 {0}秒

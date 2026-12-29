@@ -119,5 +119,66 @@ namespace RelicRumble.Tests
             Assert.IsTrue(Rumbling());
             yield return Until(() => !Rumbling(), "the gamepad never stopped rumbling", 2);
         }
+
+        [UnityTest] public IEnumerator RemappedKeysAndButtonsReplaceTheOldOnes() => Play(Remapped());
+        private IEnumerator Remapped()
+        {
+            var binds = PersonalSettings.Current.controls;
+            Assert.IsTrue(binds.TrySet(BindDevice.Keyboard1, BindAction.Attack, "F"));
+            Assert.IsTrue(binds.TrySet(BindDevice.Keyboard1, BindAction.Jump, "C"));
+            Assert.IsTrue(binds.TrySet(BindDevice.Keyboard1, BindAction.Dash, "V"));
+            Assert.IsTrue(binds.TrySet(BindDevice.Keyboard1, BindAction.Ability, "R"));
+            Assert.IsTrue(binds.TrySet(BindDevice.Keyboard2, BindAction.Attack, "O"));
+            Assert.IsTrue(binds.TrySet(BindDevice.Gamepad, BindAction.Attack, "RightShoulder"));
+
+            var kb = Plug<Keyboard>();
+            var mouse = Plug<Mouse>();
+            var p1 = Listen(new HumanInputSource(0));
+            yield return Frames(2);
+
+            // Old K1 attack (LMB and J), jump (Space), dash (LeftShift), ability (E and RMB) must no longer trigger.
+            yield return Press(kb, Key.J);
+            yield return Press(kb, Key.Space);
+            yield return Press(kb, Key.LeftShift);
+            yield return Press(kb, Key.E);
+            Vector2 at = Camera.main.WorldToScreenPoint(Hero.transform.position + Vector3.right * 3);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Left));
+            yield return Frames(2);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Right));
+            yield return Frames(2);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+            yield return Frames(2);
+            Assert.IsFalse(p1.Heard.ThrowPressed || p1.Heard.JumpPressed || p1.Heard.DashPressed || p1.Heard.AbilityPressed,
+                "old K1 keys or mouse buttons still fired after remapping");
+
+            // New K1 keys work.
+            yield return Press(kb, Key.F);
+            yield return Press(kb, Key.C);
+            yield return Press(kb, Key.V);
+            yield return Press(kb, Key.R);
+            Assert.IsTrue(p1.Heard.ThrowPressed, "remapped K1 attack did not fire");
+            Assert.IsTrue(p1.Heard.JumpPressed, "remapped K1 jump did not fire");
+            Assert.IsTrue(p1.Heard.DashPressed, "remapped K1 dash did not fire");
+            Assert.IsTrue(p1.Heard.AbilityPressed, "remapped K1 ability did not fire");
+
+            // Keyboard 2 remapped attack works while old RightShift does not.
+            var p2 = Listen(new HumanInputSource(1));
+            yield return Frames(2);
+            yield return Press(kb, Key.RightShift);
+            Assert.IsFalse(p2.Heard.ThrowPressed, "old K2 attack still fired");
+            yield return Press(kb, Key.O);
+            Assert.IsTrue(p2.Heard.ThrowPressed, "remapped K2 attack did not fire");
+
+            // Gamepad remapped attack works while old South does not (and RightShoulder no longer fires Ability).
+            var pad = Plug<Gamepad>();
+            int padIndex = Gamepad.all.IndexOf(p => p == pad);
+            var gp = Listen(new HumanInputSource(-1, padIndex));
+            yield return Frames(2);
+            yield return Press(pad, GamepadButton.South);
+            Assert.IsFalse(gp.Heard.ThrowPressed, "old gamepad attack still fired");
+            yield return Press(pad, GamepadButton.RightShoulder);
+            Assert.IsTrue(gp.Heard.ThrowPressed, "remapped gamepad attack did not fire");
+            Assert.IsFalse(gp.Heard.AbilityPressed, "remapped RightShoulder should not also fire default ability");
+        }
     }
 }

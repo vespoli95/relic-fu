@@ -23,9 +23,9 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 ## 2. In-Game & Repo Work Before Launch
 
 ### Required before Steam Build Review
-- [ ] **Button & key remapping** for both keyboard players and gamepads, with conflict refusal, reset, and live HUD prompt updates (`factory/specs/release-basics.md`)
+- [x] **Button & key remapping** for both keyboard players and gamepads, with conflict refusal, reset, and live HUD prompt updates (`factory/specs/release-basics.md`) *(done 2026-12-29)*
 - [ ] **Pause → "How to play" screen** showing winning rules, live remapped controls, and arena hazards/relics, navigable by mouse, keyboard, and gamepad (`factory/specs/launch-gaps.md`)
-- [ ] **Settings → "Report a bug"** opening a prefilled `mailto:antvespolidev@gmail.com` (version, OS, GPU, language) and log folder, with copyable fallback address and privacy page note (`factory/specs/launch-gaps.md`)
+- [x] **Settings → "Report a bug"** opening a prefilled `mailto:antvespolidev@gmail.com` (version, OS, GPU, language) and log folder, with copyable fallback address and privacy page note (`factory/specs/launch-gaps.md`) *(done 2026-12-29)*
 - [ ] **Controller support decision on the Online panel** (`Assets/Scripts/UI/PartyOnline.cs`): either add gamepad navigation + text input (`SteamUtils.ShowGamepadTextInput` or on-screen picker / Steam Friend Invites) for **Full Controller Support**, or list **Partial Controller Support** on Steam
 - [ ] **Unity Engine Diagnostics privacy check**: `WindowsBuildTools.cs` enables `EngineDiagnosticsSettings.enabled = true` on launch with no opt-out; either add a toggle/consent gate or confirm with a lawyer that crash-only reporting is compliant for EU/UK/Quebec (Law 25) and your age rating
 - [ ] **Lock `companyName` and release `bundleVersion`**: confirm whether `WindowsBuildTools.cs` keeps `companyName = "RelicRumble"` (controls `%USERPROFILE%\AppData\LocalLow\<companyName>\Relic Rumble\` and Steam Cloud path) and set the real `1.0.0` version in `ProjectSettings/ProjectSettings.asset` before publishing

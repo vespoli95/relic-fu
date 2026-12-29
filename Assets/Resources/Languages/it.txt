@@ -1,36 +1,6 @@
 + ADD BOT
 + BOT
 
-Angel
-Angelo
-
-A relic appears!
-Appare una reliquia!
-
-Blood Phial
-Ampolla di sangue
-
-Golden Foot
-Piede d’oro
-
-Golden Skull
-Teschio d’oro
-
-Grates click before the spikes shoot up. Keep moving.
-La grata scatta, poi escono gli spuntoni. Non fermarti.
-
-It strikes nearby rivals
-Colpisce i rivali vicini
-
-RELICS
-RELIQUIE
-
-SAVED!
-IN SALVO!
-
-Silver Arm
-Braccio d’argento
-
 + Slot {0} — Add Bot
 + Posto {0} — Aggiungi bot
 
@@ -72,6 +42,9 @@ Anello di fuoco di 4,8 m: 2 danni, forte spinta e 6 pozze di fuoco.
 
 A bot will fight for you. Code {0} lets you back in.
 Un bot combatterà al posto tuo. Con il codice {0} puoi rientrare.
+
+A relic appears!
+Appare una reliquia!
 
 A rooftop thief who vanishes in a puff of smoke and strikes with twin daggers.
 Un ladro dei tetti che svanisce in una nuvola di fumo e colpisce con due pugnali.
@@ -118,12 +91,6 @@ IMBOSCATA PRONTA — colpisci dall’ombra: 5 danni!
 AMBUSH!
 IMBOSCATA!
 
-Ambush (5 dmg)
-Imboscata (5 danni)
-
-Again
-Ancora
-
 ARENA
 ARENA
 
@@ -157,14 +124,23 @@ Accessibilità
 Acolyte of the Ashen Spire. Hurls explosive fireballs and scorches the courtyard.
 Accolito della Guglia di Cenere. Scaglia palle di fuoco esplosive e brucia il cortile.
 
+Action
+Azione
+
 Active Config: {0}
 File attivo: {0}
 
 Aegis Slam
 Colpo dell’Egida
 
+Again
+Ancora
+
 Aim
 Mirare
+
+Aim: {0}  •  Pause: {1}  •  Settings: {2}
+Mira: {0}  •  Pausa: {1}  •  Impostazioni: {2}
 
 Alchemist Barrel
 Barile dell’alchimista
@@ -174,6 +150,12 @@ Tutto
 
 All of this is off until you change it. It only changes what you see on this PC.
 È tutto disattivato finché non lo cambi. Cambia solo ciò che vedi su questo PC.
+
+Ambush (5 dmg)
+Imboscata (5 danni)
+
+Angel
+Angelo
 
 Applied {0} preset!
 Preset «{0}» applicato!
@@ -195,9 +177,6 @@ Larghezza arena
 
 Arrow Max Speed
 Velocità max frecce
-
-Arrow keys
-Frecce
 
 Attack
 Attacco
@@ -250,6 +229,9 @@ Prima di giocare online
 Blades, spells, voices and horns.
 Lame, incantesimi, voci e corni.
 
+Blood Phial
+Ampolla di sangue
+
 Bluetooth gamepad
 Gamepad Bluetooth
 
@@ -279,6 +261,9 @@ Muri distruttibili
 
 Breaker of the Forge
 Spezzaforgia
+
+Button
+Tasto
 
 CHECK TEAMS
 CONTROLLA LE SQUADRE
@@ -367,6 +352,12 @@ Continua
 Controls
 Comandi
 
+Controls for
+Comandi per
+
+Copy email
+Copia email
+
 Couldn't reach the online service. Check your connection and try again.
 Servizio online non raggiungibile. Controlla la connessione e riprova.
 
@@ -390,6 +381,9 @@ Bastone crescente
 
 D-pad
 Croce
+
+DASH
+SCATTO
 
 DEFLECTED!
 DEVIATO!
@@ -424,6 +418,9 @@ Casse distruttibili
 Dodge / Moats
 Schivata
 
+Down
+Giù
+
 Drawing {0}% (2 dmg!)
 Teso al {0}% (2 danni!)
 
@@ -445,14 +442,17 @@ Strega delle Braci
 Empty Slot
 Posto libero
 
+Enter
+Invio
+
 Enter code
 Inserisci il codice
 
-Enter or Num 0
-Invio o Num 0
+Esc
+Esc
 
-Esc
-Esc
+Esc to cancel
+Esc per annullare
 
 Every fighter has one. It needs time to recharge.
 Ogni combattente ne ha una. Le serve tempo per ricaricarsi.
@@ -480,9 +480,6 @@ FAGLIA!
 
 FIRST TO
 OBIETTIVO
-
-For a moment, nothing can hurt you.
-Per un attimo niente può ferirti.
 
 FPS counter
 Contatore FPS
@@ -544,6 +541,9 @@ Capriola
 Follows your monitor, so the picture never tears.
 Segue il monitor, così l’immagine non si spezza mai.
 
+For a moment, nothing can hurt you.
+Per un attimo niente può ferirti.
+
 For everything you read. Online, everyone sees their own.
 Per tutto ciò che leggi. Online ognuno vede la propria.
 
@@ -583,11 +583,17 @@ Gamepad {0}
 Get close and face it. It won't fight back yet.
 Avvicinati e guardalo. Per ora non si difende.
 
+Golden Foot
+Piede d’oro
+
+Golden Skull
+Teschio d’oro
+
+Grates click before the spikes shoot up. Keep moving.
+La grata scatta, poi escono gli spuntoni. Non fermarti.
+
 Gravelord
 Signore delle Tombe
-
-Hit the training bot
-Colpisci il bot di prova
 
 HOLY BOLTS • HASTE
 LUCE • RAPIDITÀ
@@ -603,6 +609,9 @@ RAFFICA DEL CACCIATORE!
 
 Highwayman
 Brigante
+
+Hit the training bot
+Colpisci il bot di prova
 
 Hit-Stop (s)
 Pausa al colpo (s)
@@ -643,11 +652,20 @@ Caos totale
 Ice Lance
 Lancia di ghiaccio
 
+If no mail app opens, write to:
+Se non si apre la posta, scrivi a:
+
 Invite code
 Codice d’invito
 
+It strikes nearby rivals
+Colpisce i rivali vicini
+
 It takes you over low walls.
 Ti porta oltre i muretti.
+
+JUMP
+SALTO
 
 Jackal Vault
 Cripta dello Sciacallo
@@ -682,20 +700,14 @@ Continua a giocare
 Keeper of the dawn rite at Lantern Grove. His prayers call down the morning light.
 Custode del rito dell’alba al Boschetto delle Lanterne. Le sue preghiere chiamano la luce del mattino.
 
+Key
+Tasto
+
 Keyboard 1
 Tastiera 1
 
 Keyboard 2
 Tastiera 2
-
-Leave tutorial
-Esci dal tutorial
-
-Left click
-Clic sinistro
-
-Left stick
-Levetta sinistra
 
 LINE BREAK • PUSH
 CREPA • SPINTA
@@ -727,14 +739,29 @@ Esci dalla partita
 Leave the game?
 Uscire dalla partita?
 
-Left Shift or L
-Maiusc sx o L
+Leave tutorial
+Esci dal tutorial
+
+Left
+Sinistra
+
+Left Alt
+Alt sx
+
+Left Ctrl
+Ctrl sx
+
+Left Shift
+Maiusc sx
 
 Left button
 Tasto a sinistra
 
-Left click or J
-Clic sinistro o J
+Left click
+Clic sinistro
+
+Left stick
+Levetta sinistra
 
 Left stick or D-pad
 Levetta sinistra o croce
@@ -760,14 +787,14 @@ Partita locale
 Local games stay on this PC and your own network, apart from crash and error reports.
 Le partite locali restano su questo PC e sulla tua rete, tranne le segnalazioni di arresti anomali ed errori.
 
+Log folder: {0}
+Cartella log: {0}
+
 Longbow Arrow
 Freccia d’arco lungo
 
 MAIN MENU
 MENU
-
-Main menu
-Menu principale
 
 MATCH RULES
 REGOLE
@@ -784,6 +811,9 @@ MISCHIA: un ampio fendente infligge 2 danni a ogni nemico davanti a te.
 MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.
 MISCHIA: due pugnali infliggono 2 danni. Dall’ombra, 5 danni.
 
+MMB
+TASTO CEN.
+
 MODE
 MODALITÀ
 
@@ -795,6 +825,9 @@ SQUADRA LUNA (AZZURRO)
 
 Mace Sweep
 Spazzata di mazza
+
+Main menu
+Menu principale
 
 Master volume
 Volume generale
@@ -814,6 +847,9 @@ Ricarica in mischia (s)
 Melee Reach
 Portata in mischia
 
+Middle click
+Clic centrale
+
 Moon
 Luna
 
@@ -825,6 +861,21 @@ Muovi
 
 Move Speed Mult
 Velocità (x)
+
+Move down
+Muovi giù
+
+Move left
+Muovi a sinistra
+
+Move right
+Muovi a destra
+
+Move up
+Muovi su
+
+Move: {0}  •  Aim: {1}  •  Pause: {2}  •  Settings: {3}
+Movimento: {0}  •  Mira: {1}  •  Pausa: {2}  •  Impostazioni: {3}
 
 Movement
 Movimento
@@ -856,6 +907,9 @@ Nessuna stanza
 Nobody else is here yet.
 Non c’è ancora nessun altro.
 
+Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
+Non viene inviato nulla in automatico. Apre una bozza di email con versione del gioco, versione di Windows, scheda grafica e lingua, insieme alla cartella dei log.
+
 OFF
 NO
 
@@ -886,6 +940,12 @@ Le partite online passano dai server di Unity. Unity riceve il tuo indirizzo IP 
 Online play isn't set up in this build yet.
 Il gioco online non è ancora configurato in questa versione.
 
+Open email & logs
+Apri email e log
+
+Opened your email app and log folder.
+App di posta e cartella dei log aperte.
+
 Opening your game...
 Apertura della partita...
 
@@ -906,9 +966,6 @@ QR TELEFONI (MAX 8)
 
 PHONES {0}/8  •  {1}
 TELEFONI {0}/8  •  {1}
-
-Play a local game
-Gioca in locale
 
 PRIMARY MELEE
 MISCHIA
@@ -931,8 +988,8 @@ Pausa [Esc]
 Paused
 In pausa
 
-Period or Num 2
-Punto o Num 2
+Period
+Punto
 
 Phoenix Flame Staff
 Bastone della fenice
@@ -940,11 +997,17 @@ Bastone della fenice
 Phone Controllers — Scan to Join
 Telefoni come gamepad — Scansiona per unirti
 
+Pick a device to view or change its buttons.
+Scegli un dispositivo per vedere o cambiare i suoi tasti.
+
 Piercing ice (1 dmg)
 Ghiaccio perforante (1 danno)
 
 Pillar Count
 Numero di pilastri
+
+Play a local game
+Gioca in locale
 
 Play online
 Gioca online
@@ -963,6 +1026,12 @@ Freccia potente
 
 Presets:
 Preset:
+
+Press a button...
+Premi un tasto...
+
+Press a key...
+Premi un tasto...
 
 Press any button to start
 Premi un tasto per iniziare
@@ -1018,14 +1087,23 @@ RIFAI ARENA
 RECONN...
 RICONN...
 
+RELICS
+RELIQUIE
+
 RELOAD FROM DISK
 RICARICA IL FILE
+
+REPORT A BUG
+SEGNALA UN BUG
 
 RESET DEFAULTS
 RIPRISTINA
 
 RESET THIS PAGE
 RIPRISTINA PAGINA
+
+RMB
+TASTO DX
 
 RMB / E
 TASTO DX / E
@@ -1072,6 +1150,9 @@ game_config.json ricaricato!
 Rematch
 Rivincita
 
+Report a bug
+Segnala un bug
+
 Reset to defaults!
 Valori ripristinati!
 
@@ -1084,14 +1165,23 @@ Riprendi
 Return to party
 Torna alla lobby
 
-Right Ctrl or Num 3
-Ctrl destro o Num 3
+Right
+Destra
 
-Right Shift or Num 1
-Maiusc dx o Num 1
+Right Alt
+Alt dx
 
-Right button or left trigger
-Tasto a destra o grilletto sx
+Right Ctrl
+Ctrl destro
+
+Right Shift
+Maiusc dx
+
+Right button
+Tasto a destra
+
+Right click
+Clic destro
 
 Right click or E
 Clic destro o E
@@ -1111,17 +1201,17 @@ Durata del round (s)
 SAVE CONFIG
 SALVA
 
-Send the bot flying
-Fai volare via il bot
+SAVED!
+IN SALVO!
 
 SETTINGS
 OPZIONI
 
+SHIFT
+MAIUSC
+
 SHOCKWAVE • SHIELD
 ONDA • SCUDO
-
-Smash the crates to take away your rivals' cover.
-Rompi le casse per togliere riparo ai tuoi rivali.
 
 SMOKE BOMB! (AMBUSH READY)
 BOMBA FUMOGENA! (IMBOSCATA PRONTA)
@@ -1132,11 +1222,11 @@ INTRAPPOLATO!
 SOUL BLINK!
 BALZO D’ANIMA!
 
+SPACE
+SPAZIO
+
 SPEED
 VELOCITÀ
-
-Spikes
-Spuntoni
 
 START BRAWL
 INIZIA
@@ -1150,9 +1240,6 @@ INIZIA ORA ({0} s)
 STEALTH • AMBUSH
 OMBRA • IMBOSCATA
 
-Step {0} of {1}
-Passo {0} di {1}
-
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MORTE IMPROVVISA — RESTA NELL’ANELLO DI RUNE!
 
@@ -1164,9 +1251,6 @@ SOLE
 
 SUN TEAM (GOLD)
 SQUADRA SOLE (ORO)
-
-Survive one knockout
-Sopravvivi a un KO
 
 SWITCH NETWORK
 CAMBIA RETE
@@ -1183,6 +1267,9 @@ Vibrazione dello schermo
 Select
 Select
 
+Send the bot flying
+Fai volare via il bot
+
 Send this code to your friends. They choose Play online and enter it.
 Invia questo codice ai tuoi amici. Scelgono Gioca online e lo inseriscono.
 
@@ -1198,6 +1285,9 @@ Mostra i fotogrammi al secondo durante la partita.
 Shrine Spawn Interval (s)
 Intervallo santuari (s)
 
+Silver Arm
+Braccio d’argento
+
 Slayer Award: {0} ({1} KOs)
 Più KO: {0} ({1})
 
@@ -1212,6 +1302,9 @@ Arena piccola fino a (giocatori)
 
 Small Arena Width
 Larghezza arena piccola
+
+Smash the crates to take away your rivals' cover.
+Rompi le casse per togliere riparo ai tuoi rivali.
 
 Smoke Bomb
 Bomba Fumogena
@@ -1240,14 +1333,23 @@ Sovrano della Cripta dei Sussurri. Scaglia dardi d’anima curvi e attraversa la
 Space
 Spazio
 
+Spikes
+Spuntoni
+
 Start
 Start
 
 Start / Pause
 Inizio / Pausa
 
+Start to cancel
+Start per annullare
+
 Starting Ward Charges
 Scudi iniziali
+
+Step {0} of {1}
+Passo {0} di {1}
 
 Sudden Death Ring
 Anello mortale
@@ -1264,6 +1366,9 @@ Rocca del Fossato
 Sunstone Courtyard
 Corte della Pietra Solare
 
+Survive one knockout
+Sopravvivi a un KO
+
 Swing the mace in a wide, short arc for 2 damage.
 Un colpo di mazza ampio e corto infligge 2 danni.
 
@@ -1273,9 +1378,6 @@ Guardiano giurato della Cittadella del Sole. Sfonda le linee nemiche con spadone
 Sylvan Marksman
 Tiratore Silvano
 
-Take the relic
-Prendi la reliquia
-
 TEAMS (SUN vs MOON)
 SQUADRE (SOLE / LUNA)
 
@@ -1284,6 +1386,9 @@ PROVA NEL BROWSER
 
 Tactical Duel
 Duello tattico
+
+Take the relic
+Prendi la reliquia
 
 Team Mode
 Modalità a squadre
@@ -1303,6 +1408,9 @@ Corona della Tempesta
 Templar
 Templare
 
+That button is already used.
+Questo tasto è già usato.
+
 That game didn't answer. Check the code and your connection.
 La partita non ha risposto. Controlla il codice e la connessione.
 
@@ -1311,6 +1419,12 @@ Quella partita usa un’altra versione di Relic Rumble. Serve la stessa per tutt
 
 That game is full.
 Quella partita è piena.
+
+That key can't be used.
+Questo tasto non si può usare.
+
+That key is already used.
+Questo tasto è già usato.
 
 That match has already started. Join when it ends.
 La partita è già iniziata. Unisciti quando finisce.
@@ -1342,6 +1456,9 @@ L’ultimo in piedi vince il round.
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 L’ultimo fabbro della Forgia delle Braci. Ogni colpo rintocca come una campana d’assedio.
 
+The log file can contain your Windows user name. Attach it only if you want to.
+Il file di log può contenere il tuo nome utente Windows. Allegalo solo se lo desideri.
+
 The online connection was lost, so your game has closed.
 Connessione persa: la tua partita è stata chiusa.
 
@@ -1366,8 +1483,8 @@ Spina
 Thorn Pod
 Baccello di spine
 
-Top button or right trigger
-Tasto in alto o grilletto dx
+Top button
+Tasto in alto
 
 Tuning
 Parametri
@@ -1380,6 +1497,9 @@ Fendente dei due pugnali
 
 Twin Steel Daggers
 Due pugnali d’acciaio
+
+Up
+Su
 
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Fino a 8 amici usano il telefono in orizzontale come gamepad — senza installare nulla.
@@ -1399,26 +1519,11 @@ Svanisci, rallenti i nemici vicini e corri il 48% più veloce. Dall’ombra, 5 d
 WAITING FOR THE HOST
 IN ATTESA DELL’HOST
 
-Walk around
-Muoviti
-
-Walk into it. Relics make you stronger until the round ends.
-Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
-
 WASD
 WASD
-
-Water slows you down. Dash across it or jump over.
-L’acqua ti rallenta. Attraversala con uno scatto o saltala.
 
 WEAPON
 ARMA
-
-Whoever hits you gets hurt
-Chi ti colpisce si ferisce
-
-Win the fight
-Vinci lo scontro
 
 WINDOWED
 FINESTRA
@@ -1429,11 +1534,26 @@ In attesa di un giocatore
 Waiting for the host...
 In attesa dell’host...
 
+Walk around
+Muoviti
+
+Walk into it. Relics make you stronger until the round ends.
+Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
+
 Warlord
 Condottiero
 
+Water slows you down. Dash across it or jump over.
+L’acqua ti rallenta. Attraversala con uno scatto o saltala.
+
 Where you walk
 Dove cammini
+
+Whoever hits you gets hurt
+Chi ti colpisce si ferisce
+
+Win the fight
+Vinci lo scontro
 
 Wins
 Vittorie
@@ -1453,18 +1573,6 @@ Bomba spettrale
 YOU
 TU
 
-You're ready!
-Tutto pronto!
-
-Your dash hurts rivals
-Il tuo scatto ferisce i rivali
-
-Your hits heal you
-I tuoi colpi ti curano
-
-Your hits throw rivals far
-I tuoi colpi scagliano lontano
-
 YOUR NAME
 IL TUO NOME
 
@@ -1480,8 +1588,20 @@ Hai perso la connessione con l’host. Rientra con lo stesso codice.
 You're in. Friends can join with the same code.
 Ci sei. Gli amici possono unirsi con lo stesso codice.
 
+You're ready!
+Tutto pronto!
+
+Your dash hurts rivals
+Il tuo scatto ferisce i rivali
+
 Your gamepad shakes at your knockouts.
 Il gamepad vibra ai tuoi KO.
+
+Your hits heal you
+I tuoi colpi ti curano
+
+Your hits throw rivals far
+I tuoi colpi scagliano lontano
 
 Your installation ID: {0}
 Il tuo ID di installazione: {0}
@@ -1489,29 +1609,14 @@ Il tuo ID di installazione: {0}
 Your online player ID: {0}
 Il tuo ID giocatore online: {0}
 
-[LMB] {0}
-[SX] {0}
-
-[RMB / E] {0}
-[DX] {0}
-
-[SHIFT] DASH
-[MAIUSC] SCATTO
-
-[SPACE] JUMP
-[SPAZIO] SALTO
-
 or Scan Phone QR
 o scansiona il QR
 
 or share the code
 o condividi il codice
 
-{0}: {1}
-{0}: {1}
-
-{0} has it!
-Ce l’ha {0}!
+or {0}
+o {0}
 
 {0}  FPS
 {0}  FPS
@@ -1546,11 +1651,17 @@ Ce l’ha {0}!
 {0} felled {1} ({2})
 {0} ha abbattuto {1} ({2})
 
+{0} has it!
+Ce l’ha {0}!
+
 {0} of {1} players are here.
 {0} giocatori su {1} presenti.
 
 {0}/{1}HP
 {0}/{1} PV
+
+{0}: {1}
+{0}: {1}
 
 {0}s CD
 {0} s

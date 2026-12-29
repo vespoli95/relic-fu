@@ -176,6 +176,104 @@ namespace RelicRumble.Tests
         }
 
         [Test]
+        public void ControlBindingsSurviveRestartRefuseClashesAndSanitize()
+        {
+            var mine = PersonalSettings.Current;
+            var b = mine.controls;
+
+            // Valid remaps across all three devices survive Save/Load.
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.Attack, "F"));
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.Ability, ControlBindings.MouseRight));
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard2, BindAction.Attack, "O"));
+            Assert.IsTrue(b.TrySet(BindDevice.Gamepad, BindAction.Attack, "RightShoulder"));
+            // Setting the same binding again is a no-op success.
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.Attack, "F"));
+
+            // Clashes on same device and across Keyboard 1 / Keyboard 2 are refused.
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Jump, "F"), "same-device clash should be refused");
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard2, BindAction.Jump, "F"), "cross-keyboard clash should be refused");
+            Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.Jump, "RightShoulder"), "gamepad clash should be refused");
+            // Reserved keys and invalid inputs are refused.
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard1, BindAction.Jump, "Escape"));
+            Assert.IsFalse(b.TrySet(BindDevice.Keyboard2, BindAction.Attack, ControlBindings.MouseLeft));
+            Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.MoveUp, "South"));
+            Assert.IsFalse(b.TrySet(BindDevice.Gamepad, BindAction.Attack, "Start"));
+            Assert.IsFalse(ControlBindings.IsValid(BindDevice.Keyboard1, ""));
+
+            // Labels reflect remapped keys, digits, numpad, mouse, and custom movement keys.
+            Assert.AreEqual("F", Words.Show(b.ActionCap(BindDevice.Keyboard1, BindAction.Attack)));
+            Assert.AreEqual("RMB", Words.Show(b.ActionCap(BindDevice.Keyboard1, BindAction.Ability)));
+            Assert.AreEqual("RB", Words.Show(b.ActionCap(BindDevice.Gamepad, BindAction.Attack)));
+            Assert.AreEqual("Right click", Words.Show(ControlBindings.ButtonLabel(ControlBindings.MouseRight)));
+            Assert.AreEqual("5", Words.Show(ControlBindings.ShortLabel("Digit5")));
+            Assert.AreEqual("Num 1", Words.Show(ControlBindings.ShortLabel("Numpad1")));
+            Assert.AreEqual("WASD", Words.Show(b.MoveCap()));
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.MoveUp, "I"));
+            Assert.AreEqual("IASD", Words.Show(b.MoveCap()));
+            Assert.IsTrue(b.TrySet(BindDevice.Keyboard1, BindAction.MoveUp, "F2"));
+            StringAssert.Contains("F2", Words.Show(b.MoveCap()));
+
+            PersonalSettings.Save();
+            var reloaded = PersonalSettings.Load().controls;
+            Assert.AreEqual("F", reloaded.k1Attack);
+            Assert.AreEqual(ControlBindings.MouseRight, reloaded.k1Ability);
+            Assert.AreEqual("O", reloaded.k2Attack);
+            Assert.AreEqual("RightShoulder", reloaded.padAttack);
+
+            // Clashing or invalid entries in settings.json reset that group back to defaults on Load.
+            reloaded.k1Attack = reloaded.k1Jump = "W";
+            reloaded.padAttack = "NotAButton";
+            File.WriteAllText(PersonalSettings.FilePath, JsonUtility.ToJson(PersonalSettings.Current, true));
+            var fixedBinds = PersonalSettings.Load().controls;
+            Assert.AreEqual(ControlBindings.MouseLeft, fixedBinds.k1Attack);
+            Assert.AreEqual("Space", fixedBinds.k1Jump);
+            Assert.AreEqual("South", fixedBinds.padAttack);
+        }
+
+        [Test]
+        public void BugReportMailtoEncodesSpecialCharactersAndFindsLogFolder()
+        {
+            string url = BugReport.BuildMailtoUrl(
+                "1.2.3+beta&rc#1",
+                "Windows 11 (10.0.22631) 64bit & Pro",
+                "NVIDIA GeForce RTX 4070 / Direct3D 11?",
+                "pt-BR");
+
+            StringAssert.StartsWith("mailto:" + BugReport.Email + "?subject=", url);
+            StringAssert.Contains("&body=", url);
+            // Special characters inside values must be percent-encoded so they don't break query parsing.
+            string query = url.Substring(url.IndexOf('?') + 1);
+            var parts = query.Split('&');
+            Assert.AreEqual(2, parts.Length, "raw & leaked into mailto query");
+            StringAssert.DoesNotContain("#", query, "raw # leaked into mailto query");
+
+            string subject = System.Uri.UnescapeDataString(parts[0].Substring("subject=".Length));
+            string body = System.Uri.UnescapeDataString(parts[1].Substring("body=".Length));
+            StringAssert.Contains("1.2.3+beta&rc#1", subject);
+            StringAssert.Contains("Version: 1.2.3+beta&rc#1", body);
+            StringAssert.Contains("Windows 11 (10.0.22631) 64bit & Pro", body);
+            StringAssert.Contains("NVIDIA GeForce RTX 4070 / Direct3D 11?", body);
+            StringAssert.Contains("Language: pt-BR", body);
+            StringAssert.Contains("Windows user name", body);
+
+            string folder = BugReport.LogFolder(Path.Combine(Path.GetTempPath(), "RelicLogs", "Player.log"), "/fallback");
+            Assert.AreEqual(Path.Combine(Path.GetTempPath(), "RelicLogs"), folder);
+            Assert.AreEqual("/fallback", BugReport.LogFolder("", "/fallback"));
+            StringAssert.StartsWith("file://", BugReport.FolderUri(Path.GetTempPath()));
+
+            var opened = new List<string>();
+            BugReport.OpenUrl = opened.Add;
+            try
+            {
+                BugReport.OpenReport();
+                Assert.AreEqual(2, opened.Count);
+                StringAssert.StartsWith("mailto:" + BugReport.Email, opened[0]);
+                StringAssert.StartsWith("file://", opened[1]);
+            }
+            finally { BugReport.OpenUrl = null; }
+        }
+
+        [Test]
         public void ThePictureFitsTheDisplay()
         {
             var s = new PersonalSettings();

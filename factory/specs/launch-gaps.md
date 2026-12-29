@@ -36,4 +36,5 @@
 - **After building:** the icon is on `dev`, ahead of the rest, because it needs no text. How to play and Report a bug still wait for button remapping.
   - Ant asked for no face and no hands, only a castle tower with the sword and staff crossed over its middle, and chose the sunset version from four mockups ("do sunset") on 2026-12-25.
   - `factory/icon/make_icon.py` draws it into `Assets/Icon/`, one image per size, with a simpler drawing for 16 px. `AppIcon.cs` sets it in every Windows build. Change the drawing there, not the PNG files.
+  - Report a bug (`BugReport.cs`, `SettingsMenu.cs`, updated `Privacy.txt` in all 11 languages) implemented: opens a URL-encoded `mailto:antvespolidev@gmail.com` with version, OS, graphics card, and language plus the `Application.consoleLogPath` folder, shows a Windows user name warning and copyable email fallback, and works by mouse, keyboard, and gamepad. Ant saw mockups and English/French texts and gave the go-ahead ("Yes") on 2026-12-29. Pause → "How to play" still to come.
 - **Playtest verdict** (Ant, before merging to main):

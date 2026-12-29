@@ -86,7 +86,7 @@ namespace RelicRumble.UI
         }
 
         // CSS frames include a 16px transparent margin for their original shadows.
-        private void Frame(string name, Rect r)
+        internal void Frame(string name, Rect r)
         {
             if (Event.current.type != EventType.Repaint) return;
             var texture = Art(name);
@@ -153,7 +153,7 @@ namespace RelicRumble.UI
             GUI.matrix *= Matrix4x4.TRS(from,Quaternion.identity,new Vector3(TextScale,TextScale,1))*Matrix4x4.Translate(-from);
         }
 
-        private bool ActionButton(Rect r, string title, bool accent=false)
+        internal bool ActionButton(Rect r, string title, bool accent=false)
         {
             Frame(accent ? "Accent" : "Button",r);
             if (GUI.enabled && r.Contains(Event.current.mousePosition)) DrawRect(r,new Color(1,.8f,.45f,.17f));
@@ -599,8 +599,10 @@ namespace RelicRumble.UI
                 Meter(new Rect(x+11,686,w-22,6),ratio,color);
             }
 
+            var binds = PersonalSettings.Current.controls;
+            var device = mm.Slots[p1.SlotIndex].Pad >= 0 ? BindDevice.Gamepad : BindDevice.Keyboard1;
             float priReady = 1f - p1.PrimaryCooldownNormalized;
-            string atkTitle = Words.Pack("[LMB] {0}",Words.Upper(cls.BasicAttackName));
+            string atkTitle = Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Attack),Words.Upper(cls.BasicAttackName));
             string atkSub;
             if (p1.IsAmbushReady) atkSub = "Ambush (5 dmg)";
             else if (cls.IsMelee) atkSub = Words.Pack("{0} (2 dmg)",cls.BasicAttackName);
@@ -611,15 +613,15 @@ namespace RelicRumble.UI
 
             bool drawing = cls.Archetype==AttackArchetype.RangedBow && p1.ChargeNormalized>.01f;
             Tile(221,170,atkTitle,atkSub,drawing ? p1.ChargeNormalized : priReady,cls.AccentColor);
-            Tile(399,112,"[SPACE] JUMP",p1.IsAirborne ? "AIRBORNE!" : "Flip / Hop",p1.IsAirborne ? .55f : 1,new Color(.56f,.91f,.73f));
-            Tile(519,118,"[SHIFT] DASH",p1.DashCooldownNormalized>.01f ? "Recharging..." : "Dodge / Moats",1-p1.DashCooldownNormalized,new Color(.67f,.91f,1));
+            Tile(399,112,Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Jump),"JUMP"),p1.IsAirborne ? "AIRBORNE!" : "Flip / Hop",p1.IsAirborne ? .55f : 1,new Color(.56f,.91f,.73f));
+            Tile(519,118,Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Dash),"DASH"),p1.DashCooldownNormalized>.01f ? "Recharging..." : "Dodge / Moats",1-p1.DashCooldownNormalized,new Color(.67f,.91f,1));
 
             bool ready = p1.AbilityCooldownNormalized<=.01f;
             float active = p1.AbilityActiveSecondsRemaining;
             string status = active>.05f ? Words.Pack("ACTIVE {0}s",active.ToString("0.0")) : ready ? "READY!" : Words.Pack("{0}s",p1.AbilityCooldownSecondsRemaining.ToString("0.0"));
             DrawRect(new Rect(645,top+11,414,height-20),new Color(.25f,.15f,.08f,.95f));
             DrawRect(new Rect(645,top+11,5,height-20),cls.AccentColor);
-            Text(new Rect(660,top+16,164,19),Words.Pack("[RMB / E] {0}",Words.Upper(cls.Tuning.abilityName)),13,Cream,TextAnchor.MiddleLeft);
+            Text(new Rect(660,top+16,164,19),Words.Pack("[{0}] {1}",binds.DockCap(device,BindAction.Ability),Words.Upper(cls.Tuning.abilityName)),13,Cream,TextAnchor.MiddleLeft);
             var role = new Rect(828,top+17,116,17);
             DrawRect(role,cls.AccentColor*.34f);
             Text(role,cls.AbilityRoleTag,10,Cream);
