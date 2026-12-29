@@ -18,8 +18,8 @@ namespace RelicRumble.Arena
         internal const float Fuse = .5f, Stay = 1f, Rest = 3f, Cycle = Fuse + Stay + Rest;
         // The spikes' length, and how much of it shows after the click.
         private const float Length = .9f, Tips = .28f;
-        /// <summary>How far from its middle bots walk around it. The corners are 1.7 m away.</summary>
-        private const float Berth = 1.75f;
+        /// <summary>How far from its middle bots walk around it. The corners are 1.7 m away, and a bot takes steps of up to 0.15 m.</summary>
+        private const float Berth = 1.87f;
 
         // In the order the arena places them, which is the same on every PC.
         private static readonly List<SpikeTrap> Placed = new();

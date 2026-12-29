@@ -85,9 +85,12 @@ namespace RelicRumble.Tests
             Assert.IsTrue(trap.IsReady, "jumping over it should not set it off");
             Mine.Frame.Move = default;
 
-            // Through spikes that are up.
+            // Through spikes that are up. A teleport keeps the fighter's speed, so stop first.
+            yield return Settle();
             Hero.TeleportTo(at + Vector3.right * 1.5f);
             yield return Wait(1.2f);
+            Assert.IsTrue(trap.IsReady && !trap.Covers(Hero.transform.position), "the dash should start beside the trap");
+            Assert.AreEqual(Hero.MaxHealth, Hero.CurrentHealth, "it hurt before the dash");
             Set(trap, "_left", SpikeTrap.Rest + SpikeTrap.Stay);
             Mine.Frame.Move = Vector2.left;
             Mine.Frame.DashPressed = true;
