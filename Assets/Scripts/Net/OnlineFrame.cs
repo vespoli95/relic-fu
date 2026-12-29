@@ -52,7 +52,7 @@ namespace RelicRumble.Net
         public readonly List<FighterFrame> Fighters = new();
         public readonly List<ThingFrame> Shots = new(), Zones = new(), Shrines = new();
         public readonly List<BarrelFrame> Barrels = new();
-        public readonly List<float> Runes = new();
+        public readonly List<float> Runes = new(), Traps = new();
 
         public static OnlineFrame Capture(MatchManager match, byte round)
         {
@@ -68,6 +68,7 @@ namespace RelicRumble.Net
             RelicShrine.Capture(frame.Shrines);
             AlchemistBarrel.Capture(frame.Barrels);
             ArenaRune.Capture(frame.Runes);
+            SpikeTrap.Capture(frame.Traps);
             return frame;
         }
 
@@ -93,6 +94,8 @@ namespace RelicRumble.Net
             foreach (var b in Barrels) { to.Write((byte)((b.Alive ? 1 : 0) | (b.Ignited ? 2 : 0))); to.Meters(b.Position.x); to.Meters(b.Position.z); to.Small(b.Fuse, 200); }
             to.Write((byte)Runes.Count);
             foreach (float r in Runes) to.Small(r, 15);
+            to.Write((byte)Traps.Count);
+            foreach (float t in Traps) to.Small(t, 50);
             return stream.ToArray();
         }
 
@@ -125,6 +128,7 @@ namespace RelicRumble.Net
                     });
                 }
                 for (int i = from.ReadByte(); i > 0; i--) frame.Runes.Add(from.Small(15));
+                for (int i = from.ReadByte(); i > 0; i--) frame.Traps.Add(from.Small(50));
                 return float.IsNaN(frame.Time) ? null : frame;
             }
             catch (EndOfStreamException) { return null; }

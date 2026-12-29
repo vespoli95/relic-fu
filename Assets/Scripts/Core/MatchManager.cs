@@ -480,8 +480,8 @@ namespace RelicRumble.Core
                 Vector3 spot = ArenaBuilder.Instance.GetRandomSafeInteriorPoint();
                 // In sudden death, not where the ring is about to be.
                 if (new Vector2(spot.x, spot.z).magnitude > CurrentSuddenDeathRadius - 4f) continue;
-                // A fountain or a seal would hide under the altar.
-                if (SunstoneFountain.IsNear(spot, 3.4f) || ArenaRune.IsNear(spot, 2.8f)) continue;
+                // A fountain, a seal or a trap would hide under the altar.
+                if (SunstoneFountain.IsNear(spot, 3.4f) || ArenaRune.IsNear(spot, 2.8f) || SpikeTrap.IsNear(spot, 2.8f)) continue;
                 float near = float.MaxValue;
                 foreach (var f in Fighters)
                     if (f != null && f.IsAlive) near = Mathf.Min(near, Vector3.Distance(f.transform.position, spot));

@@ -45,6 +45,7 @@ namespace RelicRumble.Tests
             sent.Shrines.Add(new ThingFrame { Id = 1, Kind = 104, Owner = -1 });
             sent.Barrels.Add(new BarrelFrame { Alive = true, Ignited = true, Position = new Vector3(3, 0, 4), Fuse = .4f });
             sent.Runes.Add(5);
+            sent.Traps.Add(4.5f);
             var bytes = sent.Write();
             var got = OnlineFrame.Read(bytes);
             Assert.AreEqual((12.5f, (byte)7, true, 0b1011u, 0x90000006u), (got.Time, got.Round, got.Frozen, got.Crates, got.Walls));
@@ -60,6 +61,7 @@ namespace RelicRumble.Tests
             Assert.AreEqual((104, -1), (got.Shrines[0].Kind, got.Shrines[0].Owner));
             Assert.IsTrue(got.Barrels[0].Alive && got.Barrels[0].Ignited);
             Assert.AreEqual(5, got.Runes[0], .1f);
+            Assert.AreEqual(4.5f, got.Traps[0], .02f);
             for (int length = 1; length < bytes.Length; length += 5) Assert.IsNull(OnlineFrame.Read(bytes.Take(length).ToArray()), $"cut off at {length}");
         }
 

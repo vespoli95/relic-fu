@@ -51,6 +51,7 @@ namespace RelicRumble.Arena
                     string model = wall.Short ? "short" : "wall";
                     wall.Dress(new[] { Model(arena, model + 0), Model(arena, model + 1), Model(arena, model + 2) }, paint, WallInks[arena - 1]);
                 }
+                else if (t.TryGetComponent<SpikeTrap>(out var trap)) trap.Dress(Model(arena, "grate"), Model(arena, "spikes"), paint);
                 else if (t.name.StartsWith("Spout_"))
                 {
                     t.localScale = Vector3.one;

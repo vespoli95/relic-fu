@@ -82,12 +82,14 @@ namespace RelicRumble.Tests
             cfg.combat.arrowMinSpeed = 30;
             cfg.combat.arrowMaxSpeed = 10;
             cfg.arena.arenaPreset = 11;
+            cfg.arena.trapCount = 9;
             ConfigManager.Sanitize(cfg);
             Assert.AreEqual(15, cfg.match.pointsToWin);
             Assert.AreEqual(15f, cfg.match.roundTimeSeconds);
             Assert.AreEqual(1, cfg.combat.fighterMaxHealth);
             Assert.AreEqual(30f, cfg.combat.arrowMaxSpeed, "arrows can't have a top speed below their lowest");
             Assert.AreEqual(10, cfg.arena.arenaPreset);
+            Assert.AreEqual(3, cfg.arena.trapCount);
         }
 
         [Test]

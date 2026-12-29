@@ -637,6 +637,56 @@ def rampart(p, i, x, h, state):
 WALLS = {1: (tilt, 'oak'), 2: (palisade, 'oak'), 3: (bookcase, 'oak'), 4: (hedge, 'leaf'), 5: (barricade, 'ember'),
          6: (iceblocks, 'ice'), 7: (tomb, 'gold'), 8: (bamboo, 'gold'), 9: (gearworks, 'iron'), 10: (rampart, 'teal')}
 
+# ---- Spike traps: a grate that lies flat in the floor, and the spikes that shoot up through its openings
+
+TRAP = 1.2           # Half its width, in metres. The same as SpikeTrap.Size in the game.
+SPIKES = .9          # How long they are. The same as SpikeTrap.Length.
+OPENINGS = [(i-1.5)*.5 for i in range(4)]  # The middles of the four openings each way.
+
+
+def lay(p, x0, z0, x1, z1, y, ink): p.faces.append(([[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], ink))
+
+
+def grate(style):
+    """Fighters walk over it, so nothing on it is higher than a floor tile. The points of the spikes show in its openings."""
+    p = Prop(); t, inner = TRAP, 1.0
+    lay(p, -t-.05, -t-.05, t+.05, t+.05, .012, 'line')
+    for s in (-1, 1):
+        lay(p, -t, min(s*t, s*inner), t, max(s*t, s*inner), .026, style['frame'])
+        lay(p, min(s*t, s*inner), -inner, max(s*t, s*inner), inner, .026, style['frame'])
+    for k in (-.5, 0, .5):
+        lay(p, -inner, k-.055, inner, k+.055, .022, style['bars'])
+        lay(p, k-.055, -inner, k+.055, inner, .022, style['bars'])
+    for x in OPENINGS:
+        for z in OPENINGS: p.flat((x, .017, z), .1, 4, style['tip'])
+    for x in (-1, 1):
+        for z in (-1, 1):
+            p.flat((x*1.1, .031, z*1.1), .115, 4, 'line')
+            p.flat((x*1.1, .035, z*1.1), .08, 4, style['stud'])
+    if 'thorns' in style:                       # A creeper that has grown over the frame.
+        for i in range(16):
+            along, side = -t+.15+(i % 4)*.6+(i//4 % 2)*.1, 1.1 if i//4 < 2 else -1.1
+            x, z, turned = (along, side, 0) if i//4 % 2 else (side, along, 90)
+            for lean in (-1, 1):
+                q = lambda dx, dz: [m+n for m, n in zip(turn((dx, 0, dz), 0, turned+lean*50, 0), (x, .04, z))]
+                p.faces.append(([q(0, 0), q(-.07, .12), q(0, .3), q(.07, .12)], style['thorns']))
+    return p
+
+
+def spikes(style):
+    p = Prop()
+    for x in OPENINGS:
+        for z in OPENINGS:
+            p.drum((x, 0, z), [(.13, 0), (.105, .35)], 4, style['spike'], line=.03)
+            p.drum((x, .35, z), [(.105, 0), (0, SPIKES-.35)], 4, style['tip'], line=.03)
+    return p
+
+
+TRAPS = {1: dict(frame='oak', bars='iron', stud='gold', spike='iron', tip='ivory'),
+         4: dict(frame='iron', bars='oak', stud='iron', spike='iron', tip='ivory', thorns='leaf'),
+         9: dict(frame='gold', bars='iron', stud='ember', spike='gold', tip='ivory')}
+
+
 # ---- The gates: a tower on each side of a drawbridge, and the road that leads to it
 
 GATE = 3.0          # How wide the opening is, in metres, and how long the bridge.
@@ -1316,6 +1366,7 @@ ARENAS = {1: dict(spout=spout(), merlon=merlon(), banner=banner(),
           9: dict(merlon=cog(), banner=hourglass()),
           10: dict(merlon=crown(), banner=bolt())}
 for arena, (part, ink) in WALLS.items(): ARENAS[arena].update({f'{size}{n}': wall(part, ink, n, size) for size in BROKEN for n in range(3)})
+for arena, style in TRAPS.items(): ARENAS[arena].update(grate=grate(style), spikes=spikes(style))
 for arena, style in GATES.items(): ARENAS[arena].update(tower=tower(style), bridge=bridge(style), road=road(style), step=step(style), chain=chain())
 for arena, c in CASTLES.items():
     ARENAS[arena].update(curtain0=curtain(c), curtain1=curtain(c, False), corner=corner(c), gatehouse=gatehouse(c), **{part.__name__: part(c) for part in c['parts']})

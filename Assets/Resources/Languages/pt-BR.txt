@@ -16,6 +16,9 @@ Pé de ouro
 Golden Skull
 Crânio de ouro
 
+Grates click before the spikes shoot up. Keep moving.
+A grade estala e depois os espetos sobem. Não pare.
+
 It strikes nearby rivals
 Ele ataca os rivais próximos
 
@@ -583,9 +586,6 @@ Chegue perto e vire-se para ele. Por enquanto, ele não revida.
 Gravelord
 Senhor das Tumbas
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Acerte um barril para ele deslizar e fuja da explosão.
-
 Hit the training bot
 Acerte o bot de treino
 
@@ -762,9 +762,6 @@ As partidas locais ficam neste PC e na sua própria rede, exceto os relatórios 
 
 Longbow Arrow
 Flecha de arco longo
-
-Low walls stop shots. Jump over them or cut them down.
-Muros baixos param os tiros. Pule ou derrube.
 
 MAIN MENU
 MENU
@@ -1138,6 +1135,9 @@ SALTO DA ALMA!
 SPEED
 VELOCIDADE
 
+Spikes
+Espetos
+
 START BRAWL
 COMEÇAR
 
@@ -1341,9 +1341,6 @@ O último em pé vence a rodada.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 O último ferreiro da Forja das Brasas. Cada martelada soa como um sino de cerco.
-
-The middle is a tight squeeze. The portal goes around it.
-O meio é apertado. O portal dá a volta.
 
 The online connection was lost, so your game has closed.
 A conexão caiu, então sua partida foi fechada.

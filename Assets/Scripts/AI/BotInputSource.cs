@@ -14,7 +14,7 @@ namespace RelicRumble.AI
     public class BotInputSource : IInputSource
     {
         private float _decisionTimer, _routeTimer;
-        private bool _detour;
+        private bool _detour, _careful = true;
         private Vector3 _waypoint;
         private float _attackThinkCooldown = 0.6f;
         private float _dodgeThinkCooldown = 0.4f;
@@ -53,6 +53,8 @@ namespace RelicRumble.AI
                 if (Random.value < 0.35f) _strafeSign = -_strafeSign;
                 float maxErr = (1f - diff) * 32f;
                 _aimOffsetDeg = Random.Range(-maxErr, maxErr);
+                // Now and then a bot doesn't look where it's going, and walks onto a spike trap.
+                _careful = Random.value < .6f + diff * .4f;
                 if (Random.value < (1f - diff) * 0.28f)
                 {
                     _hesitationTimer = Random.Range(0.22f, 0.45f);
@@ -163,6 +165,8 @@ namespace RelicRumble.AI
                 if (turn.sqrMagnitude > .08f) move = turn.normalized;
                 if (goal.y > .8f && (goal - self.transform.position).magnitude < 4.5f) frame.JumpPressed = true;
             }
+
+            if (_careful) move = SpikeTrap.WayAround(self.transform.position, move);
 
             // Stay inside sudden death ring
             float maxR = MatchManager.Instance.CurrentSuddenDeathRadius - 1.8f;

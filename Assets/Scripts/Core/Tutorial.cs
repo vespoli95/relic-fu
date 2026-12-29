@@ -57,7 +57,7 @@ namespace RelicRumble.Core
             rules.match.enableRelicShrines = false; // The only relic is part of the lessons.
             rules.match.botDifficulty = .1f;
             rules.arena.arenaPreset = 1;
-            rules.arena.wallCount = rules.arena.destructibleCrateCount = 0;
+            rules.arena.wallCount = rules.arena.destructibleCrateCount = rules.arena.trapCount = 0;
             return rules;
         }
 

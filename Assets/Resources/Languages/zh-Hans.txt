@@ -16,6 +16,9 @@ Golden Foot
 Golden Skull
 金颅骨
 
+Grates click before the spikes shoot up. Keep moving.
+铁栅咔哒一响，尖刺就会弹出。不要停下。
+
 It strikes nearby rivals
 它会攻击附近的对手
 
@@ -583,9 +586,6 @@ Get close and face it. It won't fight back yet.
 Gravelord
 墓穴领主
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-击中木桶会让它滑出去，小心爆炸。
-
 Hit the training bot
 攻击陪练电脑
 
@@ -762,9 +762,6 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 长弓之箭
-
-Low walls stop shots. Jump over them or cut them down.
-矮墙会挡住飞弹。跳过去或把它砍倒。
 
 MAIN MENU
 主菜单
@@ -1138,6 +1135,9 @@ SOUL BLINK!
 SPEED
 速度
 
+Spikes
+尖刺
+
 START BRAWL
 开打
 
@@ -1341,9 +1341,6 @@ The last one standing wins the round.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 余烬熔炉最后的铁匠，每一锤都如攻城的钟声。
-
-The middle is a tight squeeze. The portal goes around it.
-中间很窄。传送门可以绕过去。
 
 The online connection was lost, so your game has closed.
 联机连接中断，你的游戏已关闭。

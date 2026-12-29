@@ -84,9 +84,9 @@ namespace RelicRumble.EditorTools
             cfg.match.teamMode = false;
             cfg.arena.arenaPreset = 1;
 
-            int pillars = cfg.arena.pillarCount, crates = cfg.arena.destructibleCrateCount, walls = cfg.arena.wallCount;
+            int pillars = cfg.arena.pillarCount, crates = cfg.arena.destructibleCrateCount, walls = cfg.arena.wallCount, traps = cfg.arena.trapCount;
             bool shrines = cfg.match.enableRelicShrines;
-            cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = cfg.arena.wallCount = 0;
+            cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = cfg.arena.wallCount = cfg.arena.trapCount = 0;
             cfg.match.enableRelicShrines = false;
             // The duels use spots measured on the full-size arena.
             int small = cfg.arena.smallMaxFighters;
@@ -96,6 +96,7 @@ namespace RelicRumble.EditorTools
 
             cfg.arena.pillarCount = pillars;
             cfg.arena.wallCount = walls;
+            cfg.arena.trapCount = traps;
             cfg.arena.destructibleCrateCount = crates;
             cfg.match.enableRelicShrines = shrines;
             cfg.arena.smallMaxFighters = small;
@@ -328,6 +329,7 @@ namespace RelicRumble.EditorTools
             CheckWalls(arena, bp, place);
             CheckGate(arena, bp, place);
             CheckEmblem(arena, bp, place);
+            CheckTraps(arena, bp, place, goals);
             // A pillar that doesn't fit takes the ring on the floor with it. The floor's picture has no rings on the emblem. The arena before this one is switched off, but still there until the frame ends.
             foreach (var t in arena.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("RunePillar_") && !t.gameObject.activeSelf && t.parent.gameObject.activeInHierarchy &&
@@ -395,6 +397,42 @@ namespace RelicRumble.EditorTools
             Check(joined.Contains('0'), $"{place}the first wall does not touch the border");
             foreach (string gone in bp.LeftOut ?? Array.Empty<string>())
                 Check(arena.GetComponentsInChildren<Transform>().All(t => t.name != gone), $"{place}{gone} should be gone");
+        }
+
+        /// <summary>Only three arenas have spike traps. Each is drawn as big as it is, and there is room to walk around it to everywhere.</summary>
+        private static void CheckTraps(ArenaBuilder arena, ArenaThemeBlueprint bp, string place, List<(string name, Vector3 at)> goals)
+        {
+            var traps = arena.GetComponentsInChildren<SpikeTrap>();
+            int wanted = bp.Id is 1 or 4 or 9 ? ArenaBuilder.IsSmall ? 2 : 3 : 0;
+            Check(traps.Length == wanted, $"{place}{traps.Length} spike traps, not {wanted}");
+            foreach (var trap in traps)
+            {
+                var at = trap.transform.position;
+                var seen = trap.GetComponent<MeshRenderer>().bounds;
+                Check(Mathf.Abs(seen.size.x - SpikeTrap.Size) < .2f && Mathf.Abs(seen.size.z - SpikeTrap.Size) < .2f && seen.max.y < .1f, $"{place}{trap.name} is drawn {seen.size}");
+                // A fighter's width of dry, flat floor all around.
+                const float reach = SpikeTrap.Size * .5f + 1f;
+                for (float x = -reach; x <= reach; x += reach * .25f)
+                for (float z = -reach; z <= reach; z += reach * .25f)
+                {
+                    var spot = at + new Vector3(x, 0, z);
+                    Check(Physics.Raycast(spot + Vector3.up * 5, Vector3.down, 10, 1 << 1) && arena.SampleGroundElevation(spot.x, spot.z, 10f) < .15f && !arena.IsInMoat(spot) &&
+                        !Physics.CheckSphere(spot + Vector3.up * .6f, .05f, 1 << 0, QueryTriggerInteraction.Ignore), $"{place}something is in the way beside {trap.name} at {spot}");
+                }
+                foreach (var (name, goal) in goals) Check(name.EndsWith("stairs") || (goal - at).magnitude > 2.8f, $"{place}{trap.name} is too close to {name}");
+            }
+            if (wanted == 0) return;
+            for (int i = 1; i < 8; i++)
+            {
+                Vector3 now = goals[0].at, spawn = goals[i].at;
+                now.y = spawn.y = 0;
+                for (int step = 0; step < 200 && (now - spawn).magnitude > 1.1f; step++)
+                {
+                    now = arena.Routes.Next(now, spawn);
+                    Check(!traps.Any(trap => trap.Covers(now)), $"{place}bots walk over a spike trap to spawn {i + 1}");
+                }
+                Check((now - spawn).magnitude <= 1.1f, $"{place}bots can't get around the spike traps to spawn {i + 1}");
+            }
         }
 
         /// <summary>The drawbridge is in a bottom wall with nothing in its way, and there is a dry way from it to every spawn.</summary>
@@ -524,6 +562,7 @@ namespace RelicRumble.EditorTools
                 on.Add((wall.name, new Rect(seen.center.x - seen.extents.x + .1f, seen.center.z - seen.extents.z + .1f, seen.size.x - .2f, seen.size.z - .2f)));
             }
             foreach (var rune in arena.GetComponentsInChildren<ArenaRune>()) on.Add(("a seal", Around(rune.transform.position, 1.5f)));
+            foreach (var trap in arena.GetComponentsInChildren<SpikeTrap>()) on.Add((trap.name, Around(trap.transform.position, SpikeTrap.Size)));
             foreach (var gate in arena.GetComponentsInChildren<RunicPortal>()) on.Add((gate.name, Around(gate.transform.position, 1f)));
             foreach (var pool in bp.Moats)
             {

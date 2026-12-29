@@ -16,6 +16,9 @@ Pied d’or
 Golden Skull
 Crâne d’or
 
+Grates click before the spikes shoot up. Keep moving.
+La grille clique, puis les pics jaillissent. Ne t’arrête pas.
+
 It strikes nearby rivals
 Il frappe les rivaux proches
 
@@ -583,9 +586,6 @@ Approche-toi et tourne-toi vers lui. Il ne se défend pas encore.
 Gravelord
 Seigneur des Tombes
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Frappe un baril pour le faire glisser, puis évite l’explosion.
-
 Hit the training bot
 Frappe le bot d’entraînement
 
@@ -762,9 +762,6 @@ Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports d
 
 Longbow Arrow
 Flèche d’arc long
-
-Low walls stop shots. Jump over them or cut them down.
-Les murets arrêtent les tirs. Saute par-dessus ou détruis-les.
 
 MAIN MENU
 MENU
@@ -1138,6 +1135,9 @@ SAUT D’ÂME !
 SPEED
 VITESSE
 
+Spikes
+Pics
+
 START BRAWL
 C’EST PARTI
 
@@ -1341,9 +1341,6 @@ Le dernier debout gagne la manche.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Dernier forgeron de la Forge des Braises. Chaque coup sonne comme un tocsin.
-
-The middle is a tight squeeze. The portal goes around it.
-Le passage du milieu est étroit. Le portail le contourne.
 
 The online connection was lost, so your game has closed.
 La connexion a été perdue : ta partie est fermée.

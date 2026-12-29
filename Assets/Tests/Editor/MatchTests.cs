@@ -368,6 +368,7 @@ namespace RelicRumble.Tests
             Config.match.botDifficulty = 1;
             Config.match.shrineSpawnInterval = 3;
             Config.arena.arenaPreset = 4;
+            Config.arena.trapCount = 3;
             Playtest.StartMatch(Match, ClassCatalog.All.Select(c => c.Id).ToArray());
             bool shrine = false;
             yield return Until(() =>

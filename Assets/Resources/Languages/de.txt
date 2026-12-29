@@ -16,6 +16,9 @@ Goldfuß
 Golden Skull
 Goldschädel
 
+Grates click before the spikes shoot up. Keep moving.
+Das Gitter klickt, dann kommen die Stacheln. Lauf weiter.
+
 It strikes nearby rivals
 Er schlägt nahe Rivalen
 
@@ -583,9 +586,6 @@ Geh nah ran und schau ihn an. Noch wehrt er sich nicht.
 Gravelord
 Herr der Gräber
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Triff ein Fass, damit es losrutscht, und meide die Explosion.
-
 Hit the training bot
 Triff den Trainingsbot
 
@@ -762,9 +762,6 @@ Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz, außer Absturz- 
 
 Longbow Arrow
 Langbogenpfeil
-
-Low walls stop shots. Jump over them or cut them down.
-Niedrige Mauern stoppen Geschosse. Spring drüber oder reiß sie ein.
 
 MAIN MENU
 HAUPTMENÜ
@@ -1138,6 +1135,9 @@ SEELENSPRUNG!
 SPEED
 TEMPO
 
+Spikes
+Stacheln
+
 START BRAWL
 LOS GEHT’S
 
@@ -1341,9 +1341,6 @@ Wer als Letzter steht, gewinnt die Runde.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Letzter Schmied der Glutschmiede. Jeder Schlag dröhnt wie eine Sturmglocke.
-
-The middle is a tight squeeze. The portal goes around it.
-In der Mitte ist es eng. Das Portal führt außen herum.
 
 The online connection was lost, so your game has closed.
 Die Online-Verbindung ist abgebrochen, daher wurde dein Spiel geschlossen.

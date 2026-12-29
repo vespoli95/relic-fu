@@ -16,6 +16,9 @@ Golden Foot
 Golden Skull
 Золотой череп
 
+Grates click before the spikes shoot up. Keep moving.
+Решётка щёлкнет, и вылетят шипы. Не стой на месте.
+
 It strikes nearby rivals
 Он бьёт врагов рядом
 
@@ -583,9 +586,6 @@ Get close and face it. It won't fight back yet.
 Gravelord
 Владыка Могил
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Ударь по бочке, чтобы она заскользила, и берегись взрыва.
-
 Hit the training bot
 Ударь учебного бота
 
@@ -762,9 +762,6 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 Стрела из лука
-
-Low walls stop shots. Jump over them or cut them down.
-Низкие стены держат снаряды. Перепрыгни их или разбей.
 
 MAIN MENU
 МЕНЮ
@@ -1138,6 +1135,9 @@ SOUL BLINK!
 SPEED
 СКОРОСТЬ
 
+Spikes
+Шипы
+
 START BRAWL
 НАЧАТЬ БОЙ
 
@@ -1341,9 +1341,6 @@ The last one standing wins the round.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Последний кузнец Кузницы Жара. Каждый удар молота гудит, как набат.
-
-The middle is a tight squeeze. The portal goes around it.
-Посередине тесно. Портал ведёт в обход.
 
 The online connection was lost, so your game has closed.
 Соединение потеряно, поэтому твоя игра закрыта.

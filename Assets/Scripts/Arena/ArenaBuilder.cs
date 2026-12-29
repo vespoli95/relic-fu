@@ -82,6 +82,7 @@ namespace RelicRumble.Arena
             RelicShrine.ClearAll();
             DestructibleCrate.Forget();
             BreakableWall.Forget();
+            SpikeTrap.Forget();
 
             _arenaRoot = new GameObject("MysticalArena");
             _arenaRoot.transform.SetParent(transform, false);
@@ -108,12 +109,16 @@ namespace RelicRumble.Arena
             BuildElevatedStructures(bp, w, d);
             var leftOut = LeaveOutProps(bp, w, d, cfg);
             BuildWalls(bp, w, d, leftOut);
+            for (int i = 0; i < bp.Traps.Length; i++)
+                if (!leftOut.Contains($"SpikeTrap_{i}"))
+                    SpikeTrap.Create(_arenaRoot.transform, $"SpikeTrap_{i}", new Vector3(bp.Traps[i].x * w, 0, -bp.Traps[i].y * d));
             _arenaRoot.AddComponent<ArenaScenery>().Load(bp, w, d, leftOut);
             BuildColliders(bp, w, d, leftOut);
             // Bake before adding breakable props. Bots can strike crates to open their path.
             Physics.SyncTransforms();
             float clearance = .52f * cfg.fighterScale + .12f;
-            Routes = new AI.ArenaRoutes(w, d, point => Inside(point, clearance) &&
+            var traps = _arenaRoot.GetComponentsInChildren<SpikeTrap>();
+            Routes = new AI.ArenaRoutes(w, d, point => Inside(point, clearance) && !System.Array.Exists(traps, trap => trap.Covers(point, .55f)) &&
                 SampleGroundElevation(point.x, point.z, 10f) < .15f &&
                 !Physics.CheckSphere(point + Vector3.up * .6f, clearance, 1 << 0, QueryTriggerInteraction.Ignore));
             BuildBlueprintInteractables(bp, w, d, leftOut);
@@ -150,7 +155,7 @@ namespace RelicRumble.Arena
             (bp.PillarStyle == PillarStyle.SeaBastionPier ? 1.65f : bp.PillarStyle == PillarStyle.CrystalObelisk ? 1.45f : 1.55f);
 
         /// <summary>
-        /// Names the walls, pillars, barrels and crates that this match goes without: those over the count, and those that
+        /// Names the walls, pillars, barrels, crates and spike traps that this match goes without: those over the count, and those that
         /// would cross the emblem or leave too narrow a gap beside a platform, its stairs or each other. Props keep their size,
         /// so that happens when the arena shrinks.
         /// </summary>
@@ -194,6 +199,9 @@ namespace RelicRumble.Arena
                 Place($"AlchemistBarrel_{i}", bp.Barrels[i].Nx, bp.Barrels[i].Nz, propWidth, true);
             for (int i = 0; i < bp.CrateLayout.Length; i++)
                 Place($"Crate_{i}", bp.CrateLayout[i].x, bp.CrateLayout[i].y, propWidth, i < cfg.destructibleCrateCount);
+            int traps = Mathf.Min(cfg.trapCount, IsSmall ? 2 : 3);
+            for (int i = 0; i < bp.Traps.Length; i++)
+                Place($"SpikeTrap_{i}", bp.Traps[i].x, bp.Traps[i].y, SpikeTrap.Size, i < traps);
             return leftOut;
         }
 

@@ -97,6 +97,7 @@ namespace RelicRumble.Net
             BreakableWall.Follow(from.Walls);
             AlchemistBarrel.Follow(from.Barrels, to.Barrels, t);
             ArenaRune.Follow(from.Runes);
+            SpikeTrap.Follow(from.Traps);
         }
 
         // Makes what has appeared and removes what has gone.

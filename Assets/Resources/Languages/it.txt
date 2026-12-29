@@ -16,6 +16,9 @@ Piede d’oro
 Golden Skull
 Teschio d’oro
 
+Grates click before the spikes shoot up. Keep moving.
+La grata scatta, poi escono gli spuntoni. Non fermarti.
+
 It strikes nearby rivals
 Colpisce i rivali vicini
 
@@ -583,9 +586,6 @@ Avvicinati e guardalo. Per ora non si difende.
 Gravelord
 Signore delle Tombe
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Colpisci un barile per farlo scivolare, poi evita l’esplosione.
-
 Hit the training bot
 Colpisci il bot di prova
 
@@ -762,9 +762,6 @@ Le partite locali restano su questo PC e sulla tua rete, tranne le segnalazioni 
 
 Longbow Arrow
 Freccia d’arco lungo
-
-Low walls stop shots. Jump over them or cut them down.
-I muretti fermano i colpi. Saltali o abbattili.
 
 MAIN MENU
 MENU
@@ -1138,6 +1135,9 @@ BALZO D’ANIMA!
 SPEED
 VELOCITÀ
 
+Spikes
+Spuntoni
+
 START BRAWL
 INIZIA
 
@@ -1341,9 +1341,6 @@ L’ultimo in piedi vince il round.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 L’ultimo fabbro della Forgia delle Braci. Ogni colpo rintocca come una campana d’assedio.
-
-The middle is a tight squeeze. The portal goes around it.
-Il passaggio al centro è stretto. Il portale lo aggira.
 
 The online connection was lost, so your game has closed.
 Connessione persa: la tua partita è stata chiusa.

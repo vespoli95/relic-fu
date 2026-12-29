@@ -322,6 +322,7 @@ namespace RelicRumble.Config
         public int pillarCount = 3; // One fewer in a small arena.
         public int wallCount = 4; // Two at most in a small arena.
         public int destructibleCrateCount = 8;
+        public int trapCount = 3; // In the arenas that have spike traps. Two at most in a small arena.
         public float fighterScale = 0.86f;
         public float cameraTiltDegrees = 58f;
         public float cameraZoomPadding = 6f;

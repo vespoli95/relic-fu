@@ -16,6 +16,9 @@ Golden Foot
 Golden Skull
 黄金の髑髏
 
+Grates click before the spikes shoot up. Keep moving.
+格子がカチッと鳴ると、鉄の針が飛び出す。止まらず進もう。
+
 It strikes nearby rivals
 近くの敵を攻撃する
 
@@ -583,9 +586,6 @@ Get close and face it. It won't fight back yet.
 Gravelord
 墓場の主
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-樽を攻撃すると滑っていく。爆発から離れよう。
-
 Hit the training bot
 練習用ボットを攻撃しよう
 
@@ -762,9 +762,6 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 長弓の矢
-
-Low walls stop shots. Jump over them or cut them down.
-低い壁は弾を止める。飛び越えるか壊そう。
 
 MAIN MENU
 メニュー
@@ -1138,6 +1135,9 @@ SOUL BLINK!
 SPEED
 速さ
 
+Spikes
+鉄の針
+
 START BRAWL
 対戦開始
 
@@ -1341,9 +1341,6 @@ The last one standing wins the round.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 残り火の鍛冶場の最後の鍛冶師。槌の一打ちは攻城の鐘のように響く。
-
-The middle is a tight squeeze. The portal goes around it.
-中央は狭い。転移門なら回り道できる。
 
 The online connection was lost, so your game has closed.
 接続が切れたため、ゲームを閉じました。

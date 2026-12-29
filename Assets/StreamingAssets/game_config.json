@@ -72,6 +72,7 @@
         "pillarCount": 3,
         "wallCount": 4,
         "destructibleCrateCount": 8,
+        "trapCount": 3,
         "fighterScale": 0.86,
         "cameraTiltDegrees": 58.0,
         "cameraZoomPadding": 6.0,

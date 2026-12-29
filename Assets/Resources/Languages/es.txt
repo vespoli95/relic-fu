@@ -16,6 +16,9 @@ Pie de oro
 Golden Skull
 Cráneo de oro
 
+Grates click before the spikes shoot up. Keep moving.
+La rejilla hace clic y luego salen los pinchos. No te pares.
+
 It strikes nearby rivals
 Ataca a los rivales cercanos
 
@@ -583,9 +586,6 @@ Acércate y míralo de frente. Aún no se defenderá.
 Gravelord
 Señor de las Tumbas
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Golpea un barril para que se deslice y aléjate de la explosión.
-
 Hit the training bot
 Golpea al bot de práctica
 
@@ -762,9 +762,6 @@ Las partidas locales se quedan en este PC y en tu propia red, salvo los informes
 
 Longbow Arrow
 Flecha de arco largo
-
-Low walls stop shots. Jump over them or cut them down.
-Los muros bajos paran los disparos. Sáltalos o derríbalos.
 
 MAIN MENU
 MENÚ
@@ -1138,6 +1135,9 @@ SOUL BLINK!
 SPEED
 VELOCIDAD
 
+Spikes
+Pinchos
+
 START BRAWL
 EMPEZAR
 
@@ -1341,9 +1341,6 @@ El último en pie gana la ronda.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 El último herrero de la Forja de Cenizas. Cada martillazo suena como campana de asedio.
-
-The middle is a tight squeeze. The portal goes around it.
-El paso del centro es estrecho. El portal lo rodea.
 
 The online connection was lost, so your game has closed.
 Se perdió la conexión, así que tu partida se ha cerrado.

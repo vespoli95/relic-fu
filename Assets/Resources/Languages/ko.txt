@@ -16,6 +16,9 @@ Golden Foot
 Golden Skull
 황금 해골
 
+Grates click before the spikes shoot up. Keep moving.
+격자가 딸깍하면 쇠가시가 솟아요. 멈추지 말고 움직이세요.
+
 It strikes nearby rivals
 가까운 상대를 공격해요
 
@@ -583,9 +586,6 @@ Get close and face it. It won't fight back yet.
 Gravelord
 무덤의 군주
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-통을 치면 미끄러져 가요. 폭발에서 떨어지세요.
-
 Hit the training bot
 훈련용 봇을 때려 보세요
 
@@ -762,9 +762,6 @@ Local games stay on this PC and your own network, apart from crash and error rep
 
 Longbow Arrow
 장궁 화살
-
-Low walls stop shots. Jump over them or cut them down.
-낮은 벽은 탄을 막아요. 뛰어넘거나 부수세요.
 
 MAIN MENU
 메인 메뉴
@@ -1138,6 +1135,9 @@ SOUL BLINK!
 SPEED
 속도
 
+Spikes
+쇠가시
+
 START BRAWL
 대전 시작
 
@@ -1341,9 +1341,6 @@ The last one standing wins the round.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 잿불 대장간의 마지막 대장장이. 망치질마다 공성의 종처럼 울려요.
-
-The middle is a tight squeeze. The portal goes around it.
-가운데는 좁아요. 차원문으로 돌아갈 수 있어요.
 
 The online connection was lost, so your game has closed.
 온라인 연결이 끊겨서 게임이 닫혔어요.

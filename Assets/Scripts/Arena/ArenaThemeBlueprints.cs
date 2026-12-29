@@ -159,6 +159,8 @@ namespace RelicRumble.Arena
         /// <summary>Parts of the scenery file that this arena goes without.</summary>
         public string[] LeftOut;
         public Vector2[] CrateLayout;
+        /// <summary>The middle of each spike trap. A small arena takes the first two.</summary>
+        public Vector2[] Traps = System.Array.Empty<Vector2>();
         public ElevatedStructureSpec[] ElevatedStructures;
         public CrateStyle CrateStyle;
 

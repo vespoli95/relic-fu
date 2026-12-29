@@ -36,12 +36,13 @@ namespace RelicRumble.Tests
         protected FighterController Hero, Rival;
         protected Hands Mine, Theirs;
 
-        protected void Fight(ClassId hero, ClassId rival = ClassId.Templar, bool cover = false, int arena = 1, int walls = 0)
+        protected void Fight(ClassId hero, ClassId rival = ClassId.Templar, bool cover = false, int arena = 1, int walls = 0, int traps = 0)
         {
             Config.arena.arenaPreset = arena;
             Config.arena.pillarCount = cover ? 3 : 0;
             Config.arena.wallCount = cover ? 4 : walls;
             Config.arena.destructibleCrateCount = cover ? 8 : 0;
+            Config.arena.trapCount = traps;
             Config.arena.smallMaxFighters = 0;
             Config.match.enableRelicShrines = false;
             Playtest.StartMatch(Match, hero, rival);

@@ -39,7 +39,9 @@ namespace RelicRumble.Core
         RelicThorn,
         RelicSkull,
         RelicFoot,
-        RelicAngel
+        RelicAngel,
+        TrapClick,
+        TrapSpikes
     }
 
     /// <summary>
@@ -232,6 +234,8 @@ namespace RelicRumble.Core
             _clips[SfxType.RelicSkull] = SynthChoir("RelicSkull", 1.5f, new[] { 293.66f, 369.99f, 440f, 587.33f }, .3f);
             _clips[SfxType.RelicFoot] = SynthStruck("RelicFoot", .36f, .6f, .8f, new[] { (70f, 1f, 12f), (128f, .6f, 18f), (880f, .16f, 24f) }, 404);
             _clips[SfxType.RelicAngel] = SynthHarpArpeggio("RelicAngel", .6f, new[] { 1760f, 1318.51f, 1108.73f, 880f }, .04f, .22f);
+            _clips[SfxType.TrapClick] = SynthStruck("TrapClick", .2f, .5f, .8f, new[] { (410f, .7f, 34f), (1180f, .5f, 45f), (2650f, .3f, 60f) }, 405);
+            _clips[SfxType.TrapSpikes] = SynthSpikes("TrapSpikes", .55f, 406);
             // Recorded French horns and trombone: three uneven blasts, a lone horn climbing over a held D, then a full close on D.
             _clips[SfxType.BattleHorns] = Resources.Load<AudioClip>("Media/horns");
         }
@@ -524,6 +528,32 @@ namespace RelicRumble.Core
                 blow += .3f * ((float)(rng.NextDouble() * 2.0 - 1.0) - blow);
                 sum = sum * Mathf.Clamp01(time / .003f) + blow * knock * 2f * Mathf.Exp(-time * 55f);
                 data[i] = sum * amp * Mathf.Clamp01((duration - time) / (duration * .15f));
+            }
+            return MakeClip(name, data);
+        }
+
+        // Blades scrape up through the grate, stop with a clank, and ring on.
+        private static AudioClip SynthSpikes(string name, float duration, int seed)
+        {
+            const float stops = .07f;
+            int len = Mathf.RoundToInt(SampleRate * duration);
+            float[] data = new float[len];
+            var rng = new System.Random(seed);
+            float low = 0f, lower = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float time = i / (float)SampleRate, after = time - stops;
+                // The scrape is a band of noise that climbs with the blades.
+                float cut = Mathf.Lerp(.25f, .7f, time / stops);
+                low += cut * ((float)(rng.NextDouble() * 2.0 - 1.0) - low);
+                lower += cut * .4f * (low - lower);
+                data[i] = (low - lower) * .8f * (after < 0f ? time / stops : Mathf.Exp(-after * 45f));
+                if (after < 0f) continue;
+                data[i] += Mathf.Min(1f, after * 1500f) * (Mathf.Sin(2f * Mathf.PI * 118f * after) * .6f * Mathf.Exp(-after * 24f)
+                    + Mathf.Sin(2f * Mathf.PI * 1460f * after) * .2f * Mathf.Exp(-after * 16f)
+                    + Mathf.Sin(2f * Mathf.PI * 2290f * after) * .16f * Mathf.Exp(-after * 12f)
+                    + Mathf.Sin(2f * Mathf.PI * 3730f * after) * .1f * Mathf.Exp(-after * 15f));
+                data[i] *= Mathf.Clamp01((duration - time) / .1f);
             }
             return MakeClip(name, data);
         }

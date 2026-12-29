@@ -306,6 +306,7 @@ namespace RelicRumble.Config
             cfg.arena.pillarCount = Mathf.Clamp(cfg.arena.pillarCount, 0, 3);
             cfg.arena.wallCount = Mathf.Clamp(cfg.arena.wallCount, 0, 4);
             cfg.arena.destructibleCrateCount = Mathf.Clamp(cfg.arena.destructibleCrateCount, 0, 14);
+            cfg.arena.trapCount = Mathf.Clamp(cfg.arena.trapCount, 0, 3);
             cfg.arena.fighterScale = Mathf.Clamp(cfg.arena.fighterScale, 0.45f, 1.4f);
             cfg.arena.cameraTiltDegrees = Mathf.Clamp(cfg.arena.cameraTiltDegrees, 35f, 80f);
             cfg.arena.cameraZoomPadding = Mathf.Clamp(cfg.arena.cameraZoomPadding, 0f, 20f);

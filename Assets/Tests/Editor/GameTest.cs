@@ -80,6 +80,7 @@ namespace RelicRumble.Tests
             Config.match.entranceSeconds = Config.match.battleTitleSeconds = Config.match.roundStartCountdown = Config.match.hitStopDuration = 0f;
             Config.match.teamMode = false;
             Config.arena.arenaPreset = 1;
+            Config.arena.trapCount = 0; // A test that wants traps asks for them.
             if (!StartsOnTitle) Match.OpenLobby();
             yield return null;
         }

@@ -16,6 +16,9 @@ Złota stopa
 Golden Skull
 Złota czaszka
 
+Grates click before the spikes shoot up. Keep moving.
+Krata klika, a potem wyskakują kolce. Nie zatrzymuj się.
+
 It strikes nearby rivals
 Razi pobliskich rywali
 
@@ -583,9 +586,6 @@ Podejdź i zwróć się w jego stronę. Na razie nie odda.
 Gravelord
 Pan Grobów
 
-Hit a barrel to send it sliding, then keep clear of the blast.
-Uderz w beczkę, by się potoczyła, i uciekaj przed wybuchem.
-
 Hit the training bot
 Uderz bota treningowego
 
@@ -762,9 +762,6 @@ Gry lokalne zostają na tym komputerze i w twojej sieci, z wyjątkiem raportów 
 
 Longbow Arrow
 Strzała z długiego łuku
-
-Low walls stop shots. Jump over them or cut them down.
-Niskie mury zatrzymują pociski. Przeskocz je albo zburz.
 
 MAIN MENU
 MENU
@@ -1138,6 +1135,9 @@ SKOK DUSZY!
 SPEED
 SZYBKOŚĆ
 
+Spikes
+Kolce
+
 START BRAWL
 DO BOJU
 
@@ -1341,9 +1341,6 @@ Ostatni na nogach wygrywa rundę.
 
 The last smith of Cinder Forge. Each hammer blow rings like a siege bell.
 Ostatni kowal Kuźni Żaru. Każdy cios młota brzmi jak dzwon na trwogę.
-
-The middle is a tight squeeze. The portal goes around it.
-Środek jest wąski. Portal pozwala go ominąć.
 
 The online connection was lost, so your game has closed.
 Utracono połączenie, więc gra została zamknięta.
