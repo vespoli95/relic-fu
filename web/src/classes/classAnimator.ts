@@ -60,10 +60,9 @@ function applyArmOffset(
  */
 export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimState): void {
   const { dt, clock, fighterScale, planarSpeed, walkPhase } = s;
-  // Heavy weapons, casting implements and paired blades share locomotion.
-  const classId = s.classId === ClassId.Warlord ? ClassId.Templar
-    : s.classId === ClassId.Oracle ? ClassId.Pyromancer
-    : s.classId === ClassId.Kitsune ? ClassId.Shadowblade : s.classId;
+  // Mace and maul share the sword swing. Casters share staff movements.
+  const classId = s.classId === ClassId.Warlord || s.classId === ClassId.Priest
+    ? ClassId.Templar : s.classId === ClassId.Witch ? ClassId.Pyromancer : s.classId;
   const speedNorm = Math.min(1, planarSpeed / 7.5);
   const lerpFast = Math.min(1, dt * 16);
   const lerpMed = Math.min(1, dt * 11);
@@ -281,7 +280,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         }
         break;
       }
-      case ClassId.Shadowblade: {
+      case ClassId.Bandit: {
         if (variant === 1) {
           // Butterfly Twister Corkscrew: 360-degree yaw + 360-degree roll with daggers swept back!
           const theta = eased * Math.PI * 2;
@@ -297,7 +296,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
           leftFootZ = 0.22;
           rightFootZ = -0.22;
         } else if (variant === 2) {
-          // Acrobatic Ninja Backflip: crisp 360-degree backflip with crossed daggers!
+          // Acrobatic Backflip: crisp 360-degree backflip with crossed daggers!
           const theta = eased * Math.PI * 2;
           rootY = pivotY * 0.85 * (1 - Math.cos(theta));
           rootZ = pivotY * 0.85 * Math.sin(theta);
@@ -311,7 +310,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
           leftFootZ = 0.14;
           rightFootZ = 0.14;
         } else {
-          // Blazing hyper-fast 720-degree double ninja somersault!
+          // Blazing hyper-fast 720-degree double somersault!
           const theta = eased * Math.PI * 4;
           rootY = pivotY * 0.72 * (1 - Math.cos(theta * 0.5));
           rootPitch = eased * 720;
@@ -372,7 +371,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         leftFootZ = -0.2;
         rightFootZ = -0.1;
         break;
-      case ClassId.Shadowblade:
+      case ClassId.Bandit:
         // Razor-low shadow blur sprint
         bodyYOff = -0.12;
         bodyPitch = 36;
@@ -469,8 +468,8 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         headRoll = Math.sin(ph) * 6;
         break;
       }
-      case ClassId.Shadowblade: {
-        // Deep low assassin sprint — crouched forward, twin daggers swept sharply back!
+      case ClassId.Bandit: {
+        // Deep low Bandit sprint — crouched forward, twin daggers swept sharply back!
         const ph = walkPhase * 1.32;
         rootY = Math.abs(Math.sin(ph)) * 0.09 * fighterScale;
         bodyYOff = -0.09;
@@ -481,7 +480,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         rightFootY = 0.16 + Math.max(0, -stride * 0.6);
         leftFootZ = 0.04 + stride;
         rightFootZ = 0.04 - stride;
-        // Classic aerodynamic ninja arm-sweep back
+        // Sweep both arms back while sprinting.
         lArmX = 52 + Math.sin(ph) * 10;
         lArmZ = 16;
         rArmX = 52 - Math.sin(ph) * 10;
@@ -541,8 +540,8 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         headRoll = Math.sin(clock * 1.9) * 5;
         break;
       }
-      case ClassId.Shadowblade: {
-        // Coiled crouched assassin stance — twitchy twin daggers ready to strike!
+      case ClassId.Bandit: {
+        // Coiled crouched ambush stance — twitchy twin daggers ready to strike!
         const coil = Math.sin(clock * 3.2);
         bodyYOff = -0.065 + coil * 0.025;
         bodyPitch = 14 + coil * 2;
@@ -625,7 +624,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         rArmPosOffZ += 0.14 * thrust;
         break;
       }
-      case ClassId.Shadowblade: {
+      case ClassId.Bandit: {
         // Vicious twin-dagger scissor X-slash lunge!
         const slash = Math.sin(p * Math.PI);
         const cross = p < 0.22 ? -(p / 0.22) * 0.45 : -0.45 + Math.min(1, (p - 0.22) / 0.48) * 1.55;
@@ -662,13 +661,15 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         bodyYOff -= .15*a;
         lArmZ -= 48*a;
         break;
-      case ClassId.Kitsune:
-        bodyYaw += 340*s.abilityAnimProgress;
-        lArmZ -= 64*a;
-        rArmZ += 64*a;
-        rootY += .29*a;
+      case ClassId.Priest:
+        // Lift the prayer book and sweep the mace forward.
+        lArmX -= 48 * a;
+        rArmX += 54 * a;
+        rArmY -= 30 * a;
+        headPitch -= 12 * a;
+        rootY += .29 * a;
         break;
-      case ClassId.Oracle:
+      case ClassId.Witch:
         rootY += .22*a;
         rArmZ -= 56*a;
         lArmX -= 80*a;
@@ -703,8 +704,8 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
         lArmX -= 95 * a;
         lArmZ += 35 * a;
         break;
-      case ClassId.Shadowblade:
-        // Veil of Mist: deep vanishing crouch crossing twin daggers over chest
+      case ClassId.Bandit:
+        // Smoke Bomb: deep vanishing crouch crossing twin daggers over chest
         bodyYOff -= 0.16 * a;
         bodyPitch += 24 * a;
         lArmY -= 55 * a;
@@ -760,9 +761,9 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
   const ex = rig.extras;
   const wind = speedNorm + (s.isDashing ? 1.15 : 0) + (s.isAirborne ? 0.65 : 0);
 
-  if (ex.foxTails) {
-    ex.foxTails.rotation.y = Math.sin(clock*4)*.26;
-    ex.foxTails.rotation.x = .09*Math.sin(clock*6)-wind*.28;
+  if (ex.frostCrystal) {
+    ex.frostCrystal.rotation.y = clock * 2.5;
+    ex.frostCrystal.position.y = .17 + .045 * Math.sin(clock * 4);
   }
   if (ex.capePivot) {
     const billow = 14 + wind * 32 + Math.sin(clock * (4.5 + wind * 6)) * (4 + wind * 8);
@@ -826,7 +827,7 @@ export function updateCharacterAnimation(rig: CharacterVisualRig, s: ClassAnimSt
   }
 
   if (ex.scarfLPivot && ex.scarfRPivot) {
-    // Twin assassin scarves whip dramatically behind Shadowblade!
+    // The ends of the Bandit’s scarf flutter behind him.
     const whipL = -16 - wind * 26 + Math.sin(clock * (7 + wind * 10)) * (7 + wind * 14);
     const whipR = -22 - wind * 28 + Math.cos(clock * (7.5 + wind * 10)) * (7 + wind * 14);
     const yawL = -12 + Math.cos(clock * (5 + wind * 6)) * (6 + wind * 8);

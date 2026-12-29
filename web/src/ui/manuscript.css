@@ -22,10 +22,10 @@
 [data-card-class="Ranger"]      { --card-landscape: url('../art/cards/ranger.webp'); }
 [data-card-class="Necromancer"] { --card-landscape: url('../art/cards/necromancer.webp'); }
 [data-card-class="Pyromancer"]  { --card-landscape: url('../art/cards/pyromancer.webp'); }
-[data-card-class="Shadowblade"] { --card-landscape: url('../art/cards/shadowblade.webp'); }
+[data-card-class="Bandit"]      { --card-landscape: url('../art/cards/bandit.webp'); }
 [data-card-class="Warlord"]     { --card-landscape: url('../art/cards/warlord.webp'); }
-[data-card-class="Oracle"]      { --card-landscape: url('../art/cards/oracle.webp'); }
-[data-card-class="Kitsune"]     { --card-landscape: url('../art/cards/kitsune.webp'); }
+[data-card-class="Witch"]       { --card-landscape: url('../art/cards/witch.webp'); }
+[data-card-class="Priest"]      { --card-landscape: url('../art/cards/priest.webp'); }
 
 .lobby-screen, .matchover-overlay, .ctrl-join-screen, .ctrl-lobby-screen {
   background: radial-gradient(ellipse, #1c110b9c, #120906dc), var(--citadel) center 32% / cover;

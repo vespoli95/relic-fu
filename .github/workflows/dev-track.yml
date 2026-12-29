@@ -1,94 +1,60 @@
-name: Dev Track — Test, Coverage & Deploy (GitHub Pages)
+name: Dev Track — Unity Windows Build
 
 on:
   push:
     branches:
       - dev
+    paths-ignore:
+      - '**.md'
+      - 'factory/**'
+      - 'screenshots/**'
+      - 'web/**'
+      - '.gitignore'
+      - '.vsconfig'
+      - 'open-unity.bat'
+      - 'run-windows.bat'
+      - 'setup-windows.ps1'
   pull_request:
     branches:
       - dev
+    paths-ignore:
+      - '**.md'
+      - 'factory/**'
+      - 'screenshots/**'
+      - 'web/**'
+      - '.gitignore'
+      - '.vsconfig'
+      - 'open-unity.bat'
+      - 'run-windows.bat'
+      - 'setup-windows.ps1'
   workflow_dispatch:
-
-concurrency:
-  group: pages-dev
-  cancel-in-progress: false
+    inputs:
+      unity_version:
+        description: 'Unity version (auto reads ProjectSettings/ProjectVersion.txt)'
+        required: false
+        default: 'auto'
+        type: string
+      build_name:
+        description: 'Output executable name without .exe'
+        required: false
+        default: 'RelicRumble'
+        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  test-and-build:
-    name: Typecheck, Unit Tests (≥50% Coverage) & Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    defaults:
-      run:
-        working-directory: web
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Run unit tests with coverage threshold (50%)
-        run: npm run test:coverage
-
-      - name: Build bundle
-        env:
-          VITE_ICE_SERVERS_URL: ${{ vars.VITE_ICE_SERVERS_URL }}
-        run: npm run build
-
-      - name: Upload coverage report artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RelicFu-Web-Coverage
-          path: web/coverage
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload dev web bundle artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RelicFu-Web-Dev
-          path: web/dist
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Setup Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-        uses: actions/configure-pages@v5
-
-      - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
-
-  deploy-pages:
-    name: Deploy Dev Track to GitHub Pages
-    needs: test-and-build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  pipeline:
+    uses: ./.github/workflows/_verify-and-build.yml
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    with:
+      unity_version: ${{ inputs.unity_version || 'auto' }}
+      build_name: ${{ inputs.build_name || 'RelicRumble' }}
+      artifact_name: ${{ inputs.build_name || 'RelicRumble' }}-Windows-x64-Dev
+      retention_days: ${{ github.event_name == 'pull_request' && 2 || 7 }}
+      concurrency_prefix: dev
+      cancel_in_progress: true
+      run_balance: true

@@ -1,9 +1,8 @@
+using RelicRumble.Config;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
-namespace RelicFu.Platform
+namespace RelicRumble.Platform
 {
     /// <summary>
     /// Nintendo Switch & Couch-Party Platform Helper.
@@ -21,12 +20,12 @@ namespace RelicFu.Platform
 
         public static void ApplyPlatformDefaults()
         {
-            QualitySettings.vSyncCount = 1;
-            Application.targetFrameRate = 60;
+            PersonalSettings.Current.ApplyFrameRate();
             Time.fixedDeltaTime = 1f / 60f;
 
 #if UNITY_STANDALONE
             Application.runInBackground = true;
+            QualitySettings.antiAliasing = 4;
 #endif
 
 #if UNITY_SWITCH
@@ -42,8 +41,7 @@ namespace RelicFu.Platform
         /// </summary>
         public void PulseRumble(int slotIndex, float lowFreq = 0.25f, float highFreq = 0.5f, float duration = 0.1f)
         {
-#if ENABLE_INPUT_SYSTEM
-            if (slotIndex >= 0 && slotIndex < Gamepad.all.Count)
+            if (PersonalSettings.Current.vibration && slotIndex >= 0 && slotIndex < Gamepad.all.Count)
             {
                 var pad = Gamepad.all[slotIndex];
                 if (pad != null)
@@ -52,10 +50,8 @@ namespace RelicFu.Platform
                     StartCoroutine(StopRumbleAfter(pad, duration));
                 }
             }
-#endif
         }
 
-#if ENABLE_INPUT_SYSTEM
         private System.Collections.IEnumerator StopRumbleAfter(Gamepad pad, float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
@@ -64,6 +60,5 @@ namespace RelicFu.Platform
                 pad.SetMotorSpeeds(0f, 0f);
             }
         }
-#endif
     }
 }

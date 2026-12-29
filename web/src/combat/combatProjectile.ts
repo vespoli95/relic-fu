@@ -16,7 +16,7 @@ export enum ProjectileKind {
   Fireball = 'Fireball',
   SoulBolt = 'SoulBolt',
   Ice = 'Ice',
-  Petal = 'Petal',
+  HolyBolt = 'HolyBolt',
 }
 
 export interface ProjectileFighterRef extends AllyComparable {
@@ -161,8 +161,8 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         this.splashRadius = combatCfg.fireballSplashRadius * (this.isGiant ? 1.35 : 1.0);
         break;
       case ProjectileKind.Ice:
-      case ProjectileKind.Petal:
-        this.accentColor = kind === ProjectileKind.Ice ? rgb(.35,.92,1) : rgb(1,.16,.51);
+      case ProjectileKind.HolyBolt:
+        this.accentColor = kind === ProjectileKind.Ice ? rgb(.35,.92,1) : rgb(1,.72,.15);
         this.hitRadius = .59;
         this.pierceCrates = kind === ProjectileKind.Ice;
         break;
@@ -302,15 +302,25 @@ export class CombatProjectile implements ArenaProjectileRef, BotProjectileThreat
         break;
 
       case ProjectileKind.Ice:
-      case ProjectileKind.Petal: {
+      case ProjectileKind.HolyBolt: {
         const ice = this.kind === ProjectileKind.Ice;
         const color = this.accentColor;
         const mat = VisualFactory.createLitMaterial(color, .28, .7, color);
-        const shard = VisualFactory.createPrimitiveVisual('cone', this.visualRoot, this.kind,
-          [0,0,0], ice ? [.43,1.35,.43] : [.63,.85,.22],mat,false);
-        shard.rotation.x = Math.PI / 2;
-        if (ice) this.addTrail(.27, color, scale);
-        else this.spinPart = shard;
+        if (ice) {
+          const shard = VisualFactory.createPrimitiveVisual('cone', this.visualRoot, this.kind,
+            [0,0,0], [.43,1.35,.43], mat, false);
+          shard.rotation.x = Math.PI / 2;
+        } else {
+          const core = VisualFactory.createLitMaterial(rgb(1,.96,.76), .2, .8, rgb(1.6,1.35,.74));
+          VisualFactory.createPrimitiveVisual('sphere', this.visualRoot, 'Light',
+            [0,0,0], [.39,.39,.73], core, false);
+          for (const tilt of [-1, 1]) {
+            const ray = VisualFactory.createPrimitiveVisual('cube', this.visualRoot, 'Ray',
+              [0,0,0], [.11,.83,.12], mat, false);
+            ray.rotation.z = tilt * Math.PI / 4;
+          }
+        }
+        this.addTrail(ice ? .27 : .19, color, scale);
         break;
       }
       case ProjectileKind.SoulBolt: {

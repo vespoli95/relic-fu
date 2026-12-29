@@ -70,15 +70,15 @@ export class ClassAbilityRunner {
       case ClassId.Warlord:
         this.faultLine(tuning);
         return true;
-      case ClassId.Oracle:
-        this.polarStar(tuning);
+      case ClassId.Witch:
+        this.winterHex(tuning);
         return true;
-      case ClassId.Kitsune:
-        this.petalDance(tuning);
+      case ClassId.Priest:
+        this.holyVolley(tuning);
         return true;
-      case ClassId.Shadowblade:
-        SoundFX.play(SfxType.AbilityShadowblade, 0.9, 0.05, this.fighter.position.x);
-        this.activateVeilOfMist(tuning);
+      case ClassId.Bandit:
+        SoundFX.play(SfxType.AbilityBandit, 0.9, 0.05, this.fighter.position.x);
+        this.activateSmokeBomb(tuning);
         return true;
       default:
         return false;
@@ -136,7 +136,7 @@ export class ClassAbilityRunner {
     }
   }
 
-  private polarStar(t: ClassTuning): void {
+  private winterHex(t: ClassTuning): void {
     this.announce(SfxType.AbilityNecromancer);
     const f = this.fighter, start = f.position, color = f.classDef.accentColor;
     const distance = f.hasCursorTarget ? Math.min(7, Math.hypot(f.cursorTargetWorldPos.x-start.x,
@@ -171,14 +171,14 @@ export class ClassAbilityRunner {
     }
   }
 
-  private petalDance(t: ClassTuning): void {
-    this.announce(SfxType.AbilityRanger);
+  private holyVolley(t: ClassTuning): void {
+    this.announce(SfxType.AbilityTemplar);
     const f = this.fighter, origin = f.muzzleWorldPosition, up = new THREE.Vector3(0,1,0);
     f.applySpeedBuff(1+.33*t.abilityPower,t.abilityDuration);
     VisualFactory.spawnRingPulse(f.position,f.classDef.accentColor,.35,2.7,.32);
     for (let i=-3; i<=3; i++) {
       const direction = f.facingDirection.clone().applyAxisAngle(up,i*Math.PI/14);
-      CombatProjectile.spawn(this.scene,f,ProjectileKind.Petal,origin,direction,19,t.abilityRadius,
+      CombatProjectile.spawn(this.scene,f,ProjectileKind.HolyBolt,origin,direction,19,t.abilityRadius,
         1,t.abilityName,this.matchHooks);
     }
   }
@@ -447,13 +447,13 @@ export class ClassAbilityRunner {
     }
   }
 
-  private activateVeilOfMist(tuning: ClassTuning): void {
+  private activateSmokeBomb(tuning: ClassTuning): void {
     const center = this.fighter.position.clone();
     this.fighter.activateStealth(tuning.abilityDuration);
 
     FloatingTextOverlay.spawn(
       center,
-      'SHADOW VEIL! (+MEGA LUNGE)',
+      'SMOKE BOMB! (AMBUSH READY)',
       this.fighter.classDef.accentColor,
       1.1,
       { className: 'ability-cast', yOffset: 2.2 }
@@ -474,7 +474,7 @@ export class ClassAbilityRunner {
       0.24
     );
 
-    // Smoke bomb slows nearby rivals so Shadowblade can line up a lethal 1-shot flank
+    // Smoke bomb slows nearby rivals so Bandit can line up a lethal 1-shot flank
     for (const other of this.getFighters()) {
       if (!other.isAlive || other === this.fighter || this.fighter.isProtectedAlly(other)) continue;
       const dist = Math.hypot(other.position.x - center.x, other.position.z - center.z);

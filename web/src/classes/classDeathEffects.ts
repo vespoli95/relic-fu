@@ -444,8 +444,8 @@ export function spawnClassDeathSpectacle(
   );
 
   switch (classDef.id) {
-    case ClassId.Oracle:
-    case ClassId.Kitsune:
+    case ClassId.Witch:
+    case ClassId.Priest:
     case ClassId.Warlord:
       VisualFactory.registerEffect(new LightPillarEffect(scene, pos, classDef.accentColor, .85));
       VisualFactory.spawnBurst(burstOrigin, classDef.primaryColor, 18, 8, .48, .23);
@@ -717,7 +717,7 @@ export function spawnClassDeathSpectacle(
     }
 
     default: {
-      // SHADOWBLADE — SHATTERED SMOKE DECOY & CROSSED TWIN DAGGERS stabbing blade-down into the floor!
+      // BANDIT — SHATTERED SMOKE DECOY & CROSSED TWIN DAGGERS stabbing blade-down into the floor!
       VisualFactory.registerEffect(new ShadowVortexEffect(scene, pos));
       VisualFactory.spawnBurst(burstOrigin, rgb(0.32, 0.92, 1.0), 11, 6, 0.4, 0.16);
       VisualFactory.spawnBurst(burstOrigin, rgb(0.14, 0.2, 0.36), 7, 5, 0.4, 0.16);
@@ -759,6 +759,7 @@ export function spawnClassDeathSpectacle(
       }
 
       // Twin scarf ribbons fluttering down
+      const scarfMat = props.trackMat(VisualFactory.createUniqueLitMaterial(rgb(.72, .025, .035), .1, .35));
       for (const sgn of [-1, 1]) {
         const scarf = VisualFactory.createPrimitiveVisual(
           'cube',
@@ -766,7 +767,7 @@ export function spawnClassDeathSpectacle(
           `DScarf_${sgn}`,
           [0, groundY + 1.2 * scale, 0],
           [0.22 * scale, 0.06 * scale, 0.72 * scale],
-          sgn < 0 ? glow : darkMetal,
+          scarfMat,
           false
         );
         props.addProp({

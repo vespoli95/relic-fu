@@ -26,13 +26,13 @@ export enum SfxType {
   AbilityRanger = 'AbilityRanger',
   AbilityNecromancer = 'AbilityNecromancer',
   AbilityPyromancer = 'AbilityPyromancer',
-  AbilityShadowblade = 'AbilityShadowblade',
+  AbilityBandit = 'AbilityBandit',
   Kill = 'Kill',
   DeathTemplar = 'DeathTemplar',
   DeathRanger = 'DeathRanger',
   DeathNecromancer = 'DeathNecromancer',
   DeathPyromancer = 'DeathPyromancer',
-  DeathShadowblade = 'DeathShadowblade',
+  DeathBandit = 'DeathBandit',
   Portal = 'Portal',
   CrateBreak = 'CrateBreak',
   ShrinePickup = 'ShrinePickup',
@@ -648,7 +648,7 @@ function synthDeathPyromancer(duration: number, seed: number): Float32Array {
   return softLimit(data);
 }
 
-function synthDeathShadowblade(duration: number, seed: number): Float32Array {
+function synthDeathBandit(duration: number, seed: number): Float32Array {
   // Crystalline shadow-decoy shatter + twin dagger blade-stab rings + fading mist hiss
   const len = Math.max(128, Math.round(SAMPLE_RATE * duration));
   const data = new Float32Array(len);
@@ -676,7 +676,7 @@ function synthDeathShadowblade(duration: number, seed: number): Float32Array {
         (0.24 / (1 + k * 0.35));
     }
 
-    // Twin Moonsteel Dagger stab rings at 0.22s and 0.31s
+    // Twin Steel Dagger stab rings at 0.22s and 0.31s
     let daggers = 0;
     const stab1 = time - 0.22;
     if (stab1 >= 0) {
@@ -704,10 +704,10 @@ const voiceNames = {
   [ClassId.Ranger]: 'ranger',
   [ClassId.Necromancer]: 'necro',
   [ClassId.Pyromancer]: 'pyro',
-  [ClassId.Shadowblade]: 'shadow',
+  [ClassId.Bandit]: 'shadow',
   [ClassId.Warlord]: 'templar',
-  [ClassId.Oracle]: 'pyro',
-  [ClassId.Kitsune]: 'ranger',
+  [ClassId.Witch]: 'pyro',
+  [ClassId.Priest]: 'templar',
 } as const;
 
 type Layer = [keyof typeof clips, number, number];
@@ -732,7 +732,7 @@ const layers: Partial<Record<SfxType, Layer[]>> = {
   AbilityPyromancer: [['blast', 0.64, 0.8], ['fire', 0.57, 0.68]],
   AbilityRanger: [['bow', 0.52, 0.92]],
   AbilityNecromancer: [['warp', 0.48, 0.75]],
-  AbilityShadowblade: [['cloth', 0.48, 0.76]],
+  AbilityBandit: [['cloth', 0.48, 0.76]],
 };
 
 class SoundFXImpl {
@@ -786,13 +786,13 @@ class SoundFXImpl {
       [SfxType.AbilityRanger, synthRangerVolley(0.32, 202)],
       [SfxType.AbilityNecromancer, synthNecroBlink(0.34, 203)],
       [SfxType.AbilityPyromancer, synthPyroNova(0.44, 204)],
-      [SfxType.AbilityShadowblade, synthShadowMist(0.32, 205)],
+      [SfxType.AbilityBandit, synthShadowMist(0.32, 205)],
       [SfxType.Kill, synthKillImpact(0.36, 106)],
       [SfxType.DeathTemplar, synthDeathTemplar(0.95, 301)],
       [SfxType.DeathRanger, synthDeathRanger(0.78, 302)],
       [SfxType.DeathNecromancer, synthDeathNecromancer(0.92, 303)],
       [SfxType.DeathPyromancer, synthDeathPyromancer(0.9, 304)],
-      [SfxType.DeathShadowblade, synthDeathShadowblade(0.82, 305)],
+      [SfxType.DeathBandit, synthDeathBandit(0.82, 305)],
       [SfxType.Portal, synthPortalWarp(0.28)],
       [SfxType.CrateBreak, synthWoodShatter(0.22, 107)],
       [SfxType.ShrinePickup, synthHarpArpeggio(0.48, [523.25, 659.25, 783.99, 1046.5], 0.055, 0.26)],

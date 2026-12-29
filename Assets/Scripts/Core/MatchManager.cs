@@ -1,23 +1,26 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using RelicFu.AI;
-using RelicFu.Arena;
-using RelicFu.Classes;
-using RelicFu.Combat;
-using RelicFu.Config;
-using RelicFu.Input;
-using RelicFu.Platform;
+using RelicRumble.AI;
+using RelicRumble.Arena;
+using RelicRumble.Classes;
+using RelicRumble.Combat;
+using RelicRumble.Config;
+using RelicRumble.Input;
+using RelicRumble.Platform;
+using RelicRumble.Net;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     public enum MatchState
     {
+        Title,
         Lobby,
         Countdown,
         Playing,
         RoundOver,
+        Standings,
         MatchOver
     }
 
@@ -32,28 +35,66 @@ namespace RelicFu.Core
         public int Score;
         public int MatchKills;
         public int MatchDeflects;
+        public int Outlasted, Points, Gained, Rank;
+        public int KnockoutFrame;
+        public bool WonRound;
+        public PhoneInput Phone;
+        public OnlineSeat Online;
+        public int Pad = -1;
     }
 
     /// <summary>
     /// Orchestrates the fast-paced couch party loop:
-    /// - Up to 6 fighters (Humans + AI Bots)
+    /// - Up to 8 fighters (Humans + AI Bots)
     /// - Free-For-All OR Team Mode (Sun vs Moon)
-    /// - Rotating Medieval Arenas + Mid-Round Relic Shrines
+    /// - Rotating Medieval Arenas + Mid-Round Relics
     /// - Dramatic Final-Kill Slow-Mo Cam + Post-Match Party Awards
     /// - Live game_config.json hot-reloading
     /// </summary>
-    public class MatchManager : MonoBehaviour
+    public partial class MatchManager : MonoBehaviour
     {
         public static MatchManager Instance { get; private set; }
 
-        public MatchState State { get; private set; } = MatchState.Lobby;
-        public bool IsGameplayActive => State == MatchState.Playing && !_isTuningMenuOpen;
+        public MatchState State { get; private set; } = MatchState.Title;
+        public bool IsPaused { get; private set; }
+        public bool IsTuningMenuOpen => _isTuningMenuOpen;
+        public bool IsFrozen => IsPaused || _isTuningMenuOpen;
+        public bool IsGameplayActive => State == MatchState.Playing && !IsFrozen;
+        public float AutoStart { get; private set; }
+        public List<PlayerSlotSetup> Standings { get; } = new();
+        private bool _checkRound;
+
+        public void Pause(bool paused)
+        {
+            if (State == MatchState.Title || State == MatchState.Lobby || State == MatchState.MatchOver || IsOnlineGuest) return;
+            IsPaused = paused;
+            RefreshTimeScale();
+        }
         public float RoundTimerRemaining { get; private set; }
         public float CountdownRemaining { get; private set; }
+        /// <summary>While this runs, the fighters walk in over the drawbridge. Only before the first round.</summary>
+        public float EntranceRemaining { get; private set; }
+        public float EntranceElapsed => ConfigManager.Current.match.entranceSeconds - EntranceRemaining;
+        public float TitleDuration { get; private set; }
+        public float TitleRemaining { get; private set; }
         public float CurrentSuddenDeathRadius { get; private set; } = 99f;
+        /// <summary>Seconds since the round was won, until the scores show. Each PC counts its own.</summary>
+        public float WinnerSeconds { get; private set; }
+        /// <summary>How far the camera is on its way to the winner, from 0 to 1. It waits for the slow motion to end.</summary>
+        public float WinnerZoom
+        {
+            get
+            {
+                var cfg = ConfigManager.Current.match;
+                if (State != MatchState.RoundOver || cfg.winnerZoomSeconds <= 0f) return 0f;
+                return Mathf.SmoothStep(0f, 1f, (WinnerSeconds - cfg.finalKillSlowMoDuration) / cfg.winnerZoomSeconds);
+            }
+        }
         public bool IsSuddenDeath => State == MatchState.Playing && RoundTimerRemaining <= 0f;
-        public string StatusBanner { get; private set; } = "CHOOSE YOUR MYSTICAL CLASS";
-        public string KillFeedText { get; private set; } = "";
+        // Kept packed, so guests can show them in their own language.
+        private string _banner = "CHOOSE YOUR MYSTICAL CLASS", _killFeed = "";
+        public string StatusBanner => Words.Show(_banner);
+        public string KillFeedText => Words.Show(_killFeed);
         public int RoundNumber { get; private set; }
 
         public List<PlayerSlotSetup> Slots { get; } = new List<PlayerSlotSetup>();
@@ -74,17 +115,20 @@ namespace RelicFu.Core
             Instance = this;
             InitializeDefaultSlots();
             ConfigManager.OnConfigChanged += HandleConfigChanged;
+            Inks.Apply();
             RefreshTimeScale();
         }
 
         private void OnDestroy()
         {
             ConfigManager.OnConfigChanged -= HandleConfigChanged;
+            CloseTutorial();
             Time.timeScale = 1f;
         }
 
         private void HandleConfigChanged(GameConfigData _)
         {
+            Inks.Apply();
             RefreshTimeScale();
         }
 
@@ -92,33 +136,63 @@ namespace RelicFu.Core
         {
             Slots.Clear();
             int botCount = ConfigManager.Current.match.botCount;
-            int totalPlayers = Mathf.Clamp(1 + botCount, 2, 6);
-
-            ClassId[] defaults =
+            for (int i = 0; i < 8; i++)
             {
-                ClassId.Ranger,
-                ClassId.Templar,
-                ClassId.Pyromancer,
-                ClassId.Necromancer,
-                ClassId.Shadowblade,
-                ClassId.Ranger
-            };
-
-            for (int i = 0; i < 6; i++)
-            {
-                bool isHuman = i == 0 || (i < HumanInputSource.ConnectedGamepadCount);
-                bool joined = i < totalPlayers || isHuman;
+                bool bot = i > 0 && i <= botCount;
                 Slots.Add(new PlayerSlotSetup
                 {
-                    SlotIndex = i,
-                    Name = isHuman ? $"Player {i + 1}" : $"Bot {i}",
-                    IsBot = !isHuman,
-                    IsJoined = joined,
-                    TeamIndex = i % 2,
-                    SelectedClass = defaults[i % defaults.Length],
-                    Score = 0
+                    SlotIndex = i, Name = bot ? $"Bot {i}" : "Open Slot",
+                    IsBot = true, IsJoined = bot, TeamIndex = i % 2,
+                    SelectedClass = ClassCatalog.GetByIndex(UnityEngine.Random.Range(0, ClassCatalog.All.Count)).Id
                 });
             }
+        }
+
+        // Leaves the title and its main menu. Matches return to the lobby.
+        public void OpenLobby()
+        {
+            if (State != MatchState.Title) return;
+            State = MatchState.Lobby;
+            OnStateChanged?.Invoke();
+        }
+
+        /// <summary>Goes back to the title and its main menu. Everyone keeps their seat.</summary>
+        public void OpenMenu()
+        {
+            if (State != MatchState.Lobby || IsOnline) return;
+            AutoStart = 0;
+            State = MatchState.Title;
+            OnStateChanged?.Invoke();
+        }
+
+        // Online games have one player per PC. Guests only change their own class and team.
+        private static bool IsOnline => OnlineRoom.Instance != null && (OnlineRoom.Instance.IsHost || OnlineRoom.Instance.IsGuest);
+        private static bool IsOnlineGuest => OnlineRoom.Instance != null && OnlineRoom.Instance.IsGuest;
+        public static bool CanEdit(PlayerSlotSetup slot) => !IsOnline || OnlineRoom.Instance.CanEdit(slot);
+        public void NotifySlots() => OnStateChanged?.Invoke();
+
+        public void JoinPad(int pad)
+        {
+            if (State != MatchState.Lobby || IsOnline || Slots.Exists(s => s.Pad == pad)) return;
+            var slot = Slots.Find(s => !s.IsJoined);
+            if (slot == null) return;
+            slot.IsJoined = true;
+            slot.IsBot = false;
+            slot.Pad = pad;
+            slot.Name = $"Gamepad {pad + 1}";
+        }
+
+        public void Remove(PlayerSlotSetup slot)
+        {
+            if (IsOnlineGuest || (IsOnline && slot.SlotIndex == 0)) return;
+            if (slot.Online != null) OnlineRoom.Instance.Kick(slot);
+            slot.Online = null;
+            slot.Phone = null;
+            slot.Pad = -1;
+            slot.IsJoined = false;
+            slot.IsBot = true;
+            slot.Name = "Open Slot";
+            OnStateChanged?.Invoke();
         }
 
         public void SetTuningMenuOpen(bool open)
@@ -130,8 +204,9 @@ namespace RelicFu.Core
 
         private void RefreshTimeScale()
         {
+            if (IsOnlineGuest) { Time.timeScale = _hostTimeScale; return; }
             float basePace = Mathf.Clamp(ConfigManager.Current.match.gamePaceScale, 0.35f, 1.5f);
-            if (_isTuningMenuOpen)
+            if (IsFrozen)
             {
                 Time.timeScale = 0f;
             }
@@ -152,16 +227,20 @@ namespace RelicFu.Core
         public void CycleSlotClass(int slotIndex, int delta)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
-            int count = ClassCatalog.All.Count;
-            int next = ((int)Slots[slotIndex].SelectedClass + delta + count) % count;
-            Slots[slotIndex].SelectedClass = (ClassId)next;
-            OnStateChanged?.Invoke();
+            var classes = ClassCatalog.All;
+            for (int i = 0; i < classes.Count; i++)
+            {
+                if (classes[i].Id != Slots[slotIndex].SelectedClass) continue;
+                SetSlotClass(slotIndex, ClassCatalog.GetByIndex(i + delta).Id);
+                return;
+            }
         }
 
         public void SetSlotClass(int slotIndex, ClassId classId)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
-            if (Slots[slotIndex].SelectedClass == classId) return;
+            if (Slots[slotIndex].SelectedClass == classId || !CanEdit(Slots[slotIndex])) return;
+            if (IsOnlineGuest) { OnlineRoom.Instance.PickClass(classId); return; }
             Slots[slotIndex].SelectedClass = classId;
             OnStateChanged?.Invoke();
         }
@@ -169,38 +248,84 @@ namespace RelicFu.Core
         public void ToggleSlotTeam(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= Slots.Count) return;
+            if (!CanEdit(Slots[slotIndex])) return;
+            if (IsOnlineGuest) { OnlineRoom.Instance.SwitchTeam(); return; }
             Slots[slotIndex].TeamIndex = 1 - Slots[slotIndex].TeamIndex;
             OnStateChanged?.Invoke();
         }
 
         public void ToggleSlotMode(int slotIndex)
         {
-            if (slotIndex <= 0 || slotIndex >= Slots.Count) return;
+            if (State != MatchState.Lobby || IsOnlineGuest || slotIndex < 0 || slotIndex >= Slots.Count) return;
             var slot = Slots[slotIndex];
+            if (slot.Phone != null) slot.Phone.Kick();
             if (!slot.IsJoined)
             {
                 slot.IsJoined = true;
-                slot.IsBot = true;
-                slot.Name = $"Bot {slotIndex}";
+                slot.IsBot = slotIndex != 0;
+                slot.Name = slot.IsBot ? $"Bot {slotIndex}" : "Player 1";
             }
-            else if (slot.IsBot)
+            else if (slot.IsBot && slotIndex == 1 && !IsOnline)
             {
                 slot.IsBot = false;
-                slot.Name = $"Player {slotIndex + 1}";
+                slot.Name = "Player 2";
             }
-            else
-            {
-                slot.IsJoined = false;
-                slot.Name = "Open Slot";
-            }
+            else { Remove(slot); return; }
             OnStateChanged?.Invoke();
+        }
+
+        public bool CanStart()
+        {
+            if (IsOnlineGuest) return false;
+            int joined = 0, teams = 0;
+            foreach (var slot in Slots)
+            {
+                if (!slot.IsJoined) continue;
+                if (State == MatchState.Lobby && slot.Phone != null && !slot.Phone.Connected) return false;
+                joined++;
+                teams |= 1 << slot.TeamIndex;
+            }
+            return joined >= 2 && (!ConfigManager.Current.match.teamMode || teams == 3);
+        }
+
+        public void StartFromLobby()
+        {
+            if (IsOnlineGuest) return;
+            if (!Slots.Exists(s => s.IsJoined)) ToggleSlotMode(0);
+            var first = Slots.Find(s => s.IsJoined);
+            if (!Slots.Exists(s => s.IsJoined && s != first))
+            {
+                // A single bot selected before Quick Match needs a keyboard opponent.
+                var rival = first.IsBot && !Slots[0].IsJoined
+                    ? Slots[0] : Slots.Find(s => s.SlotIndex > 0 && !s.IsJoined);
+                rival.TeamIndex = 1 - first.TeamIndex;
+                ToggleSlotMode(rival.SlotIndex);
+            }
+            StartNewMatch();
         }
 
         public void StartNewMatch()
         {
+            if (IsOnlineGuest) return;
+            if (!CanStart()) return;
+            Standings.Clear();
+            if (State == MatchState.MatchOver)
+            {
+                foreach (var s in Slots)
+                {
+                    if (s.Phone == null || s.Phone.Connected) continue;
+                    s.Phone = null;
+                    s.IsBot = true;
+                    s.Name = $"Bot {s.SlotIndex + 1}";
+                }
+            }
+            AutoStart = 0;
+            IsPaused = false;
             for (int i = 0; i < Slots.Count; i++)
             {
-                Slots[i].Score = 0;
+                Slots[i].Score = Slots[i].Points = Slots[i].Outlasted = 0;
+                Slots[i].WonRound = false;
+                if (Slots[i].Phone != null) Slots[i].Phone.Ready = false;
                 Slots[i].MatchKills = 0;
                 Slots[i].MatchDeflects = 0;
             }
@@ -210,14 +335,27 @@ namespace RelicFu.Core
 
         public void ReturnToLobby()
         {
+            CloseTutorial();
+            IsPaused = false;
+            _checkRound = false;
+            AutoStart = 0;
+            foreach (var slot in Slots)
+            {
+                if (slot.Phone == null) continue;
+                slot.Phone.Ready = false;
+                if (!slot.Phone.Connected) Remove(slot);
+            }
             if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
+            TitleRemaining = EntranceRemaining = 0f;
             _slowMoTimer = 0f;
             _hitStopTimer = 0f;
             RefreshTimeScale();
             ClearRoundEntities();
+            ForgetHost();
             State = MatchState.Lobby;
-            StatusBanner = "CHOOSE YOUR MYSTICAL CLASS";
-            KillFeedText = "";
+            if (PhoneRoom.Instance != null) PhoneRoom.Instance.Visible = false;
+            _banner = "CHOOSE YOUR MYSTICAL CLASS";
+            _killFeed = "";
             OnStateChanged?.Invoke();
         }
 
@@ -235,44 +373,63 @@ namespace RelicFu.Core
             ClearRoundEntities();
 
             RoundNumber++;
+            CountRound++;
             ArenaBuilder.Instance?.BuildArena(RoundNumber);
             SpawnFighters();
 
             var matchCfg = ConfigManager.Current.match;
-            var arenaCfg = ConfigManager.Current.arena;
             RoundTimerRemaining = matchCfg.roundTimeSeconds;
-            _shrineSpawnTimer = matchCfg.shrineSpawnInterval * 0.65f;
-            CurrentSuddenDeathRadius = Mathf.Max(arenaCfg.arenaWidth, arenaCfg.arenaDepth) * 0.65f;
+            // The first relic comes early enough to matter in a short round.
+            _shrineSpawnTimer = matchCfg.shrineSpawnInterval * 0.35f;
+            CurrentSuddenDeathRadius = Mathf.Max(ArenaBuilder.Width, ArenaBuilder.Depth) * 0.65f;
             ArenaBuilder.Instance?.UpdateSuddenDeathVisual(false, CurrentSuddenDeathRadius);
 
             State = MatchState.Countdown;
             CountdownRemaining = matchCfg.roundStartCountdown;
-            int lastTick = Mathf.CeilToInt(CountdownRemaining);
             string arenaTitle = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.CurrentArenaName : "Arena";
-            StatusBanner = $"ROUND {RoundNumber} • {arenaTitle.ToUpper()}";
+            TitleDuration = Mathf.Max(0f, matchCfg.battleTitleSeconds);
+            TitleRemaining = 0f;
+            EntranceRemaining = RoundNumber == 1 && ArenaBuilder.Instance != null ? matchCfg.entranceSeconds : 0f;
+            _banner = Words.Pack("ROUND {0} • {1}", RoundNumber, Words.Upper(arenaTitle));
             OnStateChanged?.Invoke();
 
-            while (CountdownRemaining > 0f)
+            if (EntranceRemaining > 0f)
             {
-                if (!_isTuningMenuOpen)
+                var entrance = new Entrance(Fighters, ArenaBuilder.Instance, EntranceRemaining);
+                entrance.Show(0f, 0f);
+                // Let the slow arena-loading frame pass, so nobody jumps ahead.
+                yield return null;
+                while (EntranceRemaining > 0f)
                 {
-                    CountdownRemaining -= Time.unscaledDeltaTime;
-                    int tick = Mathf.CeilToInt(CountdownRemaining);
-                    if (tick != lastTick && tick > 0)
-                    {
-                        lastTick = tick;
-                        SoundFX.Play(SfxType.CountdownTick, 0.7f);
-                    }
-                    StatusBanner = CountdownRemaining > 0.55f
-                        ? $"ROUND {RoundNumber} ({arenaTitle}) — {Mathf.Max(1, tick)}"
-                        : "FIGHT!";
+                    yield return null;
+                    if (IsFrozen) continue;
+                    float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                    EntranceRemaining = Mathf.Max(0f, EntranceRemaining - dt);
+                    entrance.Show(EntranceElapsed, dt);
+                }
+                entrance.Finish();
+            }
+            else if (CountdownRemaining > 0f) yield return null;
+
+            for (int last = 0; CountdownRemaining > 0f;)
+            {
+                int number = Mathf.CeilToInt(CountdownRemaining);
+                if (number != last && !IsFrozen)
+                {
+                    last = number;
+                    SoundFX.Play(SfxType.WarDrum, 0.75f, 0f);
                 }
                 yield return null;
+                if (!IsFrozen) CountdownRemaining = Mathf.Max(0f, CountdownRemaining - Mathf.Min(Time.unscaledDeltaTime, 0.1f));
             }
 
-            SoundFX.Play(SfxType.Ability, 0.65f);
+            TitleRemaining = TitleDuration;
+            if (RoundNumber == 1 && TitleRemaining > 0f) SoundFX.Play(SfxType.BattleHorns, 0.95f, 0f);
+            SoundFX.Play(SfxType.WarDrum, 1f, 0f);
+            SoundFX.Play(SfxType.Clash, 0.5f);
             State = MatchState.Playing;
-            StatusBanner = "";
+            foreach (var slot in Slots) slot.Phone?.Haptic("round_start");
+            _banner = "";
             OnStateChanged?.Invoke();
         }
 
@@ -291,11 +448,16 @@ namespace RelicFu.Core
                 var go = new GameObject($"Fighter_Slot{slot.SlotIndex}_{classDef.Id}");
                 var controller = go.AddComponent<FighterController>();
 
-                IInputSource input = slot.IsBot
+                slot.KnockoutFrame = int.MaxValue;
+                slot.Phone?.Reset();
+                slot.Online?.Input.Reset();
+                IInputSource input = Tutorial != null ? Tutorial.InputFor(i) : slot.Phone != null ? (IInputSource)slot.Phone : slot.Online != null ? slot.Online.Input : slot.IsBot
                     ? (IInputSource)new BotInputSource()
-                    : new HumanInputSource(slot.SlotIndex);
+                    // One player per PC online, so the first gamepad works without joining.
+                    : IsOnline ? new HumanInputSource(0, 0)
+                    : new HumanInputSource(slot.Pad >= 0 ? -1 : slot.SlotIndex, slot.Pad);
 
-                Vector3 spawn = ArenaBuilder.Instance != null
+                Vector3 spawn = Tutorial != null ? Tutorial.SpawnFor(i) : ArenaBuilder.Instance != null
                     ? ArenaBuilder.Instance.GetSpawnPoint(spawnCursor)
                     : new Vector3(spawnCursor * 3f - 4f, 0f, 0f);
                 spawnCursor++;
@@ -306,6 +468,28 @@ namespace RelicFu.Core
             }
 
             CameraRig.Instance?.SetTargets(Fighters);
+        }
+
+        /// <summary>Somewhere everyone has to walk to: the spot whose closest fighter is the farthest away, out of a few.</summary>
+        private bool TryFindRelicSpot(out Vector3 best)
+        {
+            best = Vector3.zero;
+            float far = -1f;
+            for (int i = 0; i < 12 && ArenaBuilder.Instance != null; i++)
+            {
+                Vector3 spot = ArenaBuilder.Instance.GetRandomSafeInteriorPoint();
+                // In sudden death, not where the ring is about to be.
+                if (new Vector2(spot.x, spot.z).magnitude > CurrentSuddenDeathRadius - 4f) continue;
+                // A fountain, a seal or a trap would hide under the altar.
+                if (SunstoneFountain.IsNear(spot, 3.4f) || ArenaRune.IsNear(spot, 2.8f) || SpikeTrap.IsNear(spot, 2.8f)) continue;
+                float near = float.MaxValue;
+                foreach (var f in Fighters)
+                    if (f != null && f.IsAlive) near = Mathf.Min(near, Vector3.Distance(f.transform.position, spot));
+                if (near <= far) continue;
+                far = near;
+                best = spot;
+            }
+            return far >= 0f;
         }
 
         private void ClearRoundEntities()
@@ -338,27 +522,40 @@ namespace RelicFu.Core
 
         public void OnFighterEliminated(FighterController victim, FighterController attacker, string sourceLabel)
         {
-            if (attacker != null && attacker != victim && attacker.SlotIndex >= 0 && attacker.SlotIndex < Slots.Count)
+            if (attacker != null && attacker != victim && (attacker.TeamIndex < 0 || attacker.TeamIndex != victim.TeamIndex) && attacker.SlotIndex >= 0 && attacker.SlotIndex < Slots.Count)
             {
                 Slots[attacker.SlotIndex].MatchKills++;
+                Slots[attacker.SlotIndex].Phone?.Haptic("kill");
             }
 
-            string killerName = attacker != null && attacker != victim ? attacker.DisplayName : "The Arena";
-            KillFeedText = $"{killerName} felled {victim.DisplayName} ({sourceLabel})";
+            string victimName = Words.Name(victim.DisplayName);
+            _killFeed = attacker != null && attacker != victim
+                ? Words.Pack("{0} felled {1} ({2})", Words.Name(attacker.DisplayName), victimName, sourceLabel)
+                : Words.Pack("The Arena felled {0} ({1})", victimName, sourceLabel);
             _killFeedTimer = 2.8f;
 
-            SwitchPlatformConfig.Instance?.PulseRumble(victim.SlotIndex, 0.6f, 0.8f, 0.18f);
+            SwitchPlatformConfig.Instance?.PulseRumble(Slots[victim.SlotIndex].Pad, 0.6f, 0.8f, 0.18f);
             if (attacker != null && !attacker.IsBot)
-                SwitchPlatformConfig.Instance?.PulseRumble(attacker.SlotIndex, 0.2f, 0.5f, 0.10f);
+                SwitchPlatformConfig.Instance?.PulseRumble(Slots[attacker.SlotIndex].Pad, 0.2f, 0.5f, 0.10f);
 
-            CheckRoundEndCondition();
+            Slots[victim.SlotIndex].KnockoutFrame = Time.frameCount;
+            _checkRound = true;
+        }
+
+        private void LateUpdate()
+        {
+            // Finish the whole simulation frame before resolving simultaneous knockouts.
+            if (!_checkRound) return;
+            _checkRound = false;
+            if (Tutorial != null) EndTutorialFight();
+            else CheckRoundEndCondition();
         }
 
         private void CheckRoundEndCondition()
         {
             if (State != MatchState.Playing) return;
 
-            bool isTeams = ConfigManager.Current.match.teamMode;
+            bool isTeams = Fighters.Exists(f => f.TeamIndex >= 0);
             int aliveCount = 0;
             FighterController lastAlive = null;
             int aliveTeamMask = 0;
@@ -397,14 +594,24 @@ namespace RelicFu.Core
         private IEnumerator HandleRoundEndRoutine(FighterController winner, int winningTeam)
         {
             State = MatchState.RoundOver;
-            bool isTeams = ConfigManager.Current.match.teamMode;
+            TitleRemaining = 0f;
+            Standings.Clear();
+            foreach (var slot in Slots)
+            {
+                if (!slot.IsJoined) continue;
+                slot.WonRound = winningTeam >= 0 ? slot.TeamIndex == winningTeam : winner != null && slot.SlotIndex == winner.SlotIndex;
+                if (slot.WonRound) slot.Phone?.Haptic("round_win");
+                if (slot.Phone != null) slot.Phone.Ready = false;
+                Standings.Add(slot);
+            }
+            bool isTeams = Fighters.Exists(f => f.TeamIndex >= 0);
             bool matchFinished = false;
             string winnerHeadline = "";
 
             if (isTeams && winningTeam >= 0)
             {
                 string teamLabel = winningTeam == 0 ? "SUN TEAM (GOLD)" : "MOON TEAM (AZURE)";
-                StatusBanner = $"{teamLabel} WINS ROUND {RoundNumber}!";
+                _banner = Words.Pack("{0} WINS ROUND {1}!", teamLabel, RoundNumber);
                 SoundFX.Play(SfxType.RoundWin, 0.95f);
 
                 for (int i = 0; i < Slots.Count; i++)
@@ -415,7 +622,7 @@ namespace RelicFu.Core
                         if (Slots[i].Score >= ConfigManager.Current.match.pointsToWin)
                         {
                             matchFinished = true;
-                            winnerHeadline = $"{teamLabel} CLAIMS THE RELIC CROWN!";
+                            winnerHeadline = Words.Pack("{0} CLAIMS THE RELIC CROWN!", teamLabel);
                         }
                     }
                 }
@@ -424,27 +631,29 @@ namespace RelicFu.Core
             {
                 var slot = Slots[winner.SlotIndex];
                 slot.Score++;
-                StatusBanner = $"{slot.Name} ({winner.ClassDef.Tuning.displayName}) WINS ROUND {RoundNumber}!";
+                _banner = Words.Pack("{0} ({1}) WINS ROUND {2}!", Words.Name(slot.Name), winner.ClassDef.Tuning.displayName, RoundNumber);
                 SoundFX.Play(SfxType.RoundWin, 0.95f);
 
                 if (slot.Score >= ConfigManager.Current.match.pointsToWin)
                 {
                     matchFinished = true;
-                    winnerHeadline = $"{slot.Name} CLAIMS THE RELIC CROWN!";
+                    winnerHeadline = Words.Pack("{0} CLAIMS THE RELIC CROWN!", Words.Name(slot.Name));
                 }
             }
             else
             {
-                StatusBanner = "DOUBLE KO! DRAW ROUND";
+                _banner = "DOUBLE KO! DRAW ROUND";
             }
 
             OnStateChanged?.Invoke();
 
+            if (winner != null) SoundFX.Voice(winner.ClassDef.Id, "Victory", winner.transform.position.x);
+            ScoreRound(Standings, isTeams);
             float wait = ConfigManager.Current.match.roundEndDelay;
             float elapsed = 0f;
             while (elapsed < wait)
             {
-                if (!_isTuningMenuOpen) elapsed += Time.unscaledDeltaTime;
+                if (!IsFrozen) elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
@@ -454,13 +663,52 @@ namespace RelicFu.Core
             if (matchFinished)
             {
                 State = MatchState.MatchOver;
-                StatusBanner = winnerHeadline;
+                _banner = winnerHeadline;
                 OnStateChanged?.Invoke();
             }
             else
             {
+                State = MatchState.Standings;
+                CountdownRemaining = 3;
+                OnStateChanged?.Invoke();
+                while (CountdownRemaining > 0)
+                {
+                    if (!IsFrozen) CountdownRemaining -= Time.unscaledDeltaTime;
+                    yield return null;
+                }
                 StartNextRound();
             }
+        }
+
+        public static void ScoreRound(List<PlayerSlotSetup> rows, bool teams)
+        {
+            foreach (var slot in rows)
+            {
+                foreach (var other in rows)
+                    if ((!teams || other.TeamIndex != slot.TeamIndex) && other.KnockoutFrame < slot.KnockoutFrame)
+                        slot.Outlasted++;
+                int points = 100 * slot.Score + 10 * slot.MatchKills + slot.Outlasted;
+                slot.Gained = points - slot.Points;
+                slot.Points = points;
+            }
+            rows.Sort((a, b) => a.Points == b.Points ? a.SlotIndex.CompareTo(b.SlotIndex) : b.Points.CompareTo(a.Points));
+            for (int i = 0; i < rows.Count; i++)
+                rows[i].Rank = i > 0 && rows[i].Points == rows[i - 1].Points ? rows[i - 1].Rank : i + 1;
+        }
+
+        private void UpdateReadyCountdown()
+        {
+            bool any = false;
+            foreach (var s in Slots)
+            {
+                if (s.Phone == null) continue;
+                if (!s.Phone.Ready) { AutoStart = 0; return; }
+                any = true;
+            }
+            if (!any || !CanStart() || IsFrozen) { AutoStart = 0; return; }
+            if (AutoStart <= 0) AutoStart = 3;
+            AutoStart -= Time.unscaledDeltaTime;
+            if (AutoStart <= 0) StartNewMatch();
         }
 
         public string BuildAwardsSummary()
@@ -477,15 +725,19 @@ namespace RelicFu.Core
 
             string summary = "";
             if (topKiller != null && topKiller.MatchKills > 0)
-                summary += $"Slayer Award: {topKiller.Name} ({topKiller.MatchKills} KOs)";
+                summary += Words.Pack("Slayer Award: {0} ({1} KOs)", Words.Name(topKiller.Name), topKiller.MatchKills);
             if (topDeflector != null && topDeflector.MatchDeflects > 0)
-                summary += (summary.Length > 0 ? "   •   " : "") + $"Deflect Master: {topDeflector.Name} ({topDeflector.MatchDeflects} deflects)";
-            return summary;
+                summary += (summary.Length > 0 ? "   •   " : "") + Words.Pack("Deflect Master: {0} ({1} deflects)", Words.Name(topDeflector.Name), topDeflector.MatchDeflects);
+            return Words.Show(summary);
         }
 
         private void Update()
         {
-            if (!_isTuningMenuOpen)
+            if (State != MatchState.RoundOver) WinnerSeconds = 0f;
+            else if (!IsFrozen) WinnerSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (IsOnlineGuest) return; // OnlineWatch follows the host's match.
+            if (State == MatchState.Lobby) UpdateReadyCountdown();
+            if (!IsFrozen)
             {
                 bool changed = false;
                 if (_hitStopTimer > 0f)
@@ -508,7 +760,7 @@ namespace RelicFu.Core
                 _configPollTimer = 0f;
                 if (ConfigManager.PollExternalFileChange())
                 {
-                    KillFeedText = "Hot-reloaded game_config.json!";
+                    _killFeed = "Hot-reloaded game_config.json!";
                     _killFeedTimer = 2.0f;
                     OnStateChanged?.Invoke();
                 }
@@ -517,26 +769,23 @@ namespace RelicFu.Core
             if (_killFeedTimer > 0f)
             {
                 _killFeedTimer -= Time.unscaledDeltaTime;
-                if (_killFeedTimer <= 0f) KillFeedText = "";
+                if (_killFeedTimer <= 0f) _killFeed = "";
             }
 
             if (!IsGameplayActive) return;
+            if (TitleRemaining > 0f) TitleRemaining = Mathf.Max(0f, TitleRemaining - Time.unscaledDeltaTime);
+            if (Tutorial != null) { Tutorial.Update(Time.deltaTime); return; }
 
             var matchCfg = ConfigManager.Current.match;
 
-            // Mid-round Relic Shrine spawner
-            if (matchCfg.enableRelicShrines)
+            // One relic waits at a time. The next one comes a while after someone took it.
+            if (matchCfg.enableRelicShrines && !RelicShrine.IsOneWaiting)
             {
                 _shrineSpawnTimer -= Time.deltaTime;
-                if (_shrineSpawnTimer <= 0f)
+                if (_shrineSpawnTimer <= 0f && TryFindRelicSpot(out var spot))
                 {
                     _shrineSpawnTimer = matchCfg.shrineSpawnInterval;
-                    Vector3 spot = ArenaBuilder.Instance != null
-                        ? ArenaBuilder.Instance.GetRandomSafeInteriorPoint()
-                        : Vector3.zero;
                     RelicShrine.SpawnRandom(spot);
-                    KillFeedText = "A Mystical Relic Shrine has manifested!";
-                    _killFeedTimer = 2.2f;
                 }
             }
 
@@ -546,7 +795,7 @@ namespace RelicFu.Core
             {
                 CurrentSuddenDeathRadius = Mathf.Max(2.2f, CurrentSuddenDeathRadius - matchCfg.suddenDeathShrinkSpeed * Time.deltaTime);
                 ArenaBuilder.Instance?.UpdateSuddenDeathVisual(true, CurrentSuddenDeathRadius);
-                StatusBanner = "SUDDEN DEATH — STAY INSIDE THE RUNE RING!";
+                _banner = "SUDDEN DEATH — STAY INSIDE THE RUNE RING!";
 
                 for (int i = 0; i < Fighters.Count; i++)
                 {

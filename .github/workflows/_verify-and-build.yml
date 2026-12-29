@@ -1,0 +1,419 @@
+name: Verify and Build Unity Windows
+
+on:
+  workflow_call:
+    inputs:
+      unity_version:
+        description: 'Unity version (auto reads ProjectSettings/ProjectVersion.txt)'
+        required: false
+        default: 'auto'
+        type: string
+      build_name:
+        description: 'Output executable name without .exe'
+        required: false
+        default: 'RelicRumble'
+        type: string
+      artifact_name:
+        description: 'Uploaded Windows build artifact name'
+        required: true
+        type: string
+      retention_days:
+        description: 'Retention in days for the built Windows artifact'
+        required: false
+        default: 7
+        type: number
+      concurrency_prefix:
+        description: 'Prefix for per-job concurrency groups (e.g. dev or prod)'
+        required: true
+        type: string
+      cancel_in_progress:
+        description: 'Whether superseded runs should cancel in-progress jobs'
+        required: false
+        default: true
+        type: boolean
+      run_balance:
+        description: 'Whether to run the character balance duel job'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (.exe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-windows-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    outputs:
+      linked: ${{ steps.build.outputs.linked }}
+
+    steps:
+      - name: Check Unity account secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build and upload Windows x64 executable
+        id: build
+        uses: ./.github/actions/build-windows
+        with:
+          unity-version: ${{ inputs.unity_version }}
+          build-name: ${{ inputs.build_name }}
+          artifact-name: ${{ inputs.artifact_name }}
+          retention-days: ${{ inputs.retention_days }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+          unity-serial: ${{ secrets.UNITY_SERIAL }}
+
+  # Runs in parallel from t=0 because Playtest.cs runs in the Unity Editor, not on the built .exe.
+  playtest:
+    name: Playtest every character's combat
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-playtest-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    steps:
+      - name: Check Unity account secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore Unity Library
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
+          restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-StandaloneWindows64-
+
+      - name: Playtest every character's combat
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        timeout-minutes: 8
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version }}
+          cliVersion: 'v0.1.86'
+          buildMethod: RelicRumble.EditorTools.Playtest.RunFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Show playtest summary
+        if: ${{ !cancelled() }}
+        run: if [ -f Logs/playtest.md ]; then cat Logs/playtest.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+  # Runs beside the build across 3 deterministic shards. Coverage is merged and checked after all shards finish.
+  unit-tests:
+    name: Unit tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-unit-tests-${{ matrix.shard }}-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    steps:
+      - name: Check Unity account secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Only shard 1 saves the cache so parallel shards do not race uploading identical Library archives.
+      - name: Cache Unity Library
+        if: matrix.shard == 1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
+          restore-keys: |
+            Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-UnitTests-
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-StandaloneWindows64-
+
+      - name: Restore Unity Library
+        if: matrix.shard != 1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
+          restore-keys: |
+            Library-UnitTests-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-UnitTests-
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-StandaloneWindows64-
+
+      - name: Run unit tests (shard ${{ matrix.shard }}/3)
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        timeout-minutes: 15
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version }}
+          cliVersion: 'v0.1.86'
+          buildMethod: RelicRumble.Tests.UnitTestRun.RunFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true
+          # Counts all game code. The two files left out are test tools that only run inside the built .exe.
+          customParameters: >-
+            -testShard ${{ matrix.shard }}/3 -enableCodeCoverage -debugCodeOptimization -coverageResultsPath coverage
+            -coverageOptions "generateAdditionalReports;assemblyFilters:+Assembly-CSharp;pathFilters:-**/OnlineProbe.cs,-**/LocalGraphicsProbe.cs"
+
+      - name: Fix Library permissions
+        if: ${{ !cancelled() }}
+        run: sudo chown -R "$(id -u):$(id -g)" Library coverage 2>/dev/null || true
+
+      - name: Upload shard coverage & test log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-coverage-shard-${{ matrix.shard }}
+          path: coverage
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
+  coverage:
+    name: Unit test coverage (90%)
+    needs: unit-tests
+    if: ${{ !cancelled() && needs.unit-tests.result != 'skipped' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      # The lowest share of the game's code that the tests have to run, in percent. Raise it, never lower it.
+      LOWEST_COVERAGE: 90
+    steps:
+      - name: Get the coverage script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Download shard coverage reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unit-test-coverage-shard-*
+          path: coverage
+
+      - name: Check merged coverage
+        run: python3 .github/scripts/coverage.py coverage "$LOWEST_COVERAGE" 3
+
+      - name: Upload merged unit test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-reports
+          path: |
+            coverage/junit-merged.xml
+            coverage/**/unit-tests-shard-*.txt
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
+  # Bots fight 112 duels. This runs unless the same characters already passed, so one that failed or was cancelled is
+  # checked again on the next push, whatever that push changes.
+  balance:
+    name: Character balance
+    if: ${{ inputs.run_balance }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-balance-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fingerprint the characters
+        id: characters
+        run: |
+          mark="$(python3 .github/scripts/characters.py)"
+          echo "$mark" > balance-passed.txt
+          echo "key=balance-passed-$mark" >> "$GITHUB_OUTPUT"
+
+      - name: Look for an earlier pass
+        id: passed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: balance-passed.txt
+          key: ${{ steps.characters.outputs.key }}
+          lookup-only: true
+
+      - name: Check Unity account secrets
+        if: steps.passed.outputs.cache-hit != 'true'
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the UNITY_EMAIL and UNITY_PASSWORD secrets under Settings -> Secrets and variables -> Actions. A free Unity Personal account is enough."
+            exit 1
+          fi
+
+      - name: Restore Unity Library
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.meta') }}
+          restore-keys: |
+            Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-StandaloneWindows64-
+
+      - name: Every character fights every other one
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        timeout-minutes: 25
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ inputs.unity_version }}
+          cliVersion: 'v0.1.86'
+          buildMethod: RelicRumble.EditorTools.Playtest.RunBalanceFromCli
+          manualExit: true
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Show the win rates
+        if: ${{ !cancelled() && steps.passed.outputs.cache-hit != 'true' }}
+        run: if [ -f Logs/balance.md ]; then cat Logs/balance.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Record the pass
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: balance-passed.txt
+          key: ${{ steps.characters.outputs.key }}
+
+  # These jobs run the uploaded game itself immediately after build-windows finishes.
+  online-one-computer:
+    name: Online match on one computer
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 12
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-online-local-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    steps:
+      - &script
+        name: Get the test script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - &game
+        name: Get the game
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: game
+      - name: Play as host and guest
+        run: .github/scripts/online-test.ps1 both
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: online-one-computer
+          path: online
+          retention-days: 7
+
+  internet-host:
+    name: Internet match (host)
+    needs: build-windows
+    if: needs.build-windows.outputs.linked == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-internet-host-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    steps:
+      - *script
+      - *game
+      - name: Create a private game
+        run: .github/scripts/online-test.ps1 host
+      - name: Share the invite code
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: online-code
+          path: online/code.txt
+          retention-days: 1
+          overwrite: true
+      - name: Play the match
+        run: .github/scripts/online-test.ps1 finish-host
+      - name: Share the result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: online-host
+          path: online
+          retention-days: 7
+          overwrite: true
+
+  internet-guest:
+    name: Internet match (guest)
+    needs: build-windows
+    if: needs.build-windows.outputs.linked == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-internet-guest-${{ github.ref }}
+      cancel-in-progress: ${{ inputs.cancel_in_progress }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - *script
+      - *game
+      - name: Join with the code and compare results
+        run: .github/scripts/online-test.ps1 guest
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: online-guest
+          path: online
+          retention-days: 7
+          overwrite: true

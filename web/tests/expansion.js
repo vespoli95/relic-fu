@@ -82,19 +82,29 @@ function checkAttack(id, special, teams = false) {
   const target = match.fighters[id % 2];
   caster.position.set(0,0,-2);
   caster.facing.set(0,0,1);
-  target.position.set(0,0,special ? 1 : -.5);
+  target.position.set(0,0,special && id !== ClassId.Bandit ? 1 : -.5);
   if (special) {
     caster.handleAbilityInput({abilityPressed:true});
     check(caster.abilityCooldownNormalized === 1, 'Ability cooldown');
     caster.handleAbilityInput({abilityPressed:true});
-    if (id === ClassId.Kitsune) check(projectiles.allActive.length === 7, 'Petal count');
+    if (id === ClassId.Priest) {
+      check(projectiles.allActive.length === 7, 'Holy bolt count');
+      check(caster.speedBuffMult > 1, 'Holy Volley haste');
+    }
+    if (id === ClassId.Bandit) {
+      check(caster.isStealthed && caster.isAmbushReady, 'Smoke Bomb stealth');
+      check((target.slowTimer > 0) === !teams, 'Smoke Bomb slow or friendly fire');
+      caster.handlePrimaryAttackInput({throwPressed:true}, 1/60);
+      check(!caster.isStealthed && target.isAlive === teams, 'Ambush KO or friendly fire');
+      return;
+    }
   } else {
     caster.handlePrimaryAttackInput({throwPressed:true}, 1/60);
   }
   for (let i=0;i<18;i++) projectiles.updateAll(1/60,match.fighters);
-  const damage = id === ClassId.Oracle || (special && id === ClassId.Kitsune) ? 1 : 2;
+  const damage = id === ClassId.Witch || (special && id === ClassId.Priest) ? 1 : 2;
   check(target.currentHealth === target.maxHealth - (teams ? 0 : damage), caster.tuning.displayName + ' damage or friendly fire');
-  if (special && !teams && id === ClassId.Oracle) check(target.slowTimer > 0, 'Polar Star slow');
+  if (special && !teams && id === ClassId.Witch) check(target.slowTimer > 0, 'Winter Hex slow');
 }
 
 function run() {
@@ -103,9 +113,9 @@ function run() {
   arena.attachScene(scene);
   match.init(scene);
   const old = createDefaultConfig();
-  delete old.classes.oracle;
+  delete old.classes.witch;
   config.sanitize(old);
-  check(old.classes.oracle.abilityName === 'Polar Star', 'Legacy config');
+  check(old.classes.witch.abilityName === 'Winter Hex', 'Legacy config');
   check(maps.length === 10 && ARENA_COUNT === 10 && ClassCatalog.all.length === 8, 'Catalog counts');
   for (const def of ClassCatalog.all) {
     match.addBotToFirstOpenSlot();
@@ -129,7 +139,7 @@ function run() {
   }
   match.startNextRound();
   check(arena.currentArenaThemeIndex === 1, 'Rotation wrap');
-  for (const id of [ClassId.Warlord, ClassId.Oracle, ClassId.Kitsune]) {
+  for (const id of [ClassId.Bandit, ClassId.Warlord, ClassId.Witch, ClassId.Priest]) {
     checkAttack(id,false);
     checkAttack(id,true);
     checkAttack(id,true,true);

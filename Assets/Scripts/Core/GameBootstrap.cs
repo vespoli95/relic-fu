@@ -1,15 +1,15 @@
-using RelicFu.Arena;
-using RelicFu.Config;
-using RelicFu.Platform;
-using RelicFu.UI;
+using RelicRumble.Arena;
+using RelicRumble.Config;
+using RelicRumble.Platform;
+using RelicRumble.UI;
 using UnityEngine;
 
-namespace RelicFu.Core
+namespace RelicRumble.Core
 {
     /// <summary>
-    /// Zero-setup entry point for Relic Fu.
+    /// Zero-setup entry point for Relic Rumble.
     /// Automatically initializes lighting, arena, dynamic camera, procedural SoundFX,
-    /// Switch platform defaults, MatchManager, FloatingTextOverlay, PartyHudUI, and ConfigSliderDrawer.
+    /// Switch platform defaults, MatchManager, FloatingTextOverlay, PartyHudUI, and SettingsMenu.
     /// </summary>
     public class GameBootstrap : MonoBehaviour
     {
@@ -19,10 +19,10 @@ namespace RelicFu.Core
         private static void EnsureBootstrapped()
         {
             if (_bootstrapped) return;
-            var existing = FindObjectOfType<GameBootstrap>();
+            var existing = FindAnyObjectByType<GameBootstrap>();
             if (existing == null)
             {
-                var go = new GameObject("RelicFu_Bootstrap");
+                var go = new GameObject("RelicRumble_Bootstrap");
                 go.AddComponent<GameBootstrap>();
             }
         }
@@ -37,14 +37,15 @@ namespace RelicFu.Core
             _bootstrapped = true;
 
             ConfigManager.Load();
+            PersonalSettings.Load().ApplyAtLaunch();
 
-            if (FindObjectOfType<SwitchPlatformConfig>() == null)
+            if (FindAnyObjectByType<SwitchPlatformConfig>() == null)
                 gameObject.AddComponent<SwitchPlatformConfig>();
 
-            if (FindObjectOfType<SoundFX>() == null)
+            if (FindAnyObjectByType<SoundFX>() == null)
                 gameObject.AddComponent<SoundFX>();
 
-            if (FindObjectOfType<MusicPlayer>() == null)
+            if (FindAnyObjectByType<MusicPlayer>() == null)
                 gameObject.AddComponent<MusicPlayer>();
 
             SetupLighting();
@@ -60,7 +61,7 @@ namespace RelicFu.Core
             if (mainCam.GetComponent<CameraRig>() == null)
                 mainCam.gameObject.AddComponent<CameraRig>();
 
-            var arena = FindObjectOfType<ArenaBuilder>();
+            var arena = FindAnyObjectByType<ArenaBuilder>();
             if (arena == null)
             {
                 var arenaObj = new GameObject("ArenaBuilder");
@@ -68,17 +69,21 @@ namespace RelicFu.Core
             }
             arena.BuildArena(1);
 
-            if (FindObjectOfType<MatchManager>() == null)
+            if (FindAnyObjectByType<MatchManager>() == null)
                 gameObject.AddComponent<MatchManager>();
 
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (GetComponent<Net.PhoneRoom>() == null) gameObject.AddComponent<Net.PhoneRoom>();
+            if (GetComponent<Net.OnlineRoom>() == null) gameObject.AddComponent<Net.OnlineRoom>();
+#endif
             if (GetComponent<ClassPortraitStudio>() == null)
                 gameObject.AddComponent<ClassPortraitStudio>();
 
             if (GetComponent<FloatingTextOverlay>() == null)
                 gameObject.AddComponent<FloatingTextOverlay>();
 
-            if (GetComponent<ConfigSliderDrawer>() == null)
-                gameObject.AddComponent<ConfigSliderDrawer>();
+            if (GetComponent<SettingsMenu>() == null)
+                gameObject.AddComponent<SettingsMenu>();
 
             if (GetComponent<PartyHudUI>() == null)
                 gameObject.AddComponent<PartyHudUI>();
@@ -94,7 +99,7 @@ namespace RelicFu.Core
             RenderSettings.ambientLight = new Color(0.28f, 0.30f, 0.38f);
 
             Light existingDir = null;
-            var lights = FindObjectsOfType<Light>();
+            var lights = FindObjectsByType<Light>();
             for (int i = 0; i < lights.Length; i++)
             {
                 if (lights[i].type == LightType.Directional)

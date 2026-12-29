@@ -197,7 +197,7 @@ export class BotInputSource implements IInputSource {
     const cCfg = ConfigManager.current.combat;
     const meleeEngageRange =
       cCfg.meleeRange *
-      (self.isShadowStrikeEmpowered ? 2.15 : self.classDef.id === ClassId.Templar ? 1.32 : 1.25);
+      (self.isAmbushReady ? 2.15 : self.classDef.id === ClassId.Templar ? 1.32 : 1.25);
     const effectiveAimErrDeg =
       self.classDef.isMelee && distToTarget <= meleeEngageRange * 1.1
         ? this.aimOffsetDeg * 0.25
@@ -398,17 +398,17 @@ export class BotInputSource implements IInputSource {
           case ClassId.Pyromancer:
             shouldCast = distToTarget < self.tuning.abilityRadius * 1.02;
             break;
-          case ClassId.Oracle:
+          case ClassId.Witch:
             shouldCast = distToTarget < 10 && hasLos;
             frame.hasCursorWorldPos = true;
             frame.cursorWorldX = self.position.x + dirX * distToTarget;
             frame.cursorWorldZ = self.position.z + dirZ * distToTarget;
             break;
           case ClassId.Warlord:
-          case ClassId.Kitsune:
+          case ClassId.Priest:
             shouldCast = distToTarget < self.tuning.abilityRadius && hasLos;
             break;
-          case ClassId.Shadowblade:
+          case ClassId.Bandit:
             shouldCast = distToTarget > 2.8 && distToTarget < 11.5;
             break;
         }

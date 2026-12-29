@@ -1,0 +1,37 @@
+# En pocas palabras
+
+Relic Rumble no tiene cuentas ni anuncios. Envía informes de fallos y errores a Unity, incluso en las partidas locales. Las partidas en línea también necesitan los servidores de Unity, que ven tu dirección IP.
+
+Esta página se cambió por última vez el 29 de diciembre de 2026. Anthony Vespoli es responsable del juego y de lo que se dice aquí. Escribe a antvespolidev@gmail.com si tienes cualquier pregunta sobre tus datos.
+
+# Lo que se queda en este PC
+
+Tus ajustes, tus reglas de partida, el nombre que usas en línea y unos ID al azar que te permiten volver a una partida.
+
+# Cuando juegas en línea
+
+Unity Relay lleva los mensajes entre los jugadores. Para ello, Unity recibe tu dirección IP y te da un ID de jugador al azar. Guarda los datos de Relay durante 30 días, y el ID de jugador hasta que se borra. Unity trabaja aquí para nosotros y debe seguir nuestras instrucciones. Sus servidores pueden estar en un país distinto del tuyo.
+
+Los demás jugadores de tu partida reciben tu nombre, el luchador que eliges y lo que haces en el combate. El juego no les da tu dirección IP.
+
+Solo usamos esto para hacer funcionar la partida que pediste. No lo vendemos ni lo usamos para publicidad.
+
+# Cuando usas móviles como mandos
+
+En tu propia red, los móviles hablan directamente con este PC. Nada pasa por internet.
+
+Si eliges «JUEGO EN LÍNEA (PUENTE WEBRTC)», el puente se abre en tu navegador. El servicio PeerJS y un servidor de Google ven entonces las direcciones IP de tu PC y de los móviles, para que puedan encontrarse. Los móviles y el PC también pueden conectarse directamente y ver la dirección IP del otro.
+
+# El motor del juego
+
+Unity recibe informes de fallos y errores, datos técnicos básicos sobre tu PC y el juego, y un ID de instalación aleatorio. Los usamos para corregir problemas. Unity conserva los datos personales durante 90 días. No puedes desactivar este envío en el juego.
+
+Si usas «Informar de un error» en Ajustes, no se envía nada automáticamente. Solo abre un borrador de correo en tu aplicación hacia antvespolidev@gmail.com con datos básicos del PC y del juego, y abre la carpeta de registros. Si decides enviarlo, solo usamos lo que mandes (incluido el registro, que puede contener tu nombre de usuario de Windows) para corregir el problema.
+
+# Menores
+
+Si tienes menos de 14 años, pregunta a tu padre, madre o tutor antes de jugar en línea. Los padres pueden escribirnos para que se borren los datos de un menor.
+
+# Tus opciones
+
+Puedes preguntar qué se guarda sobre ti, pedir que se corrija o que se borre. Escribe a antvespolidev@gmail.com e incluye los ID que aparecen al pie de esta página, porque no tenemos otra forma de encontrar tus datos. Respondemos en un plazo de 30 días. Si no te convence la respuesta, puedes reclamar ante la autoridad de protección de datos de donde vives.

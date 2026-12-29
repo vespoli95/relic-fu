@@ -4,7 +4,7 @@ import { playtest } from './host.mjs';
 
 const profiles = ['Pixel 7', 'Galaxy S24', 'Galaxy A55', 'Moto G4', 'iPhone SE',
   'iPhone 13 Mini', 'iPhone 15 Pro Max', 'Pixel 5'];
-const classes = [1, 0, 2, 3, 4, 0, 1, 4];
+const classes = [1, 0, 2, 3, 4, 6, 7, 5];
 const errors = [];
 const snapshots = process.env.SCREENSHOTS;
 async function capture(page, name) {

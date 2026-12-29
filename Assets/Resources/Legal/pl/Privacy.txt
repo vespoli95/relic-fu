@@ -1,0 +1,37 @@
+# W skrócie
+
+Relic Rumble nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
+
+Ta strona została ostatnio zmieniona 29 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
+
+# Co zostaje na tym komputerze
+
+Twoje ustawienia, zasady meczów, nazwa używana online oraz losowe identyfikatory, które pozwalają wrócić do gry.
+
+# Kiedy grasz online
+
+Unity Relay przekazuje wiadomości między graczami. W tym celu Unity otrzymuje twój adres IP i nadaje ci losowy identyfikator gracza. Unity przechowuje dane Relay przez 30 dni, a identyfikator gracza do czasu jego usunięcia. Unity działa tu dla nas i musi stosować się do naszych poleceń. Serwery mogą znajdować się w innym kraju niż twój.
+
+Pozostali gracze w twojej grze otrzymują twoją nazwę, wybranego wojownika i to, co robisz w meczu. Gra nie podaje im twojego adresu IP.
+
+Używamy tego tylko po to, by działała gra, o którą prosisz. Nie sprzedajemy tych danych i nie używamy ich do reklam.
+
+# Kiedy używasz telefonów jako padów
+
+W twojej własnej sieci telefony łączą się bezpośrednio z tym komputerem. Nic nie przechodzi przez internet.
+
+Jeśli wybierzesz „GRA ONLINE (MOST WEBRTC)”, most otworzy się w przeglądarce. Usługa PeerJS i serwer Google widzą wtedy adresy IP twojego komputera i telefonów, aby mogły się odnaleźć. Telefony i komputer mogą też połączyć się bezpośrednio i zobaczyć nawzajem swoje adresy IP.
+
+# Silnik gry
+
+Unity otrzymuje raporty o awariach i błędach, podstawowe dane techniczne o twoim komputerze i grze oraz losowy identyfikator instalacji. Używamy ich do naprawiania problemów. Unity przechowuje dane osobowe przez 90 dni. W grze nie można tego wyłączyć.
+
+Gdy użyjesz opcji „Zgłoś błąd” w Ustawieniach, nic nie jest wysyłane automatycznie. Otwiera się tylko szkic wiadomości w twojej aplikacji pocztowej na adres antvespolidev@gmail.com z podstawowymi danymi komputera i gry oraz folder z logami. Jeśli zdecydujesz się go wysłać, wykorzystujemy przesłane dane (w tym plik logu, który może zawierać twoją nazwę użytkownika Windows) wyłącznie do naprawy błędu.
+
+# Dzieci
+
+Jeśli masz mniej niż 14 lat, zapytaj rodzica lub opiekuna, zanim zagrasz online. Rodzice mogą do nas napisać, aby usunąć dane dziecka.
+
+# Twoje możliwości
+
+Możesz zapytać, co o tobie przechowujemy, poprawić to lub usunąć. Napisz na antvespolidev@gmail.com i dodaj identyfikatory widoczne na dole tej strony, bo inaczej nie znajdziemy twoich danych. Odpowiadamy w ciągu 30 dni. Jeśli odpowiedź cię nie zadowoli, możesz złożyć skargę do organu ochrony danych w miejscu zamieszkania.

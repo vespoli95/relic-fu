@@ -1,10 +1,12 @@
-# Relic Fu
+# Relic Rumble
 
-A fast-paced couch party brawler set in mystical medieval lore, available both as a **Browser Version** (for fast playtesting and QR-code phone controllers) and as the preserved **Unity Desktop / Nintendo Switch** project. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
+A fast-paced couch party brawler set in mystical medieval lore, built as a **Unity desktop** game for Windows. Pure pick-up-and-play party combat — **no XP, no leveling, no progression**.
 
-## Running the Browser Version (Recommended for Quick Testing)
+> **Development is Unity only.** Start with [Running Unity on Windows](#running-unity-on-windows). The browser version is no longer developed or deployed. Its source stays in `web/` because Unity's models, arenas, HUD frames, audio and phone controller are generated from it.
 
-The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API) and leaves the Unity Desktop / Switch project untouched.
+## Browser Version (No Longer Developed)
+
+The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API).
 
 ### Prerequisites
 - **Node.js 20+** and **npm**
@@ -42,9 +44,9 @@ Open **Arena** in Match Rules to preview the ten layouts, lock one for the match
 | Brass Meridian | Clock seals halve remaining cooldown and slow shots. |
 | Tempest Crown | Lightning strikes marked positions between two portal pairs. |
 
-The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Shadowblade, Warlord, Oracle and Kitsune. Warlord breaks cover with **Fault Line**, Oracle pulls targets into **Polar Star**, and Kitsune scatters seven projectiles with **Petal Dance**.
+The eight fighters are Templar, Ranger, Necromancer, Pyromancer, Bandit, Warlord, Witch and Priest. Bandit uses **Smoke Bomb** to set up a lethal dagger ambush. Warlord breaks cover with **Fault Line**, Witch pulls targets into **Winter Hex**, and Priest fires seven bolts of light with **Holy Volley** and gains a burst of speed.
 
-With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and the three new fighters' attacks.
+With the dev server running, open `/tests/expansion.html` to check rotation, spawns, arena powers, saved config compatibility and Bandit, Warlord, Witch and Priest attacks.
 
 ### Phone controller playtests
 
@@ -73,7 +75,7 @@ GitHub Pages has no local relay. If the host answers but WebRTC cannot connect, 
 
 Each round win earns 100 points, each enemy knockout earns 10, and each opponent you outlast earns 1. Simultaneous knockouts share survival placement. In team games everyone on the winning team gets the win bonus. The leaderboard ranks players by total points, while the first player or team to reach the lobby’s round-win target takes the crown.
 
-After each round, the main screen and phones show the standings. Every connected phone must tap Ready for the next round or a rematch. With no phones connected, press Enter, Space, or the bottom gamepad face button, or use the on-screen button.
+After each round, the main screen and phones show the standings and count down to the next round. At the end of a match, connected phones can tap Ready to start a rematch.
 
 ### Browser Controls & Tuning
 - **Player 1**: `WASD` Move | `Mouse Cursor` Aim | `LMB / Space / J` Attack | `RMB / E / Q` Class Ability | `Left Shift / L` Dash | `Esc` Pause / Resume | `F1 / Tab` Config Sliders | `F11` Fullscreen
@@ -97,18 +99,18 @@ See [`docs/BROWSER_AND_PHONE_CONTROLLER_PLAN.md`](docs/BROWSER_AND_PHONE_CONTROL
 
 ---
 
-## Running Locally on Windows (Unity Desktop / Switch)
+## Running Unity on Windows
 
 ### Prerequisites
-- **Unity Hub** + **Unity `2022.3 LTS`** (`2022.3.40f1` recommended, or Unity `6000.0 LTS`) with the **Windows Build Support** module installed.
-- If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-fu`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
+- **Unity Hub** + **Unity `6000.7.0f1`** as pinned in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) with the **Windows Build Support** module installed.
+- If you cloned the repo inside WSL2, copy or clone it to a native Windows drive (e.g. `C:\dev\relic-rumble`) rather than running from `\\wsl$\...`, which makes Unity imports and builds significantly slower.
 
-### Option 1: One-Click Build & Play (`RelicFu.exe`)
+### Option 1: One-Click Build & Play (`RelicRumble.exe`)
 Double-click **`run-windows.bat`** (or run in PowerShell):
 ```powershell
 .\setup-windows.ps1 -Run
 ```
-This auto-detects Unity, configures Windows player/shader settings, builds `Builds\Windows\RelicFu.exe` if needed, and launches the game.
+This auto-detects Unity, configures Windows player/shader settings, builds `Builds\Windows\RelicRumble.exe` if needed, and launches the game.
 
 Useful flags for `setup-windows.ps1`:
 - `.\setup-windows.ps1 -CheckOnly` — verify Unity Hub, Unity Editor, and Windows Build Support are detected.
@@ -118,22 +120,23 @@ Useful flags for `setup-windows.ps1`:
 
 ### Option 2: Play in the Unity Editor
 Double-click **`open-unity.bat`** (or `.\setup-windows.ps1 -OpenEditor`), or:
-1. Open **Unity Hub** → **Add project from disk** → select the `relic-fu` folder (Unity `2022.3 LTS` or Unity `6000.0 LTS`).
+1. Open **Unity Hub** → **Add project from disk** → select the `relic-rumble` folder.
 2. Open `Assets/Scenes/Arena.unity` (or even a blank scene — `GameBootstrap` auto-initializes on Play).
 3. Press **Play**.
-4. Pick classes for up to **6 fighters** (Human or AI Bot), toggle **Free-For-All / 2v2 Teams**, pick an **Arena** (or Rotate All 4), and hit **START BRAWL**.
+4. Press **Enter** for a quick match or [set up a party](#playing-in-unity) for up to eight players.
 
 ### Option 3: Build `.exe` from Inside Unity Editor
-- **`Tools → RelicFu → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
-- **`Tools → RelicFu → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
+- **`Tools → RelicRumble → Build and Run Windows x64`** (or **`Build Windows x64 (.exe)`**).
+- **`Tools → RelicRumble → Configure Windows Settings`** applies windowed `1280×720`, background-run (for live `game_config.json` hot-reloading), dual Input System + Legacy Input, and `AlwaysIncludedShaders`.
 
 ### Windows Shortcuts
-- **`F11`** (or **`Alt+Enter`** / lobby top-right button): Toggle Fullscreen / Windowed (`1280×720`).
-- **`F1` / `Tab`**: Open live Config Sliders drawer.
-- **`QUIT` button** (top-right in standalone Lobby): Exit the game.
+- Use **F11** or the lobby button to switch between fullscreen and a 1280×720 window.
+- Open **Settings** from the main menu, the lobby or the pause menu for sound, screen and controls. They save by themselves to `settings.json` in `Application.persistentDataPath`.
+- Use **F1** or **Tab** to go straight to the live tuning sliders.
+- Select **Quit** in the standalone lobby to exit.
 
-### Unit Tests & Coverage (50% Enforced)
-Run the Vitest unit test suite from `web/`:
+### Web Export Tests (50% Coverage Enforced)
+Run the Vitest suite from `web/` after changing anything Unity resources are generated from. The dev pipeline does not run it:
 ```bash
 npm test
 npm run test:coverage
@@ -141,70 +144,83 @@ npm run test:coverage
 `npm run test:coverage` enforces at least **50% coverage** across statements, branches, functions, and lines in `web/src/**/*.ts` (configured in [`web/vitest.config.ts`](web/vitest.config.ts)).
 
 ### Automated CI/CD Pipelines (Dev & Prod Tracks + Windows)
-This repository separates the Browser Dev/Prod tracks and Unity Windows pipelines cleanly:
-- **Dev Track — Test, Coverage & GitHub Pages ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Runs `npm ci`, `npm run typecheck`, `npm run test:coverage` (enforcing **≥50% unit test coverage**), and `npm run build`, uploads **`RelicFu-Web-Coverage`** and **`RelicFu-Web-Dev`**, and automatically deploys `web/dist` to **GitHub Pages** on pushes to `dev`.
-- **Prod Track — Verify & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Triggers verification (`npm ci`, `npm run typecheck`, `npm run test:coverage`, `npm run build`, and **`RelicFu-Web-Prod`** artifact upload) on `pull_request` / `push` to `main`. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen prod host).
-- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch` until Unity license secrets are configured. Powered by `game-ci/unity-builder@v4`, it builds a runnable Windows x64 bundle (`RelicFu.exe`, `RelicFu_Data/`, and runtime DLLs) and uploads **`RelicFu-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
+- **Dev Track — Unity Windows Build ([`.github/workflows/dev-track.yml`](.github/workflows/dev-track.yml))**: Triggers on `push` / `pull_request` to `dev` (plus `workflow_dispatch`). Builds the Unity Windows x64 `.exe` bundle via `game-ci/unity-builder@v6` and uploads it as **`RelicRumble-Windows-x64-Dev`**. It does not test, build or deploy the browser version.
+- **Prod Track — Unity Windows Build & Manual Release ([`.github/workflows/prod-track.yml`](.github/workflows/prod-track.yml))**: Builds the same Windows bundle on `pull_request` / `push` to `main` and uploads it as **`RelicRumble-Windows-x64-Prod`**. It **never** publishes automatically — triggering **`publish-prod`** requires a manual `workflow_dispatch` on `main` (uses the `production` GitHub environment, with a placeholder deploy step ready for your chosen store or host).
+- **Windows Desktop CI ([`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml))**: Manual `workflow_dispatch`. Powered by `game-ci/unity-builder@v6`, it builds a runnable Windows x64 bundle (`RelicRumble.exe`, `RelicRumble_Data/`, and runtime DLLs) and uploads **`RelicRumble-Windows-x64`** (plus a GitHub Release ZIP on `v*` tags).
 
 #### One-Time GitHub Secrets Setup (Unity Personal License)
-Add the following repository secrets under **Settings → Secrets and variables → Actions**:
-- **`UNITY_LICENSE`**: Full XML contents of your Unity `.ulf` license file:
-  - **From local Unity Hub**: Sign in locally, activate a free Personal license, and copy `Unity_lic.ulf` from `C:\ProgramData\Unity\Unity_lic.ulf` (Windows), `/Library/Application Support/Unity/Unity_lic.ulf` (macOS), or `~/.local/share/unity3d/Unity/Unity_lic.ulf` (Linux).
-  - **Or via GitHub Actions**: Run the **Acquire Unity Activation File** workflow ([`.github/workflows/unity-activation.yml`](.github/workflows/unity-activation.yml)), download the `unity-activation-file` `.alf` artifact, upload it at [license.unity3d.com](https://license.unity3d.com/) to obtain your `.ulf` file, and paste its contents into `UNITY_LICENSE`.
+All three workflows need two repository secrets under **Settings → Secrets and variables → Actions**. A free Unity Personal account is enough:
 - **`UNITY_EMAIL`**: Your Unity account email.
 - **`UNITY_PASSWORD`**: Your Unity account password.
 
 #### Downloading & Running the CI Build on Windows
-1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicFu-Windows-x64`**.
-2. Extract the **entire** zip archive to a folder on Windows (keep `RelicFu.exe`, `RelicFu_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
-3. Double-click **`RelicFu.exe`** to play.
+1. Open the GitHub Actions run (or the GitHub Release page for a `v*` tag) and download **`RelicRumble-Windows-x64-Dev`** (dev track), **`RelicRumble-Windows-x64-Prod`** (prod track) or **`RelicRumble-Windows-x64`** (manual build or release).
+2. Extract the **entire** zip archive to a folder on Windows (keep `RelicRumble.exe`, `RelicRumble_Data/`, `UnityPlayer.dll`, and all accompanying DLLs/folders together).
+3. Double-click **`RelicRumble.exe`** to play.
 
-## Mystical Medieval Classes
+## Playing in Unity
 
-| Class | Relic Weapon | Signature Ability | Playstyle |
-| :--- | :--- | :--- | :--- |
-| **Templar** *(Oathbound Paladin)* | Sunforged Chakram | **Aegis Ward** | Summons a golden ward that blocks 1 lethal hit and reflects incoming boomerangs back at rivals. |
-| **Druid** *(Thornweaver)* | Briar Sickle | **Bramble Snare** | Sprouts a mystical thorn ring (at your flying sickle or around you) that slows enemies trapped inside. |
-| **Necromancer** *(Gravelord)* | Bone Scythe | **Soul Blink** | Leaves a spectral decoy and teleports through pillars — or blinks straight to your flying scythe! |
-| **Pyromancer** *(Ember Witch)* | Phoenix Glaive | **Cinder Nova** | Ignites your glaive (leaving lethal ember trails) and detonates a fire nova around it remotely. |
-| **Shadowblade** *(Fae Assassin)* | Moonsteel Crescent | **Veil of Mist** | Vanishes into fae mist with burst speed; your next throw breaks stealth at bonus velocity. |
+All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Slot 1 — Add Host KB**, add bots, connect controllers or open a phone room. To share a keyboard, add a bot to slot two and select **Keys 2**. Select a player row and choose a fighter from the class buttons, or use the arrows on the row.
 
-## 4 Mystical Medieval Arenas + Interactive Hazards
+Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fighter on each side. Choose a single map or **Rotate all arenas** to cycle through the ten [arena rules](#browser-arenas-and-fighters). You can also toggle relic shrines and set the number of round wins needed to win the match. The leaderboard counts 100 points per win, 10 per enemy knockout and 1 per opponent outlasted.
 
-- **Sunstone Courtyard**: Classic symmetrical stone pillars, rune circle, and destructible wooden crates.
-- **Sunken Moat Keep**: Swim through the moat at half speed, dash across it, or stick to the narrow stone paths.
-- **Arcane Portal Sanctum**: Paired Cyan & Violet Runic Portals that warp **both fighters and airborne boomerangs** for trick shots!
-- **Bramble Ruin**: Dense overgrown columns and extra destructible cover.
-- **Mid-Round Relic Shrines** *(toggleable in Lobby & `game_config.json`)*: Temporary round-only arena blessings (**Split Relic**, **Phantom Blade**, **Giant Relic**, **Haste Rune**) with zero persistent leveling.
+### Fighters
 
-## Editable Config File, Sliders & Quick Presets
+| Fighter | Attack | Ability |
+| --- | --- | --- |
+| Templar | Radiant Cleave swings a greatsword in a wide arc. | Aegis Slam damages nearby foes, reflects projectiles and grants a ward and haste. |
+| Ranger | Hold and release Longbow Arrow for a stronger shot. | Hunter's Volley fires five piercing arrows and hops back. |
+| Necromancer | Soul Bolt homes in on a rival. | Soul Blink teleports through walls, leaves a bomb and slows foes on arrival. |
+| Pyromancer | Fireball explodes on impact. | Cinder Nova burns nearby fighters and leaves pools of fire. |
+| Bandit | Twin Dagger Slash can knock out a rival in one hit from stealth. | Smoke Bomb hides the Bandit, increases speed and slows rivals. |
+| Warlord | Maul Sweep has a long reach and a slow swing. | Fault Line breaks crates and knocks enemies back. |
+| Witch | Ice Lance pierces crates. | Winter Hex pulls enemies together and slows them. |
+| Priest | Mace Sweep covers a wide, short arc. | Holy Volley fires seven bolts of light and grants haste. |
 
-All match rules, movement, boomerang physics, arena layout, audio volume, and per-class tuning live in:
-- **`Assets/StreamingAssets/game_config.json`**
+### Unity controls
 
-Tune sliders in **3 ways**:
-1. **Text Editor (Live Hot-Reload)**: Edit `Assets/StreamingAssets/game_config.json` in VS Code / Notepad — the game checks for edits every `0.75s` and hot-reloads immediately.
-2. **In-Game Slider Drawer (`F1` / `Tab` / Switch `+`)**: Drag sliders live, switch between **Balanced**, **Hyper Chaos**, and **Tactical Duel** presets, rebuild the arena, and click **SAVE TO game_config.json**.
-3. **Unity Editor Window**: **`Tools → RelicFu → Config Sliders Editor`** to drag sliders in Edit Mode and save straight to `game_config.json`.
+Press the bottom face button on a gamepad to join. D-pad left and right change class, the left face button switches teams and the right face button leaves. Press Start to begin.
 
-> On console / standalone builds, saved slider edits write to `Application.persistentDataPath/game_config.json` (which cleanly overrides the bundled `StreamingAssets/game_config.json`).
+| Action | Gamepad | Keyboard 1 | Keyboard 2 |
+| --- | --- | --- | --- |
+| Move | Left stick or D-pad | WASD | Arrows |
+| Aim | Right stick | Mouse | Movement direction |
+| Attack | Bottom face button | Left click or J | Right Shift or Numpad 1 |
+| Jump | Left face button | Space | Period or Numpad 2 |
+| Dash | Right face button or left trigger | Left Shift or L | Right Ctrl or Numpad 3 |
+| Class ability | Top face button or right trigger | Right click or E | Enter or Numpad 0 |
+| Pause or resume | Start | Esc | Esc |
 
-## Controls (Single Sideways Joy-Con Ready)
+Open the pause menu to return to the party. Between rounds the standings count down automatically. On the final leaderboard, select **Rematch** or **Return to party**.
 
-Only **1 Stick + 4 Action Buttons** are needed:
+### Phone controllers in Unity
 
-| Action | Switch / Gamepad | Keyboard P1 | Keyboard P2 |
-| :--- | :--- | :--- | :--- |
-| Move & Aim | Left Stick / D-Pad | `W A S D` | `Arrow Keys` |
-| Charge Throw / Recall | South (`B` / `A`) | `Space` / `J` / `LMB` | `Right Shift` / `Numpad 1` |
-| Melee Slash & Deflect | West (`Y` / `X`) | `K` / `F` / `RMB` | `Numpad 2` / `.` |
-| Dash (i-frames & jump moats) | East or `ZL` / `SL` | `Left Shift` / `L` | `Right Ctrl` / `Numpad 3` |
-| Class Ability | North or `ZR` / `SR` | `E` / `Q` / `U` | `Enter` / `Numpad 0` |
-| Config Sliders Menu | `+` / `-` (Start/Select) | `F1` / `Tab` | `F1` / `Tab` |
+1. Connect the desktop and phones to the same trusted Wi-Fi. Choose **Phone QR**. This starts an unencrypted HTTP and WebSocket server on TCP port 8787. The desktop serves the bundled controller directly, so local play works offline.
+2. Scan the QR code or enter the displayed URL. If the desktop has multiple network adapters, use **Switch network** to show the address on your Wi-Fi network. Allow inbound connections on the private network if prompted.
+3. Use **All-phones TV mode** to free all local keyboard, bot and gamepad seats. **Close (Esc)** hides the QR code and keeps the room open. **Close room** disconnects phones and stops the server.
+4. Choose classes and tap **Ready**. When every phone is ready and the teams are valid, a three-second countdown starts. A bot covers a disconnected phone during play. Reopen the controller in the same browser to reclaim the seat.
 
-## Nintendo Switch Readiness Notes
+For remote phones, **Online play (WebRTC bridge)** opens a tab in the host's browser and connects to the PeerJS signaling service. Keep the tab open. Remote players enter the four-character code in the [web controller](web/controller.html) hosted over HTTPS. Internet connectivity and a network that permits WebRTC are required for this option.
 
-- **60 FPS Frame Pacing**: `SwitchPlatformConfig.cs` locks `vSyncCount = 1`, `targetFrameRate = 60`, `fixedDeltaTime = 1/60`.
-- **720p Handheld & 1080p Docked Scaling**: HUD & Slider UI scale from a 1280×720 reference matrix.
-- **Zero External Asset Dependencies**: Procedural stylized medieval models, pipeline-safe materials (URP + Built-in RP), procedural VFX bursts, and runtime-synthesized `AudioClip` SFX (`SoundFX.cs`).
-- **Dual Input Backend**: Works out-of-the-box with both Unity's New Input System (`ENABLE_INPUT_SYSTEM`) and Legacy Input Manager.
+### Tuning and port checks
+
+Use **F1** or **Tab** for live sliders and presets (the **Tuning** page of Settings), or **Tools → RelicRumble → Config Sliders Editor** in Edit Mode. The Editor reads and saves [game_config.json](Assets/StreamingAssets/game_config.json) in StreamingAssets. The standalone player saves overrides under `Application.persistentDataPath`. Keep the bundled rules in sync with [the web defaults](web/public/game_config.json).
+
+- Run **Tools → RelicRumble → Validate port** to check imported fighter packs, arena data, audio and shaders.
+- Enter Play Mode with an empty lobby, choose **Tools → RelicRumble → Playtest all arenas** and keep the Game view visible. This runs eight bots, triggers each class ability and writes captures to `screenshots/unity/arena-1.png` through `arena-10.png`.
+- **Tools → RelicRumble → Capture every screen** works the same way. It steps through the lobby, menus, arenas, sudden death and results and saves each one to `screenshots/unity/`.
+- The Unity resources are checked in. After changing the [art](web/src/art/README.md), models, arena layouts, [sound bank](web/src/audio/AUDIO.md) or phone controller, regenerate the affected resources and run the consistency tests.
+
+```bash
+cd web
+npm ci
+npx playwright install chromium
+npm run export:unity
+npm run test:coverage
+```
+
+The lobby and matches share the animated rigs in `Resources/Scenery/Rigs`. The lobby lights them with `Fighters/Portrait.shader`, which matches the browser's portrait studio. The Unity scene exporter reads the web game's geometry, lights, texture coordinates and animated parts. It samples the class animator and combat effects as 3D transform tracks. Unity interpolates the tracks during play and controls movement, collisions, damage and targeting. The HUD exporter renders empty frames from the web stylesheets so Unity can draw live text, meters and buttons over them. The menu exporter does the same for the lobby, arena picker, phone room and settings, using the running web game.
+
+For graphics-only changes, run `node scripts/exportUnityArenas.mjs`, `node scripts/exportUnityScene.mjs`, `node scripts/exportUnityHud.mjs` and `node scripts/exportUnityMenus.mjs` from `web/`. Rebuild the Unity player after importing the resources. Compare captures at the same resolution and arena settings. Custom map dimensions scale the exported scenery and floor art.
+
+The phone host targets the Unity Editor and standalone desktop builds. Console-specific frame pacing remains in `SwitchPlatformConfig.cs`. Switch builds and hardware controls need separate verification.

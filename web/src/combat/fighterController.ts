@@ -340,7 +340,7 @@ export class FighterController
     return this.stealthTimer > 0;
   }
 
-  get isShadowStrikeEmpowered(): boolean {
+  get isAmbushReady(): boolean {
     return this.isStealthed;
   }
 
@@ -467,7 +467,7 @@ export class FighterController
         attackSwingParity: this.attackSwingParity,
         abilityAnimProgress: 0,
         isStealthed: this.isStealthed,
-        isEmpowered: this.isShadowStrikeEmpowered,
+        isEmpowered: this.isAmbushReady,
       });
       return;
     }
@@ -680,8 +680,8 @@ export class FighterController
   private executeMeleeStrike(cCfg: CombatConfig): void {
     const isTemplar = this.classDef.id === ClassId.Templar;
     const maul = this.classDef.id === ClassId.Warlord;
-    const fans = this.classDef.id === ClassId.Kitsune;
-    const empoweredLunge = this.isShadowStrikeEmpowered;
+    const mace = this.classDef.id === ClassId.Priest;
+    const empoweredLunge = this.isAmbushReady;
     this.breakStealth();
 
     const cd = this.effectiveAttackCooldown(cCfg.meleeCooldown * (isTemplar || maul ? 1.28 : 1.14));
@@ -695,12 +695,12 @@ export class FighterController
     if (empoweredLunge) lungeDist *= this.tuning.abilityPower;
     this.knockbackVel.addScaledVector(this.facing, lungeDist * 7.2);
 
-    let reach = cCfg.meleeRange * (maul ? 1.18 : isTemplar ? 1 : fans ? .82 : .88);
+    let reach = cCfg.meleeRange * (maul ? 1.18 : isTemplar ? 1 : mace ? .82 : .88);
     if (empoweredLunge) reach *= 1.3;
     if (this.activeBlessing === RelicBlessingType.GiantRelic) reach *= 1.38;
     const split = this.activeBlessing === RelicBlessingType.SplitRelic;
-    // Split the dagger swing outward on both sides, keeping Shadowblade melee-only.
-    const halfArcDeg = cCfg.meleeArcDegrees * (fans ? 1.18 : isTemplar ? 0.95 : 0.78) * 0.5
+    // Split the dagger swing outward on both sides, keeping Bandit melee-only.
+    const halfArcDeg = cCfg.meleeArcDegrees * (mace ? 1.18 : isTemplar ? 0.95 : 0.78) * 0.5
       + (split && !isTemplar ? 10 : 0);
 
     SoundFX.play(isTemplar || maul ? SfxType.HeavySlash : SfxType.QuickSlash, 0.92, 0.05, this.position.x);
@@ -709,7 +709,7 @@ export class FighterController
     if (empoweredLunge) {
       const trailEnd = this.position.clone().addScaledVector(this.facing, reach * 1.1);
       AbilityVisuals.spawnPhantomSlashTrail(this.scene, this.position, trailEnd, this.fighterScale);
-      FloatingTextOverlay.spawn(this.position, 'PHANTOM STRIKE!', rgb(0.35, 0.96, 1.0), 0.9);
+      FloatingTextOverlay.spawn(this.position, 'AMBUSH!', rgb(0.35, 0.96, 1.0), 0.9);
     }
 
     const slashCenter = new THREE.Vector3(
@@ -1084,7 +1084,7 @@ export class FighterController
       attackSwingParity: this.attackSwingParity,
       abilityAnimProgress,
       isStealthed: this.isStealthed,
-      isEmpowered: this.isShadowStrikeEmpowered,
+      isEmpowered: this.isAmbushReady,
     });
 
     if (this.rig.nockedArrow) {
@@ -1118,8 +1118,8 @@ export class FighterController
     this.shadowMistRig.root.visible = this.isStealthed;
     if (this.isStealthed) this.shadowMistRig.update(unscaledDt, this.unscaledClock);
 
-    this.empoweredAura.visible = this.isShadowStrikeEmpowered;
-    if (this.isShadowStrikeEmpowered) {
+    this.empoweredAura.visible = this.isAmbushReady;
+    if (this.isAmbushReady) {
       const pulse = 1 + Math.sin(this.unscaledClock * 9) * 0.14;
       this.empoweredAura.scale.set(
         1.95 * this.fighterScale * pulse,
@@ -1302,10 +1302,11 @@ export class FighterController
 
   private getClassDeathSfx(): SfxType {
     switch (this.classDef.id) {
+      case ClassId.Priest:
       case ClassId.Warlord:
       case ClassId.Templar:
         return SfxType.DeathTemplar;
-      case ClassId.Oracle:
+      case ClassId.Witch:
       case ClassId.Ranger:
         return SfxType.DeathRanger;
       case ClassId.Necromancer:
@@ -1313,7 +1314,7 @@ export class FighterController
       case ClassId.Pyromancer:
         return SfxType.DeathPyromancer;
       default:
-        return SfxType.DeathShadowblade;
+        return SfxType.DeathBandit;
     }
   }
 

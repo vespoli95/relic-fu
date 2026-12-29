@@ -140,6 +140,23 @@ describe('ConfigManager & presets', () => {
     unsubscribe();
   });
 
+  it('keeps the old roster slots and saved tuning while replacing class descriptions', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+    localStorage.setItem('relic_fu_config_v8', JSON.stringify({
+      classes: {
+        shadowblade: { displayName: 'Shadowblade', abilityCooldown: 7 },
+        oracle: { title: 'Seer of the Fjord', weaponName: 'Scepter', abilityPower: 1.4 },
+        kitsune: { abilityName: 'Petal Dance', abilityDescription: 'Petals', abilityRadius: 9 },
+      },
+    }));
+    const cfg = await ConfigManager.init();
+    const defaults = createDefaultConfig().classes;
+    expect(getClassTuning(cfg, 4)).toEqual({ ...defaults.bandit, abilityCooldown: 7 });
+    expect(getClassTuning(cfg, 6)).toEqual({ ...defaults.witch, abilityPower: 1.4 });
+    expect(getClassTuning(cfg, 7)).toEqual({ ...defaults.priest, abilityRadius: 9 });
+    expect(Object.keys(cfg.classes)).toHaveLength(8);
+  });
+
   it('migrates legacy v6/v7 localStorage overrides and handles corrupt JSON', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
 

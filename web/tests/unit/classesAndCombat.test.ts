@@ -144,10 +144,10 @@ describe('FighterController, abilities, projectiles, and hazards', () => {
       ClassId.Ranger,
       ClassId.Necromancer,
       ClassId.Pyromancer,
-      ClassId.Shadowblade,
+      ClassId.Bandit,
       ClassId.Warlord,
-      ClassId.Oracle,
-      ClassId.Kitsune,
+      ClassId.Witch,
+      ClassId.Priest,
     ];
 
     for (const id of allIds) {
@@ -267,7 +267,7 @@ describe('FighterController, abilities, projectiles, and hazards', () => {
       ProjectileKind.Fireball,
       ProjectileKind.SoulBolt,
       ProjectileKind.Ice,
-      ProjectileKind.Petal,
+      ProjectileKind.HolyBolt,
     ];
 
     for (const kind of kinds) {
