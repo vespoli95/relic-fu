@@ -238,31 +238,31 @@ namespace RelicRumble.UI
             ShowToast("Back to the defaults.");
         }
 
-        private (Rect at, string label, string art, Action press)[] BottomButtons()
+        private (Rect at, string label, bool primary, Action press)[] BottomButtons()
         {
-            if (!Tuning) return new (Rect, string, string, Action)[]
+            if (!Tuning) return new (Rect, string, bool, Action)[]
             {
-                (new Rect(159, 617, 160, 28), "RESET THIS PAGE", "Wood", ResetPage),
-                (new Rect(921, 617, 200, 28), "REPORT A BUG", "Wood", OpenBugReport)
+                (new Rect(159, 617, 160, 28), "RESET THIS PAGE", false, ResetPage),
+                (new Rect(921, 617, 200, 28), "REPORT A BUG", false, OpenBugReport)
             };
             void Preset(string label, string key)
             {
                 ConfigManager.ApplyPreset(key);
                 ShowToast(Words.Pack("Applied {0} preset!", label));
             }
-            return new (Rect, string, string, Action)[]
+            return new (Rect, string, bool, Action)[]
             {
-                (new Rect(159, 617, 138, 28), "SAVE CONFIG", "Wax", () => { ConfigManager.Save(); ShowToast("Saved to game_config.json!"); }),
-                (new Rect(305, 617, 160, 28), "RELOAD FROM DISK", "Wood", () => { ConfigManager.Load(); ShowToast("Reloaded game_config.json!"); }),
-                (new Rect(473, 617, 132, 28), "REBUILD ARENA", "Wood", () =>
+                (new Rect(159, 617, 138, 28), "SAVE CONFIG", true, () => { ConfigManager.Save(); ShowToast("Saved to game_config.json!"); }),
+                (new Rect(305, 617, 160, 28), "RELOAD FROM DISK", false, () => { ConfigManager.Load(); ShowToast("Reloaded game_config.json!"); }),
+                (new Rect(473, 617, 132, 28), "REBUILD ARENA", false, () =>
                 {
                     ArenaBuilder.Instance?.BuildArena(Mathf.Max(1, MatchManager.Instance != null ? MatchManager.Instance.RoundNumber : 1));
                     ShowToast("Rebuilt arena!");
                 }),
-                (new Rect(613, 617, 136, 28), "RESET DEFAULTS", "Wood", () => { ConfigManager.ResetToDefaults(true); ShowToast("Reset to defaults!"); }),
-                (new Rect(836, 617, 77, 28), "Balanced", "Wood", () => Preset("Balanced", "Default")),
-                (new Rect(919, 617, 97, 28), "Hyper Chaos", "Wood", () => Preset("Hyper Chaos", "HyperChaos")),
-                (new Rect(1022, 617, 99, 28), "Tactical Duel", "Wood", () => Preset("Tactical Duel", "TacticalDuel"))
+                (new Rect(613, 617, 136, 28), "RESET DEFAULTS", false, () => { ConfigManager.ResetToDefaults(true); ShowToast("Reset to defaults!"); }),
+                (new Rect(836, 617, 77, 28), "Balanced", false, () => Preset("Balanced", "Default")),
+                (new Rect(919, 617, 97, 28), "Hyper Chaos", false, () => Preset("Hyper Chaos", "HyperChaos")),
+                (new Rect(1022, 617, 99, 28), "Tactical Duel", false, () => Preset("Tactical Duel", "TacticalDuel"))
             };
         }
 
@@ -536,16 +536,14 @@ namespace RelicRumble.UI
             bool prevEnabled = GUI.enabled;
             GUI.enabled = !_bugOpen && !_listening;
 
-            // Positions follow .sliders-panel in the web stylesheet.
-            _ui.Backdrop("Settings");
-            _ui.Text(new Rect(159, 47, 160, 50), "Settings", 32, Rubric, TextAnchor.MiddleLeft, _ui.Grenze);
+            _ui.MenuPage();
+            _ui.Text(new Rect(159, 47, 160, 50), "Settings", 35, PartyHudUI.BlueInk, TextAnchor.MiddleLeft, _ui.Grenze);
             for (int i = 0; i < PageCount; i++)
             {
                 bool active = i == (int)Current;
-                if (_ui.MenuButton(new Rect(330 + i * 138, 58, 132, 28), active ? "TabActive" : "Tab", ((Page)i).ToString(), 15,
-                    active ? Cream : PartyHudUI.Ink)) ShowPage((Page)i);
+                if (_ui.WoodButton(new Rect(330 + i * 138, 58, 132, 28), ((Page)i).ToString(), 15, active)) ShowPage((Page)i);
             }
-            if (_ui.MenuButton(new Rect(1022, 58, 99, 28), "Wax", "CLOSE [ESC]", 13, Cream)) SetOpen(false);
+            if (_ui.WoodButton(new Rect(1022, 58, 99, 28), "CLOSE [ESC]", 13)) SetOpen(false);
 
             var rows = Rows();
             if (Tuning) DrawGroups();
@@ -556,8 +554,8 @@ namespace RelicRumble.UI
             var buttons = BottomButtons();
             for (int i = 0; i < buttons.Length; i++)
             {
-                var (at, label, art, press) = buttons[i];
-                if (_ui.MenuButton(at, art, label, 13, Cream)) press();
+                var (at, label, primary, press) = buttons[i];
+                if (_ui.WoodButton(at, label, 13, primary)) press();
                 if (_keysLead && _button == i && _focus == rows.Count + (Tuning ? 1 : 0)) _ui.Outline(at, Lit, 2);
             }
             if (Tuning) _ui.Text(new Rect(757, 617, 74, 28), "Presets:", 14, PartyHudUI.InkMid, TextAnchor.MiddleRight);
@@ -579,7 +577,7 @@ namespace RelicRumble.UI
             {
                 bool active = i == _group;
                 var at = new Rect(159 + i * 161.35f, 110, 155.3f, 28);
-                if (_ui.MenuButton(at, active ? "TabActive" : "Tab", Groups[i], 14, active ? Cream : PartyHudUI.Ink))
+                if (_ui.WoodButton(at, Groups[i], 14, active))
                 {
                     _group = i;
                     _scroll = Vector2.zero;
@@ -602,7 +600,7 @@ namespace RelicRumble.UI
                 if (rows[i].Category != category)
                 {
                     category = rows[i].Category;
-                    _ui.Piece("Category", new Rect(0, y + 10, Width, 27));
+                    _ui.DrawRect(new Rect(0, y + 10, Width, 27), PartyHudUI.BlueInk);
                     if (Current == Page.Controls)
                     {
                         _ui.Text(new Rect(16, y + 10, 470, 27), Words.Upper("Action"), 13, new Color32(238, 201, 120, 255), TextAnchor.MiddleLeft);
@@ -672,7 +670,7 @@ namespace RelicRumble.UI
 
             bool prevEnabled = GUI.enabled;
             if (waiting) GUI.enabled = true;
-            if (_ui.MenuButton(buttonRect, waiting ? "Wax" : "Wood", label, 14, Cream) && !_listening)
+            if (_ui.WoodButton(buttonRect, label, 14, waiting) && !_listening)
                 StartListening(_controlDevice, action);
             if (waiting) _ui.Outline(buttonRect, Lit, 2);
             GUI.enabled = prevEnabled;
@@ -704,13 +702,13 @@ namespace RelicRumble.UI
             if (row.IsSwitch)
             {
                 bool on = value > .5f;
-                if (_ui.MenuButton(new Rect(left, middle - 13, 87, 26), on ? "On" : "Wood", row.Options[on ? 1 : 0], 13, Cream)) row.Set(on ? 0 : 1);
+                if (_ui.WoodButton(new Rect(left, middle - 13, 87, 26), row.Options[on ? 1 : 0], 13, on)) row.Set(on ? 0 : 1);
             }
             else if (row.Options != null)
             {
-                if (_ui.MenuButton(new Rect(left, middle - 13, 34, 26), "Arrow", "<", 15, Cream, value > row.Min)) row.Set(value - 1);
+                if (_ui.WoodButton(new Rect(left, middle - 13, 34, 26), "<", 15, enabled: value > row.Min)) row.Set(value - 1);
                 _ui.Text(new Rect(left + 40, middle - 15, 170, 30), row.Options[Mathf.Clamp(Mathf.RoundToInt(value), 0, row.Options.Length - 1)], 17, Rubric);
-                if (_ui.MenuButton(new Rect(left + 216, middle - 13, 34, 26), "Arrow", ">", 15, Cream, value < row.Max)) row.Set(value + 1);
+                if (_ui.WoodButton(new Rect(left + 216, middle - 13, 34, 26), ">", 15, enabled: value < row.Max)) row.Set(value + 1);
             }
             else DrawSlider(row, new Rect(left + 2, middle - 9, 862 - left, 18), value);
             GUI.enabled = active;
@@ -732,9 +730,8 @@ namespace RelicRumble.UI
 
         private void DrawBugReport()
         {
-            _ui.DrawRect(new Rect(0, 0, RefWidth, RefHeight), new Color(.05f, .025f, .012f, .78f));
-            _ui.Frame("Paper", new Rect(250, 128, 780, 464));
-            _ui.Text(new Rect(290, 152, 700, 46), "Report a bug", 36, Rubric, TextAnchor.MiddleLeft, _ui.Grenze);
+            _ui.Chronicle(new Rect(0, 0, RefWidth, RefHeight), 236, 196);
+            _ui.Text(new Rect(290, 152, 700, 46), "Report a bug", 42, PartyHudUI.BlueInk, TextAnchor.MiddleLeft, _ui.Grenze);
             _ui.DrawRect(new Rect(290, 206, 700, 1), new Color(.37f, .23f, .09f, .48f));
 
             _ui.Text(new Rect(290, 218, 700, 78),

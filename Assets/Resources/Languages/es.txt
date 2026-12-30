@@ -1,11 +1,8 @@
 + ADD BOT
 + BOT
 
-+ Slot {0} — Add Bot
-+ Puesto {0} — Añadir bot
-
-+ Slot {0} — Add Host KB
-+ Puesto {0} — Teclado (anfitrión)
++ KEYBOARD
++ TECLADO
 
 +1 HEART
 +1 CORAZÓN
@@ -403,6 +400,9 @@ Maestro del desvío: {0} (desvíos: {1})
 Destructible Crates
 Cajas rompibles
 
+Details
+Detalles
+
 Dodge / Walls / Moats
 Esquivar / Muros / Fosos
 
@@ -411,9 +411,6 @@ Abajo
 
 Drawing {0}% (2 dmg!)
 Tensando {0} % (¡2 de daño!)
-
-EDITING
-EDITANDO
 
 ENABLED
 SÍ
@@ -928,9 +925,6 @@ EN LÍNEA {0}/8  •  {1}
 OPEN FOR QR
 LIBRE PARA QR
 
-OPEN SLOT
-PUESTO LIBRE
-
 Oathbound Paladin
 Paladín Juramentado
 
@@ -963,9 +957,6 @@ MÓVIL
 
 PHONE QR
 QR MÓVIL
-
-PHONE QR (UP TO 8)
-QR MÓVIL (HASTA 8)
 
 PHONES {0}/8  •  {1}
 MÓVILES {0}/8  •  {1}
@@ -1294,9 +1285,6 @@ Brazo de plata
 Slayer Award: {0} ({1} KOs)
 Más KO: {0} ({1})
 
-Slot {0} — Open
-Puesto {0} — Libre
-
 Small Arena Depth
 Fondo de arena pequeña
 
@@ -1531,14 +1519,8 @@ WASD
 Watch your step on the islands and bridges.
 Mira dónde pisas en las islas y los puentes.
 
-WEAPON
-ARMA
-
 WINDOWED
 VENTANA
-
-Waiting for a player
-Esperando a un jugador
 
 Waiting for the host...
 Esperando al anfitrión...
@@ -1624,12 +1606,6 @@ Tu ID de jugador en línea: {0}
 [RMB / E] {0}
 [DER.] {0}
 
-or Scan Phone QR
-o escanea el QR
-
-or share the code
-o comparte el código
-
 or {0}
 o {0}
 
@@ -1641,12 +1617,6 @@ o {0}
 
 {0} (2 dmg)
 {0} (2 de daño)
-
-{0} (HOST)
-{0} (ANFITRIÓN)
-
-{0} (YOU)
-{0} (TÚ)
 
 {0} ({1}) WINS ROUND {2}!
 ¡{0} ({1}) GANA LA RONDA {2}!

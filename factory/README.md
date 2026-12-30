@@ -110,6 +110,8 @@ After each feature, add one line to the log below. If the same problem appears t
 
 | Date | Feature | Rounds of fixes | What to change in the factory |
 | --- | --- | --- | --- |
+| 2026-12-29 | Lobby redesign | 2 | For offscreen menu captures, scale the GUI to the target texture and verify the first frame before recording. |
+| 2026-12-29 | Medieval menus | 2 | Check small details at the capture resolution both on the page and inside scrolling controls. |
 
 ## Decisions
 

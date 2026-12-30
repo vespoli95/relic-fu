@@ -71,6 +71,7 @@ namespace RelicRumble.UI
         private void OnDestroy()
         {
             if (_shade != null) Destroy(_shade);
+            if (_pennant != null) Destroy(_pennant);
             if (_whiteTex != null) Destroy(_whiteTex);
             if (_sun != null) Destroy(_sun);
             if (_moon != null) Destroy(_moon);
@@ -153,9 +154,13 @@ namespace RelicRumble.UI
             GUI.matrix *= Matrix4x4.TRS(from,Quaternion.identity,new Vector3(TextScale,TextScale,1))*Matrix4x4.Translate(-from);
         }
 
-        internal bool ActionButton(Rect r, string title, bool accent=false)
+        internal bool ActionButton(Rect r, string title, bool accent=false) =>
+            WoodButton(r,title,18,accent);
+
+        // In-fight controls retain the original HUD frame.
+        private bool HudButton(Rect r, string title)
         {
-            Frame(accent ? "Accent" : "Button",r);
+            Frame("Button",r);
             if (GUI.enabled && r.Contains(Event.current.mousePosition)) DrawRect(r,new Color(1,.8f,.45f,.17f));
             Text(r,title,r.height>30 ? 17 : 13,Cream);
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
@@ -170,15 +175,14 @@ namespace RelicRumble.UI
 
         private void DrawPause()
         {
-            DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.06f,.03f,.015f,.71f));
-            Frame("Scroll",new Rect(370,212,540,92));
-            Text(new Rect(390,220,500,42),IsOnlineGuest ? "The host paused the match" : "Paused",36,Rubric,font:_grenze);
-            Text(new Rect(392,259,496,28),ArenaBuilder.Instance.Hint,17,Dark,font:_italic);
+            BattlePage();
+            Text(new Rect(114,142,350,72),IsOnlineGuest ? "The host paused the match" : "Paused",45,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(114,220,342,74),ArenaBuilder.Instance.Hint,19,Dark,TextAnchor.UpperLeft,_italic,true);
             if (IsOnlineGuest) return;
             if (MatchManager.Instance.Tutorial != null) { DrawTutorialPause(); return; }
-            if (ActionButton(new Rect(536,331,208,44),"Resume",true)) MatchManager.Instance.Pause(false);
-            if (ActionButton(new Rect(536,384,208,44),"Settings")) OpenSettings();
-            if (ActionButton(new Rect(536,437,208,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
+            if (ActionButton(new Rect(114,331,294,44),"Resume",true)) MatchManager.Instance.Pause(false);
+            if (ActionButton(new Rect(114,384,294,44),"Settings")) OpenSettings();
+            if (ActionButton(new Rect(114,437,294,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
         }
 
         private void DrawInMatchHud()
@@ -214,12 +218,12 @@ namespace RelicRumble.UI
             GUI.enabled = !mm.IsPaused && !_leaving;
             if (IsOnlineGuest)
             {
-                if (ActionButton(new Rect(1156,66,108,28),"Leave [Esc]")) _leaving = true;
+                if (HudButton(new Rect(1156,66,108,28),"Leave [Esc]")) _leaving = true;
             }
             else
             {
-                if (ActionButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
-                leave = ActionButton(new Rect(1156,66,108,28),"Lobby");
+                if (HudButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
+                leave = HudButton(new Rect(1156,66,108,28),"Lobby");
             }
             GUI.enabled = true;
             if (leave) { mm.ReturnToLobby(); return; }
@@ -633,12 +637,10 @@ namespace RelicRumble.UI
         {
             PrepareHud();
             var mm = MatchManager.Instance;
-            GUI.DrawTexture(new Rect(0,0,1280,720),_citadel,ScaleMode.ScaleAndCrop);
-            DrawRect(new Rect(0,0,1280,720),new Color(.08f,.04f,.015f,.72f));
-            Frame("Paper",new Rect(188,63,904,594));
+            Chronicle(new Rect(0,0,RefWidth,RefHeight),196,192);
             string stage = mm.State==MatchState.Standings ? "Leaderboard" : "Final leaderboard";
-            Text(new Rect(220,85,840,24),Words.Pack("{0}  •  Round {1}  •  First to {2} wins",stage,mm.RoundNumber,ConfigManager.Current.match.pointsToWin),16,Rubric);
-            Text(new Rect(220,107,840,46),Words.Raw(mm.StatusBanner),36,Rubric,font:_grenze);
+            Text(new Rect(220,85,840,24),Words.Pack("{0}  •  Round {1}  •  First to {2} wins",stage,mm.RoundNumber,ConfigManager.Current.match.pointsToWin),16,Scarlet,TextAnchor.MiddleLeft);
+            Text(new Rect(220,107,840,46),Words.Raw(mm.StatusBanner),36,BlueInk,TextAnchor.MiddleLeft,_grenze);
             void Row(float y, string[] cells, Color color)
             {
                 int[] widths = {60,181,140,75,75,105,96,90};
@@ -649,12 +651,12 @@ namespace RelicRumble.UI
                     x+=widths[i];
                 }
             }
-            DrawRect(new Rect(226,162,828,33),Dark);
+            DrawRect(new Rect(226,162,828,33),BlueInk);
             Row(162,new[]{"Rank","Fighter","Class","Wins","KOs","Outlasted","Round","Points"},Cream);
             float top = 196;
             foreach (var s in mm.Standings)
             {
-                DrawRect(new Rect(226,top,828,34),s.WonRound ? Rubric : new Color(.98f,.86f,.63f,.37f));
+                DrawRect(new Rect(226,top,828,34),s.WonRound ? Scarlet : new Color(.47f,.27f,.10f,.09f));
                 string team = ConfigManager.Current.match.teamMode ? Words.Show(s.TeamIndex==0 ? "Sun" : "Moon")+"   " : "";
                 Row(top,new[] {"#"+s.Rank,team+Words.Name(s.Name),s.SelectedClass.ToString(),s.Score.ToString(),
                     s.MatchKills.ToString(),s.Outlasted.ToString(),"+"+s.Gained,s.Points.ToString()},s.WonRound ? Cream : Dark);

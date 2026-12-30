@@ -44,15 +44,17 @@ namespace RelicRumble.UI
                 return;
             }
             var cfg = ConfigManager.Current.title;
-            GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_battle.Picture,ScaleMode.StretchToFill,false);
+            // Slide the centre of the battle into the visible part of the courtyard.
+            float menu = _menuOpen ? Mathf.SmoothStep(0,1,_menuTime/MenuFade) : 0;
+            float shift = LeafWidth*.5f*menu;
+            GUI.DrawTexture(new Rect(shift,0,RefWidth,RefHeight),_battle.Picture,ScaleMode.StretchToFill,false);
             DrawEmbers();
             GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_shade);
-            if (_menuOpen) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,.5f*Mathf.Clamp01(_menuTime/MenuFade)));
 
-            float name = _menuOpen ? 1 : Mathf.Clamp01((_titleTime-.3f)/.9f);
+            float name = _menuOpen ? 1-menu : Mathf.Clamp01((_titleTime-.3f)/.9f);
             TitleText(new Rect(140,58,1000,170),Words.Raw("Relic Rumble"),132,new Color32(244,204,116,255),name,4,_grenze);
 
-            if (_menuOpen) { DrawMainMenu(); return; }
+            if (_menuOpen) { DrawMainMenu(menu); return; }
             float prompt = Mathf.Clamp01((_titleTime-cfg.introSeconds-1)/.5f);
             float pulse = .5f+.5f*Mathf.Cos(_titleTime*2*Mathf.PI/cfg.promptPulseSeconds);
             TitleText(new Rect(340,628,600,44),"Press any button to start",28,Cream,prompt*Mathf.Lerp(.45f,1,pulse),2,_medium);

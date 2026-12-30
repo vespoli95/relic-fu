@@ -24,8 +24,6 @@ namespace RelicRumble.UI
         private SettingsMenu _settings;
         private Texture2D _whiteTex;
         private int _focusedSlotIndex;
-        private readonly Texture2D[] _cards = new Texture2D[8];
-        private Texture2D _citadel;
         private bool _pickingArena;
         // Space and A are also jump and attack, so the results ignore them for a moment.
         private const float ResultsPause = 1.5f;
@@ -36,9 +34,6 @@ namespace RelicRumble.UI
         {
             useGUILayout = false; // Everything has a fixed place, so Unity can skip a pass over the whole screen.
             _settings = GetComponent<SettingsMenu>();
-            _citadel = Resources.Load<Texture2D>("Media/citadel");
-            foreach (var c in ClassCatalog.All)
-                _cards[(int)c.Id] = Resources.Load<Texture2D>("Media/" + c.Id.ToString().ToLowerInvariant());
         }
 
         private void Update()
@@ -50,6 +45,11 @@ namespace RelicRumble.UI
             }
 #endif
             if (MatchManager.Instance == null) return;
+            if (MatchManager.Instance.State != MatchState.Lobby)
+            {
+                _pickingArena = false;
+                _lobbySheet = LobbySheet.None;
+            }
             if (MatchManager.Instance.State != MatchState.MatchOver) _resultsSince = Time.unscaledTime;
             if (_legalOpen) { UpdateLegal(); return; }
             if (_settings != null && _settings.IsOpen)
@@ -72,10 +72,14 @@ namespace RelicRumble.UI
             // Guests keep their own settings but can't tune the host's rules.
             if (IsOnlineGuest && (HumanInputSource.WasMenuTogglePressed() || WasPadSelectPressed())) { OpenSettings(); return; }
             if (UpdateOnlineFight()) return;
-            if (MatchManager.Instance.State != MatchState.Lobby) _pickingArena = false;
             if (_pickingArena)
             {
                 if (WasEscapePressed()) _pickingArena = false;
+                return;
+            }
+            if (_lobbySheet != LobbySheet.None)
+            {
+                if (WasEscapePressed()) _lobbySheet = LobbySheet.None;
                 return;
             }
             if (MatchManager.Instance.State == MatchState.Lobby && PhoneRoom.Instance != null && PhoneRoom.Instance.Visible)

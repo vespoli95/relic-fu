@@ -1,11 +1,8 @@
 + ADD BOT
 + 电脑
 
-+ Slot {0} — Add Bot
-+ {0}号位 — 添加电脑
-
-+ Slot {0} — Add Host KB
-+ {0}号位 — 房主键盘
++ KEYBOARD
++ 键盘
 
 +1 HEART
 生命 +1
@@ -403,6 +400,9 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 可破坏的箱子
 
+Details
+详情
+
 Dodge / Walls / Moats
 闪避 / 矮墙 / 护城河
 
@@ -411,9 +411,6 @@ Down
 
 Drawing {0}% (2 dmg!)
 蓄力 {0}%（2点伤害！）
-
-EDITING
-编辑中
 
 ENABLED
 开
@@ -928,9 +925,6 @@ ONLINE {0}/8  •  {1}
 OPEN FOR QR
 等待扫码
 
-OPEN SLOT
-空位
-
 Oathbound Paladin
 誓约圣骑士
 
@@ -963,9 +957,6 @@ PHONE
 
 PHONE QR
 手机扫码
-
-PHONE QR (UP TO 8)
-手机扫码（最多8部）
 
 PHONES {0}/8  •  {1}
 手机 {0}/8  •  {1}
@@ -1294,9 +1285,6 @@ Silver Arm
 Slayer Award: {0} ({1} KOs)
 击倒王：{0}（{1}次）
 
-Slot {0} — Open
-{0}号位 — 空
-
 Small Arena Depth
 小竞技场纵深
 
@@ -1531,14 +1519,8 @@ WASD
 Watch your step on the islands and bridges.
 在岛上和桥上要当心脚下。
 
-WEAPON
-武器
-
 WINDOWED
 窗口
-
-Waiting for a player
-等待玩家
 
 Waiting for the host...
 等待房主...
@@ -1624,12 +1606,6 @@ Your online player ID: {0}
 [RMB / E] {0}
 [右键 / E] {0}
 
-or Scan Phone QR
-或用手机扫码
-
-or share the code
-或分享代码
-
 or {0}
 或 {0}
 
@@ -1641,12 +1617,6 @@ or {0}
 
 {0} (2 dmg)
 {0}（2点伤害）
-
-{0} (HOST)
-{0}（房主）
-
-{0} (YOU)
-{0}（你）
 
 {0} ({1}) WINS ROUND {2}!
 {0}（{1}）赢得第{2}回合！

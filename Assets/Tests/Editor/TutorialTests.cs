@@ -183,7 +183,7 @@ namespace RelicRumble.Tests
             for (int i = 0; i < 40; i++) { Draw(Ui); yield return null; }
             PersonalSettings.Current.reducedFlashing = true;
             Draw(Ui);
-            Click(Ui, 380, 660);
+            Click(Ui, 259, 438);
             Assert.IsFalse(Get<bool>(Ui, "_tutorialGlows"), "it still glows after it was opened");
             yield return Until(() => Tutorial != null, "the button did not open the tutorial");
             Assert.IsFalse(Tutorial.OnPad);
@@ -214,7 +214,7 @@ namespace RelicRumble.Tests
             Match.TeachFrom(Lesson.Fight);
             Click(Ui, 1210, 80); // Pause
             Assert.IsTrue(Match.IsPaused);
-            Click(Ui, 640, 458); // Leave tutorial
+            Click(Ui, 261, 458); // Leave tutorial
             Assert.AreEqual(MatchState.Title, Match.State);
             Assert.AreEqual(before, Lobby(), "the lobby is not as it was");
         }
@@ -226,7 +226,8 @@ namespace RelicRumble.Tests
             _pad = Plug<Gamepad>();
             yield return Frames(3);
             OpenMenu();
-            yield return Press(_pad, GamepadButton.DpadDown);
+            yield return Press(_pad, GamepadButton.DpadDown); // Play online
+            yield return Press(_pad, GamepadButton.DpadDown); // Tutorial
             yield return Press(_pad, GamepadButton.South);
             yield return Until(() => Tutorial != null, "the gamepad did not open the tutorial");
             Assert.IsTrue(Tutorial.OnPad, "it shows keys to someone with a gamepad");

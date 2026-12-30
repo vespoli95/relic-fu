@@ -174,6 +174,19 @@ namespace RelicRumble.Tests
             host.Send(guest, new OnlineMessage { type = "lobby", seats = seats }.Json());
             yield return Until(() => { host.Update(); return OnlineRoom.Instance.IsGuest; }, "the game did not join");
             Draw(ui); // The lobby, as a guest
+            bool teams = Config.match.teamMode;
+            Click(ui, 390, 640);
+            Assert.AreEqual(PartyHudUI.LobbySheet.Rules, Get<PartyHudUI.LobbySheet>(ui, "_lobbySheet"));
+            Click(ui, 350, 222);
+            Assert.AreEqual(teams, Config.match.teamMode, "guest changed the mode");
+            Click(ui, 350, 295);
+            Assert.IsFalse(ui.PickingArena, "guest opened the arena picker");
+            Click(ui, 104, 39);
+            Click(ui, 482, 274);
+            Click(ui, 260, 230);
+            Assert.AreEqual(3, Match.Slots.Count(s => s.IsJoined), "guest edited the party");
+            Click(ui, 165, 640);
+            Assert.AreEqual(MatchState.Lobby, Match.State);
             Assert.IsFalse(Match.CanStart(), "only the host can start");
             var info = new OnlineMatchInfo { state = (int)MatchState.Playing, roundNumber = 1, countRound = 1, banner = "Fight", scores = new OnlineScore[0], standings = new[] { 0, 1, 2 } };
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
@@ -181,7 +194,7 @@ namespace RelicRumble.Tests
             Draw(ui);
             Click(ui, 1210, 80); // Leave
             Assert.IsTrue(Get<bool>(ui, "_leaving"));
-            Click(ui, 528, 373); // Keep playing
+            Click(ui, 261, 353); // Keep playing
             Assert.IsFalse(Get<bool>(ui, "_leaving"));
 
             // A new match starts with the entrance. The host's clock lowers this PC's drawbridge.

@@ -258,6 +258,9 @@ namespace RelicRumble.Tests
             {
                 Match.SetSlotClass(0, def.Id);
                 Compare("the lobby with " + def.Id, Ui);
+                Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.Details);
+                Compare("the details for " + def.Id, Ui);
+                Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.None);
             }
             Match.Slots[1].Pad = 0;
             Match.Slots[1].IsBot = false;
@@ -265,11 +268,19 @@ namespace RelicRumble.Tests
             Config.match.teamMode = true;
             Config.match.enableRelicShrines = !Config.match.enableRelicShrines;
             Config.match.pointsToWin = 1;
+            Compare("team selection", Ui);
+            Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.Rules);
             for (int arena = 0; arena <= ArenaThemeBlueprints.Count; arena++)
             {
                 Config.arena.arenaPreset = arena;
                 Compare("the lobby in teams", Ui);
             }
+            Config.match.teamMode = false;
+            Config.match.pointsToWin = 10;
+            Compare("free-for-all rules", Ui);
+            Config.match.teamMode = true;
+            Config.match.pointsToWin = 1;
+            Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.None);
             Ui.PickingArena = true;
             Compare("the new arenas", Ui);
             Set(Ui, "_arenaPage", 0);
@@ -375,6 +386,9 @@ namespace RelicRumble.Tests
             }
             Config.match.battleTitleSeconds = Config.match.roundStartCountdown = 0;
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
+            Match.Pause(true);
+            Compare("the pause menu", Ui);
+            Match.Pause(false);
             for (int round = 1; round <= 2; round++)
             {
                 yield return Until(() => Match.IsGameplayActive, "the round did not start");
@@ -396,6 +410,8 @@ namespace RelicRumble.Tests
             Set(Ui, "_menuOpen", true);
             Set(Ui, "_menuTime", 1f);
             Compare("the main menu", Ui);
+            Set(Ui, "_menuPick", 1);
+            Compare("the main menu with Play online selected", Ui);
             Set(Ui, "_menuOpen", false);
             foreach (bool onPad in new[] { false, true })
             {

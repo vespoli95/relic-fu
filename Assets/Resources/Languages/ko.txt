@@ -1,11 +1,8 @@
 + ADD BOT
 + 봇
 
-+ Slot {0} — Add Bot
-+ {0}번 자리 — 봇 추가
-
-+ Slot {0} — Add Host KB
-+ {0}번 자리 — 호스트 키보드
++ KEYBOARD
++ 키보드
 
 +1 HEART
 하트 +1
@@ -403,6 +400,9 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 부서지는 상자
 
+Details
+상세 정보
+
 Dodge / Walls / Moats
 회피 / 벽 / 해자
 
@@ -411,9 +411,6 @@ Down
 
 Drawing {0}% (2 dmg!)
 당기는 중 {0}% (피해 2!)
-
-EDITING
-선택 중
 
 ENABLED
 켬
@@ -928,9 +925,6 @@ ONLINE {0}/8  •  {1}
 OPEN FOR QR
 QR 참가 가능
 
-OPEN SLOT
-빈자리
-
 Oathbound Paladin
 맹세한 성기사
 
@@ -963,9 +957,6 @@ PHONE
 
 PHONE QR
 휴대폰 QR
-
-PHONE QR (UP TO 8)
-휴대폰 QR (최대 8대)
 
 PHONES {0}/8  •  {1}
 휴대폰 {0}/8  •  {1}
@@ -1294,9 +1285,6 @@ Silver Arm
 Slayer Award: {0} ({1} KOs)
 최다 KO: {0} ({1}회)
 
-Slot {0} — Open
-{0}번 자리 — 비어 있음
-
 Small Arena Depth
 작은 아레나 세로
 
@@ -1531,14 +1519,8 @@ WASD
 Watch your step on the islands and bridges.
 섬과 다리에서는 발밑을 조심하세요.
 
-WEAPON
-무기
-
 WINDOWED
 창 모드
-
-Waiting for a player
-플레이어 기다리는 중
 
 Waiting for the host...
 호스트를 기다리는 중...
@@ -1624,12 +1606,6 @@ Your online player ID: {0}
 [RMB / E] {0}
 [우 / E] {0}
 
-or Scan Phone QR
-또는 QR 스캔
-
-or share the code
-또는 코드 공유
-
 or {0}
 또는 {0}
 
@@ -1641,12 +1617,6 @@ or {0}
 
 {0} (2 dmg)
 {0} (피해 2)
-
-{0} (HOST)
-{0} (호스트)
-
-{0} (YOU)
-{0} (나)
 
 {0} ({1}) WINS ROUND {2}!
 {0} ({1}), 라운드 {2} 승리!
