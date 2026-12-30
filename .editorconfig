@@ -1,0 +1,69 @@
+# EditorConfig for Relic Rumble (Unity + Roslyn Analyzers)
+# Mirrors real-bug warnings enforced in Assets/csc.rsp so IDEs and CI agree.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# --- Real-bug C# compiler warnings promoted to errors (matches Assets/csc.rsp) ---
+dotnet_diagnostic.CS0108.severity = error # Hides inherited member without 'new'
+dotnet_diagnostic.CS0109.severity = error # Unnecessary 'new' modifier
+dotnet_diagnostic.CS0114.severity = error # Hides inherited virtual member without 'override' or 'new'
+dotnet_diagnostic.CS0162.severity = error # Unreachable code detected
+dotnet_diagnostic.CS0168.severity = error # Variable declared but never used
+dotnet_diagnostic.CS0219.severity = error # Variable assigned but value never used
+dotnet_diagnostic.CS0414.severity = error # Private field assigned but value never used
+dotnet_diagnostic.CS0472.severity = error # Comparison with null on value type is always true/false
+dotnet_diagnostic.CS0618.severity = error # Obsolete API usage
+dotnet_diagnostic.CS0649.severity = error # Field is never assigned (suppress locally for JsonUtility DTOs)
+dotnet_diagnostic.CS0659.severity = error # Overrides Equals without GetHashCode
+dotnet_diagnostic.CS0660.severity = error # Defines operator == or != without Equals
+dotnet_diagnostic.CS0661.severity = error # Defines operator == or != without GetHashCode
+dotnet_diagnostic.CS1717.severity = error # Assignment made to same variable
+dotnet_diagnostic.CS1718.severity = error # Comparison made to same variable
+dotnet_diagnostic.CS1998.severity = error # Async method lacks 'await'
+dotnet_diagnostic.CS4014.severity = error # Unawaited async call
+
+# --- Microsoft.Unity.Analyzers: real Unity bugs -> error ---
+dotnet_diagnostic.UNT0006.severity = error # Incorrect Unity message signature
+dotnet_diagnostic.UNT0010.severity = error # Component instance creation with 'new'
+dotnet_diagnostic.UNT0011.severity = error # ScriptableObject instance creation with 'new'
+dotnet_diagnostic.UNT0012.severity = error # Unused coroutine return value
+dotnet_diagnostic.UNT0014.severity = error # Invalid type argument for GetComponent<T>
+dotnet_diagnostic.UNT0015.severity = error # Incorrect InitializeOnLoadMethod / RuntimeInitializeOnLoadMethod signature
+dotnet_diagnostic.UNT0025.severity = error # InputManager method signature
+dotnet_diagnostic.UNT0033.severity = error # Incorrect Unity message casing (e.g. OnGui)
+
+# --- Microsoft.Unity.Analyzers: real-but-fixable hints -> warning ---
+dotnet_diagnostic.UNT0001.severity = warning # Empty Unity message
+dotnet_diagnostic.UNT0013.severity = warning # Invalid or redundant [SerializeField]
+dotnet_diagnostic.UNT0016.severity = warning # Unsafe method name lookup
+dotnet_diagnostic.UNT0027.severity = warning # PropertyDrawer.OnGUI base call
+dotnet_diagnostic.UNT0030.severity = warning # Unexpected component Destroy call
+dotnet_diagnostic.UNT0031.severity = warning # Asset operations in load attribute method
+
+# --- Microsoft.Unity.Analyzers: intentional codebase patterns -> suggestion / none ---
+# Existing UI/menu code uses ?. / ?? / is null checks on Unity objects intentionally.
+dotnet_diagnostic.UNT0007.severity = suggestion # Null coalescing on Unity objects
+dotnet_diagnostic.UNT0008.severity = suggestion # Null propagation on Unity objects
+dotnet_diagnostic.UNT0023.severity = suggestion # Coalescing assignment on Unity objects
+dotnet_diagnostic.UNT0029.severity = suggestion # Pattern matching on Unity objects
+
+dotnet_diagnostic.UNT0017.severity = none       # SetPixel on small procedural textures
+dotnet_diagnostic.UNT0018.severity = none       # Reflection in tests & Playtest.cs
+dotnet_diagnostic.UNT0019.severity = suggestion # Implicit tag comparison
+dotnet_diagnostic.UNT0022.severity = suggestion # Inefficient position/rotation assignment
+dotnet_diagnostic.UNT0024.severity = suggestion # Give priority to scalar calculations over Vector calculations
+dotnet_diagnostic.UNT0026.severity = none       # GetComponent always allocates (non-critical)
+dotnet_diagnostic.UNT0034.severity = suggestion # Use generic overload for ScriptableObject.CreateInstance
+dotnet_diagnostic.UNT0035.severity = suggestion # Use generic overload for AddComponent / GetComponent
+dotnet_diagnostic.UNT0036.severity = none       # Indeterminate order of execution
+dotnet_diagnostic.UNT0037.severity = suggestion # Use FindFirstObjectByType / FindAnyObjectByType
+dotnet_diagnostic.UNT0038.severity = suggestion # Prefer WaitForSeconds caching
