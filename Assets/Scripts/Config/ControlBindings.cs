@@ -46,7 +46,7 @@ namespace RelicRumble.Config
         {
             Key.None, Key.Escape, Key.F1, Key.F11, Key.Tab,
             Key.LeftMeta, Key.RightMeta, Key.PrintScreen, Key.Pause,
-            Key.CapsLock, Key.NumLock, Key.ScrollLock, Key.ContextMenu, Key.IMESelected
+            Key.CapsLock, Key.NumLock, Key.ScrollLock, Key.ContextMenu
         };
 
         private static readonly Dictionary<string, string> ShortNames = new()
