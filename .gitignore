@@ -64,3 +64,8 @@ __pycache__/
 # Files that Claude and Unity's coverage tool leave on this PC
 /Claude outputs/
 /ProjectSettings/Packages/com.unity.testtools.codecoverage/
+
+# Blender backups
+*.blend1
+*.blend2
+*.blend@

@@ -1,0 +1,20 @@
+# Keep 3D meshes and binary assets out of text diffs on GitHub
+*.obj linguist-generated=true -diff
+*.mtl linguist-generated=true -diff
+*.gltf linguist-generated=true -diff
+*.fbx binary
+*.glb binary
+*.blend binary
+
+# Binary media and fonts
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.bytes binary
