@@ -215,6 +215,9 @@ namespace RelicRumble.EditorTools
         /// <summary>Take the settings detour, then follow the local game button through the title fade.</summary>
         private static IEnumerator LeaveTitle(MatchManager match)
         {
+            var cursor = PlayerSettings.defaultCursor;
+            Check(cursor != null && new Rect(0, 0, cursor.width, cursor.height).Contains(PlayerSettings.cursorHotspot),
+                "The desktop pointer is missing or its click point falls outside the texture");
             var ui = UnityEngine.Object.FindAnyObjectByType<PartyHudUI>();
             var fade = typeof(PartyHudUI).GetField("_titleFade", BindingFlags.Instance | BindingFlags.NonPublic);
             Check(ui != null && fade != null, "PartyHudUI._titleFade was renamed, so update Playtest.cs");
