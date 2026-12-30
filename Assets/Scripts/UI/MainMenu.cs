@@ -46,11 +46,9 @@ namespace RelicRumble.UI
             // The press that opened the menu must not also choose something.
             if (_menuTime < MenuFade) return;
             var input = MenuInput.Read();
-            bool bottom = _menuPick >= PickTutorial;
-            if (input.Y < 0 && !bottom) _menuPick = PickTutorial;
-            else if (input.Y > 0 && bottom) _menuPick = PickLocal;
-            else if (input.X != 0 && bottom) _menuPick = NextLink(input.X);
-            else if (input.X != 0) _menuPick = input.X < 0 ? PickLocal : PickOnline;
+            // Both axes follow the list. Keep left/right for players used to the two cards.
+            int step = input.Y != 0 ? -input.Y : input.X;
+            if (step != 0) _menuPick = NextLink(step);
             _onPad = input.OnPad;
             if (input.Confirm) ChooseFromMenu(_menuPick);
             _onPad = false;
@@ -58,7 +56,7 @@ namespace RelicRumble.UI
 
         private int NextLink(int step)
         {
-            int next = Mathf.Clamp(_menuPick+step,PickTutorial,PickLanguage);
+            int next = Mathf.Clamp(_menuPick+step,PickLocal,PickLanguage);
 #if !UNITY_STANDALONE
             if (next == PickQuit) next += step;
 #endif
@@ -94,55 +92,52 @@ namespace RelicRumble.UI
             _wantsOnline = false;
         }
 
-        private void DrawMainMenu()
+        private const float LeafWidth = 510;
+
+        private void DrawMainMenu(float shown)
         {
-            float shown = Mathf.Clamp01(_menuTime/MenuFade);
-            var tint = GUI.color;
+            var matrix = GUI.matrix;
             bool active = GUI.enabled;
-            GUI.color = new Color(1,1,1,shown);
-            GUI.enabled = shown >= 1 && _titleFade < 0;
-            MenuCard(PickLocal,new Rect(226,244,400,172),"Local game","Everyone on this PC, with keyboards, gamepads, phones and bots.");
-            MenuCard(PickOnline,new Rect(654,244,400,172),"Play online","Each friend on their own PC. Create a private game or enter a code.");
-            if (_tutorialGlows) DrawTutorialGlow(LinkAt(299),false);
-            MenuLink(PickTutorial,299,"Tutorial");
-            if (_tutorialGlows) DrawTutorialGlow(LinkAt(299),true);
-            MenuLink(PickSettings,473,"Settings");
-            MenuLink(PickLegal,647,"Credits & legal");
+            GUI.matrix = matrix * Matrix4x4.Translate(new Vector3(LeafWidth*(shown-1),0,0));
+            GUI.enabled = active && shown >= 1 && _titleFade < 0;
+
+            Chronicle(new Rect(0,0,LeafWidth,RefHeight),132,0);
+            Binding(LeafWidth);
+            Text(new Rect(128,32,342,90),Words.Raw("Relic Rumble"),58,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            DrawRect(new Rect(130,127,332,2),Scarlet);
+            MainChoice(PickLocal,155,"Local game","Everyone on this PC, with keyboards, gamepads, phones and bots.");
+            MainChoice(PickOnline,270,"Play online","Each friend on their own PC. Create a private game or enter a code.");
+            DrawRect(new Rect(130,389,332,1),Hairline);
+            MenuLink(PickTutorial,418,"Tutorial");
+            MenuLink(PickSettings,466,"Settings");
+            MenuLink(PickLegal,514,"Credits & legal");
 #if UNITY_STANDALONE
-            MenuLink(PickQuit,821,"Quit");
+            MenuLink(PickQuit,562,"Quit");
 #endif
-            // Under its own name, so people can find it in any language.
-            MenuLink(PickLanguage,1096,Words.Raw(Words.Languages[Words.Index].Name));
+            MenuLink(PickLanguage,636,Words.Raw(Words.Languages[Words.Index].Name));
             GUI.enabled = active;
-            GUI.color = tint;
-            // Covers the jump from the lobby back to the title.
+            GUI.matrix = matrix;
             if (_menuReturning && shown < 1) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,1-shown));
             else _menuReturning = false;
         }
 
-        private static Rect LinkAt(float x) => new(x,640,160,40);
-
-        private void MenuLink(int pick, float x, string label)
+        private void MenuLink(int pick, float y, string label)
         {
-            var r = LinkAt(x);
+            var r = new Rect(130,y,255,40);
             Hover(pick,r);
-            if (ActionButton(r,label)) ChooseFromMenu(pick);
-            if (_menuPick == pick) Outline(r,Gold,2);
+            bool glow = pick == PickTutorial && _tutorialGlows;
+            if (glow) DrawTutorialGlow(r,false);
+            if (WoodButton(r,label,18,focused:_menuPick == pick)) ChooseFromMenu(pick);
+            if (glow) DrawTutorialGlow(r,true);
         }
 
-        private void MenuCard(int pick, Rect r, string title, string what)
+        private void MainChoice(int pick, float y, string title, string what)
         {
-            Hover(pick,r);
-            // The picked card is lit and a little larger. The other sits in shadow.
-            bool picked = _menuPick == pick;
-            var tint = GUI.color;
-            float grow = picked ? 9 : 0, light = picked ? 1 : .68f;
-            GUI.color = new Color(light,light,light,tint.a);
-            Frame("Paper",new Rect(r.x-grow,r.y-grow,r.width+grow*2,r.height+grow*2));
-            GUI.color = tint;
-            Text(new Rect(r.x+20,r.y+17,r.width-40,60),title,44,picked ? Rubric : Ink,font:_grenze);
-            Text(new Rect(r.x+44,r.y+82,r.width-88,58),what,19,picked ? InkMid : Ink,TextAnchor.UpperCenter,_medium,true);
-            if (GUI.Button(r,GUIContent.none,GUIStyle.none)) ChooseFromMenu(pick);
+            var board = new Rect(130,y,332,52);
+            Hover(pick,board);
+            bool selected = _menuPick == pick;
+            if (WoodButton(board,title,29,red:selected,focused:selected,font:_grenze)) ChooseFromMenu(pick);
+            Text(new Rect(131,y+56,338,53),what,17,BlueInk,TextAnchor.UpperLeft,_medium,true);
         }
 
         // The mouse only takes over when it moves, so it doesn't fight the arrow keys.

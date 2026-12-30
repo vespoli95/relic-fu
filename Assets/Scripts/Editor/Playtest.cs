@@ -90,6 +90,8 @@ namespace RelicRumble.EditorTools
             cfg.match.teamMode = false;
             cfg.arena.arenaPreset = 1;
 
+            yield return Attempt(match, "Lobby seats", LobbySeats(match));
+
             int pillars = cfg.arena.pillarCount, crates = cfg.arena.destructibleCrateCount, walls = cfg.arena.wallCount, traps = cfg.arena.trapCount;
             bool shrines = cfg.match.enableRelicShrines;
             cfg.arena.pillarCount = cfg.arena.destructibleCrateCount = cfg.arena.wallCount = cfg.arena.trapCount = 0;
@@ -210,15 +212,44 @@ namespace RelicRumble.EditorTools
             yield return null;
         }
 
-        /// <summary>Starts the fade that a button press starts, and waits for the lobby.</summary>
+        /// <summary>Take the settings detour, then follow the local game button through the title fade.</summary>
         private static IEnumerator LeaveTitle(MatchManager match)
         {
             var ui = UnityEngine.Object.FindAnyObjectByType<PartyHudUI>();
             var fade = typeof(PartyHudUI).GetField("_titleFade", BindingFlags.Instance | BindingFlags.NonPublic);
             Check(ui != null && fade != null, "PartyHudUI._titleFade was renamed, so update Playtest.cs");
             yield return null;
-            fade.SetValue(ui, 0f);
+            var seats = match.Slots.Select(s => (s.IsJoined, s.IsBot, s.Name, s.SelectedClass)).ToArray();
+            var settings = UnityEngine.Object.FindAnyObjectByType<SettingsMenu>();
+            const BindingFlags method = BindingFlags.Instance | BindingFlags.NonPublic;
+            var choose = typeof(PartyHudUI).GetMethod("ChooseFromMenu", method);
+            typeof(PartyHudUI).GetMethod("OpenMainMenu", method).Invoke(ui, null);
+            choose.Invoke(ui, new object[] { 3 }); // Settings
+            Check(settings.IsOpen && match.State == MatchState.Title, "Settings left the title menu");
+            settings.SetOpen(false);
+            yield return null;
+            choose.Invoke(ui, new object[] { 0 }); // Local game
+            Check((float)fade.GetValue(ui) >= 0, "Local game did not start the fade");
             yield return Online(() => match.State == MatchState.Lobby, 10f, "a button press did not open the lobby");
+            Check(seats.SequenceEqual(match.Slots.Select(s => (s.IsJoined, s.IsBot, s.Name, s.SelectedClass))),
+                "the settings detour changed the party");
+        }
+
+        private static IEnumerator LobbySeats(MatchManager match)
+        {
+            foreach (var slot in match.Slots) match.Remove(slot);
+            match.ToggleSlotMode(0);
+            match.ToggleSlotMode(1);
+            match.ToggleSlotMode(5);
+            match.Remove(match.Slots[1]);
+            match.SetSlotClass(0, ClassId.Templar);
+            match.SetSlotClass(5, ClassId.Ranger);
+            match.StartFromLobby();
+            yield return Until(() => match.IsGameplayActive, 6f, "a party with a gap failed to start");
+            Check(match.Fighters.Count == 2 &&
+                match.Fighters.Any(f => f.SlotIndex == 0 && f.ClassDef.Id == ClassId.Templar) &&
+                match.Fighters.Any(f => f.SlotIndex == 5 && f.ClassDef.Id == ClassId.Ranger),
+                "the party lost its seats or classes on match start");
         }
 
         private static IEnumerator Duel(MatchManager match, ClassId id)

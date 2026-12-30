@@ -27,33 +27,79 @@ namespace RelicRumble.Tests
             foreach (var slot in Match.Slots) Match.Remove(slot);
         }
 
-        /// <summary>The middle of a seat's row in the lobby.</summary>
-        private static float RowY(int seat) => 247 + seat * 46.9f + 22;
+        /// <summary>Position among occupied seats, independent of the original slot index.</summary>
+        private static float RowY(int row) => 274 + row * 36;
 
         [UnityTest] public IEnumerator TheLobbyFillsSeatsAndStartsAMatch() => Play(Lobby());
         private IEnumerator Lobby()
         {
             EmptySeats();
-            Click(Ui, 1100, 174); // + ADD BOT
+            Click(Ui, 260, 230); // + ADD BOT
             Assert.IsTrue(Match.Slots[1].IsJoined && Match.Slots[1].IsBot, "+ ADD BOT did nothing");
-            Click(Ui, 900, RowY(0));
+            Click(Ui, 100, 230);
             Assert.IsTrue(Match.Slots[0].IsJoined && !Match.Slots[0].IsBot, "the first seat did not open");
 
-            // The first seat has the spotlight. Pick a class from the crests, then step on with the arrow.
+            // The first seat has the spotlight. Pick a class from the portraits, then step on with the arrow.
             var second = ClassCatalog.GetByIndex(1).Id;
-            Click(Ui, 42 + 174.5f + 20, 170);
+            Click(Ui, 880, 626);
             Assert.AreEqual(second, Match.Slots[0].SelectedClass);
-            Click(Ui, 1158, 247 + 23 + 9);
+            Click(Ui, 1195, 570);
             Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[0].SelectedClass);
-            Click(Ui, 865, 247 + 23 + 9);
+            Click(Ui, 842, 570);
             Assert.AreEqual(second, Match.Slots[0].SelectedClass);
 
-            Click(Ui, 900, RowY(2)); // An open seat
+            Click(Ui, 100, 230); // An open seat
             Assert.IsTrue(Match.Slots[2].IsJoined);
-            Click(Ui, 1218, 247 + 2 * 46.9f + 12); // Its ×
+            Click(Ui, 482, RowY(2)); // Its ×
             Assert.IsFalse(Match.Slots[2].IsJoined, "× did not empty the seat");
-            Click(Ui, 1120, 678); // START MATCH
+            Click(Ui, 160, 640); // START MATCH
             yield return Until(() => Match.IsGameplayActive, "the match did not start");
+        }
+
+        [UnityTest] public IEnumerator CompactRowsKeepTheirSeats() => Play(CompactRows());
+        private IEnumerator CompactRows()
+        {
+            EmptySeats();
+            Click(Ui, 825, 626);
+            Assert.IsTrue(Match.Slots[0].IsJoined);
+            for (int i = 1; i < 8; i++) Click(Ui, 100, 230);
+            Assert.IsTrue(Match.Slots.All(s => s.IsJoined));
+            Click(Ui, 356, RowY(1));
+            Assert.IsFalse(Match.Slots[1].IsBot, "no second keyboard");
+            Click(Ui, 482, RowY(3));
+            Assert.IsFalse(Match.Slots[3].IsJoined);
+            Click(Ui, 139, RowY(3));
+            Click(Ui, 935, 626);
+            Assert.AreEqual(4, Get<int>(Ui, "_focusedSlotIndex"));
+            Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[4].SelectedClass);
+            Click(Ui, 100, 230);
+            Assert.IsTrue(Match.Slots[3].IsBot && Match.Slots[3].IsJoined);
+            Assert.AreEqual(3, Get<int>(Ui, "_focusedSlotIndex"));
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator LobbyPanelsKeepFocusAndBlockStart() => Play(LobbyPanels());
+        private IEnumerator LobbyPanels()
+        {
+            EmptySeats();
+            Match.ToggleSlotMode(0);
+            Match.ToggleSlotMode(3);
+            Click(Ui, 100, RowY(1));
+            var picked = Match.Slots[3].SelectedClass;
+            var keyboard = Plug<Keyboard>();
+            foreach (var sheet in new[] { PartyHudUI.LobbySheet.Details, PartyHudUI.LobbySheet.Rules })
+            {
+                if (sheet == PartyHudUI.LobbySheet.Details) Click(Ui, 1018, 685);
+                else Click(Ui, 390, 640);
+                Assert.AreEqual(sheet, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
+                yield return Press(keyboard, Key.Enter, Key.D);
+                Assert.AreEqual(MatchState.Lobby, Match.State);
+                yield return Press(keyboard, Key.Escape);
+                Assert.AreEqual(PartyHudUI.LobbySheet.None, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
+                Assert.AreEqual(MatchState.Lobby, Match.State);
+                Assert.AreEqual(picked, Match.Slots[3].SelectedClass);
+                Assert.AreEqual(3, Get<int>(Ui, "_focusedSlotIndex"));
+            }
         }
 
         [UnityTest] public IEnumerator TheRulesCanBeChanged() => Play(Rules());
@@ -61,28 +107,33 @@ namespace RelicRumble.Tests
         {
             var cfg = Config;
             cfg.match.teamMode = false;
-            // The rule buttons are centered, so find each one by trying along the row.
-            bool shrines = cfg.match.enableRelicShrines, sawTeams = false, sawShrines = false, sawGoal = false, sawArenas = false;
+            Click(Ui, 390, 640);
+            Assert.AreEqual(PartyHudUI.LobbySheet.Rules, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
+            bool shrines = cfg.match.enableRelicShrines;
             int goal = cfg.match.pointsToWin;
-            for (float x = 300; x < 1000; x += 24)
-            {
-                Click(Ui, x, 109);
-                sawTeams |= cfg.match.teamMode;
-                sawShrines |= cfg.match.enableRelicShrines != shrines;
-                sawGoal |= cfg.match.pointsToWin != goal;
-                if (!Ui.PickingArena) continue;
-                sawArenas = true;
-                Draw(Ui, 170, 280);
-                Click(Ui, 1202, 126); // ×
-                Assert.IsFalse(Ui.PickingArena);
-            }
-            Assert.IsTrue(sawTeams && sawShrines && sawGoal && sawArenas, $"teams {sawTeams}, shrines {sawShrines}, goal {sawGoal}, arenas {sawArenas}");
+            Click(Ui, 305, 222);
+            Assert.IsTrue(cfg.match.teamMode);
+            Click(Ui, 305, 368);
+            Assert.AreEqual(!shrines, cfg.match.enableRelicShrines);
+            Click(Ui, 305, 441);
+            Assert.AreEqual(goal >= 10 ? 1 : goal + 1, cfg.match.pointsToWin);
+            Click(Ui, 305, 295);
+            Assert.IsTrue(Ui.PickingArena);
+            Draw(Ui, 170, 280);
+            Click(Ui, 1202, 126); // ×
+            Assert.IsFalse(Ui.PickingArena);
+            Assert.AreEqual(PartyHudUI.LobbySheet.Rules, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
+            Click(Ui, 104, 39); // Back
 
             Ui.PickingArena = true;
             Click(Ui, 170, 280); // The first arena
             Assert.AreEqual(1, cfg.arena.arenaPreset);
             Ui.PickingArena = true;
+            Click(Ui, 890, 126); // Previous is disabled on page one.
+            Assert.AreEqual(0, Get<int>(Ui, "_arenaPage"));
             Click(Ui, 1010, 126); // Next page
+            Click(Ui, 1010, 126);
+            Assert.AreEqual(1, Get<int>(Ui, "_arenaPage"));
             for (int i = 0; i < 4; i++)
             {
                 Click(Ui, 210 + i % 2 * 588, 250 + i / 2 * 225);
@@ -106,7 +157,7 @@ namespace RelicRumble.Tests
             Match.ToggleSlotMode(0);
             Match.ToggleSlotMode(1);
             int team = Match.Slots[0].TeamIndex;
-            Click(Ui, 1229 - 21 - 5 - 22, 247 + 12);
+            Click(Ui, 437, RowY(0));
             Assert.AreEqual(1 - team, Match.Slots[0].TeamIndex);
             Match.Slots[1].Pad = 0;
             Match.Slots[1].IsBot = false;
@@ -117,14 +168,14 @@ namespace RelicRumble.Tests
         private IEnumerator TopButtons()
         {
             float volume = AudioListener.volume;
-            // From the right: quit, fullscreen, audio, config, phones, main menu.
+            // From the right: quit, fullscreen, audio, config.
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 45, 46);
             Assert.AreEqual(volume > 0 ? 0 : 1, AudioListener.volume);
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 45, 46);
             Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 48, 46);
             Assert.IsTrue(Drawer.IsOpen, "SETTINGS did not open the settings");
             Drawer.SetOpen(false);
-            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 96 - 8 - 144 - 8 - 49, 46);
+            Click(Ui, 104, 39);
             Assert.AreEqual(MatchState.Title, Match.State);
             yield return Frames(3);
             Draw(Ui);
@@ -430,7 +481,7 @@ namespace RelicRumble.Tests
             Draw(Ui);
             yield return Press(keyboard, Key.Escape);
             Assert.IsFalse(Get<bool>(Ui, "_legalOpen"));
-            Click(Ui, 850, 522); // Back
+            Click(Ui, 610, 522); // Back
             Assert.AreEqual((0, 0, MatchState.Title), (opened, PersonalSettings.Current.privacySeen, Match.State));
 
             // From the phone room, Back returns to the phone room.
@@ -443,7 +494,7 @@ namespace RelicRumble.Tests
             PhoneRoom.Instance.Visible = false;
 
             Ui.AfterNotice(() => opened++);
-            Click(Ui, 428, 522); // Continue
+            Click(Ui, 188, 522); // Continue
             Assert.AreEqual(1, opened);
             Assert.AreEqual(PersonalSettings.PrivacyVersion, PersonalSettings.Load().privacySeen);
             Ui.AfterNotice(() => opened++);
@@ -452,7 +503,7 @@ namespace RelicRumble.Tests
             PersonalSettings.Current.privacySeen = PersonalSettings.PrivacyVersion - 1;
             Ui.AfterNotice(() => opened++);
             Assert.AreEqual(2, opened, "someone who read an older text should see the new one");
-            Click(Ui, 428, 522); // Continue
+            Click(Ui, 188, 522); // Continue
             Assert.AreEqual(3, opened);
         }
 
@@ -527,7 +578,7 @@ namespace RelicRumble.Tests
             Draw(Ui);
             Click(Ui, 1096, 80); // Pause
             Assert.IsTrue(Match.IsPaused);
-            Click(Ui, 640, 353); // Resume
+            Click(Ui, 260, 353); // Resume
             Assert.IsFalse(Match.IsPaused);
             var measured = Get<System.Collections.IDictionary>(Ui, "_measured");
             Draw(Ui);
@@ -536,10 +587,10 @@ namespace RelicRumble.Tests
             Assert.Greater(texts, 0);
             Assert.AreEqual(texts, measured.Count, "drawing the same screen again should measure nothing new");
             Match.Pause(true);
-            Click(Ui, 640, 406); // Settings
+            Click(Ui, 260, 406); // Settings
             Assert.IsTrue(Drawer.IsOpen);
             Drawer.SetOpen(false);
-            Click(Ui, 640, 459); // Return to party
+            Click(Ui, 260, 459); // Return to party
             Assert.AreEqual(MatchState.Lobby, Match.State);
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
             Click(Ui, 1210, 80); // Lobby
@@ -661,7 +712,7 @@ namespace RelicRumble.Tests
         private IEnumerator PhoneScreen()
         {
             var room = PhoneRoom.Instance;
-            Click(Ui, 1200, 174); // PHONE QR
+            Click(Ui, 420, 230); // PHONE QR
             Assert.IsTrue(room.Visible && room.Room.Length == 4, room.Error);
             Draw(Ui);
             string url = room.Url;
@@ -697,32 +748,34 @@ namespace RelicRumble.Tests
             Set(Ui, "_onlineOpen", true);
             Set(Ui, "_onlineCode", "NOPE22");
             Draw(Ui);
-            Click(Ui, 810, 456); // Join game
+            Click(Ui, 570, 456); // Join game
             yield return Until(() => room.Notice != null, "a wrong code gave no message", 5);
             yield return Frames(2);
             Draw(Ui);
             Assert.AreEqual(OnlineRoom.NoSuchGame, room.Notice);
             Set(Ui, "_onlineCode", "AB");
-            Click(Ui, 810, 456);
+            Click(Ui, 570, 456);
             Assert.AreEqual(OnlineStatus.Off, room.Status, "a short code should not even try");
-            Click(Ui, 470, 456); // Create private game
+            Click(Ui, 230, 456); // Create private game
             yield return Until(() => room.IsHost, "could not host", 5);
             yield return Frames(2);
             Set(Ui, "_onlineOpen", true);
-            Click(Ui, 640, 409); // COPY CODE
+            Click(Ui, 400, 409); // COPY CODE
             Assert.AreEqual(room.Code, GUIUtility.systemCopyBuffer);
-            Click(Ui, 524, 510); // Back to the lobby
+            Click(Ui, 284, 510); // Back to the lobby
             Draw(Ui);
-            Click(Ui, 1187, 223); // COPY, in the lobby
-            Click(Ui, 1241 - 62 - 8 - 104 - 8 - 90 - 8 - 96 - 8 - 88, 46); // ONLINE 1/8
+            GUIUtility.systemCopyBuffer = "";
+            Click(Ui, 464, 230); // COPY, in the lobby
+            Assert.AreEqual(room.Code, GUIUtility.systemCopyBuffer);
+            Click(Ui, 110, 39); // ONLINE 1/8
             Assert.IsTrue(Get<bool>(Ui, "_onlineOpen"));
-            Click(Ui, 756, 510); // Close game
+            Click(Ui, 516, 510); // Close game
             Assert.AreEqual(OnlineStatus.Off, room.Status);
             Assert.AreEqual(MatchState.Title, Match.State);
 
             Match.OpenLobby();
             Set(Ui, "_onlineOpen", true);
-            Click(Ui, 900, 190); // BACK
+            Click(Ui, 660, 190); // BACK
             Assert.AreEqual(MatchState.Title, Match.State);
             room.PlayerName = name;
         }
@@ -757,30 +810,58 @@ namespace RelicRumble.Tests
             yield return Press(keyboard, Key.LeftArrow);
             Assert.AreEqual(0, Get<int>(Ui, "_menuPick"));
             yield return Press(keyboard, Key.DownArrow);
+            Assert.AreEqual(1, Get<int>(Ui, "_menuPick"), "Down skipped Play online");
+            yield return Press(keyboard, Key.DownArrow);
             yield return Press(keyboard, Key.RightArrow);
             yield return Press(keyboard, Key.Enter);
             var settings = Object.FindAnyObjectByType<SettingsMenu>();
             Assert.IsTrue(settings.IsOpen, "Settings did not open from the main menu");
             yield return Press(keyboard, Key.Escape);
             Assert.IsTrue(!settings.IsOpen && Get<bool>(Ui, "_menuOpen"));
-            Click(Ui, 727, 660); // Credits & legal
+            Click(Ui, 235, 534); // Credits & legal
             Assert.IsTrue(Get<bool>(Ui, "_legalOpen"));
             yield return Frames(2);
             yield return Press(keyboard, Key.Escape);
+            Draw(Ui, 234, 534);
+            Assert.AreEqual(4, Get<int>(Ui, "_menuPick"));
             yield return Press(keyboard, Key.DownArrow);
-            for (int i = 0; i < 4; i++) yield return Press(keyboard, Key.RightArrow); // Past Quit, to the language
+            yield return Press(keyboard, Key.RightArrow); // Past Quit, to the language
+            Assert.AreEqual(6, Get<int>(Ui, "_menuPick"));
             yield return Press(keyboard, Key.Enter);
             Assert.IsTrue(settings.IsOpen && settings.Current == SettingsMenu.Page.Screen, "the language button did not open its setting");
             yield return Press(keyboard, Key.Escape);
-            Draw(Ui, 850, 320);
+            Draw(Ui, 272, 295);
             Assert.AreEqual(1, Get<int>(Ui, "_menuPick"), "the mouse should pick what it is over");
-            Click(Ui, 400, 320); // Local game
+            Click(Ui, 271, 181); // Local game
             Draw(Ui);
             yield return Until(() => Match.State == MatchState.Lobby, "the lobby did not open", 5);
             yield return Frames(2);
             Assert.IsNull(Object.FindAnyObjectByType<TitleBattle>(), "the title fight should be gone");
             for (int i = 0; i < 40; i++) { Draw(Ui); yield return null; }
             Assert.Less(Get<float>(Ui, "_titleFade"), 0, "the lobby stayed dark");
+        }
+
+        [UnityTest] public IEnumerator TheMenuWaitsForTheFadeAndKeepsFocus() => Play(MenuFocus());
+        private IEnumerator MenuFocus()
+        {
+            var pad = Plug<Gamepad>();
+            yield return Frames(3);
+            yield return Press(pad, GamepadButton.South);
+            Set(Ui, "_menuTime", 0f);
+            Click(Ui, 273, 181);
+            Assert.Less(Get<float>(Ui, "_titleFade"), 0, "an invisible choice was activated");
+            Set(Ui, "_menuTime", 1f);
+            Draw(Ui, 255, 290);
+            yield return Press(pad, GamepadButton.DpadDown);
+            Draw(Ui, 255, 290);
+            Assert.AreEqual(2, Get<int>(Ui, "_menuPick"), "a stationary pointer took focus back");
+            yield return Press(pad, GamepadButton.DpadUp);
+            Assert.AreEqual(1, Get<int>(Ui, "_menuPick"));
+            Click(Ui, 236, 486);
+            Assert.IsTrue(Object.FindAnyObjectByType<SettingsMenu>().IsOpen);
+            yield return Press(pad, GamepadButton.East);
+            Assert.IsFalse(Object.FindAnyObjectByType<SettingsMenu>().IsOpen);
+            Assert.IsTrue(Get<bool>(Ui, "_menuOpen"));
         }
 
         [UnityTest] public IEnumerator TheMenuOpensOnlinePlayWithAGamepad() => Play(OnlineByPad());

@@ -92,15 +92,15 @@ namespace RelicRumble.UI
 
         private void DrawLegal()
         {
-            Backdrop("Settings");
-            Text(new Rect(159,47,240,50),"Credits & legal",32,Rubric,TextAnchor.MiddleLeft,_grenze);
+            MenuPage();
+            Text(new Rect(159,47,240,50),"Credits & legal",34,BlueInk,TextAnchor.MiddleLeft,_grenze);
             for (int i=0;i<3;i++)
             {
                 bool active = i == (int)_legalPage;
-                if (MenuButton(new Rect(420+i*138,58,132,28),active ? "TabActive" : "Tab",((LegalPage)i).ToString(),15,active ? Cream : Ink))
+                if (WoodButton(new Rect(420+i*138,58,132,28),((LegalPage)i).ToString(),15,active))
                     OpenLegal((LegalPage)i);
             }
-            if (MenuButton(new Rect(1022,58,99,28),"Wax","CLOSE [ESC]",13,Cream)) _legalOpen = false;
+            if (WoodButton(new Rect(1022,58,99,28),"CLOSE [ESC]",13)) _legalOpen = false;
 
             var blocks = LegalBlocks(_legalPage);
             var view = _legalPage == LegalPage.Privacy ? PrivacyView : LegalView;
@@ -129,7 +129,7 @@ namespace RelicRumble.UI
         {
             Text(new Rect(159,y,850,28),label,16,Ink,TextAnchor.MiddleLeft);
             bool copied = _copiedId == id && Time.unscaledTime < _copiedUntil;
-            if (id.Length == 0 || !MenuButton(new Rect(1022,y,99,28),"Wood",copied ? "COPIED!" : "COPY ID",13,Cream)) return;
+            if (id.Length == 0 || !WoodButton(new Rect(1022,y,99,28),copied ? "COPIED!" : "COPY ID",13)) return;
             GUIUtility.systemCopyBuffer = _copiedId = id;
             _copiedUntil = Time.unscaledTime+1.6f;
         }
@@ -176,21 +176,19 @@ namespace RelicRumble.UI
 
         private void DrawNotice()
         {
-            Backdrop("Lobby");
-            DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,.78f));
-            Frame("Paper",new Rect(290,140,700,440));
-            Text(new Rect(330,164,620,50),"Before you play online",36,Rubric,TextAnchor.MiddleLeft,_grenze);
-            DrawRect(new Rect(330,224,620,1),new Color(.37f,.23f,.09f,.48f));
+            Backdrop("Courier");
+            Text(new Rect(90,164,620,50),"Before you play online",41,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            DrawRect(new Rect(90,224,620,1),new Color(.37f,.23f,.09f,.48f));
             for (int i=0;i<NoticeLines.Length;i++)
             {
                 float y = 244+i*58;
-                DrawRect(new Rect(332,y+8,7,7),Wine);
-                Text(new Rect(354,y,590,50),NoticeLines[i],18,Ink,TextAnchor.UpperLeft,_medium,true);
+                DrawRect(new Rect(92,y+8,7,7),Wine);
+                Text(new Rect(114,y,590,50),NoticeLines[i],18,Ink,TextAnchor.UpperLeft,_medium,true);
             }
             string[] labels = {"Continue","Privacy page","Back"};
             for (int i=0;i<3;i++)
             {
-                var r = new Rect(330+i*212,500,196,44);
+                var r = new Rect(90+i*212,500,196,44);
                 if (ActionButton(r,labels[i],i == 0)) ChooseFromNotice(i);
                 if (_noticePick == i) Outline(r,Gold,2);
             }

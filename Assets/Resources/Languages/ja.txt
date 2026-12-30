@@ -1,11 +1,8 @@
 + ADD BOT
 + ボット
 
-+ Slot {0} — Add Bot
-+ 枠{0} — ボットを追加
-
-+ Slot {0} — Add Host KB
-+ 枠{0} — ホストのキーボード
++ KEYBOARD
++ キーボード
 
 +1 HEART
 ハート +1
@@ -403,6 +400,9 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 壊れる木箱
 
+Details
+詳細
+
 Dodge / Walls / Moats
 回避 / 壁 / 堀
 
@@ -411,9 +411,6 @@ Down
 
 Drawing {0}% (2 dmg!)
 引き絞り {0}%（2ダメージ！）
-
-EDITING
-選択中
 
 ENABLED
 オン
@@ -928,9 +925,6 @@ ONLINE {0}/8  •  {1}
 OPEN FOR QR
 QRで参加可
 
-OPEN SLOT
-空き枠
-
 Oathbound Paladin
 誓いの聖騎士
 
@@ -963,9 +957,6 @@ PHONE
 
 PHONE QR
 スマホQR
-
-PHONE QR (UP TO 8)
-スマホQR（最大8台）
 
 PHONES {0}/8  •  {1}
 スマホ {0}/8  •  {1}
@@ -1294,9 +1285,6 @@ Silver Arm
 Slayer Award: {0} ({1} KOs)
 最多KO：{0}（{1}回）
 
-Slot {0} — Open
-枠{0} — 空き
-
 Small Arena Depth
 小アリーナの奥行き
 
@@ -1531,14 +1519,8 @@ WASD
 Watch your step on the islands and bridges.
 島や橋では足元に気をつけよう。
 
-WEAPON
-武器
-
 WINDOWED
 ウィンドウ
-
-Waiting for a player
-プレイヤー待ち
 
 Waiting for the host...
 ホストを待っています...
@@ -1624,12 +1606,6 @@ Your online player ID: {0}
 [RMB / E] {0}
 [右 / E] {0}
 
-or Scan Phone QR
-またはQRをスキャン
-
-or share the code
-またはコードを共有
-
 or {0}
 または {0}
 
@@ -1641,12 +1617,6 @@ or {0}
 
 {0} (2 dmg)
 {0}（2ダメージ）
-
-{0} (HOST)
-{0}（ホスト）
-
-{0} (YOU)
-{0}（あなた）
 
 {0} ({1}) WINS ROUND {2}!
 {0}（{1}）がラウンド{2}を制した！

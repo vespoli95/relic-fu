@@ -100,7 +100,7 @@ namespace RelicRumble.UI
             {
                 if (WasEscapePressed()) { ChooseAtEnd(MenuPick); return true; }
                 var end = MenuInput.Read();
-                _tutorialPick = Mathf.Clamp(_tutorialPick+end.X,PlayPick,MenuPick);
+                _tutorialPick = Mathf.Clamp(_tutorialPick+(end.Y != 0 ? -end.Y : end.X),PlayPick,MenuPick);
                 // The fight may still have a finger on the attack button.
                 if (end.Confirm && Time.unscaledTime-_tutorialOverAt > ResultsPause) ChooseAtEnd(_tutorialPick);
                 return true;
@@ -145,7 +145,7 @@ namespace RelicRumble.UI
         {
             string[] titles = {"Resume","Settings","Leave tutorial"};
             for (int i=0;i<titles.Length;i++)
-                if (TutorialButton(new Rect(536,331+i*53,208,44),titles[i],i,i == ResumePick)) { ChooseInPause(i); return; }
+                if (TutorialButton(new Rect(114,331+i*53,294,44),titles[i],i,i == ResumePick)) { ChooseInPause(i); return; }
         }
 
         // ---- The practice round ----
@@ -158,7 +158,7 @@ namespace RelicRumble.UI
             Text(new Rect(1050,36,206,19),Words.Pack("Step {0} of {1}",(int)tutorial.Lesson+1,Tutorial.Lessons),12,Muted,font:_italic);
             if (mm.IsTutorialOver) { DrawTutorialEnd(); return; }
             GUI.enabled = !mm.IsPaused;
-            if (ActionButton(new Rect(1156,66,108,28),"Pause [Esc]")) mm.Pause(true);
+            if (HudButton(new Rect(1156,66,108,28),"Pause [Esc]")) mm.Pause(true);
             GUI.enabled = true;
 
             DrawWorldHealthBars(mm);
@@ -242,12 +242,12 @@ namespace RelicRumble.UI
 
         private void DrawTutorialEnd()
         {
-            Frame("Scroll",new Rect(370,84,540,92));
-            Text(new Rect(390,91,500,44),"You're ready!",38,Rubric,font:_grenze);
-            Text(new Rect(392,133,496,28),"There are eight fighters and six relics to try.",17,Dark,font:_italic);
+            BattlePage();
+            Text(new Rect(114,142,350,72),"You're ready!",44,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(114,220,342,74),"There are eight fighters and six relics to try.",19,Dark,TextAnchor.UpperLeft,_italic,true);
             string[] titles = {"Play a local game","Again","Main menu"};
             for (int i=0;i<titles.Length;i++)
-                if (TutorialButton(new Rect(296+i*234,632,220,46),titles[i],i,i == PlayPick)) { ChooseAtEnd(i); return; }
+                if (TutorialButton(new Rect(114,331+i*53,294,44),titles[i],i,i == PlayPick)) { ChooseAtEnd(i); return; }
         }
     }
 }

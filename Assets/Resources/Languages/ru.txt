@@ -1,11 +1,8 @@
 + ADD BOT
 + БОТ
 
-+ Slot {0} — Add Bot
-+ Место {0} — добавить бота
-
-+ Slot {0} — Add Host KB
-+ Место {0} — клавиатура хоста
++ KEYBOARD
++ КЛАВИАТУРА
 
 +1 HEART
 +1 СЕРДЦЕ
@@ -403,6 +400,9 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 Хрупкие ящики
 
+Details
+Подробнее
+
 Dodge / Walls / Moats
 Уклонение / Стены / Рвы
 
@@ -411,9 +411,6 @@ Down
 
 Drawing {0}% (2 dmg!)
 Натяжение {0} % (урон 2!)
-
-EDITING
-ВЫБОР
 
 ENABLED
 ВКЛ
@@ -928,9 +925,6 @@ ONLINE {0}/8  •  {1}
 OPEN FOR QR
 СВОБОДНО ДЛЯ QR
 
-OPEN SLOT
-СВОБОДНОЕ МЕСТО
-
 Oathbound Paladin
 Верный клятве паладин
 
@@ -963,9 +957,6 @@ PHONE
 
 PHONE QR
 QR
-
-PHONE QR (UP TO 8)
-QR ДЛЯ ТЕЛЕФОНОВ (ДО 8)
 
 PHONES {0}/8  •  {1}
 ТЕЛЕФОНЫ {0}/8  •  {1}
@@ -1294,9 +1285,6 @@ Silver Arm
 Slayer Award: {0} ({1} KOs)
 Больше всех КО: {0} ({1})
 
-Slot {0} — Open
-Место {0} — свободно
-
 Small Arena Depth
 Глубина малой арены
 
@@ -1531,14 +1519,8 @@ WASD
 Watch your step on the islands and bridges.
 На островах и мостах смотри под ноги.
 
-WEAPON
-ОРУЖИЕ
-
 WINDOWED
 В ОКНЕ
-
-Waiting for a player
-Ждёт игрока
 
 Waiting for the host...
 Ждём хоста...
@@ -1624,12 +1606,6 @@ Your online player ID: {0}
 [RMB / E] {0}
 [ПКМ / E] {0}
 
-or Scan Phone QR
-или сканируй QR
-
-or share the code
-или передай код
-
 or {0}
 или {0}
 
@@ -1641,12 +1617,6 @@ or {0}
 
 {0} (2 dmg)
 {0} (урон 2)
-
-{0} (HOST)
-{0} (ХОСТ)
-
-{0} (YOU)
-{0} (ТЫ)
 
 {0} ({1}) WINS ROUND {2}!
 {0} ({1}) — ПОБЕДА В РАУНДЕ {2}!
