@@ -9,6 +9,7 @@ using RelicRumble.Config;
 using RelicRumble.Core;
 using RelicRumble.EditorTools;
 using RelicRumble.Net;
+using UnityEditor;
 using UnityEngine;
 
 namespace RelicRumble.Tests
@@ -48,6 +49,25 @@ namespace RelicRumble.Tests
                 Assert.IsNotNull(icons[i], $"Assets/Icon has no {size}.png");
                 Assert.AreEqual((size, size), (icons[i].width, icons[i].height));
             }
+        }
+
+        [Test]
+        public void TheDesktopPointerClicksAtTheSwordTip()
+        {
+            var cursor = PlayerSettings.defaultCursor;
+            Assert.IsNotNull(cursor);
+            var path = AssetDatabase.GetAssetPath(cursor);
+            Assert.AreEqual("Assets/KnightCursor.png", path);
+            Assert.AreEqual((32, 32), (cursor.width, cursor.height));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            Assert.AreEqual(TextureImporterType.Cursor, importer.textureType);
+            Assert.AreEqual(TextureImporterCompression.Uncompressed, importer.textureCompression);
+            Assert.IsFalse(importer.mipmapEnabled);
+
+            var tip = PlayerSettings.cursorHotspot;
+            Assert.AreEqual(Vector2.one, tip);
+            // The hotspot counts down from the top, but GetPixel counts up from the bottom.
+            Assert.Greater(cursor.GetPixel((int)tip.x, cursor.height - 1 - (int)tip.y).a, .9f);
         }
 
         // ---- Arenas ----
