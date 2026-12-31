@@ -15,6 +15,8 @@ Los cuernos de batalla son grabaciones de VSCO 2 Community Edition, de Versilian
 
 Muchos de los sonidos de combate vienen de paquetes publicados bajo CC0, entre ellos 100 CC0 SFX, de rubberduck.
 
+Los sonidos de las habilidades, del K. O. y de la fanfarria de victoria están mezclados a partir de grabaciones de Versilian Studios (VSCO 2 y la Versilian Community Sample Library), rubberduck y Ben Burnes. Las voces de la Bruja, el Sacerdote y el Caudillo vienen de Warfork, de Team Forbidden, y del Retro Arcade Sounds Pack, de The Motion Monkey. Todo está publicado bajo CC0.
+
 # Letras
 
 Alegreya, de The Alegreya Project Authors.

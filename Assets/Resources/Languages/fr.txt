@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 Une onde dorée de 4 m frappe les ennemis (1 dégât), renvoie les projectiles et donne 3,2 s de bouclier et de hâte.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-Frappe dorée de 4 m : 1 dégât, renvoie les projectiles, 3,2 s de bouclier et de hâte.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 Un brasier de 4,8 m inflige 2 dégâts, repousse violemment et sème 6 flaques de feu.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-Anneau de feu de 4,8 m : 2 dégâts, fort recul et 6 flaques de feu.
 
 5-ARROW BARRAGE
 5 FLÈCHES
@@ -52,8 +46,8 @@ Un coup de marteau lent et de longue portée inflige 2 dégâts.
 A sun or a moon beside every fighter in team games.
 Un soleil ou une lune à côté de chaque combattant en équipe.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-Une sorcière de l’hiver venue du Fjord de Givre. Elle enferme ses ennemis dans un tourbillon de glace.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+Une sorcière de l’hiver venue du Fjord des Glaces. Elle enferme ses ennemis dans un tourbillon de glace.
 
 ABILITY CD
 RECHARGE
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 ÉGIDE : RENVOYÉ !
 
-AEGIS SLAM!
-FRAPPE DE L’ÉGIDE !
-
 AI BOT
 BOT
 
@@ -79,8 +70,8 @@ TÉLÉPHONES PRÊTS — DÉBUT DANS {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 TOUT AU TÉLÉPHONE SUR LA TÉLÉ (SANS BOTS, 8 PLACES LIBRES)
 
-AMBUSH READY — strike from stealth for 5 damage!
-EMBUSCADE PRÊTE — frappe depuis l’ombre : 5 dégâts !
+AMBUSH READY!
+EMBUSCADE PRÊTE !
 
 AMBUSH!
 EMBUSCADE !
@@ -154,9 +145,6 @@ Ange
 Applied {0} preset!
 Préréglage « {0} » appliqué !
 
-Arcane Portal Sanctum
-Sanctuaire des Portails
-
 Arena
 Arène
 
@@ -189,6 +177,9 @@ RETOUR (ÉCHAP)
 
 BATTLE!
 BATAILLE !
+
+Blink through walls and leave a wraith.
+Traverse les murs et laisse un spectre.
 
 BLINK • WRAITH BOMB
 SAUT • SPECTRE
@@ -247,9 +238,6 @@ Bouton du bas
 Bramble Ruin
 Ruine aux Ronces
 
-Brass Meridian
-Méridien de Laiton
-
 Break through the hedges to open a shortcut.
 Brise les haies pour ouvrir un raccourci.
 
@@ -262,6 +250,12 @@ Briseur de forge
 Button
 Bouton
 
+Cast seven bolts of light.
+Lance sept traits de lumière.
+
+Chapel of Doors
+Chapelle des Portes
+
 CHECK TEAMS
 VÉRIFIE LES ÉQUIPES
 
@@ -270,9 +264,6 @@ CHECK TEAMS OR PHONES
 
 CHOOSE YOUR MYSTICAL CLASS
 CHOISIS TA CLASSE
-
-CINDER NOVA!
-NOVA DE BRAISES !
 
 Climb the stairs to fight from high ground.
 Monte les marches pour combattre en hauteur.
@@ -409,6 +400,9 @@ Esquive / Murs / Douves
 Down
 Bas
 
+Drag nearby rivals together and slow them.
+Rassemble les rivaux proches et ralentis-les.
+
 Drawing {0}% (2 dmg!)
 Tendu à {0} % (2 dégâts !)
 
@@ -463,9 +457,6 @@ F11 fait la même chose.
 Fall in and the current sweeps you away.
 Si tu tombes, le courant t’emporte.
 
-FAULT LINE!
-FAILLE !
-
 FIRST TO
 OBJECTIF
 
@@ -514,9 +505,6 @@ Vitesse des boules de feu
 Fireball Splash Radius
 Rayon des boules de feu
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-5 flèches perçantes (2 dégâts au centre, 1 sur les côtés) et un bond en arrière.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Tire un éventail de 5 flèches perçantes (2 dégâts au centre, 1 sur les côtés) et bondit en arrière.
 
@@ -537,9 +525,6 @@ Limite de FPS
 
 Friendly Fire (Teams)
 Tir allié (équipes)
-
-Frostglass Fjord
-Fjord de Givre
 
 Frostweaver
 Tisseuse de Givre
@@ -589,9 +574,6 @@ HÔTE
 HOST KB
 CLAVIER 1
 
-HUNTER'S VOLLEY!
-VOLÉE DU CHASSEUR !
-
 Highwayman
 Détrousseur
 
@@ -636,6 +618,9 @@ Chaos total
 
 Ice Lance
 Lance de glace
+
+Icebound Fjord
+Fjord des Glaces
 
 If no mail app opens, write to:
 Si aucune messagerie ne s’ouvre, écris à :
@@ -786,6 +771,9 @@ Dossier des journaux : {0}
 
 Longbow Arrow
 Flèche d’arc long
+
+Loose five arrows and leap back.
+Décoche cinq flèches et bondis en arrière.
 
 MAIN MENU
 MENU
@@ -1096,6 +1084,9 @@ RÉINITIALISER
 RESET THIS PAGE
 RÉINITIALISER LA PAGE
 
+Ring yourself with fire.
+Entoure-toi de feu.
+
 RMB
 CLIC D.
 
@@ -1207,20 +1198,20 @@ MAJ
 SHOCKWAVE • SHIELD
 ONDE • BOUCLIER
 
-SMOKE BOMB! (AMBUSH READY)
-FUMIGÈNE ! (EMBUSCADE PRÊTE)
+Slam the ground and raise a shield.
+Frappe le sol et lève un bouclier.
 
 SNARED!
 PIÉGÉ !
-
-SOUL BLINK!
-SAUT D’ÂME !
 
 SPACE
 ESPACE
 
 SPEED
 VITESSE
+
+Split the ground and knock rivals back.
+Fends le sol et repousse tes rivaux.
 
 START BRAWL
 C’EST PARTI
@@ -1233,6 +1224,9 @@ COMMENCER ({0} s)
 
 STEALTH • AMBUSH
 OMBRE • EMBUSCADE
+
+Strike from stealth for 5 damage.
+Frappe depuis l’ombre : 5 dégâts.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MORT SUBITE — RESTE DANS L’ANNEAU DE RUNES !
@@ -1387,14 +1381,8 @@ Mode équipes
 Team marks
 Marques d’équipe
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-Traverse les murs, laisse une bombe spectrale (2 dégâts), frappe et ralentit à l’arrivée.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 Traverse les murs, laisse une bombe spectrale (2 dégâts), frappe et ralentit les ennemis à l’arrivée.
-
-Tempest Crown
-Couronne des Tempêtes
 
 Templar
 Templier
@@ -1459,6 +1447,9 @@ Les portails te transportent dans l’arène, toi et tes tirs.
 The room is closed.
 Le salon est fermé.
 
+The Stopped Clock
+L’Horloge arrêtée
+
 The title, lobby and battle themes.
 Les thèmes du titre, du salon et des combats.
 
@@ -1476,6 +1467,9 @@ Thorn
 
 Thorn Pod
 Cosse d’épines
+
+Thunder Keep
+Donjon du Tonnerre
 
 Top button
 Bouton du haut
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’ombre : 5 dégâts.
+
+Vanish, then strike hard from stealth.
+Disparais, puis frappe fort depuis l’ombre.
 
 WAITING FOR THE HOST
 EN ATTENTE DE L’HÔTE

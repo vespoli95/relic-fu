@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 4mの金色の衝撃波が敵を打ち（1ダメージ）、飛び道具をはね返し、3.2秒の盾と加速を得る。
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-4mの金色の一撃：1ダメージ、飛び道具をはね返し、3.2秒の盾と加速。
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 4.8mの業火の爆発が2ダメージと強い吹き飛ばしを与え、6つの火だまりを残す。
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-4.8mの炎の輪：2ダメージ、強い吹き飛ばし、6つの火だまり。
 
 5-ARROW BARRAGE
 5本の矢
@@ -52,8 +46,8 @@ A slow, long-reaching hammer swing deals 2 damage.
 A sun or a moon beside every fighter in team games.
 チーム戦で、各ファイターの横に太陽か月を表示します。
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-霜硝子のフィヨルドから来た冬の魔女。氷の渦で敵を縛る。
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+氷のフィヨルドから来た冬の魔女。氷の渦で敵を縛る。
 
 ABILITY CD
 再使用
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 神盾リフレクト！
 
-AEGIS SLAM!
-神盾の一撃！
-
 AI BOT
 ボット
 
@@ -79,8 +70,8 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 テレビ＋スマホ専用（ボットを外し8枠を空ける）
 
-AMBUSH READY — strike from stealth for 5 damage!
-奇襲準備完了 — 影から斬れば5ダメージ！
+AMBUSH READY!
+奇襲準備完了！
 
 AMBUSH!
 奇襲！
@@ -154,9 +145,6 @@ Angel
 Applied {0} preset!
 プリセット「{0}」を適用しました！
 
-Arcane Portal Sanctum
-転移門の聖域
-
 Arena
 アリーナ
 
@@ -189,6 +177,9 @@ BACK (ESC)
 
 BATTLE!
 開戦！
+
+Blink through walls and leave a wraith.
+壁を抜けて跳び、亡霊を残す。
 
 BLINK • WRAITH BOMB
 瞬間移動 • 亡霊弾
@@ -247,9 +238,6 @@ Bottom button
 Bramble Ruin
 茨の廃墟
 
-Brass Meridian
-真鍮の子午線
-
 Break through the hedges to open a shortcut.
 生け垣を壊して近道を作ろう。
 
@@ -262,6 +250,12 @@ Breaker of the Forge
 Button
 ボタン
 
+Cast seven bolts of light.
+光弾を7発放つ。
+
+Chapel of Doors
+扉の礼拝堂
+
 CHECK TEAMS
 チームを確認
 
@@ -270,9 +264,6 @@ CHECK TEAMS OR PHONES
 
 CHOOSE YOUR MYSTICAL CLASS
 クラスを選ぼう
-
-CINDER NOVA!
-燼の新星！
 
 Climb the stairs to fight from high ground.
 階段を上って高台で戦おう。
@@ -409,6 +400,9 @@ Dodge / Walls / Moats
 Down
 下
 
+Drag nearby rivals together and slow them.
+近くの敵を引き寄せて遅くする。
+
 Drawing {0}% (2 dmg!)
 引き絞り {0}%（2ダメージ！）
 
@@ -463,9 +457,6 @@ F11でも切り替えられます。
 Fall in and the current sweeps you away.
 水に落ちると流されてしまうぞ。
 
-FAULT LINE!
-地割れ！
-
 FIRST TO
 目標
 
@@ -514,9 +505,6 @@ Fireball Speed
 Fireball Splash Radius
 火の玉の爆発半径
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-貫通する矢を5本放ち（中央2、外側1ダメージ）、後ろへ跳ぶ。
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 貫通する矢を扇状に5本放ち（中央2、外側1ダメージ）、後ろへ跳んで逃れる。
 
@@ -537,9 +525,6 @@ Frame limit
 
 Friendly Fire (Teams)
 味方への攻撃（チーム）
-
-Frostglass Fjord
-霜硝子のフィヨルド
 
 Frostweaver
 霜を織る者
@@ -589,9 +574,6 @@ HOST
 HOST KB
 キー1
 
-HUNTER'S VOLLEY!
-狩人の一斉射！
-
 Highwayman
 追い剥ぎ
 
@@ -636,6 +618,9 @@ Hyper Chaos
 
 Ice Lance
 氷の槍
+
+Icebound Fjord
+氷のフィヨルド
 
 If no mail app opens, write to:
 メールが開かない場合はこちらへ：
@@ -786,6 +771,9 @@ Log folder: {0}
 
 Longbow Arrow
 長弓の矢
+
+Loose five arrows and leap back.
+矢を5本放ち、後ろへ跳ぶ。
 
 MAIN MENU
 メニュー
@@ -1096,6 +1084,9 @@ RESET DEFAULTS
 RESET THIS PAGE
 このページをリセット
 
+Ring yourself with fire.
+自分のまわりを炎で囲む。
+
 RMB
 右クリック
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 衝撃波 • 盾
 
-SMOKE BOMB! (AMBUSH READY)
-煙玉！（奇襲準備完了）
+Slam the ground and raise a shield.
+地面を打ち、盾を構える。
 
 SNARED!
 捕まった！
-
-SOUL BLINK!
-魂の跳躍！
 
 SPACE
 SPACE
 
 SPEED
 速さ
+
+Split the ground and knock rivals back.
+地面を割り、敵を吹き飛ばす。
 
 START BRAWL
 対戦開始
@@ -1233,6 +1224,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 隠密 • 奇襲
+
+Strike from stealth for 5 damage.
+影から斬れば5ダメージ。
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 サドンデス — ルーンの輪から出るな！
@@ -1387,14 +1381,8 @@ Team Mode
 Team marks
 チームの印
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-壁を抜けて跳び、亡霊弾（2ダメージ）を残し、着地で攻撃と減速。
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 壁を抜けて跳び、亡霊弾（2ダメージ）を残し、着地で敵を攻撃して遅くする。
-
-Tempest Crown
-嵐の冠
 
 Templar
 テンプル騎士
@@ -1459,6 +1447,9 @@ The portals take you and your shots across the arena.
 The room is closed.
 ルームは閉じています。
 
+The Stopped Clock
+止まった時計
+
 The title, lobby and battle themes.
 タイトル、ロビー、戦闘の曲。
 
@@ -1476,6 +1467,9 @@ Thorn
 
 Thorn Pod
 茨のさや
+
+Thunder Keep
+雷の砦
 
 Top button
 上ボタン
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 姿を消し、近くの敵を遅くし、48%速くなる。影からの一撃は5ダメージ。
+
+Vanish, then strike hard from stealth.
+姿を消し、影から強く斬る。
 
 WAITING FOR THE HOST
 ホストを待っています

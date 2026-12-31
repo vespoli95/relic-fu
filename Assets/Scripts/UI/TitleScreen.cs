@@ -48,46 +48,29 @@ namespace RelicRumble.UI
             float menu = _menuOpen ? Mathf.SmoothStep(0,1,_menuTime/MenuFade) : 0;
             float shift = LeafWidth*.5f*menu;
             GUI.DrawTexture(new Rect(shift,0,RefWidth,RefHeight),_battle.Picture,ScaleMode.StretchToFill,false);
-            DrawEmbers();
             GUI.DrawTexture(new Rect(0,0,RefWidth,RefHeight),_shade);
 
             float name = _menuOpen ? 1-menu : Mathf.Clamp01((_titleTime-.3f)/.9f);
-            TitleText(new Rect(140,58,1000,170),Words.Raw("Relic Rumble"),132,new Color32(244,204,116,255),name,4,_grenze);
+            TitleText(new Rect(140,58,1000,170),Words.Raw("Relic Rumble"),132,Scarlet,Paper,name,4,_grenze);
 
             if (_menuOpen) { DrawMainMenu(menu); return; }
             float prompt = Mathf.Clamp01((_titleTime-cfg.introSeconds-1)/.5f);
             float pulse = .5f+.5f*Mathf.Cos(_titleTime*2*Mathf.PI/cfg.promptPulseSeconds);
-            TitleText(new Rect(340,628,600,44),"Press any button to start",28,Cream,prompt*Mathf.Lerp(.45f,1,pulse),2,_medium);
+            TitleText(new Rect(340,628,600,44),"Press any button to start",28,BlueInk,Paper,prompt*Mathf.Lerp(.45f,1,pulse),2,_medium);
         }
 
-        private void TitleText(Rect r, string value, int size, Color color, float alpha, float outline, Font font)
+        private void TitleText(Rect r, string value, int size, Color color, Color around, float alpha, float outline, Font font)
         {
             if (alpha <= 0) return;
             // Eight copies overlap, so the outline needs a lower alpha to fade with the letters.
-            var dark = new Color(.11f,.05f,.02f,alpha*alpha*.75f);
+            around.a = alpha*alpha*.75f;
             for (int i=0;i<8;i++)
             {
                 float a = i*Mathf.PI/4;
-                Text(new Rect(r.x+Mathf.Cos(a)*outline,r.y+Mathf.Sin(a)*outline+outline*.5f,r.width,r.height),value,size,dark,font:font);
+                Text(new Rect(r.x+Mathf.Cos(a)*outline,r.y+Mathf.Sin(a)*outline+outline*.5f,r.width,r.height),value,size,around,font:font);
             }
             color.a = alpha;
             Text(r,value,size,color,font:font);
-        }
-
-        private void DrawEmbers()
-        {
-            for (int i=0;i<34;i++)
-            {
-                // Irrational steps scatter the embers without storing any state.
-                float seed = i*.618034f%1, other = i*.754878f%1;
-                float life = (_titleTime*(.07f+.07f*other)+seed)%1;
-                float x = other*RefWidth+Mathf.Sin(_titleTime*(.5f+seed)+i)*26+life*40;
-                float y = Mathf.Lerp(RefHeight+10,120,life);
-                float glow = Mathf.Sin(life*Mathf.PI)*(.65f+.35f*Mathf.Sin(_titleTime*7+i*2));
-                float size = 2+2.5f*seed;
-                DrawRect(new Rect(x-size,y-size,size*3,size*3),new Color(1,.35f,.08f,glow*.16f));
-                DrawRect(new Rect(x,y,size,size),new Color(1,.62f,.24f,glow*.9f));
-            }
         }
 
         // Darkens the title after a choice, then clears over the lobby.

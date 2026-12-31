@@ -216,6 +216,13 @@ namespace RelicRumble.Tests
             return labels;
         }
 
+        private static float Width(string text)
+        {
+            var measure = typeof(PartyHudUI).GetMethod("Measure", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(measure, "PartyHudUI.Measure was renamed, so update this test");
+            return ((Vector2)measure.Invoke(Ui, new object[] { text, 12, null, 0f })).x;
+        }
+
         /// <summary>Draws one screen in English and in every other language, and compares them text by text.</summary>
         private static void Compare(string screen, MonoBehaviour menu, bool sizes = true)
         {
@@ -381,6 +388,14 @@ namespace RelicRumble.Tests
                 if (def.Id == ClassId.Bandit) Match.Fighters[0].ActivateStealth(2);
                 yield return Frames(2);
                 Compare("a fight with " + def.Id, Ui);
+                Assert.IsNotNull(Resources.Load<Texture2D>("Scenery/Hud/Crest" + def.Id), def.Id + " has no crest");
+                foreach (var language in Words.Languages)
+                {
+                    PersonalSettings.Current.language = language.Code;
+                    string hint = Words.Show(def.AbilityShortHint);
+                    Assert.Less(Width(hint), 388, $"\"{hint}\" needs a second line in {language.Code}");
+                }
+                PersonalSettings.Current.language = "en";
                 Match.ReturnToLobby();
                 yield return null;
             }

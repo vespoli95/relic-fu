@@ -69,3 +69,7 @@ __pycache__/
 *.blend1
 *.blend2
 *.blend@
+
+# Recordings that factory/sound downloads
+/factory/sound/.cache/
+__pycache__/

@@ -81,6 +81,19 @@ namespace RelicRumble.Tests
             }
             foreach (var def in ClassCatalog.All)
                 StringAssert.EndsWith("Death", Heard(() => SoundFX.Voice(def.Id, "Death", 3)), def.Id + " falls in silence");
+            // Everyone has a voice of their own, for everything they say.
+            foreach (string action in new[] { "Attack", "Ability", "Hurt", "Death", "Victory" })
+            {
+                var names = new HashSet<string>();
+                foreach (var def in ClassCatalog.All)
+                {
+                    Set(SoundFX.Instance, "_nextVoice", 0f);
+                    string name = Heard(() => SoundFX.Voice(def.Id, action, 0));
+                    StringAssert.EndsWith(action, name, $"{def.Id} has no voice for {action}");
+                    Assert.IsTrue(names.Add(name), $"{def.Id} shares the voice \"{name}\"");
+                }
+            }
+            Heard(() => SoundFX.Voice(ClassId.Templar, "Death", 0));
             Assert.IsNull(Heard(() => SoundFX.Voice(ClassId.Templar, "Attack", 0)), "a new voice should wait for the last one");
             Assert.IsNotNull(Heard(() => SoundFX.Play(SfxType.Kill)));
             PersonalSettings.Current.effectsVolume = 0;

@@ -34,7 +34,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Radiant Cleave",
                 BasicAttackSummary = "MELEE: A wide greatsword swing deals 2 damage to each foe in front.",
                 AbilityRoleTag = "SHOCKWAVE • SHIELD",
-                AbilityShortHint = "4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste."
+                AbilityShortHint = "Slam the ground and raise a shield."
             },
             new ClassDefinition
             {
@@ -46,7 +46,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Longbow Arrow",
                 BasicAttackSummary = "RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).",
                 AbilityRoleTag = "5-ARROW BARRAGE",
-                AbilityShortHint = "Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety."
+                AbilityShortHint = "Loose five arrows and leap back."
             },
             new ClassDefinition
             {
@@ -58,7 +58,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Soul Bolt",
                 BasicAttackSummary = "RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).",
                 AbilityRoleTag = "BLINK • WRAITH BOMB",
-                AbilityShortHint = "Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival."
+                AbilityShortHint = "Blink through walls and leave a wraith."
             },
             new ClassDefinition
             {
@@ -70,7 +70,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Fireball",
                 BasicAttackSummary = "RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).",
                 AbilityRoleTag = "MEGA BLAST • FIRE",
-                AbilityShortHint = "4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools."
+                AbilityShortHint = "Ring yourself with fire."
             },
             new ClassDefinition
             {
@@ -82,7 +82,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Twin Dagger Slash",
                 BasicAttackSummary = "MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.",
                 AbilityRoleTag = "STEALTH • AMBUSH",
-                AbilityShortHint = "Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage."
+                AbilityShortHint = "Vanish, then strike hard from stealth."
             },
             new ClassDefinition
             {
@@ -94,7 +94,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Maul Sweep",
                 BasicAttackSummary = "A slow, long-reaching hammer swing deals 2 damage.",
                 AbilityRoleTag = "LINE BREAK • PUSH",
-                AbilityShortHint = "Crack the ground ahead for 2 damage and knock rivals back."
+                AbilityShortHint = "Split the ground and knock rivals back."
             },
             new ClassDefinition
             {
@@ -102,11 +102,11 @@ namespace RelicRumble.Classes
                 Archetype = AttackArchetype.RangedIce,
                 PrimaryColor = new Color(.26f, .8f, .98f),
                 AccentColor = new Color(.62f, .96f, 1f),
-                LoreBlurb = "A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.",
+                LoreBlurb = "A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.",
                 BasicAttackName = "Ice Lance",
                 BasicAttackSummary = "Fire a fast, straight shard that pierces crates and deals 1 damage.",
                 AbilityRoleTag = "PULL • SLOW",
-                AbilityShortHint = "Pull nearby rivals together ahead of you for 2 damage and slow them."
+                AbilityShortHint = "Drag nearby rivals together and slow them."
             },
             new ClassDefinition
             {
@@ -118,7 +118,7 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Mace Sweep",
                 BasicAttackSummary = "Swing the mace in a wide, short arc for 2 damage.",
                 AbilityRoleTag = "HOLY BOLTS • HASTE",
-                AbilityShortHint = "Cast seven bolts of light for 1 damage each and gain a burst of speed."
+                AbilityShortHint = "Cast seven bolts of light."
             }
         };
 

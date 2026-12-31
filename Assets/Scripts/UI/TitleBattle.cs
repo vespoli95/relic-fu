@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RelicRumble.UI
 {
-    // Draws the title brawl with the match fighters in front of the citadel painting.
+    // Draws the title brawl with the match fighters in front of the engraved castle.
     // It has its own stage and camera, far from the arena, and exists only during the title.
     internal sealed class TitleBattle : MonoBehaviour
     {

@@ -15,6 +15,8 @@ The battle horns are recordings from VSCO 2 Community Edition by Versilian Studi
 
 Many of the combat sounds come from packs released under CC0, among them 100 CC0 SFX by rubberduck.
 
+The ability sounds, the knockout and the round-win fanfare are mixed from recordings by Versilian Studios (VSCO 2 and the Versilian Community Sample Library), rubberduck and Ben Burnes. The voices of the Witch, the Priest and the Warlord come from Warfork by Team Forbidden and the Retro Arcade Sounds Pack by The Motion Monkey. All of these are released under CC0.
+
 # Letters
 
 Alegreya, by The Alegreya Project Authors.

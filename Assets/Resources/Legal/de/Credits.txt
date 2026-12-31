@@ -15,6 +15,8 @@ Die Schlachthörner sind Aufnahmen aus VSCO 2 Community Edition von Versilian St
 
 Viele Kampfgeräusche stammen aus Paketen unter CC0, darunter 100 CC0 SFX von rubberduck.
 
+Die Klänge der Fähigkeiten, des K. o. und der Siegesfanfare sind aus Aufnahmen von Versilian Studios (VSCO 2 und Versilian Community Sample Library), rubberduck und Ben Burnes gemischt. Die Stimmen der Hexe, des Priesters und des Kriegsherrn stammen aus Warfork von Team Forbidden und dem Retro Arcade Sounds Pack von The Motion Monkey. Alle sind unter CC0 veröffentlicht.
+
 # Schriften
 
 Alegreya, von The Alegreya Project Authors.

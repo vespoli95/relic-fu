@@ -258,7 +258,7 @@ def reeds(blades, tails, lily):
     return p
 
 
-# ---- Arena 3, Arcane Portal Sanctum: a wizards' library
+# ---- Arena 3, Chapel of Doors: a wizards' library
 
 def book():
     """A spell book lying on a block, with its lower edge toward -Z. The block is deeper than it is wide."""
@@ -383,7 +383,7 @@ def hammer():
     return p
 
 
-# ---- Arena 6, Frostglass Fjord: a longship's shields
+# ---- Arena 6, Icebound Fjord: a longship's shields
 
 def roundshield():
     p = Prop(); tilt = (-12, 0, 0)
@@ -461,7 +461,7 @@ def irises(stems):
     return p
 
 
-# ---- Arena 9, Brass Meridian: clockwork
+# ---- Arena 9, The Stopped Clock: clockwork
 
 def cog():
     p = Prop(); tilt = (-10, 0, 0)
@@ -482,7 +482,7 @@ def hourglass():
     return p
 
 
-# ---- Arena 10, Tempest Crown
+# ---- Arena 10, Thunder Keep
 
 def crown():
     p = Prop()

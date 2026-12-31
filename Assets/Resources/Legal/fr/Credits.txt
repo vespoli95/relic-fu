@@ -15,6 +15,8 @@ Les cors de bataille sont des enregistrements de VSCO 2 Community Edition, par V
 
 Beaucoup de sons de combat viennent de collections publiées sous CC0, dont 100 CC0 SFX, par rubberduck.
 
+Les sons des pouvoirs, du K.-O. et de la fanfare de victoire sont mixés à partir d’enregistrements de Versilian Studios (VSCO 2 et la Versilian Community Sample Library), de rubberduck et de Ben Burnes. Les voix de la Sorcière, du Prêtre et du Conquérant viennent de Warfork, par Team Forbidden, et du Retro Arcade Sounds Pack, par The Motion Monkey. Le tout est publié sous CC0.
+
 # Polices
 
 Alegreya, par The Alegreya Project Authors.

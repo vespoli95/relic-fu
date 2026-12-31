@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 4米金色冲击波击中敌人（1点伤害），反弹飞弹，并获得3.2秒护盾和加速。
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-4米金色猛击：1点伤害，反弹飞弹，获得3.2秒护盾和加速。
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 4.8米烈焰爆炸造成2点伤害，强力击退，并留下6处火池。
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-4.8米火环：2点伤害，强力击退，留下6处火池。
 
 5-ARROW BARRAGE
 五箭齐发
@@ -52,8 +46,8 @@ A slow, long-reaching hammer swing deals 2 damage.
 A sun or a moon beside every fighter in team games.
 组队时，每名战士旁边显示太阳或月亮。
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-来自霜晶峡湾的寒冬女巫，用冰旋风困住敌人。
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+来自冰封峡湾的寒冬女巫，用冰旋风困住敌人。
 
 ABILITY CD
 冷却
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 圣盾反弹！
 
-AEGIS SLAM!
-圣盾猛击！
-
 AI BOT
 电脑
 
@@ -79,8 +70,8 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 电视全手机模式（清除电脑，腾出8个位置）
 
-AMBUSH READY — strike from stealth for 5 damage!
-伏击就绪 — 从暗影中出手，造成5点伤害！
+AMBUSH READY!
+伏击就绪！
 
 AMBUSH!
 伏击！
@@ -154,9 +145,6 @@ Angel
 Applied {0} preset!
 已应用“{0}”预设！
 
-Arcane Portal Sanctum
-传送门圣所
-
 Arena
 竞技场
 
@@ -189,6 +177,9 @@ BACK (ESC)
 
 BATTLE!
 开战！
+
+Blink through walls and leave a wraith.
+穿墙闪现，留下幽灵。
 
 BLINK • WRAITH BOMB
 闪现 • 幽灵弹
@@ -247,9 +238,6 @@ Bottom button
 Bramble Ruin
 荆棘废墟
 
-Brass Meridian
-黄铜子午线
-
 Break through the hedges to open a shortcut.
 打破树篱，开辟捷径。
 
@@ -262,6 +250,12 @@ Breaker of the Forge
 Button
 按键
 
+Cast seven bolts of light.
+射出七道光弹。
+
+Chapel of Doors
+门之礼拜堂
+
 CHECK TEAMS
 检查队伍
 
@@ -270,9 +264,6 @@ CHECK TEAMS OR PHONES
 
 CHOOSE YOUR MYSTICAL CLASS
 选择你的职业
-
-CINDER NOVA!
-余烬新星！
 
 Climb the stairs to fight from high ground.
 登上石阶，占据高地作战。
@@ -409,6 +400,9 @@ Dodge / Walls / Moats
 Down
 下
 
+Drag nearby rivals together and slow them.
+拉拢附近的对手并减速。
+
 Drawing {0}% (2 dmg!)
 蓄力 {0}%（2点伤害！）
 
@@ -463,9 +457,6 @@ F11 switches it too.
 Fall in and the current sweeps you away.
 掉进水里就会被急流冲走。
 
-FAULT LINE!
-裂地！
-
 FIRST TO
 目标
 
@@ -514,9 +505,6 @@ Fireball Speed
 Fireball Splash Radius
 火球爆炸半径
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-射出5支穿透箭（中间2点伤害，两侧1点），并向后跃开。
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 射出扇形的5支穿透箭（中间2点伤害，两侧1点），并向后跃到安全处。
 
@@ -537,9 +525,6 @@ Frame limit
 
 Friendly Fire (Teams)
 友军伤害（组队）
-
-Frostglass Fjord
-霜晶峡湾
 
 Frostweaver
 织霜者
@@ -589,9 +574,6 @@ HOST
 HOST KB
 键盘1
 
-HUNTER'S VOLLEY!
-猎人齐射！
-
 Highwayman
 拦路大盗
 
@@ -636,6 +618,9 @@ Hyper Chaos
 
 Ice Lance
 冰枪
+
+Icebound Fjord
+冰封峡湾
 
 If no mail app opens, write to:
 如果邮件应用没有打开，请发信至：
@@ -786,6 +771,9 @@ Log folder: {0}
 
 Longbow Arrow
 长弓之箭
+
+Loose five arrows and leap back.
+射出五支箭，向后跃开。
 
 MAIN MENU
 主菜单
@@ -1096,6 +1084,9 @@ RESET DEFAULTS
 RESET THIS PAGE
 重置本页
 
+Ring yourself with fire.
+用火焰环绕自己。
+
 RMB
 右键
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 冲击波 • 护盾
 
-SMOKE BOMB! (AMBUSH READY)
-烟雾弹！（伏击就绪）
+Slam the ground and raise a shield.
+猛击地面，举起护盾。
 
 SNARED!
 被困住了！
-
-SOUL BLINK!
-灵魂闪现！
 
 SPACE
 空格
 
 SPEED
 速度
+
+Split the ground and knock rivals back.
+劈开地面，击退对手。
 
 START BRAWL
 开打
@@ -1233,6 +1224,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 隐身 • 伏击
+
+Strike from stealth for 5 damage.
+从暗影中出手，造成5点伤害。
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 突然死亡 — 留在符文圈内！
@@ -1387,14 +1381,8 @@ Team Mode
 Team marks
 队伍标记
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-穿墙闪现，留下幽灵弹（2点伤害），落地时轰击并减速。
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 穿墙闪现，留下幽灵弹（2点伤害），落地时轰击敌人并使其减速。
-
-Tempest Crown
-风暴王冠
 
 Templar
 圣殿骑士
@@ -1459,6 +1447,9 @@ The portals take you and your shots across the arena.
 The room is closed.
 房间已关闭。
 
+The Stopped Clock
+停摆之钟
+
 The title, lobby and battle themes.
 标题、大厅和战斗的音乐。
 
@@ -1476,6 +1467,9 @@ Thorn
 
 Thorn Pod
 荆棘荚
+
+Thunder Keep
+雷霆堡
 
 Top button
 上方按键
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 隐身并减慢附近敌人，速度提升48%。从暗影中出手造成5点伤害。
+
+Vanish, then strike hard from stealth.
+隐身，再从暗影中重击。
 
 WAITING FOR THE HOST
 等待房主

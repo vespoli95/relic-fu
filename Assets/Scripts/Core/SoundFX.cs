@@ -13,18 +13,21 @@ namespace RelicRumble.Core
         FireballCast,
         FireballExplode,
         SoulBoltCast,
+        IceShot,
         HeavySlash,
         QuickSlash,
         HitDamage,
         Clash,
         Dash,
         Jump,
-        Ability,
         AbilityTemplar,
         AbilityRanger,
         AbilityNecromancer,
         AbilityPyromancer,
         AbilityBandit,
+        AbilityWarlord,
+        AbilityWitch,
+        AbilityPriest,
         Kill,
         Portal,
         CrateBreak,
@@ -47,7 +50,7 @@ namespace RelicRumble.Core
     }
 
     /// <summary>
-    /// Voice-pooled sound effects: recorded takes from one bank, and 44.1 kHz synthesized sounds for the rest.
+    /// Voice-pooled sound effects: recorded takes from two banks, and 44.1 kHz synthesized sounds for the rest.
     /// Uses dedicated AudioSource voices (so pitch jitter never warps overlapping sounds),
     /// click-free envelopes, and distinct medieval audio for each class ability.
     /// </summary>
@@ -77,7 +80,9 @@ namespace RelicRumble.Core
                 _voices.Add(src);
             }
             GenerateAllClips();
-            LoadCombatBank();
+            LoadBank("combat", "Clips");
+            // Mixed by factory/sound/make_abilities.py.
+            LoadBank("abilities", "AbilityClips");
             _menuClips = new[]
             {
                 Resources.Load<AudioClip>("Media/menu-move"),
@@ -110,12 +115,12 @@ namespace RelicRumble.Core
         private readonly Dictionary<string, List<AudioClip>> _samples = new();
         private float _nextVoice;
 
-        // Slice the original mono bank once. Pitch changes and overlapping
+        // Slice each mono bank once. Pitch changes and overlapping
         // Play calls then stay inside their respective clips.
-        private void LoadCombatBank()
+        private void LoadBank(string recording, string list)
         {
-            var bank = Resources.Load<AudioClip>("Media/combat");
-            var table = JsonUtility.FromJson<Cues>(Resources.Load<TextAsset>("Media/Clips").text);
+            var bank = Resources.Load<AudioClip>("Media/" + recording);
+            var table = JsonUtility.FromJson<Cues>(Resources.Load<TextAsset>("Media/" + list).text);
             foreach (var cue in table.cues)
             {
                 int start = Mathf.RoundToInt(cue.ms * .001f * bank.frequency);
@@ -156,14 +161,17 @@ namespace RelicRumble.Core
             {
                 ClassId.Ranger => "ranger",
                 ClassId.Necromancer => "necro",
-                ClassId.Witch or ClassId.Pyromancer => "pyro",
+                ClassId.Pyromancer => "pyro",
                 ClassId.Bandit => "shadow",
+                ClassId.Warlord => "warlord",
+                ClassId.Witch => "witch",
+                ClassId.Priest => "priest",
                 _ => "templar"
             };
             var clip = Instance.Pick(bank + action);
             if (clip == null) return;
             var source = Instance.AcquireVoice();
-            source.pitch = id == ClassId.Warlord ? .84f : id == ClassId.Priest ? 1.12f : 1f;
+            source.pitch = 1f;
             source.panStereo = Mathf.Clamp(1.5f * x / ArenaBuilder.Width, -.8f, .8f);
             source.volume = Loudness * .74f;
             source.clip = clip;
@@ -209,6 +217,17 @@ namespace RelicRumble.Core
                 SfxType.BowRelease => "bow",
                 SfxType.CrateBreak => "wood",
                 SfxType.AbilityTemplar => "ward",
+                SfxType.AbilityRanger => "volley",
+                SfxType.AbilityNecromancer => "blink",
+                SfxType.AbilityPyromancer => "nova",
+                SfxType.AbilityBandit => "smoke",
+                SfxType.AbilityWarlord => "fault",
+                SfxType.AbilityWitch => "hex",
+                SfxType.AbilityPriest => "holy",
+                SfxType.SoulBoltCast => "soul",
+                SfxType.IceShot => "ice",
+                SfxType.Kill => "kill",
+                SfxType.RoundWin => "win",
                 SfxType.FireballExplode => "blast",
                 SfxType.FireballCast => "fire",
                 SfxType.Portal => "warp",
@@ -239,21 +258,13 @@ namespace RelicRumble.Core
 
         private void GenerateAllClips()
         {
-            _clips[SfxType.SoulBoltCast] = SynthNecroBlink("SoulBoltCast", 0.20f, 109);
             _clips[SfxType.Jump] = SynthAirWhoosh("Jump", 0.12f, 260f, 720f, 190f, 430f, 0.25f, 113);
 
-            _clips[SfxType.Ability] = SynthHarpArpeggio("Ability", 0.30f, new[] { 392f, 493.88f, 587.33f }, 0.045f, 0.24f);
-            _clips[SfxType.AbilityRanger] = SynthRangerVolley("AbilityRanger", 0.32f, 202);
-            _clips[SfxType.AbilityNecromancer] = SynthNecroBlink("AbilityNecromancer", 0.34f, 203);
-            _clips[SfxType.AbilityPyromancer] = SynthPyroNova("AbilityPyromancer", 0.44f, 204);
-            _clips[SfxType.AbilityBandit] = SynthShadowMist("AbilityBandit", 0.32f, 205);
 
-            _clips[SfxType.Kill] = SynthKillImpact("Kill", 0.36f, 106);
             _clips[SfxType.ShrinePickup] = SynthHarpArpeggio("ShrinePickup", 0.48f, new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.055f, 0.26f);
             _clips[SfxType.WarDrum] = SynthWarDrum("WarDrum", 0.62f, 301);
             _clips[SfxType.Drawbridge] = SynthDrawbridge("Drawbridge", 302);
             _clips[SfxType.BridgeStep] = SynthWoodStep("BridgeStep", 0.09f, 303);
-            _clips[SfxType.RoundWin] = SynthHarpArpeggio("RoundWin", 0.65f, new[] { 392f, 493.88f, 587.33f, 783.99f }, 0.075f, 0.28f);
             // Each strike is a list of partials: frequency, loudness, and how fast it fades.
             _clips[SfxType.RelicAppears] = SynthStruck("RelicAppears", 2.6f, .30f, 0f, ChurchBell(293.66f), 401);
             _clips[SfxType.RelicArm] = SynthStruck("RelicArm", .5f, .5f, .5f, new[] { (92f, 1f, 9f), (187f, .5f, 14f), (1244f, .22f, 11f), (1967f, .15f, 15f), (3120f, .08f, 20f) }, 402);
@@ -266,34 +277,6 @@ namespace RelicRumble.Core
             _clips[SfxType.TrapSpikes] = SynthSpikes("TrapSpikes", .55f, 406);
             // Recorded French horns and trombone: three uneven blasts, a lone horn climbing over a held D, then a full close on D.
             _clips[SfxType.BattleHorns] = Resources.Load<AudioClip>("Media/horns");
-        }
-
-        private static AudioClip SynthRangerVolley(string name, float duration, int seed)
-        {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
-            float[] data = new float[len];
-            var rng = new System.Random(seed);
-            float lp = 0f;
-
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)len;
-                float time = i / (float)SampleRate;
-                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-                lp += 0.30f * (white - lp);
-
-                float sum = 0f;
-                for (int k = 0; k < 3; k++)
-                {
-                    float lt = time - k * 0.045f;
-                    if (lt < 0f) continue;
-                    float f = 260f + k * 55f;
-                    sum += Mathf.Sin(2f * Mathf.PI * f * lt) * Mathf.Exp(-lt * 24f) * 0.45f;
-                }
-                float air = lp * Mathf.Sin(t * Mathf.PI) * 0.85f;
-                data[i] = (sum + air) * SmoothEnvelope(t, 0.04f, 1.4f) * 0.34f;
-            }
-            return MakeClip(name, data);
         }
 
         private static float SmoothEnvelope(float t, float attackFrac = 0.08f, float releasePower = 2.0f)
@@ -348,118 +331,6 @@ namespace RelicRumble.Core
 
                 float env = Mathf.Sin(Mathf.Pow(t, 0.7f) * Mathf.PI) * SmoothEnvelope(t, 0.12f, 1.3f);
                 data[i] = (bandNoise * 1.6f + warmBody) * env * amp;
-            }
-            return MakeClip(name, data);
-        }
-
-        private static AudioClip SynthNecroBlink(string name, float duration, int seed)
-        {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
-            float[] data = new float[len];
-            var rng = new System.Random(seed);
-            float lp = 0f;
-            float phaseA = 0f;
-            float phaseB = 0f;
-
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)len;
-                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-                lp += 0.10f * (white - lp);
-
-                // Eerie hollow spectral glide
-                float fA = Mathf.Lerp(260f, 520f, t * t);
-                float fB = Mathf.Lerp(311.13f, 622.25f, t * t); // minor third
-                phaseA += (2f * Mathf.PI * fA) / SampleRate;
-                phaseB += (2f * Mathf.PI * fB) / SampleRate;
-
-                float wraith = (Mathf.Sin(phaseA) * 0.45f + Mathf.Sin(phaseB) * 0.35f) * Mathf.Sin(t * Mathf.PI);
-                float breath = lp * 0.9f * Mathf.Sin(t * Mathf.PI);
-                data[i] = (wraith + breath) * SmoothEnvelope(t, 0.10f, 1.3f) * 0.30f;
-            }
-            return MakeClip(name, data);
-        }
-
-        private static AudioClip SynthPyroNova(string name, float duration, int seed)
-        {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
-            float[] data = new float[len];
-            var rng = new System.Random(seed);
-            float lp = 0f;
-            float subPhase = 0f;
-
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)len;
-                float time = i / (float)SampleRate;
-                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-
-                // Warm rolling fire roar (low-passed noise sweeping down)
-                float cut = Mathf.Lerp(1100f, 240f, t);
-                float alpha = Mathf.Clamp(cut / (cut + SampleRate / (2f * Mathf.PI)), 0.01f, 0.7f);
-                lp += alpha * (white - lp);
-
-                // Low ignition boom
-                float subFreq = Mathf.Lerp(135f, 48f, Mathf.Sqrt(t));
-                subPhase += (2f * Mathf.PI * subFreq) / SampleRate;
-                float boom = Mathf.Sin(subPhase) * Mathf.Exp(-time * 9f) * 0.65f;
-
-                // Subtle crackling sparks
-                float crackle = (rng.NextDouble() > 0.992) ? (float)(rng.NextDouble() * 0.7) : 0f;
-
-                data[i] = (lp * 1.4f + boom + crackle) * SmoothEnvelope(t, 0.05f, 1.6f) * 0.36f;
-            }
-            return MakeClip(name, data);
-        }
-
-        private static AudioClip SynthShadowMist(string name, float duration, int seed)
-        {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
-            float[] data = new float[len];
-            var rng = new System.Random(seed);
-            float lp = 0f;
-            float hp = 0f;
-
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)len;
-                float time = i / (float)SampleRate;
-                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-
-                float cut = Mathf.Lerp(1500f, 520f, t);
-                float aLp = Mathf.Clamp(cut / (cut + SampleRate / (2f * Mathf.PI)), 0.01f, 0.75f);
-                lp += aLp * (white - lp);
-                hp += (aLp * 0.45f) * (lp - hp);
-                float mist = (lp - hp) * 1.5f;
-
-                float shimmer = Mathf.Sin(2f * Mathf.PI * 880f * time) * Mathf.Exp(-time * 10f) * 0.12f;
-                data[i] = (mist + shimmer) * SmoothEnvelope(t, 0.14f, 1.5f) * 0.28f;
-            }
-            return MakeClip(name, data);
-        }
-
-        private static AudioClip SynthKillImpact(string name, float duration, int seed)
-        {
-            int len = Mathf.Max(128, Mathf.RoundToInt(SampleRate * duration));
-            float[] data = new float[len];
-            var rng = new System.Random(seed);
-            float lp = 0f;
-            float phase = 0f;
-
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)len;
-                float time = i / (float)SampleRate;
-                float freq = Mathf.Lerp(150f, 44f, Mathf.Pow(t, 0.65f));
-                phase += (2f * Mathf.PI * freq) / SampleRate;
-                float punch = Mathf.Sin(phase) * Mathf.Exp(-time * 8f) * 0.75f;
-
-                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-                lp += 0.18f * (white - lp);
-                float burst = lp * Mathf.Exp(-time * 20f) * 0.5f;
-
-                float chime = Mathf.Sin(2f * Mathf.PI * 587.33f * time) * Mathf.Exp(-time * 12f) * 0.16f;
-                data[i] = (punch + burst + chime) * SmoothEnvelope(t, 0.02f, 1.3f) * 0.44f;
             }
             return MakeClip(name, data);
         }

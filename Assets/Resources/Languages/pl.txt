@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 Złota fala (4 m) razi wrogów (1 obrażenie), odbija pociski i daje na 3,2 s tarczę i przyspieszenie.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-Złote uderzenie (4 m): 1 obrażenie, odbija pociski, 3,2 s tarczy i przyspieszenia.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 Piekielny wybuch (4,8 m) zadaje 2 obrażenia, mocno odrzuca i zostawia 6 kałuż ognia.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-Pierścień ognia (4,8 m): 2 obrażenia, silny odrzut i 6 kałuż ognia.
 
 5-ARROW BARRAGE
 5 STRZAŁ
@@ -52,8 +46,8 @@ Powolny zamach młotem o dużym zasięgu zadaje 2 obrażenia.
 A sun or a moon beside every fighter in team games.
 Słońce lub księżyc przy każdym wojowniku w grach drużynowych.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-Zimowa wiedźma z Mroźnego Fiordu. Więzi wrogów w lodowym wirze.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+Zimowa wiedźma z Skutego Lodem Fiordu. Więzi wrogów w lodowym wirze.
 
 ABILITY CD
 ODNOWIENIE
@@ -67,9 +61,6 @@ EGIDA BLOKUJE!
 AEGIS REFLECT!
 EGIDA ODBIJA!
 
-AEGIS SLAM!
-CIOS EGIDY!
-
 AI BOT
 BOT
 
@@ -79,8 +70,8 @@ TELEFONY GOTOWE — START ZA {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 TYLKO TELEFONY NA TV (BEZ BOTÓW, 8 WOLNYCH MIEJSC)
 
-AMBUSH READY — strike from stealth for 5 damage!
-ZASADZKA GOTOWA — uderz z ukrycia: 5 obrażeń!
+AMBUSH READY!
+ZASADZKA GOTOWA!
 
 AMBUSH!
 ZASADZKA!
@@ -154,9 +145,6 @@ Anioł
 Applied {0} preset!
 Zastosowano ustawienia „{0}”!
 
-Arcane Portal Sanctum
-Sanktuarium Portali
-
 Arena
 Arena
 
@@ -189,6 +177,9 @@ WSTECZ (ESC)
 
 BATTLE!
 DO BOJU!
+
+Blink through walls and leave a wraith.
+Przeniknij przez ściany i zostaw widmo.
 
 BLINK • WRAITH BOMB
 SKOK • WIDMO
@@ -247,9 +238,6 @@ Dolny przycisk
 Bramble Ruin
 Cierniowa Ruina
 
-Brass Meridian
-Mosiężny Południk
-
 Break through the hedges to open a shortcut.
 Przebij się przez żywopłoty, by otworzyć skrót.
 
@@ -262,6 +250,12 @@ Pogromca Kuźni
 Button
 Przycisk
 
+Cast seven bolts of light.
+Rzuć siedem pocisków światła.
+
+Chapel of Doors
+Kaplica Drzwi
+
 CHECK TEAMS
 SPRAWDŹ DRUŻYNY
 
@@ -270,9 +264,6 @@ SPRAWDŹ GRACZY
 
 CHOOSE YOUR MYSTICAL CLASS
 WYBIERZ KLASĘ
-
-CINDER NOVA!
-NOWA ŻARU!
 
 Climb the stairs to fight from high ground.
 Wejdź po schodach i walcz z góry.
@@ -409,6 +400,9 @@ Unik / Mury / Fosy
 Down
 Dół
 
+Drag nearby rivals together and slow them.
+Ściągnij pobliskich rywali i spowolnij ich.
+
 Drawing {0}% (2 dmg!)
 Naciąg {0}% (2 obrażenia!)
 
@@ -463,9 +457,6 @@ Przełącza to też F11.
 Fall in and the current sweeps you away.
 Jeśli wpadniesz do wody, porwie cię nurt.
 
-FAULT LINE!
-USKOK!
-
 FIRST TO
 DO
 
@@ -514,9 +505,6 @@ Prędkość kuli ognia
 Fireball Splash Radius
 Promień kuli ognia
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-5 przebijających strzał (środkowa 2 obrażenia, boczne 1) i odskok w tył.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Wypuszcza wachlarz 5 przebijających strzał (środkowa 2 obrażenia, boczne 1) i odskakuje w tył.
 
@@ -537,9 +525,6 @@ Limit klatek
 
 Friendly Fire (Teams)
 Ogień do swoich (drużyny)
-
-Frostglass Fjord
-Mroźny Fiord
 
 Frostweaver
 Tkaczka Mrozu
@@ -589,9 +574,6 @@ HOST
 HOST KB
 KLAW. 1
 
-HUNTER'S VOLLEY!
-SALWA ŁOWCY!
-
 Highwayman
 Rozbójnik
 
@@ -636,6 +618,9 @@ Chaos
 
 Ice Lance
 Lodowa lanca
+
+Icebound Fjord
+Skuty Lodem Fiord
 
 If no mail app opens, write to:
 Jeśli poczta się nie otworzy, napisz na:
@@ -786,6 +771,9 @@ Folder logów: {0}
 
 Longbow Arrow
 Strzała z długiego łuku
+
+Loose five arrows and leap back.
+Wypuść pięć strzał i odskocz w tył.
 
 MAIN MENU
 MENU
@@ -1096,6 +1084,9 @@ DOMYŚLNE
 RESET THIS PAGE
 DOMYŚLNE DLA STRONY
 
+Ring yourself with fire.
+Otocz się ogniem.
+
 RMB
 PPM
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 FALA • TARCZA
 
-SMOKE BOMB! (AMBUSH READY)
-BOMBA DYMNA! (ZASADZKA GOTOWA)
+Slam the ground and raise a shield.
+Uderz w ziemię i unieś tarczę.
 
 SNARED!
 USIDLONY!
-
-SOUL BLINK!
-SKOK DUSZY!
 
 SPACE
 SPACJA
 
 SPEED
 SZYBKOŚĆ
+
+Split the ground and knock rivals back.
+Rozłup ziemię i odrzuć rywali.
 
 START BRAWL
 DO BOJU
@@ -1233,6 +1224,9 @@ ZACZNIJ TERAZ ({0} s)
 
 STEALTH • AMBUSH
 UKRYCIE • ZASADZKA
+
+Strike from stealth for 5 damage.
+Uderz z ukrycia: 5 obrażeń.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 NAGŁA ŚMIERĆ — ZOSTAŃ W KRĘGU RUN!
@@ -1387,14 +1381,8 @@ Tryb drużynowy
 Team marks
 Znaki drużyn
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-Przenika przez ściany, zostawia widmową bombę (2 obrażenia), a na końcu razi i spowalnia.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 Przenika przez ściany, zostawia widmową bombę (2 obrażenia), a na końcu razi i spowalnia wrogów.
-
-Tempest Crown
-Korona Burzy
 
 Templar
 Templariusz
@@ -1459,6 +1447,9 @@ Portale przenoszą ciebie i twoje pociski przez arenę.
 The room is closed.
 Pokój jest zamknięty.
 
+The Stopped Clock
+Zatrzymany Zegar
+
 The title, lobby and battle themes.
 Motywy tytułu, lobby i walki.
 
@@ -1476,6 +1467,9 @@ Cierń
 
 Thorn Pod
 Ciernisty strąk
+
+Thunder Keep
+Baszta Gromu
 
 Top button
 Górny przycisk
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Znikasz, spowalniasz pobliskich wrogów i biegniesz o 48% szybciej. Z ukrycia: 5 obrażeń.
+
+Vanish, then strike hard from stealth.
+Zniknij i uderz mocno z ukrycia.
 
 WAITING FOR THE HOST
 CZEKAMY NA HOSTA

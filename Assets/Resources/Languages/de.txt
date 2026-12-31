@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 Goldene Schockwelle (4 m) trifft Gegner (1 Schaden), wirft Geschosse zurück und gibt 3,2 s Schild und Tempo.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-Goldener Schlag (4 m): 1 Schaden, wirft Geschosse zurück, 3,2 s Schild und Tempo.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 Ein Inferno (4,8 m) macht 2 Schaden, stößt Gegner weit zurück und hinterlässt 6 Feuerstellen.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-Feuerring (4,8 m): 2 Schaden, starker Rückstoß und 6 Feuerstellen.
 
 5-ARROW BARRAGE
 5 PFEILE
@@ -52,8 +46,8 @@ Ein langsamer, weiter Hammerschwung macht 2 Schaden.
 A sun or a moon beside every fighter in team games.
 Eine Sonne oder ein Mond neben jeder Figur in Teamspielen.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-Eine Winterhexe vom Frostglasfjord. Sie bannt ihre Gegner in einen Eiswirbel.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+Eine Winterhexe vom Eisfjord. Sie bannt ihre Gegner in einen Eiswirbel.
 
 ABILITY CD
 ABKLINGZEIT
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 ÄGIS WIRFT ZURÜCK!
 
-AEGIS SLAM!
-ÄGISSCHLAG!
-
 AI BOT
 BOT
 
@@ -79,8 +70,8 @@ ALLE HANDYS BEREIT — START IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 NUR HANDYS AM FERNSEHER (BOTS WEG, ALLE 8 PLÄTZE FREI)
 
-AMBUSH READY — strike from stealth for 5 damage!
-HINTERHALT BEREIT — Schlag aus dem Schatten zu: 5 Schaden!
+AMBUSH READY!
+HINTERHALT BEREIT!
 
 AMBUSH!
 HINTERHALT!
@@ -154,9 +145,6 @@ Engel
 Applied {0} preset!
 Voreinstellung „{0}“ übernommen!
 
-Arcane Portal Sanctum
-Heiligtum der Portale
-
 Arena
 Arena
 
@@ -189,6 +177,9 @@ ZURÜCK (ESC)
 
 BATTLE!
 KAMPF!
+
+Blink through walls and leave a wraith.
+Spring durch Wände und lass einen Geist zurück.
 
 BLINK • WRAITH BOMB
 SPRUNG • GEIST
@@ -247,9 +238,6 @@ Untere Taste
 Bramble Ruin
 Dornenruine
 
-Brass Meridian
-Messingmeridian
-
 Break through the hedges to open a shortcut.
 Durchbrich die Hecken für eine Abkürzung.
 
@@ -262,6 +250,12 @@ Schmiedebrecher
 Button
 Taste
 
+Cast seven bolts of light.
+Wirf sieben Lichtgeschosse.
+
+Chapel of Doors
+Kapelle der Türen
+
 CHECK TEAMS
 TEAMS PRÜFEN
 
@@ -270,9 +264,6 @@ TEAMS ODER HANDYS PRÜFEN
 
 CHOOSE YOUR MYSTICAL CLASS
 WÄHLE DEINE KLASSE
-
-CINDER NOVA!
-GLUTNOVA!
 
 Climb the stairs to fight from high ground.
 Steig die Stufen hoch und kämpfe von oben.
@@ -409,6 +400,9 @@ Ausweichen / Mauern / Gräben
 Down
 Runter
 
+Drag nearby rivals together and slow them.
+Zieh nahe Rivalen zusammen und bremse sie.
+
 Drawing {0}% (2 dmg!)
 Gespannt: {0} % (2 Schaden!)
 
@@ -463,9 +457,6 @@ F11 schaltet es auch um.
 Fall in and the current sweeps you away.
 Fällst du hinein, reißt dich die Strömung mit.
 
-FAULT LINE!
-ERDSPALTE!
-
 FIRST TO
 ZIEL
 
@@ -514,9 +505,6 @@ Feuerball: Tempo
 Fireball Splash Radius
 Feuerball: Radius
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-5 durchschlagende Pfeile (Mitte 2 Schaden, außen 1) und ein Sprung nach hinten.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Schießt einen Fächer aus 5 durchschlagenden Pfeilen (Mitte 2 Schaden, außen 1) und springt nach hinten.
 
@@ -537,9 +525,6 @@ Bildrate
 
 Friendly Fire (Teams)
 Beschuss im eigenen Team
-
-Frostglass Fjord
-Frostglasfjord
 
 Frostweaver
 Frostweberin
@@ -589,9 +574,6 @@ HOST
 HOST KB
 TASTEN 1
 
-HUNTER'S VOLLEY!
-JÄGERSALVE!
-
 Highwayman
 Wegelagerer
 
@@ -636,6 +618,9 @@ Chaos
 
 Ice Lance
 Eislanze
+
+Icebound Fjord
+Eisfjord
 
 If no mail app opens, write to:
 Falls kein Mailprogramm öffnet, schreib an:
@@ -786,6 +771,9 @@ Protokollordner: {0}
 
 Longbow Arrow
 Langbogenpfeil
+
+Loose five arrows and leap back.
+Schieß fünf Pfeile und spring zurück.
 
 MAIN MENU
 HAUPTMENÜ
@@ -1096,6 +1084,9 @@ ZURÜCKSETZEN
 RESET THIS PAGE
 SEITE ZURÜCKSETZEN
 
+Ring yourself with fire.
+Umgib dich mit Feuer.
+
 RMB
 RMT
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 WELLE • SCHILD
 
-SMOKE BOMB! (AMBUSH READY)
-RAUCHBOMBE! (HINTERHALT BEREIT)
+Slam the ground and raise a shield.
+Schlag auf den Boden und heb den Schild.
 
 SNARED!
 GEFANGEN!
-
-SOUL BLINK!
-SEELENSPRUNG!
 
 SPACE
 LEER
 
 SPEED
 TEMPO
+
+Split the ground and knock rivals back.
+Spalte den Boden und stoß Rivalen zurück.
 
 START BRAWL
 LOS GEHT’S
@@ -1233,6 +1224,9 @@ JETZT STARTEN ({0} s)
 
 STEALTH • AMBUSH
 TARNUNG • FALLE
+
+Strike from stealth for 5 damage.
+Schlag aus dem Schatten zu: 5 Schaden.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 SUDDEN DEATH — BLEIBT IM RUNENRING!
@@ -1387,14 +1381,8 @@ Teamspiel
 Team marks
 Teamzeichen
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-Springt durch Wände, lässt eine Geisterbombe (2 Schaden) zurück, trifft und bremst bei der Ankunft.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 Springt durch Wände, lässt eine Geisterbombe (2 Schaden) zurück, trifft und bremst Gegner bei der Ankunft.
-
-Tempest Crown
-Sturmkrone
 
 Templar
 Templer
@@ -1459,6 +1447,9 @@ Portale bringen dich und deine Geschosse durch die Arena.
 The room is closed.
 Der Raum ist geschlossen.
 
+The Stopped Clock
+Die stehende Uhr
+
 The title, lobby and battle themes.
 Die Themen von Titel, Lobby und Kampf.
 
@@ -1476,6 +1467,9 @@ Dorn
 
 Thorn Pod
 Dornenkapsel
+
+Thunder Keep
+Donnerburg
 
 Top button
 Obere Taste
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Verschwinde, bremse nahe Gegner und werde 48 % schneller. Aus dem Schatten: 5 Schaden.
+
+Vanish, then strike hard from stealth.
+Verschwinde und schlag hart aus dem Schatten zu.
 
 WAITING FOR THE HOST
 WARTEN AUF DEN HOST

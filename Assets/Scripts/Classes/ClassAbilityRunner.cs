@@ -40,15 +40,15 @@ namespace RelicRumble.Classes
                     ActivateCinderNova(tuning);
                     return true;
                 case ClassId.Warlord:
-                    SoundFX.Play(SfxType.HeavySlash, .9f);
+                    SoundFX.Play(SfxType.AbilityWarlord, .9f);
                     ActivateFaultLine(tuning);
                     return true;
                 case ClassId.Witch:
-                    SoundFX.Play(SfxType.AbilityNecromancer, 0.84f);
+                    SoundFX.Play(SfxType.AbilityWitch, 0.84f);
                     ActivateWinterHex(tuning);
                     return true;
                 case ClassId.Priest:
-                    SoundFX.Play(SfxType.AbilityTemplar, 0.84f);
+                    SoundFX.Play(SfxType.AbilityPriest, 0.84f);
                     ActivateHolyVolley(tuning);
                     return true;
                 case ClassId.Bandit:
@@ -65,7 +65,6 @@ namespace RelicRumble.Classes
             var start = transform.position;
             var forward = _fighter.FacingDirection;
             var color = _fighter.ClassDef.AccentColor;
-            FloatingTextOverlay.Spawn(start, "FAULT LINE!", color);
             CameraRig.Instance?.AddShake(.66f, .18f);
             float reach = 0f;
             for (int i = 1; i <= 8; i++)
@@ -119,7 +118,6 @@ namespace RelicRumble.Classes
             _fighter.GrantAegisWard(tuning.abilityDuration);
             _fighter.GrantHaste(tuning.abilityDuration, 1.12f);
             Blast(_fighter, transform.position, tuning.abilityRadius, 1, tuning.abilityName, 6.5f);
-            FloatingTextOverlay.Spawn(_fighter.transform.position, "AEGIS SLAM!", _fighter.ClassDef.AccentColor, 0.85f);
             float size = tuning.abilityRadius / 4;
             CombatClip.Play("Slam", null, transform.position, Vector3.forward, new Vector3(size,1,size));
             VisualFactory.SpawnRingPulse(_fighter.transform.position, new Color(1f, 0.85f, 0.25f, 0.85f), 0.4f, tuning.abilityRadius, 0.35f);
@@ -161,7 +159,6 @@ namespace RelicRumble.Classes
             }
             _fighter.ApplyKnockback(fwd * -9.5f);
 
-            FloatingTextOverlay.Spawn(_fighter.transform.position, "HUNTER'S VOLLEY!", _fighter.ClassDef.AccentColor, 0.85f);
             CombatClip.Play("Volley", null, origin, fwd, Vector3.one);
             VisualFactory.SpawnBurst(origin, _fighter.ClassDef.AccentColor, 10, 6.5f, 0.24f, 0.14f);
             VisualFactory.SpawnRingPulse(_fighter.transform.position + fwd * 0.6f, new Color(0.52f, 0.96f, 0.42f, 0.7f), 0.3f, 2.1f, 0.25f);
@@ -192,7 +189,6 @@ namespace RelicRumble.Classes
             Blast(_fighter, target, 2.8f, 1, tuning.abilityName, 0f, true);
 
             AbilityVisuals.SpawnSoulBlinkTether(origin, target, _fighter.FighterScale);
-            FloatingTextOverlay.Spawn(target, "SOUL BLINK!", _fighter.ClassDef.AccentColor, 0.85f);
             VisualFactory.SpawnBurst(target + Vector3.up * (0.8f * _fighter.FighterScale), new Color(0.75f, 0.45f, 1f), 12, 7f, 0.32f, 0.18f);
             VisualFactory.SpawnRingPulse(target, new Color(0.65f, 0.35f, 1f, 0.8f), 0.2f, 2.0f, 0.28f);
         }
@@ -201,7 +197,6 @@ namespace RelicRumble.Classes
         {
             Vector3 center = _fighter.transform.position;
 
-            FloatingTextOverlay.Spawn(center, "CINDER NOVA!", _fighter.ClassDef.AccentColor, 0.9f);
             AbilityVisuals.SpawnCinderNovaBurst(center, tuning.abilityRadius);
             VisualFactory.SpawnRingPulse(center, new Color(1f, 0.55f, 0.12f, 0.9f), 0.4f, tuning.abilityRadius, 0.38f);
             VisualFactory.SpawnBurst(center + Vector3.up * 0.7f, new Color(1f, 0.55f, 0.12f), 16, 9f, 0.36f, 0.20f);
@@ -238,7 +233,6 @@ namespace RelicRumble.Classes
             var origin = _fighter.MuzzleWorldPosition;
             var color = _fighter.ClassDef.AccentColor;
             _fighter.GrantHaste(tuning.abilityDuration, 1 + .33f * tuning.abilityPower);
-            FloatingTextOverlay.Spawn(transform.position, Words.Upper(tuning.abilityName), color, .85f);
             VisualFactory.SpawnRingPulse(transform.position, color, .35f, 2.7f, .32f);
             for (int i = -3; i <= 3; i++)
             {
@@ -261,7 +255,6 @@ namespace RelicRumble.Classes
                 center = next;
             }
             var color = _fighter.ClassDef.AccentColor;
-            FloatingTextOverlay.Spawn(start, Words.Upper(tuning.abilityName), color, .85f);
             VisualFactory.SpawnRingPulse(center, color, tuning.abilityRadius, .12f, .46f);
             VisualFactory.SpawnBurst(center, color, 25, 7f, .4f, .21f);
             AffectNearbyRivals(center, tuning, true);
@@ -270,7 +263,7 @@ namespace RelicRumble.Classes
         private void ActivateSmokeBomb(ClassTuning tuning)
         {
             _fighter.ActivateStealth(tuning.abilityDuration);
-            FloatingTextOverlay.Spawn(transform.position, "SMOKE BOMB! (AMBUSH READY)", _fighter.ClassDef.AccentColor, .9f);
+            FloatingTextOverlay.Spawn(transform.position, "AMBUSH READY!", _fighter.ClassDef.AccentColor, .9f);
             VisualFactory.SpawnRingPulse(transform.position, _fighter.ClassDef.AccentColor, .25f, tuning.abilityRadius, .38f);
             VisualFactory.SpawnBurst(transform.position + Vector3.up * (.7f * _fighter.FighterScale), new Color(.48f, .92f, 1f), 20, 7.2f, .42f, .24f);
             AffectNearbyRivals(transform.position, tuning, false);

@@ -476,6 +476,33 @@ namespace RelicRumble.Tests
             yield return Until(() => last == null, "a shot went through the outer wall", 3);
         }
 
+        [UnityTest] public IEnumerator AbilitiesSoundDifferentAndDoNotShoutTheirNames() => Play(OwnSounds());
+        private IEnumerator OwnSounds()
+        {
+            var heard = new HashSet<string>();
+            foreach (var def in ClassCatalog.All)
+            {
+                Fight(def.Id);
+                Rival.TeleportTo(new Vector3(15, 0, -10)); // Nobody gets hit, so only the ability itself is heard.
+                yield return Settle();
+                var overlay = Object.FindAnyObjectByType<FloatingTextOverlay>();
+                var entries = Get<IList>(overlay, "_entries");
+                entries.Clear();
+                var voices = Get<List<AudioSource>>(SoundFX.Instance, "_voices");
+                foreach (var voice in voices) voice.clip = null;
+                Assert.IsTrue(Hero.GetComponent<ClassAbilityRunner>().TryActivate(), def.Id + " did not use its ability");
+                var played = voices.FindAll(voice => voice.clip != null);
+                Assert.AreEqual(1, played.Count, def.Id + "'s ability should make one sound");
+                string sound = played[0].clip.name;
+                Assert.IsTrue(heard.Add(sound), $"{def.Id} shares the sound \"{sound}\"");
+                string name = Words.Show(Words.Upper(def.Tuning.abilityName));
+                foreach (var entry in entries)
+                    StringAssert.DoesNotContain(name, Get<GUIContent>(entry, "Text").text.ToUpperInvariant(), def.Id.ToString());
+                Match.ReturnToLobby();
+                yield return Frames(2);
+            }
+        }
+
         [UnityTest] public IEnumerator ASlamSendsShotsBack() => Play(Slam());
         private IEnumerator Slam()
         {

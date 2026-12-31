@@ -326,44 +326,42 @@ namespace RelicRumble.UI
         private void DrawCard(Rect r, FighterController f, PlayerSlotSetup slot, bool compact)
         {
             var cls = f.ClassDef;
-            Frame(cls.Id+(compact ? "Small" : ""),r);
+            Frame(compact ? "CardSmall" : "Card",r);
+            // Small cards have no room beside the name, so the crest goes under the health.
+            var crest = compact ? new Rect(r.xMax-29,33,23,26.7f) : new Rect(r.x+11,16,34,39.4f);
+            GUI.DrawTexture(crest,Art("Hud/Crest"+cls.Id));
             if (!f.IsAlive) DrawRect(r,new Color(.18f,.035f,.02f,.8f));
             Color stripe = f.TeamIndex==0 ? Gold : f.TeamIndex==1 ? new Color(.3f,.74f,1) : cls.AccentColor;
             DrawRect(new Rect(r.x,r.y,6,r.height),stripe);
-            float x = r.x+13, w=r.width-21;
-            string name = compact ? Words.Name(slot.Name) : $"{Words.Name(slot.Name)} ({Words.Show(cls.Tuning.displayName)})";
+            float left = r.x+13, wide = r.width-21;
+            float x = compact ? left : left+36, w = compact ? wide : wide-36;
+            // A fallen fighter's card is dark.
+            Color nameInk = f.IsAlive ? Ink : Cream, classInk = f.IsAlive ? InkMid : Muted;
             string health = f.IsAlive ? Words.Pack("{0}/{1}HP",f.CurrentHealth,f.MaxHealth) : "KO";
-            Color healthInk = f.IsAlive ? new Color(.52f,.94f,.61f) : Gold;
+            Color healthInk = f.IsAlive ? new Color(.13f,.34f,.12f) : Gold;
+            // Beside a small card's crest.
+            float beside = compact ? w-25 : w;
             bool marked = MarksShown;
-            if (marked)
-            {
-                DrawTeamMark(new Rect(x-2,compact ? 15 : 18,16,16),f.TeamIndex);
-                x += 17;
-                w -= 17;
-            }
+            float mark = marked ? 17 : 0;
+            if (marked) DrawTeamMark(new Rect(x-2,compact ? 15 : 18,16,16),f.TeamIndex);
             if (TextScale > 1)
             {
-                // The card can't grow, so larger text leaves out the class. The frame still shows it.
+                // The card can't grow, so larger text leaves out the class. The crest still shows it.
                 float half = compact ? w : w-48;
-                Text(new Rect(x,compact ? 9 : 14,half,24),Words.Name(slot.Name),Sized(compact ? 13 : 14),Cream,TextAnchor.MiddleLeft);
-                Text(compact ? new Rect(x,27,w,20) : new Rect(r.xMax-60,14,53,24),health,Sized(12),healthInk,compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+                Text(new Rect(x+mark,compact ? 9 : 16,half-mark,24),Words.Name(slot.Name),Sized(compact ? 13 : 14),nameInk,TextAnchor.MiddleLeft);
+                Text(compact ? new Rect(x+mark,27,beside-mark,20) : new Rect(r.xMax-60,16,53,24),health,Sized(12),healthInk,compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             }
             else
             {
-                Text(new Rect(x,compact ? 13 : 17,w-33,18),name,compact ? 13 : 14,Cream,TextAnchor.MiddleLeft);
-                if (compact) Text(new Rect(x,26,w,17),cls.Tuning.displayName,12,Muted,TextAnchor.MiddleLeft);
-                Text(new Rect(r.xMax-42,compact ? 16 : 18,35,17),health,11,healthInk,TextAnchor.MiddleRight);
-            }
-            if (marked)
-            {
-                x -= 17;
-                w += 17;
+                Text(new Rect(x+mark,compact ? 13 : 15,w-33-mark,18),Words.Name(slot.Name),compact ? 13 : 14,nameInk,TextAnchor.MiddleLeft);
+                Text(new Rect(x+mark,compact ? 26 : 29,beside-mark,17),cls.Tuning.displayName,12,classInk,TextAnchor.MiddleLeft);
+                Text(new Rect(r.xMax-42,16,35,17),health,11,healthInk,TextAnchor.MiddleRight);
             }
             int goal = ConfigManager.Current.match.pointsToWin;
-            float step = Mathf.Min(13,w/goal);
+            float step = Mathf.Min(13,beside/goal);
             for (int j=0;j<goal;j++)
             {
-                Vector2 pivot = new Vector2(x+step*(j+.5f),compact ? 51 : 46);
+                Vector2 pivot = new Vector2(x+step*(j+.5f),compact ? 51 : 50);
                 float s = step*.55f;
                 var prev = GUI.matrix;
                 // Unity takes this pivot in screen pixels, after the resolution scale.
@@ -373,8 +371,8 @@ namespace RelicRumble.UI
                 GUI.matrix = prev;
             }
             float bottom = r.yMax;
-            Meter(new Rect(x,bottom-22,w,7),1-f.AbilityCooldownNormalized,cls.AccentColor);
-            Meter(new Rect(x,bottom-11,w,4),1-f.DashCooldownNormalized,Cream);
+            Meter(new Rect(left,bottom-22,wide,7),1-f.AbilityCooldownNormalized,cls.AccentColor);
+            Meter(new Rect(left,bottom-11,wide,4),1-f.DashCooldownNormalized,f.IsAlive ? new Color(.27f,.46f,.6f) : Cream);
             if (f.ActiveRelic!=RelicKind.None)
             {
                 // What it does matters more here than its name, and the picture tells which one it is.
@@ -588,7 +586,7 @@ namespace RelicRumble.UI
             var p1 = mm.Fighters.Find(f=>f!=null && !f.IsBot && f.SlotIndex==RelicRumble.Net.OnlineRoom.LocalSeat);
             if (p1==null || !p1.IsAlive) return;
             var cls = p1.ClassDef;
-            string hint = p1.IsAmbushReady ? "AMBUSH READY — strike from stealth for 5 damage!" : cls.AbilityShortHint;
+            string hint = p1.IsAmbushReady ? "Strike from stealth for 5 damage." : cls.AbilityShortHint;
             float height = Measure(Words.Show(hint),12).x>388 ? 95 : 79;
             float top = 708-height;
             Frame("Dock",new Rect(210,top,860,height));

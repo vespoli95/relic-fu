@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 Золотая волна (4 м) бьёт врагов (урон 1), отражает снаряды и даёт щит и ускорение на 3,2 с.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-Золотой удар (4 м): урон 1, отражает снаряды, щит и ускорение на 3,2 с.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 Огненный взрыв (4,8 м): урон 2, сильно отбрасывает и оставляет 6 луж огня.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-Кольцо огня (4,8 м): урон 2, сильный отброс и 6 луж огня.
 
 5-ARROW BARRAGE
 5 СТРЕЛ
@@ -52,8 +46,8 @@ A slow, long-reaching hammer swing deals 2 damage.
 A sun or a moon beside every fighter in team games.
 Солнце или луна рядом с каждым бойцом в командной игре.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-Зимняя ведьма из Фьорда Инея. Сковывает врагов ледяным вихрем.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+Зимняя ведьма из Ледяного Фьорда. Сковывает врагов ледяным вихрем.
 
 ABILITY CD
 ПЕРЕЗАРЯДКА
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 ЭГИДА ОТРАЖАЕТ!
 
-AEGIS SLAM!
-УДАР ЭГИДЫ!
-
 AI BOT
 БОТ
 
@@ -79,8 +70,8 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 ТОЛЬКО ТЕЛЕФОНЫ У ТЕЛЕВИЗОРА (БЕЗ БОТОВ, 8 МЕСТ)
 
-AMBUSH READY — strike from stealth for 5 damage!
-ЗАСАДА ГОТОВА — ударь из тени: урон 5!
+AMBUSH READY!
+ЗАСАДА ГОТОВА!
 
 AMBUSH!
 ЗАСАДА!
@@ -154,9 +145,6 @@ Angel
 Applied {0} preset!
 Набор «{0}» применён!
 
-Arcane Portal Sanctum
-Святилище Порталов
-
 Arena
 Арена
 
@@ -189,6 +177,9 @@ BACK (ESC)
 
 BATTLE!
 К БОЮ!
+
+Blink through walls and leave a wraith.
+Пройди сквозь стены и оставь призрака.
 
 BLINK • WRAITH BOMB
 СКАЧОК • ПРИЗРАК
@@ -247,9 +238,6 @@ Bottom button
 Bramble Ruin
 Терновые Руины
 
-Brass Meridian
-Латунный Меридиан
-
 Break through the hedges to open a shortcut.
 Проломи живую изгородь, чтобы срезать путь.
 
@@ -262,6 +250,12 @@ Breaker of the Forge
 Button
 Кнопка
 
+Cast seven bolts of light.
+Выпусти семь лучей света.
+
+Chapel of Doors
+Часовня Дверей
+
 CHECK TEAMS
 ПРОВЕРЬ КОМАНДЫ
 
@@ -270,9 +264,6 @@ CHECK TEAMS OR PHONES
 
 CHOOSE YOUR MYSTICAL CLASS
 ВЫБЕРИ СВОЙ КЛАСС
-
-CINDER NOVA!
-НОВА ЖАРА!
 
 Climb the stairs to fight from high ground.
 Поднимись по ступеням и сражайся с высоты.
@@ -409,6 +400,9 @@ Dodge / Walls / Moats
 Down
 Вниз
 
+Drag nearby rivals together and slow them.
+Стяни врагов рядом и замедли их.
+
 Drawing {0}% (2 dmg!)
 Натяжение {0} % (урон 2!)
 
@@ -463,9 +457,6 @@ F11 тоже переключает.
 Fall in and the current sweeps you away.
 Упадёшь в воду — течение унесёт тебя.
 
-FAULT LINE!
-РАЗЛОМ!
-
 FIRST TO
 ДО
 
@@ -514,9 +505,6 @@ Fireball Speed
 Fireball Splash Radius
 Радиус взрыва шара
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-5 пробивающих стрел (средняя — 2 урона, остальные — 1) и прыжок назад.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Веер из 5 пробивающих стрел (средняя — 2 урона, остальные — 1) и прыжок назад в безопасность.
 
@@ -537,9 +525,6 @@ Frame limit
 
 Friendly Fire (Teams)
 Огонь по своим (команды)
-
-Frostglass Fjord
-Фьорд Инея
 
 Frostweaver
 Ткачиха Инея
@@ -589,9 +574,6 @@ HOST
 HOST KB
 КЛАВ. 1
 
-HUNTER'S VOLLEY!
-ЗАЛП ОХОТНИКА!
-
 Highwayman
 Головорез
 
@@ -636,6 +618,9 @@ Hyper Chaos
 
 Ice Lance
 Ледяное копьё
+
+Icebound Fjord
+Ледяной Фьорд
 
 If no mail app opens, write to:
 Если почта не открылась, напиши на:
@@ -786,6 +771,9 @@ Log folder: {0}
 
 Longbow Arrow
 Стрела из лука
+
+Loose five arrows and leap back.
+Выпусти пять стрел и отпрыгни назад.
 
 MAIN MENU
 МЕНЮ
@@ -1096,6 +1084,9 @@ RESET DEFAULTS
 RESET THIS PAGE
 СБРОСИТЬ СТРАНИЦУ
 
+Ring yourself with fire.
+Окружи себя огнём.
+
 RMB
 ПКМ
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 ВОЛНА • ЩИТ
 
-SMOKE BOMB! (AMBUSH READY)
-ДЫМ! (ЗАСАДА ГОТОВА)
+Slam the ground and raise a shield.
+Ударь по земле и подними щит.
 
 SNARED!
 ПОЙМАН!
-
-SOUL BLINK!
-СКАЧОК ДУШИ!
 
 SPACE
 ПРОБЕЛ
 
 SPEED
 СКОРОСТЬ
+
+Split the ground and knock rivals back.
+Расколи землю и отбрось врагов.
 
 START BRAWL
 НАЧАТЬ БОЙ
@@ -1233,6 +1224,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 СКРЫТНОСТЬ • ЗАСАДА
+
+Strike from stealth for 5 damage.
+Ударь из тени: урон 5.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 ВНЕЗАПНАЯ СМЕРТЬ — ОСТАВАЙСЯ В КРУГЕ РУН!
@@ -1387,14 +1381,8 @@ Team Mode
 Team marks
 Знаки команд
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-Проходит сквозь стены, оставляет призрачную бомбу (урон 2), в конце бьёт и замедляет.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 Проходит сквозь стены, оставляет призрачную бомбу (урон 2), а в конце бьёт и замедляет врагов.
-
-Tempest Crown
-Корона Бури
 
 Templar
 Храмовник
@@ -1459,6 +1447,9 @@ The portals take you and your shots across the arena.
 The room is closed.
 Комната закрыта.
 
+The Stopped Clock
+Замершие Часы
+
 The title, lobby and battle themes.
 Темы заставки, лобби и боя.
 
@@ -1476,6 +1467,9 @@ Thorn
 
 Thorn Pod
 Шипастый стручок
+
+Thunder Keep
+Громовая Башня
 
 Top button
 Верхняя кнопка
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Исчезни, замедли врагов рядом и беги на 48 % быстрее. Удар из тени — урон 5.
+
+Vanish, then strike hard from stealth.
+Исчезни и сильно ударь из тени.
 
 WAITING FOR THE HOST
 ЖДЁМ ХОСТА

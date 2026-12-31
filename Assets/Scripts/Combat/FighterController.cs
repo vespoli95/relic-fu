@@ -448,7 +448,7 @@ namespace RelicRumble.Combat
                     if ((frame.ThrowPressed || frame.ThrowHeld) && _primaryCooldownTimer <= 0f)
                     {
                         FireRangedVolley(ProjectileKind.Ice, cCfg.arrowMinSpeed * 1.22f, cCfg.arrowRange, 1, ClassDef.BasicAttackName);
-                        SoundFX.Play(SfxType.SoulBoltCast, 0.72f);
+                        SoundFX.Play(SfxType.IceShot, 0.72f);
                         _lastPrimaryCooldownMax = _primaryCooldownTimer = EffectiveAttackCooldown(cCfg.soulBoltCooldown);
                         _attackAnimDuration = _attackAnimTimer = 0.27f;
                     }

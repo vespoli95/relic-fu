@@ -899,7 +899,7 @@
     },
     {
       "Id": 3,
-      "Name": "Arcane Portal Sanctum",
+      "Name": "Chapel of Doors",
       "Hint": "The portals take you and your shots across the arena.",
       "Hazard": false,
       "Pads": [],
@@ -2276,7 +2276,7 @@
     },
     {
       "Id": 6,
-      "Name": "Frostglass Fjord",
+      "Name": "Icebound Fjord",
       "Rune": "frost",
       "Hint": "Flashing ice slows fighters. Leap over the freeze.",
       "RuneColor": {
@@ -3537,7 +3537,7 @@
     },
     {
       "Id": 9,
-      "Name": "Brass Meridian",
+      "Name": "The Stopped Clock",
       "Hint": "Grates click before the spikes shoot up. Keep moving.",
       "Hazard": false,
       "Pads": [],
@@ -3969,7 +3969,7 @@
     },
     {
       "Id": 10,
-      "Name": "Tempest Crown",
+      "Name": "Thunder Keep",
       "Rune": "storm",
       "Hint": "Lightning strikes flashing seals. Leap clear.",
       "RuneColor": {

@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 Una onda dorada de 4 m golpea a los rivales (1 de daño), refleja proyectiles y da 3,2 s de escudo y prisa.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-Golpe dorado de 4 m: 1 de daño, refleja proyectiles y da 3,2 s de escudo y prisa.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 Un infierno de 4,8 m hace 2 de daño, empuja con fuerza y deja 6 charcos de fuego.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-Anillo de fuego de 4,8 m: 2 de daño, gran empujón y 6 charcos de fuego.
 
 5-ARROW BARRAGE
 5 FLECHAS
@@ -52,8 +46,8 @@ Un martillazo lento y de largo alcance hace 2 de daño.
 A sun or a moon beside every fighter in team games.
 Un sol o una luna junto a cada luchador en las partidas por equipos.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-Bruja del invierno del Fiordo de Escarcha. Atrapa a sus rivales en un remolino de hielo.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+Bruja del invierno del Fiordo Helado. Atrapa a sus rivales en un remolino de hielo.
 
 ABILITY CD
 RECARGA
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 ¡ÉGIDA REFLEJA!
 
-AEGIS SLAM!
-¡GOLPE DE ÉGIDA!
-
 AI BOT
 BOT
 
@@ -79,8 +70,8 @@ MÓVILES LISTOS — EMPIEZA EN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 SOLO MÓVILES EN LA TELE (SIN BOTS, 8 PUESTOS LIBRES)
 
-AMBUSH READY — strike from stealth for 5 damage!
-EMBOSCADA LISTA — ataca desde las sombras: ¡5 de daño!
+AMBUSH READY!
+¡EMBOSCADA LISTA!
 
 AMBUSH!
 ¡EMBOSCADA!
@@ -154,9 +145,6 @@ Angel
 Applied {0} preset!
 ¡Ajuste «{0}» aplicado!
 
-Arcane Portal Sanctum
-Santuario de los Portales
-
 Arena
 Arena
 
@@ -189,6 +177,9 @@ ATRÁS (ESC)
 
 BATTLE!
 ¡A LUCHAR!
+
+Blink through walls and leave a wraith.
+Atraviesa muros y deja un espectro.
 
 BLINK • WRAITH BOMB
 SALTO • ESPECTRO
@@ -247,9 +238,6 @@ Botón inferior
 Bramble Ruin
 Ruina de Zarzas
 
-Brass Meridian
-Meridiano de Latón
-
 Break through the hedges to open a shortcut.
 Rompe los setos para abrir un atajo.
 
@@ -262,6 +250,12 @@ Rompeforjas
 Button
 Botón
 
+Cast seven bolts of light.
+Lanza siete rayos de luz.
+
+Chapel of Doors
+Capilla de las Puertas
+
 CHECK TEAMS
 REVISA LOS EQUIPOS
 
@@ -270,9 +264,6 @@ REVISA EQUIPOS O MÓVILES
 
 CHOOSE YOUR MYSTICAL CLASS
 ELIGE TU CLASE
-
-CINDER NOVA!
-¡NOVA DE CENIZAS!
 
 Climb the stairs to fight from high ground.
 Sube las escaleras para luchar desde lo alto.
@@ -409,6 +400,9 @@ Esquivar / Muros / Fosos
 Down
 Abajo
 
+Drag nearby rivals together and slow them.
+Junta a los rivales cercanos y ralentízalos.
+
 Drawing {0}% (2 dmg!)
 Tensando {0} % (¡2 de daño!)
 
@@ -463,9 +457,6 @@ F11 también lo cambia.
 Fall in and the current sweeps you away.
 Si te caes, la corriente te arrastra.
 
-FAULT LINE!
-¡FALLA!
-
 FIRST TO
 META
 
@@ -514,9 +505,6 @@ Velocidad de bola de fuego
 Fireball Splash Radius
 Radio de bola de fuego
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-5 flechas perforantes (centro 2 de daño, lados 1) y un salto hacia atrás.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 Dispara un abanico de 5 flechas perforantes (centro 2 de daño, lados 1) y salta hacia atrás.
 
@@ -537,9 +525,6 @@ Límite de FPS
 
 Friendly Fire (Teams)
 Fuego amigo (equipos)
-
-Frostglass Fjord
-Fiordo de Escarcha
 
 Frostweaver
 Tejedora de Escarcha
@@ -589,9 +574,6 @@ ANFITRIÓN
 HOST KB
 TECLAS 1
 
-HUNTER'S VOLLEY!
-¡SALVA DEL CAZADOR!
-
 Highwayman
 Salteador
 
@@ -636,6 +618,9 @@ Caos total
 
 Ice Lance
 Lanza de hielo
+
+Icebound Fjord
+Fiordo Helado
 
 If no mail app opens, write to:
 Si no se abre tu correo, escribe a:
@@ -786,6 +771,9 @@ Carpeta de registros: {0}
 
 Longbow Arrow
 Flecha de arco largo
+
+Loose five arrows and leap back.
+Dispara cinco flechas y salta hacia atrás.
 
 MAIN MENU
 MENÚ
@@ -1096,6 +1084,9 @@ RESTABLECER
 RESET THIS PAGE
 RESTABLECER PÁGINA
 
+Ring yourself with fire.
+Rodéate de fuego.
+
 RMB
 CLIC DER.
 
@@ -1207,20 +1198,20 @@ MAYÚS
 SHOCKWAVE • SHIELD
 ONDA • ESCUDO
 
-SMOKE BOMB! (AMBUSH READY)
-¡BOMBA DE HUMO! (EMBOSCADA LISTA)
+Slam the ground and raise a shield.
+Golpea el suelo y alza un escudo.
 
 SNARED!
 ¡ATRAPADO!
-
-SOUL BLINK!
-¡SALTO DE ALMA!
 
 SPACE
 ESPACIO
 
 SPEED
 VELOCIDAD
+
+Split the ground and knock rivals back.
+Parte el suelo y empuja a tus rivales.
 
 START BRAWL
 EMPEZAR
@@ -1233,6 +1224,9 @@ EMPEZAR YA ({0} s)
 
 STEALTH • AMBUSH
 SIGILO • ACECHO
+
+Strike from stealth for 5 damage.
+Ataca desde las sombras: 5 de daño.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 MUERTE SÚBITA — ¡NO SALGAS DEL ANILLO DE RUNAS!
@@ -1387,14 +1381,8 @@ Modo por equipos
 Team marks
 Marcas de equipo
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-Atraviesa muros, deja una bomba espectral (2 de daño) y golpea y ralentiza al llegar.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 Atraviesa muros, deja una bomba espectral (2 de daño) y al llegar golpea y ralentiza a los rivales.
-
-Tempest Crown
-Corona de la Tempestad
 
 Templar
 Templario
@@ -1459,6 +1447,9 @@ Los portales te llevan a ti y a tus disparos por la arena.
 The room is closed.
 La sala está cerrada.
 
+The Stopped Clock
+El Reloj Parado
+
 The title, lobby and battle themes.
 Los temas del título, la sala y el combate.
 
@@ -1476,6 +1467,9 @@ Espina
 
 Thorn Pod
 Vaina de espinas
+
+Thunder Keep
+Torreón del Trueno
 
 Top button
 Botón superior
@@ -1509,6 +1503,9 @@ Sincronización vertical
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 Desaparece, ralentiza a los rivales cercanos y corre un 48 % más. Desde las sombras, 5 de daño.
+
+Vanish, then strike hard from stealth.
+Desaparece y golpea fuerte desde las sombras.
 
 WAITING FOR THE HOST
 ESPERANDO AL ANFITRIÓN

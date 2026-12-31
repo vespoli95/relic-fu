@@ -400,7 +400,6 @@ namespace RelicRumble.UI
 
         private void DrawArenaPicker()
         {
-            // Only the previews come from the original arena atlas.
             Chronicle(new Rect(0,0,RefWidth,RefHeight),0,0);
             // Only the lower margin has room for a miniature on this spread.
             GUI.DrawTextureWithTexCoords(new Rect(1158,628,122,92),Art("Menus/Chronicle"),
@@ -425,8 +424,7 @@ namespace RelicRumble.UI
                 var bp = ArenaThemeBlueprints.Get(i+1);
                 var r = new Rect(57.6f+i%5*235.35f,171.6f+i/5*225.5f,223.4f,213.5f);
                 var preview = new Rect(r.x+2,r.y+3,r.width-4,124);
-                GUI.DrawTextureWithTexCoords(preview,Art("Menus/Arenas"),
-                    new Rect(preview.x/RefWidth,1-preview.yMax/RefHeight,preview.width/RefWidth,preview.height/RefHeight));
+                GUI.DrawTexture(preview,Art("Menus/Realm"+bp.Id),ScaleMode.ScaleAndCrop);
                 if (bp.Id == selected || r.Contains(Event.current.mousePosition))
                 {
                     DrawRect(new Rect(r.x,r.y+128,r.width,r.height-128),new Color(.57f,.12f,.05f,.09f));

@@ -25,14 +25,8 @@
 4.0m golden shockwave blasts foes (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
 4m 황금 충격파가 적을 치고(피해 1), 투사체를 튕겨 내며, 3.2초 동안 방패와 가속을 줘요.
 
-4.0m golden slam blasts enemies (1 dmg), reflects projectiles, & grants 3.2s shield + haste.
-4m 황금 강타: 피해 1, 투사체 반사, 3.2초 방패와 가속.
-
 4.8m inferno blast deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
 4.8m 불길 폭발이 피해 2와 강한 밀쳐내기를 주고 불 웅덩이 6개를 남겨요.
-
-4.8m inferno ring deals 2 dmg + heavy knockback & scatters 6 blazing fire pools.
-4.8m 불의 고리: 피해 2, 강한 밀쳐내기, 불 웅덩이 6개.
 
 5-ARROW BARRAGE
 화살 5발
@@ -52,8 +46,8 @@ A slow, long-reaching hammer swing deals 2 damage.
 A sun or a moon beside every fighter in team games.
 팀전에서 전사마다 해나 달을 표시해요.
 
-A winter witch from Frostglass Fjord. She binds her foes in a whirl of ice.
-서리유리 피오르에서 온 겨울 마녀. 얼음 소용돌이로 적을 묶어요.
+A winter witch from the Icebound Fjord. She binds her foes in a whirl of ice.
+얼음 피오르에서 온 겨울 마녀. 얼음 소용돌이로 적을 묶어요.
 
 ABILITY CD
 재사용
@@ -67,9 +61,6 @@ AEGIS BLOCK!
 AEGIS REFLECT!
 방패 반사!
 
-AEGIS SLAM!
-방패 강타!
-
 AI BOT
 봇
 
@@ -79,8 +70,8 @@ ALL PHONES READY — STARTING IN {0}...
 ALL-PHONES TV MODE (CLEAR BOTS & FREE ALL 8 SLOTS)
 TV 휴대폰 전용 모드 (봇 비우고 8자리 열기)
 
-AMBUSH READY — strike from stealth for 5 damage!
-기습 준비 완료 — 숨어서 치면 피해 5!
+AMBUSH READY!
+기습 준비 완료!
 
 AMBUSH!
 기습!
@@ -154,9 +145,6 @@ Angel
 Applied {0} preset!
 "{0}" 설정을 적용했어요!
 
-Arcane Portal Sanctum
-차원문 성소
-
 Arena
 아레나
 
@@ -189,6 +177,9 @@ BACK (ESC)
 
 BATTLE!
 전투!
+
+Blink through walls and leave a wraith.
+벽을 뚫고 도약하며 망령을 남겨요.
 
 BLINK • WRAITH BOMB
 도약 • 망령 폭탄
@@ -247,9 +238,6 @@ Bottom button
 Bramble Ruin
 가시덤불 폐허
 
-Brass Meridian
-황동 자오선
-
 Break through the hedges to open a shortcut.
 생울타리를 부숴 지름길을 만드세요.
 
@@ -262,6 +250,12 @@ Breaker of the Forge
 Button
 버튼
 
+Cast seven bolts of light.
+빛줄기 일곱 발을 쏴요.
+
+Chapel of Doors
+문의 예배당
+
 CHECK TEAMS
 팀을 확인하세요
 
@@ -270,9 +264,6 @@ CHECK TEAMS OR PHONES
 
 CHOOSE YOUR MYSTICAL CLASS
 직업을 고르세요
-
-CINDER NOVA!
-잿불 폭발!
 
 Climb the stairs to fight from high ground.
 계단을 올라 높은 곳에서 싸우세요.
@@ -409,6 +400,9 @@ Dodge / Walls / Moats
 Down
 아래
 
+Drag nearby rivals together and slow them.
+가까운 상대를 모아 느리게 해요.
+
 Drawing {0}% (2 dmg!)
 당기는 중 {0}% (피해 2!)
 
@@ -463,9 +457,6 @@ F11로도 바꿀 수 있어요.
 Fall in and the current sweeps you away.
 물에 빠지면 급류에 휩쓸려 가요.
 
-FAULT LINE!
-대지 균열!
-
 FIRST TO
 목표
 
@@ -514,9 +505,6 @@ Fireball Speed
 Fireball Splash Radius
 화염구 폭발 반경
 
-Fires 5 piercing arrows (center 2 dmg, outer 1 dmg) & hops backward to safety.
-관통 화살 5발(가운데 피해 2, 바깥 1)을 쏘고 뒤로 뛰어요.
-
 Fires a 5-arrow piercing fan (center 2 dmg, outer 1 dmg) & hops backward to safety.
 관통 화살 5발을 부채꼴로 쏘고(가운데 피해 2, 바깥 1) 뒤로 뛰어 피해요.
 
@@ -537,9 +525,6 @@ Frame limit
 
 Friendly Fire (Teams)
 아군 공격 (팀전)
-
-Frostglass Fjord
-서리유리 피오르
 
 Frostweaver
 서리 직조자
@@ -589,9 +574,6 @@ HOST
 HOST KB
 키보드1
 
-HUNTER'S VOLLEY!
-사냥꾼의 일제사격!
-
 Highwayman
 노상강도
 
@@ -636,6 +618,9 @@ Hyper Chaos
 
 Ice Lance
 얼음 창
+
+Icebound Fjord
+얼음 피오르
 
 If no mail app opens, write to:
 메일 앱이 열리지 않으면 여기로 보내 주세요:
@@ -786,6 +771,9 @@ Log folder: {0}
 
 Longbow Arrow
 장궁 화살
+
+Loose five arrows and leap back.
+화살 다섯 발을 쏘고 뒤로 뛰어요.
 
 MAIN MENU
 메인 메뉴
@@ -1096,6 +1084,9 @@ RESET DEFAULTS
 RESET THIS PAGE
 이 페이지 초기화
 
+Ring yourself with fire.
+불로 몸을 둘러싸요.
+
 RMB
 우클릭
 
@@ -1207,20 +1198,20 @@ SHIFT
 SHOCKWAVE • SHIELD
 충격파 • 방패
 
-SMOKE BOMB! (AMBUSH READY)
-연막탄! (기습 준비 완료)
+Slam the ground and raise a shield.
+땅을 내리치고 방패를 들어요.
 
 SNARED!
 붙잡혔다!
-
-SOUL BLINK!
-영혼 도약!
 
 SPACE
 SPACE
 
 SPEED
 속도
+
+Split the ground and knock rivals back.
+땅을 갈라 상대를 밀쳐내요.
 
 START BRAWL
 대전 시작
@@ -1233,6 +1224,9 @@ START NOW ({0}s)
 
 STEALTH • AMBUSH
 은신 • 기습
+
+Strike from stealth for 5 damage.
+숨어서 치면 피해 5.
 
 SUDDEN DEATH — STAY INSIDE THE RUNE RING!
 서든 데스 — 룬 고리 안에 머무르세요!
@@ -1387,14 +1381,8 @@ Team Mode
 Team marks
 팀 표시
 
-Teleports through walls, drops a 2-dmg Wraith Bomb & blasts/slows on arrival.
-벽을 뚫고 도약하며 망령 폭탄(피해 2)을 남기고, 도착할 때 치고 느리게 해요.
-
 Teleports through walls, drops a 2-dmg Wraith Bomb, & blasts/slows foes on arrival.
 벽을 뚫고 도약하며 망령 폭탄(피해 2)을 남기고, 도착할 때 적을 치고 느리게 해요.
-
-Tempest Crown
-폭풍 왕관
 
 Templar
 템플 기사
@@ -1459,6 +1447,9 @@ The portals take you and your shots across the arena.
 The room is closed.
 방이 닫혀 있어요.
 
+The Stopped Clock
+멈춘 시계
+
 The title, lobby and battle themes.
 타이틀, 로비, 전투 음악.
 
@@ -1476,6 +1467,9 @@ Thorn
 
 Thorn Pod
 가시 꼬투리
+
+Thunder Keep
+천둥 성
 
 Top button
 위쪽 버튼
@@ -1509,6 +1503,9 @@ V-Sync
 
 Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 모습을 감추고 가까운 적을 늦추며 48% 빨라져요. 숨어서 치면 피해 5.
+
+Vanish, then strike hard from stealth.
+모습을 감추고 숨어서 세게 쳐요.
 
 WAITING FOR THE HOST
 호스트를 기다리는 중

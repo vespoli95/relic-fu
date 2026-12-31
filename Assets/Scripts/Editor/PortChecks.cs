@@ -32,18 +32,20 @@ namespace RelicRumble.EditorTools
                 Check(config.GetClassTuning(def.Id).displayName == name, name + " tuning");
                 Check(Resources.Load<TextAsset>("Scenery/Effects/" + (int)def.Id) != null, name + " defeat");
                 Check(Resources.Load<TextAsset>("Scenery/Rigs/" + (int)def.Id) != null, name + " animation");
-                Check(Resources.Load<Texture2D>("Scenery/Hud/" + name) != null, name + " score card");
-                Check(Resources.Load<Texture2D>("Media/" + name.ToLowerInvariant()) != null, name + " portrait");
+                Check(Resources.Load<Texture2D>("Scenery/Hud/Crest" + name) != null, name + " crest");
                 Check(Resources.Load<Texture2D>("Scenery/Menus/Row" + name) != null, name + " party row");
             }
-            foreach (string name in new[] { "Lobby", "Arenas", "ArenasSelected", "Phones", "Settings" })
+            foreach (string name in new[] { "Lobby", "Phones", "Settings" })
             {
                 var art = Resources.Load<Texture2D>("Scenery/Menus/" + name);
                 Check(art != null && art.width == 2560 && art.height == 1440, name + " menu");
             }
             foreach (string name in new[] { "Alegreya", "AlegreyaMedium", "AlegreyaItalic", "Grenze" })
                 Check(Resources.Load<Font>("Scenery/" + name) != null, name + " font");
+            foreach (string name in new[] { "Card", "CardSmall" })
+                Check(Resources.Load<Texture2D>("Scenery/Hud/" + name) != null, name + " score card");
             Check(Resources.Load<AudioClip>("Media/combat") != null, "audio bank");
+            Check(Resources.Load<AudioClip>("Media/abilities") != null, "ability sounds");
             Check(Resources.Load<AudioClip>("Media/horns") != null, "battle horns");
             Check(Resources.Load<AudioClip>("Media/title") != null, "title theme");
             Check(Resources.Load<Texture2D>("Media/citadel") != null, "title backdrop");
@@ -58,7 +60,7 @@ namespace RelicRumble.EditorTools
             {
                 var arena = ArenaThemeBlueprints.Get(i);
                 Check(arena.Id == i && arena.SpawnLayout.Length == 8 && arena.Pads.Length >= 2 == arena.Hazard, arena.Name);
-                if (i > 10) Check(Resources.Load<Texture2D>("Scenery/Menus/Realm" + i) != null, arena.Name + " preview");
+                Check(Resources.Load<Texture2D>("Scenery/Menus/Realm" + i) != null, arena.Name + " preview");
                 Check(Resources.Load<Texture2D>("Arenas/" + i) != null, arena.Name + " floor");
                 Check(Resources.Load<TextAsset>("Scenery/" + i) != null, arena.Name + " scenery");
                 Check(Resources.Load<Texture2D>("Scenery/Terrain" + i) != null, arena.Name + " terrain");

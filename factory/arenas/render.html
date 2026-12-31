@@ -1,0 +1,75 @@
+<!DOCTYPE html><canvas id="c"></canvas><script>
+// Draws one arena with the game's own shaders, translated from Resources/Scenery/*.shader. make_previews.py opens this page.
+const VERT=`#version 300 es
+in vec3 at,normal,color,own;in vec2 uv;uniform mat4 view;uniform vec4 st;
+out vec3 world,norm,tint,local;out vec2 tex;out float depth;
+void main(){world=at;norm=normal;tint=color;local=own;tex=uv*st.xy+st.zw;gl_Position=view*vec4(at,1);depth=gl_Position.w;}`;
+const HEAD=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 world,norm,tint,local;in vec2 tex;in float depth;out vec4 result;
+uniform vec3 eye,sun,ambient,sky,ground,base,emission;uniform vec4 fog,box;uniform float alpha,metal,rough,unlit,useTint,receive,time;
+uniform sampler2D art;uniform sampler2DShadow shade;uniform mat4 sunView;
+const float PI=3.14159265;
+vec3 linear(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}
+vec3 gamma(vec3 c){return max(1.055*pow(max(c,0.),vec3(.416666667))-.055,0.);}
+vec3 toScreen(vec3 c){float f=depth*fog.w;return mix(gamma(fog.rgb),gamma(c),exp(-f*f));}
+float shadow(){if(receive<.5)return 1.;vec3 n=normalize(norm);vec4 p=sunView*vec4(world+n*.06,1);vec3 q=p.xyz*.5+.5;if(any(lessThan(q.xy,vec2(0)))||any(greaterThan(q.xy,vec2(1)))||q.z>1.)return 1.;float s=0.;
+ for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)s+=texture(shade,vec3(q.xy+vec2(x,y)*1.7/4096.,q.z-.0009));return s/25.;}
+`;
+const FRAG={Surface:HEAD+`
+void main(){vec3 albedo=base*mix(vec3(1),tint,useTint)*linear(texture(art,tex).rgb),n=normalize(norm);
+ vec3 l=normalize(vec3(-24,25,-12)),v=normalize(eye-world),h=normalize(l+v);
+ float nl=clamp(dot(n,l),0.,1.),nv=clamp(dot(n,v),0.,1.),nh=clamp(dot(n,h),0.,1.),vh=clamp(dot(v,h),0.,1.);
+ vec3 hemi=mix(ground,sky,n.y*.5+.5),diffuse=albedo*(1.-metal)/PI;
+ float a2=pow(max(.0525,rough),4.),d=nh*nh*(a2-1.)+1.,distr=a2/(PI*d*d);
+ float vis=.5/max(.00001,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));
+ vec3 f=mix(mix(vec3(.04),albedo,metal),vec3(1),exp2((-5.55473*vh-6.98316)*vh));
+ vec3 c=diffuse*(ambient+hemi)+(diffuse+f*distr*vis)*sun*nl*shadow();
+ result=vec4(toScreen(mix(c+emission,albedo,unlit)),alpha);}`,
+Portal:HEAD+`
+void main(){vec2 p=local.xy;float r=length(p),a=atan(p.y,p.x);
+ float wave=sin(5.*a-time*3.+11.*r)+.5*sin(9.*a+time*4.),spiral=.5+.5*sin(3.*a+18.*r-time*4.+wave);
+ float edge=abs(r-.88+.026*wave),glow=exp(-edge*7.),arc=exp(-edge*32.);
+ vec3 c=vec3(.04,.02,.18)+base*(glow+r*spiral*spiral*.52)+arc;
+ float al=.72*(1.-smoothstep(.75,.96,r))+glow;result=vec4(c,min(1.,al)*(1.-smoothstep(1.1,1.35,r)));}`,
+Current:HEAD+`
+void main(){float x=local.x,z=world.z+time*5.,riffle=sin(z*3.+6.*x+sin(z*2.-x*5.)),wave=sin(z*5.+12.*x+riffle);
+ float edge=smoothstep(.74,.95,abs(x)+.045*wave),gleam=sin(x*36.+.38*riffle)+cos(z*2.1+2.*sin(x*19.));
+ vec3 c=mix(vec3(.007,.135,.225),vec3(.02,.48,.49),.39+.1*riffle+.1*wave+.44*edge);
+ c+=vec3(.38,.55,.55)*(smoothstep(1.78,2.,gleam)+edge*smoothstep(.22,.86,wave));result=vec4(toScreen(c),1);}`,
+Water:HEAD+`
+uniform vec4 deepColor;uniform vec3 glowColor,foam;uniform vec2 size;uniform float speed,band,phase;
+void main(){vec2 p=vec2(local.x,-local.z)*size;float t=time*speed+phase;vec2 shore=size*.5-abs(p);
+ float edge=band>0.?min(tex.x,band-tex.x):min(shore.x,shore.y);
+ float swell=sin(4.*p.x+2.2*p.y+t)+sin(6.3*p.y-1.6*t);vec2 q=p+.045*vec2(sin(5.*p.y+t),swell);
+ float crests=cos(13.*q.y-2.1*t)+sin(5.*q.x+1.5*t+q.y+1.6*swell),shallows=1.-smoothstep(0.,.82,edge);
+ vec3 deep=mix(base*vec3(.12,.32,.60),deepColor.rgb,deepColor.a),c=mix(deep,base+glowColor*.62,.13+.76*shallows+.072*swell);
+ float caustic=abs(sin(q.x*8.3+t)+cos(q.y*8.-t)+.48*swell);c+=glowColor*(.32-.32*smoothstep(0.,.19,caustic));
+ float glint=smoothstep(1.76,1.99,crests)*smoothstep(-.8,.62,swell),lip=edge-.055-.023*swell,froth=1.-smoothstep(.01,.044,abs(lip));
+ result=vec4(gamma(mix(c,foam,.76*max(glint,froth))),1);}`};
+const DARK=`#version 300 es
+precision highp float;void main(){}`;
+const gl=c.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true,alpha:false});
+function program(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);gl.attachShader(p,x)}
+ ['at','normal','uv','color','own'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p}
+const P={};for(const k in FRAG)P[k]=program(VERT,FRAG[k]);P.dark=program(VERT,DARK);
+const images={};
+async function texture(url,wrap){const k=url+wrap;if(images[k])return images[k];const t=gl.createTexture(),i=new Image();i.src=url;await i.decode();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);const w={clamp:gl.CLAMP_TO_EDGE,repeat:gl.REPEAT,mirror:gl.MIRRORED_REPEAT}[wrap];
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return images[k]=t}
+async function draw(job){
+ const raw=Uint8Array.from(atob(job.data),x=>x.charCodeAt(0));const vb=gl.createBuffer();gl.bindVertexArray(gl.createVertexArray());gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,raw,gl.STATIC_DRAW);
+ let o=0;[3,3,2,3,3].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,56,o);o+=n*4});
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.frontFace(gl.CW);
+ const N=4096,dt=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dt);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT32F,N,N);
+ for(const[a,b]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dt,0);gl.viewport(0,0,N,N);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(P.dark);gl.uniformMatrix4fv(gl.getUniformLocation(P.dark,'view'),false,job.sunView);gl.uniform4f(gl.getUniformLocation(P.dark,'st'),1,1,0,0);gl.disable(gl.CULL_FACE);
+ for(const g of job.groups)if(g.cast){if(g.double)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}gl.drawArrays(gl.TRIANGLES,g.first,g.count)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);c.width=job.width;c.height=job.height;gl.viewport(0,0,c.width,c.height);gl.clearColor(...job.back,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ for(const g of job.groups){const p=P[g.kind];const u=n=>gl.getUniformLocation(p,n);gl.activeTexture(gl.TEXTURE0);const t=await texture(g.art,g.wrap);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.useProgram(p);
+  gl.uniformMatrix4fv(u('view'),false,job.view);gl.uniformMatrix4fv(u('sunView'),false,job.sunView);gl.uniform1i(u('art'),0);gl.uniform1i(u('shade'),1);gl.uniform1f(u('time'),job.time);gl.uniform1f(u('receive'),g.receive?1:0);
+  for(const[k,v]of Object.entries({...job.light,...g.values})){const l=u(k);if(!l)continue;Array.isArray(v)?gl['uniform'+v.length+'fv'](l,v):gl.uniform1f(l,v)}
+  if(g.double)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}gl.depthMask(!g.clear);gl.drawArrays(gl.TRIANGLES,g.first,g.count)}
+ gl.depthMask(true);const e=gl.getError();if(e)throw 'GL '+e;return c.toDataURL('image/png')}
+</script>

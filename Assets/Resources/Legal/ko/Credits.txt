@@ -15,6 +15,8 @@ antvespolidev@gmail.com
 
 많은 전투 소리는 rubberduck의 100 CC0 SFX를 비롯해 CC0로 공개된 모음에서 가져왔어요.
 
+능력, KO, 라운드 승리 팡파르 소리는 Versilian Studios(VSCO 2와 Versilian Community Sample Library), rubberduck, Ben Burnes의 녹음을 섞어 만들었어요. 마녀, 사제, 전쟁군주의 목소리는 Team Forbidden의 Warfork와 The Motion Monkey의 Retro Arcade Sounds Pack에서 가져왔어요. 모두 CC0로 공개됐어요.
+
 # 글꼴
 
 Alegreya: The Alegreya Project Authors
