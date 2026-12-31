@@ -1,3 +1,4 @@
+using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,6 +12,13 @@ namespace RelicRumble.UI
         public int Page;         // Shoulder buttons, or Q and E
         public bool Confirm, Back;
         public bool OnPad;       // A gamepad confirmed
+
+        internal static void Move(ref int current, int next)
+        {
+            if (current == next) return;
+            current = next;
+            SoundFX.Menu(MenuCue.Move);
+        }
 
         public static MenuInput Read()
         {

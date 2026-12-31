@@ -13,31 +13,37 @@ namespace RelicRumble.Tests
 {
     public class SoundTests : GameTest
     {
-        protected override bool WithMusic => true;
         protected override bool StartsOnTitle => true;
-
-        private float[] _lobbyWritten, _battleWritten;
-
-        /// <summary>The game composes on other threads. The coverage tool only counts code that first ran on this one, so this has to come before the game.</summary>
-        [OneTimeSetUp]
-        public void Compose()
-        {
-            _lobbyWritten = MusicPlayer.ComposeMedievalTavernLobbyTheme();
-            _battleWritten = MusicPlayer.ComposeMedievalSiegeBattleTheme();
-        }
 
         private static (float peak, float loudness) Measure(AudioClip clip)
         {
             var samples = new float[clip.samples * clip.channels];
-            clip.GetData(samples, 0);
+            Assert.IsTrue(clip.GetData(samples, 0), clip.name);
             float peak = 0, sum = 0;
             foreach (float s in samples)
             {
-                Assert.IsFalse(float.IsNaN(s) || float.IsInfinity(s), clip.name + " is damaged");
+                if (float.IsNaN(s) || float.IsInfinity(s)) Assert.Fail(clip.name + " is damaged");
                 peak = Mathf.Max(peak, Mathf.Abs(s));
                 sum += s * s;
             }
             return (peak, Mathf.Sqrt(sum / samples.Length));
+        }
+
+        private static void CheckLoop(AudioSource source, string name, int frames)
+        {
+            var clip = source.clip;
+            Assert.IsTrue(source.loop, name);
+            Assert.AreSame(Resources.Load<AudioClip>("Media/" + name), clip);
+            Assert.AreEqual(44100, clip.frequency);
+            Assert.AreEqual(2, clip.channels);
+            Assert.AreEqual(frames, clip.samples, name);
+            var (peak, loudness) = Measure(clip);
+            Assert.That(peak, Is.InRange(.1f, 1f), name);
+            Assert.That(loudness, Is.InRange(.085f, .155f), name);
+            var ends = new float[4];
+            Assert.IsTrue(clip.GetData(ends, clip.samples - 1));
+            for (int i = 0; i < 2; i++)
+                Assert.Less(Mathf.Abs(ends[i] - ends[i + 2]), .08f, name + " has a jump at the loop");
         }
 
         [UnityTest] public IEnumerator ThemesAndEffectsAreAudibleAndFollowTheMatch() => Play(Sounds());
@@ -47,20 +53,15 @@ namespace RelicRumble.Tests
             var title = Get<AudioSource>(music, "_titleSource");
             var lobby = Get<AudioSource>(music, "_lobbySource");
             var battle = Get<AudioSource>(music, "_battleSource");
-            Time.captureDeltaTime = 0; // They are composed in real time.
-            yield return Until(() => lobby.clip != null && battle.clip != null, "the themes were never finished", 60);
-            Time.captureDeltaTime = 1f / 30f;
-            foreach (var (theme, written) in new[] { (lobby.clip, _lobbyWritten), (battle.clip, _battleWritten) })
+            CheckLoop(title, "title", 882000);
+            CheckLoop(lobby, "lobby", 1365677);
+            CheckLoop(battle, "battle", 962182); // Tavern Brawl
+            foreach (var clip in Get<AudioClip[]>(SoundFX.Instance, "_menuClips"))
             {
-                var played = new float[theme.samples];
-                theme.GetData(played, 0);
-                Assert.AreEqual(written.Length, played.Length, theme.name);
-                float off = 0;
-                for (int i = 0; i < written.Length; i++) off = Mathf.Max(off, Mathf.Abs(written[i] - played[i]));
-                Assert.Less(off, .001f, theme.name + " came out differently on another thread");
-                var (peak, loudness) = Measure(theme);
-                Assert.That(peak, Is.InRange(.1f, 1f), theme.name);
-                Assert.Greater(loudness, .01f, theme.name);
+                Assert.That(clip.length, Is.InRange(.2f, .8f));
+                var measured = Measure(clip);
+                Assert.That(measured.peak, Is.InRange(.035f, .25f));
+                Assert.Greater(measured.loudness, .01f);
             }
 
             // What a player hears: a recorded take, or the generated sound.
@@ -98,6 +99,19 @@ namespace RelicRumble.Tests
             yield return Until(() => lobby.volume > 0 && title.clip == null, "the lobby theme did not take over", 8);
             Playtest.StartMatch(Match, ClassId.Templar, ClassId.Ranger);
             yield return Until(() => battle.volume > 0 && lobby.volume < .001f, "the battle theme did not take over", 8);
+            float playing = battle.volume;
+            Match.Pause(true);
+            yield return Frames(2);
+            Assert.AreEqual(playing * .55f, battle.volume, .005f);
+            Match.Pause(false);
+            yield return Frames(2);
+            Assert.AreEqual(playing, battle.volume, .005f);
+            Match.Fighters[1].ReceiveLethalHit(Match.Fighters[0], Vector3.left, "test");
+            yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
+            yield return Frames(3);
+            Assert.AreEqual(MatchState.RoundOver, Match.State);
+            Assert.AreEqual(playing, battle.volume, .005f, "battle music faded before the scores");
+            Assert.Less(lobby.volume, .001f);
             Match.ReturnToLobby();
             yield return Until(() => lobby.volume > 0 && battle.volume < .001f, "the lobby theme did not come back", 8);
         }

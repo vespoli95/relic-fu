@@ -154,16 +154,16 @@ namespace RelicRumble.UI
             GUI.matrix *= Matrix4x4.TRS(from,Quaternion.identity,new Vector3(TextScale,TextScale,1))*Matrix4x4.Translate(-from);
         }
 
-        internal bool ActionButton(Rect r, string title, bool accent=false) =>
-            WoodButton(r,title,18,accent);
+        internal bool ActionButton(Rect r, string title, bool accent=false, MenuCue cue=MenuCue.Confirm) =>
+            WoodButton(r,title,18,accent,cue:cue);
 
         // In-fight controls retain the original HUD frame.
-        private bool HudButton(Rect r, string title)
+        private bool HudButton(Rect r, string title, MenuCue cue = MenuCue.Confirm)
         {
             Frame("Button",r);
             if (GUI.enabled && r.Contains(Event.current.mousePosition)) DrawRect(r,new Color(1,.8f,.45f,.17f));
             Text(r,title,r.height>30 ? 17 : 13,Cream);
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            return MenuButton(r, cue);
         }
 
         private void Meter(Rect r, float value, Color color)
@@ -180,9 +180,9 @@ namespace RelicRumble.UI
             Text(new Rect(114,220,342,74),ArenaBuilder.Instance.Hint,19,Dark,TextAnchor.UpperLeft,_italic,true);
             if (IsOnlineGuest) return;
             if (MatchManager.Instance.Tutorial != null) { DrawTutorialPause(); return; }
-            if (ActionButton(new Rect(114,331,294,44),"Resume",true)) MatchManager.Instance.Pause(false);
+            if (ActionButton(new Rect(114,331,294,44),"Resume",true,cue:MenuCue.Back)) MatchManager.Instance.Pause(false);
             if (ActionButton(new Rect(114,384,294,44),"Settings")) OpenSettings();
-            if (ActionButton(new Rect(114,437,294,44),"Return to party")) MatchManager.Instance.ReturnToLobby();
+            if (ActionButton(new Rect(114,437,294,44),"Return to party",cue:MenuCue.Back)) MatchManager.Instance.ReturnToLobby();
         }
 
         private void DrawInMatchHud()
@@ -223,7 +223,7 @@ namespace RelicRumble.UI
             else
             {
                 if (HudButton(new Rect(1042,66,108,28),"Pause [Esc]")) mm.Pause(true);
-                leave = HudButton(new Rect(1156,66,108,28),"Lobby");
+                leave = HudButton(new Rect(1156,66,108,28),"Lobby",MenuCue.Back);
             }
             GUI.enabled = true;
             if (leave) { mm.ReturnToLobby(); return; }
@@ -668,12 +668,12 @@ namespace RelicRumble.UI
             if (IsOnlineGuest)
             {
                 Text(new Rect(392,574,260,44),"Waiting for the host...",19,Dark,font:_italic);
-                if (ActionButton(new Rect(678,574,210,44),"Leave game")) LeaveFight();
+                if (ActionButton(new Rect(678,574,210,44),"Leave game",cue:MenuCue.Back)) LeaveFight();
             }
             else
             {
                 if (ActionButton(new Rect(417,574,210,44),"Rematch",true)) mm.StartNewMatch();
-                if (ActionButton(new Rect(653,574,210,44),"Return to party")) mm.ReturnToLobby();
+                if (ActionButton(new Rect(653,574,210,44),"Return to party",cue:MenuCue.Back)) mm.ReturnToLobby();
             }
         }
     }

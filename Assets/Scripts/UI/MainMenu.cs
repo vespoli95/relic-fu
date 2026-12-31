@@ -48,7 +48,7 @@ namespace RelicRumble.UI
             var input = MenuInput.Read();
             // Both axes follow the list. Keep left/right for players used to the two cards.
             int step = input.Y != 0 ? -input.Y : input.X;
-            if (step != 0) _menuPick = NextLink(step);
+            if (step != 0) MenuInput.Move(ref _menuPick, NextLink(step));
             _onPad = input.OnPad;
             if (input.Confirm) ChooseFromMenu(_menuPick);
             _onPad = false;
@@ -66,6 +66,7 @@ namespace RelicRumble.UI
         private void ChooseFromMenu(int pick)
         {
             if (_titleFade >= 0) return;
+            SoundFX.Menu(MenuCue.Confirm);
             if (pick == PickQuit) { Application.Quit(); return; }
             if (pick == PickSettings) { OpenSettings(); return; }
             if (pick == PickLanguage) { OpenSettings(SettingsMenu.Page.Screen); return; }

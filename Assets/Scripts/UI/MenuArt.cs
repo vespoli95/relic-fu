@@ -1,3 +1,4 @@
+using RelicRumble.Core;
 using UnityEngine;
 
 namespace RelicRumble.UI
@@ -69,8 +70,36 @@ namespace RelicRumble.UI
             GUI.matrix = previous;
         }
 
+        private Vector2? _lastPointer;
+        private Vector2 _pointerDelta;
+
+        // Compare successive repaints in canvas coordinates. Opening a panel under a
+        // stationary cursor and scrolling a list beneath it must not pluck a string.
+        internal void TrackMenuPointer()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var now = Event.current.mousePosition;
+            _pointerDelta = now - (_lastPointer ?? now);
+            _lastPointer = now;
+        }
+
+        internal void HoverCue(Rect rect)
+        {
+            if (Event.current.type != EventType.Repaint || !GUI.enabled || GUIUtility.hotControl != 0) return;
+            var mouse = Event.current.mousePosition;
+            if (rect.Contains(mouse) && !rect.Contains(mouse - _pointerDelta)) SoundFX.Menu(MenuCue.Move);
+        }
+
+        private bool MenuButton(Rect rect, MenuCue cue = MenuCue.Confirm)
+        {
+            HoverCue(rect);
+            if (!GUI.Button(rect, GUIContent.none, GUIStyle.none)) return false;
+            SoundFX.Menu(cue);
+            return true;
+        }
+
         internal bool WoodButton(Rect r, string label, int size, bool red = false,
-            bool enabled = true, bool focused = false, Font font = null)
+            bool enabled = true, bool focused = false, Font font = null, MenuCue cue = MenuCue.Confirm)
         {
             var tint = GUI.color;
             bool active = GUI.enabled;
@@ -93,7 +122,7 @@ namespace RelicRumble.UI
                 Text(new Rect(r.x+padding,r.y-1,r.width-2*padding,r.height),label,size,Paper,TextAnchor.MiddleCenter,font);
                 GUI.color = tint;
             }
-            bool clicked = GUI.Button(r,GUIContent.none,GUIStyle.none);
+            bool clicked = MenuButton(r, cue);
             GUI.enabled = active;
             return clicked;
         }

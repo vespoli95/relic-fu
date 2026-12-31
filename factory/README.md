@@ -113,6 +113,7 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-29 | Lobby redesign | 2 | For offscreen menu captures, scale the GUI to the target texture and verify the first frame before recording. |
 | 2026-12-29 | Medieval menus | 2 | Check small details at the capture resolution both on the page and inside scrolling controls. |
 | 2026-12-30 | PC pointer | 0 | Capture native Windows cursors and their hotspots separately because Unity frame captures omit the pointer. |
+| 2026-12-30 | Medieval music and menu sounds | 1 | Preview the same fight effects over each candidate and check rapid changes between keyboard and gamepad. |
 
 ## Decisions
 

@@ -30,6 +30,7 @@ namespace RelicRumble.UI
             public Func<float, string> Show = v => $"{Mathf.RoundToInt(v * 100)}%";
             public Func<bool> Locked = () => false;
             public BindAction? Bind;
+            public bool PlaysSample;
             public bool IsBind => Bind.HasValue;
             public bool IsSwitch => Options == Switch || Options == TuningSwitch;
         }
@@ -169,7 +170,7 @@ namespace RelicRumble.UI
 
         private Row Volume(string label, string hint, Func<float> get, Action<float> set, bool sample = false) => new()
         {
-            Label = label, Hint = hint, Get = get,
+            Label = label, Hint = hint, Get = get, PlaysSample = sample,
             Set = v =>
             {
                 set(Mathf.Round(v * 100) / 100);
@@ -270,6 +271,7 @@ namespace RelicRumble.UI
 
         public void SetOpen(bool open, Page page = Page.Sound)
         {
+            if (open != IsOpen) SoundFX.Menu(open ? MenuCue.Confirm : MenuCue.Back);
             if (open)
             {
                 ShowPage(page);
@@ -320,7 +322,7 @@ namespace RelicRumble.UI
         private void ApplyBind(BindDevice device, BindAction action, string code)
         {
             _listening = false;
-            if (Mine.controls.TrySet(device, action, code)) { Touched(); return; }
+            if (Mine.controls.TrySet(device, action, code)) { SoundFX.Menu(MenuCue.Confirm); Touched(); return; }
             ShowToast(device == BindDevice.Gamepad ? "That button is already used." : "That key is already used.", true);
         }
 
@@ -355,7 +357,11 @@ namespace RelicRumble.UI
 
             var input = MenuInput.Read();
             if (input.Back) { SetOpen(false); return; }
-            if (input.Page != 0) ShowPage((Page)(((int)Current + input.Page + PageCount) % PageCount));
+            if (input.Page != 0)
+            {
+                SoundFX.Menu(MenuCue.Move);
+                ShowPage((Page)(((int)Current + input.Page + PageCount) % PageCount));
+            }
             int x = MenuInput.Repeat(input.X, input.HeldX, ref _waitX), y = MenuInput.Repeat(input.Y, input.HeldY, ref _waitY);
             if (x == 0 && y == 0 && !input.Confirm) return;
             _keysLead = true;
@@ -364,21 +370,21 @@ namespace RelicRumble.UI
             int first = Tuning ? 1 : 0, last = first + rows.Count;
             if (y != 0)
             {
-                _focus = Mathf.Clamp(_focus - y, 0, last);
+                MenuInput.Move(ref _focus, Mathf.Clamp(_focus - y, 0, last));
                 ScrollToFocus(rows, first);
                 return;
             }
             if (_focus < first)
             {
                 if (x == 0) return;
-                _group = (_group + x + Groups.Length) % Groups.Length;
+                MenuInput.Move(ref _group, (_group + x + Groups.Length) % Groups.Length);
                 _scroll = Vector2.zero;
             }
             else if (_focus == last)
             {
                 var buttons = BottomButtons();
-                _button = Mathf.Clamp(_button + x, 0, buttons.Length - 1);
-                if (input.Confirm) buttons[_button].press();
+                MenuInput.Move(ref _button, Mathf.Clamp(_button + x, 0, buttons.Length - 1));
+                if (input.Confirm) { SoundFX.Menu(MenuCue.Confirm); buttons[_button].press(); }
             }
             else
             {
@@ -386,13 +392,15 @@ namespace RelicRumble.UI
                 if (row.Locked()) return;
                 if (row.IsBind)
                 {
-                    if (input.Confirm) StartListening(_controlDevice, row.Bind.Value);
+                    if (input.Confirm) { SoundFX.Menu(MenuCue.Confirm); StartListening(_controlDevice, row.Bind.Value); }
                     return;
                 }
                 float now = row.Get();
                 if (row.IsSwitch) row.Set(1 - now);
                 else if (x != 0) row.Set(Mathf.Clamp(now + x * row.Step, row.Min, row.Max));
                 else if (row.Options != null) row.Set(now >= row.Max ? row.Min : now + 1);
+                if (!row.PlaysSample && row.Get() != now)
+                    SoundFX.Menu(MenuCue.Move, pressed: input.X != 0 || input.Confirm);
             }
         }
 
@@ -400,9 +408,9 @@ namespace RelicRumble.UI
         {
             if (Time.frameCount == _listenAt) return;
             var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { _listening = false; return; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { SoundFX.Menu(MenuCue.Back); _listening = false; return; }
             foreach (var pad in Gamepad.all)
-                if (pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame) { _listening = false; return; }
+                if (pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame) { SoundFX.Menu(MenuCue.Back); _listening = false; return; }
 
             if (_listenDevice == BindDevice.Gamepad)
             {
@@ -440,9 +448,9 @@ namespace RelicRumble.UI
         {
             if (Time.frameCount == _bugOpenedAt) return;
             var input = MenuInput.Read();
-            if (input.Back) { _bugOpen = false; return; }
-            if (input.X != 0) _bugPick = Mathf.Clamp(_bugPick + input.X, 0, 2);
-            if (input.Confirm) ChooseBugAction(_bugPick);
+            if (input.Back) { SoundFX.Menu(MenuCue.Back); _bugOpen = false; return; }
+            if (input.X != 0) MenuInput.Move(ref _bugPick, Mathf.Clamp(_bugPick + input.X, 0, 2));
+            if (input.Confirm) { SoundFX.Menu(_bugPick == 2 ? MenuCue.Back : MenuCue.Confirm); ChooseBugAction(_bugPick); }
         }
 
         private void ChooseBugAction(int pick)
@@ -530,6 +538,7 @@ namespace RelicRumble.UI
             PrepareStyles();
             Matrix4x4 prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));
+            _ui.TrackMenuPointer();
             if ((Event.current.mousePosition - _mouse).magnitude > 1) _keysLead = false;
             _mouse = Event.current.mousePosition;
 
@@ -541,9 +550,9 @@ namespace RelicRumble.UI
             for (int i = 0; i < PageCount; i++)
             {
                 bool active = i == (int)Current;
-                if (_ui.WoodButton(new Rect(330 + i * 138, 58, 132, 28), ((Page)i).ToString(), 15, active)) ShowPage((Page)i);
+                if (_ui.WoodButton(new Rect(330 + i * 138, 58, 132, 28), ((Page)i).ToString(), 15, active, cue: MenuCue.Move)) ShowPage((Page)i);
             }
-            if (_ui.WoodButton(new Rect(1022, 58, 99, 28), "CLOSE [ESC]", 13)) SetOpen(false);
+            if (_ui.WoodButton(new Rect(1022, 58, 99, 28), "CLOSE [ESC]", 13, cue: MenuCue.Back)) SetOpen(false);
 
             var rows = Rows();
             if (Tuning) DrawGroups();
@@ -577,7 +586,7 @@ namespace RelicRumble.UI
             {
                 bool active = i == _group;
                 var at = new Rect(159 + i * 161.35f, 110, 155.3f, 28);
-                if (_ui.WoodButton(at, Groups[i], 14, active))
+                if (_ui.WoodButton(at, Groups[i], 14, active, cue: MenuCue.Move))
                 {
                     _group = i;
                     _scroll = Vector2.zero;
@@ -591,6 +600,8 @@ namespace RelicRumble.UI
             var view = ListView;
             float extra = Current == Page.Controls ? 28f : 10f;
             float height = Heights(rows, rows.Count) + extra;
+            float beforeScroll = _scroll.y;
+            bool overList = view.Contains(Event.current.mousePosition);
             _scroll.y = ScrollBar(view, height, _scroll.y);
             _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, Width, height), GUIStyle.none, GUIStyle.none);
             string category = "";
@@ -613,6 +624,7 @@ namespace RelicRumble.UI
                     y += 42;
                 }
                 float rowHeight = RowHeight(rows[i]);
+                if (overList && !rows[i].Locked()) _ui.HoverCue(new Rect(0, y, Width, rowHeight));
                 bool focused = _keysLead && _focus == i + (Tuning ? 1 : 0);
                 if (rows[i].IsBind) DrawBindRow(rows[i], new Rect(0, y, Width, rowHeight), focused);
                 else DrawRow(rows[i], new Rect(0, y, Width, rowHeight), focused);
@@ -621,6 +633,7 @@ namespace RelicRumble.UI
             if (Current == Page.Controls)
                 _ui.Text(new Rect(14, y + 5, Width - 28, 22), FixedControlsNote(), 14, PartyHudUI.InkMid, TextAnchor.MiddleLeft, _ui.Italic);
             GUI.EndScrollView();
+            if (_scroll.y != beforeScroll && GUI.enabled) SoundFX.Menu(MenuCue.Move);
         }
 
         private string FixedControlsNote() => _controlDevice switch
@@ -702,13 +715,13 @@ namespace RelicRumble.UI
             if (row.IsSwitch)
             {
                 bool on = value > .5f;
-                if (_ui.WoodButton(new Rect(left, middle - 13, 87, 26), row.Options[on ? 1 : 0], 13, on)) row.Set(on ? 0 : 1);
+                if (_ui.WoodButton(new Rect(left, middle - 13, 87, 26), row.Options[on ? 1 : 0], 13, on, cue: MenuCue.Move)) row.Set(on ? 0 : 1);
             }
             else if (row.Options != null)
             {
-                if (_ui.WoodButton(new Rect(left, middle - 13, 34, 26), "<", 15, enabled: value > row.Min)) row.Set(value - 1);
+                if (_ui.WoodButton(new Rect(left, middle - 13, 34, 26), "<", 15, enabled: value > row.Min, cue: MenuCue.Move)) row.Set(value - 1);
                 _ui.Text(new Rect(left + 40, middle - 15, 170, 30), row.Options[Mathf.Clamp(Mathf.RoundToInt(value), 0, row.Options.Length - 1)], 17, Rubric);
-                if (_ui.WoodButton(new Rect(left + 216, middle - 13, 34, 26), ">", 15, enabled: value < row.Max)) row.Set(value + 1);
+                if (_ui.WoodButton(new Rect(left + 216, middle - 13, 34, 26), ">", 15, enabled: value < row.Max, cue: MenuCue.Move)) row.Set(value + 1);
             }
             else DrawSlider(row, new Rect(left + 2, middle - 9, 862 - left, 18), value);
             GUI.enabled = active;
@@ -725,7 +738,11 @@ namespace RelicRumble.UI
             _ui.DrawRect(new Rect(track.x, y + 11, track.width, 1), new Color(1f, .88f, .64f, .47f));
             _ui.Piece("Stud", new Rect(x - 7, y + 2, 14, 14));
             _ui.Text(new Rect(870, y - 6, 82, 30), row.Show(next), Tuning ? 14 : 17, Rubric, TextAnchor.MiddleRight);
-            if (Mathf.Abs(next - value) > .0001f) row.Set(next);
+            if (Mathf.Abs(next - value) > .0001f)
+            {
+                row.Set(next);
+                if (!row.PlaysSample && row.Get() != value) SoundFX.Menu(MenuCue.Move);
+            }
         }
 
         private void DrawBugReport()
@@ -764,7 +781,7 @@ namespace RelicRumble.UI
             for (int i = 0; i < actions.Length; i++)
             {
                 var (at, label, accent) = actions[i];
-                if (_ui.ActionButton(at, label, accent)) ChooseBugAction(i);
+                if (_ui.ActionButton(at, label, accent, i == 2 ? MenuCue.Back : MenuCue.Confirm)) ChooseBugAction(i);
                 if (_bugPick == i) _ui.Outline(at, Lit, 2);
             }
         }

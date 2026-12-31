@@ -29,7 +29,7 @@ namespace RelicRumble.UI
             if (_titleFade < 0)
             {
                 if (_menuOpen) UpdateMainMenu(dt);
-                else if (WasAnyButtonPressed()) OpenMainMenu();
+                else if (WasAnyButtonPressed()) { SoundFX.Menu(MenuCue.Confirm); OpenMainMenu(); }
                 return;
             }
             _titleFade += dt;

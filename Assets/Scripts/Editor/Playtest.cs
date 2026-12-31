@@ -215,6 +215,11 @@ namespace RelicRumble.EditorTools
         /// <summary>Take the settings detour, then follow the local game button through the title fade.</summary>
         private static IEnumerator LeaveTitle(MatchManager match)
         {
+            var music = MusicPlayer.Instance.GetComponents<AudioSource>();
+            foreach (string name in new[] { "title", "lobby", "battle" })
+                Check(music.Any(a => a.loop && a.clip != null && a.clip.name == name), "Missing loop " + name);
+            foreach (string name in new[] { "menu-move", "menu-confirm", "menu-back" })
+                Check(Resources.Load<AudioClip>("Media/" + name) != null, "Missing cue " + name);
             var cursor = PlayerSettings.defaultCursor;
             Check(cursor != null && new Rect(0, 0, cursor.width, cursor.height).Contains(PlayerSettings.cursorHotspot),
                 "The desktop pointer is missing or its click point falls outside the texture");
@@ -234,6 +239,9 @@ namespace RelicRumble.EditorTools
             choose.Invoke(ui, new object[] { 0 }); // Local game
             Check((float)fade.GetValue(ui) >= 0, "Local game did not start the fade");
             yield return Online(() => match.State == MatchState.Lobby, 10f, "a button press did not open the lobby");
+            float gain = PersonalSettings.Current.masterVolume * PersonalSettings.Current.musicVolume;
+            yield return Online(() => music.Any(a => a.clip != null && a.clip.name == "lobby" && a.volume >= gain * .95f),
+                5f, "the lobby music did not fade in");
             Check(seats.SequenceEqual(match.Slots.Select(s => (s.IsJoined, s.IsBot, s.Name, s.SelectedClass))),
                 "the settings detour changed the party");
         }
@@ -604,6 +612,10 @@ namespace RelicRumble.EditorTools
                 return match.EntranceRemaining <= 0;
             }, 20f, "the entrance never ended");
             yield return null;
+            float gain = PersonalSettings.Current.masterVolume * PersonalSettings.Current.musicVolume;
+            Check(MusicPlayer.Instance.GetComponents<AudioSource>().Any(a =>
+                a.clip != null && a.clip.name == "battle" && a.loop && a.volume >= gain * .95f),
+                "Tavern Brawl did not take over during the entrance");
             Check(open && bridge.Open == 0, "the bridge did not come down and go up again");
             for (int i = 0; i < 8; i++) Check((match.Fighters[i].transform.position - spawns[i]).magnitude < .05f, match.Fighters[i].DisplayName + " is not at its spawn");
             yield return CountIn(match);

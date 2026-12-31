@@ -74,17 +74,17 @@ namespace RelicRumble.UI
             if (UpdateOnlineFight()) return;
             if (_pickingArena)
             {
-                if (WasEscapePressed()) _pickingArena = false;
+                if (WasEscapePressed()) { SoundFX.Menu(MenuCue.Back); _pickingArena = false; }
                 return;
             }
             if (_lobbySheet != LobbySheet.None)
             {
-                if (WasEscapePressed()) _lobbySheet = LobbySheet.None;
+                if (WasEscapePressed()) { SoundFX.Menu(MenuCue.Back); _lobbySheet = LobbySheet.None; }
                 return;
             }
             if (MatchManager.Instance.State == MatchState.Lobby && PhoneRoom.Instance != null && PhoneRoom.Instance.Visible)
             {
-                if (WasEscapePressed()) PhoneRoom.Instance.Visible = false;
+                if (WasEscapePressed()) { SoundFX.Menu(MenuCue.Back); PhoneRoom.Instance.Visible = false; }
                 return;
             }
             if (HumanInputSource.WasMenuTogglePressed()) { OpenSettings(SettingsMenu.Page.Tuning); return; }
@@ -96,20 +96,32 @@ namespace RelicRumble.UI
                 var pad = Gamepad.all[i];
                 if (mm.State != MatchState.Lobby)
                 {
-                    if (pad.startButton.wasPressedThisFrame) mm.Pause(!mm.IsPaused);
+                    if (pad.startButton.wasPressedThisFrame) TogglePause(mm);
                     continue;
                 }
                 var slot = mm.Slots.Find(s => s.Pad == i);
                 if (slot == null)
                 {
-                    if (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame) mm.JoinPad(i);
+                    if (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame)
+                    {
+                        mm.JoinPad(i);
+                        if (mm.Slots.Exists(s => s.Pad == i)) SoundFX.Menu(MenuCue.Confirm);
+                    }
                     continue;
                 }
-                if (pad.dpad.left.wasPressedThisFrame) mm.CycleSlotClass(slot.SlotIndex, -1);
-                if (pad.dpad.right.wasPressedThisFrame) mm.CycleSlotClass(slot.SlotIndex, 1);
-                if (pad.buttonWest.wasPressedThisFrame) mm.ToggleSlotTeam(slot.SlotIndex);
-                if (pad.buttonEast.wasPressedThisFrame) mm.Remove(slot);
-                if (pad.startButton.wasPressedThisFrame) mm.StartFromLobby();
+                if (pad.dpad.left.wasPressedThisFrame) CycleClass(slot.SlotIndex, -1);
+                if (pad.dpad.right.wasPressedThisFrame) CycleClass(slot.SlotIndex, 1);
+                if (pad.buttonWest.wasPressedThisFrame && MatchManager.CanEdit(slot))
+                {
+                    mm.ToggleSlotTeam(slot.SlotIndex);
+                    SoundFX.Menu(MenuCue.Move);
+                }
+                if (pad.buttonEast.wasPressedThisFrame)
+                {
+                    mm.Remove(slot);
+                    if (!slot.IsJoined) SoundFX.Menu(MenuCue.Back);
+                }
+                if (pad.startButton.wasPressedThisFrame) StartPartyMatch();
             }
             if (mm.State == MatchState.Lobby)
             {
@@ -117,12 +129,12 @@ namespace RelicRumble.UI
             }
             else if (MatchManager.Instance.State == MatchState.MatchOver)
             {
-                if (WasEscapePressed()) mm.ReturnToLobby();
-                else if (Time.unscaledTime - _resultsSince > ResultsPause && WasConfirmPressed()) mm.StartNewMatch();
+                if (WasEscapePressed()) { SoundFX.Menu(MenuCue.Back); mm.ReturnToLobby(); }
+                else if (Time.unscaledTime - _resultsSince > ResultsPause && WasConfirmPressed()) { SoundFX.Menu(MenuCue.Confirm); mm.StartNewMatch(); }
             }
             else
             {
-                if (WasEscapePressed()) mm.Pause(!mm.IsPaused);
+                if (WasEscapePressed()) TogglePause(mm);
             }
         }
 
@@ -135,14 +147,41 @@ namespace RelicRumble.UI
             return false;
         }
 
+        private static void TogglePause(MatchManager match)
+        {
+            bool paused = match.IsPaused;
+            match.Pause(!paused);
+            if (match.IsPaused != paused) SoundFX.Menu(paused ? MenuCue.Back : MenuCue.Confirm);
+        }
+
+        private static void CycleClass(int index, int delta)
+        {
+            var match = MatchManager.Instance;
+            if (!MatchManager.CanEdit(match.Slots[index])) return;
+            match.CycleSlotClass(index, delta);
+            SoundFX.Menu(MenuCue.Move);
+        }
+
+        private static void StartPartyMatch()
+        {
+            var match = MatchManager.Instance;
+            match.StartFromLobby();
+            if (match.State != MatchState.Lobby) SoundFX.Menu(MenuCue.Confirm);
+        }
+
         private void HandleLobbyShortcuts()
         {
             var slots = MatchManager.Instance.Slots;
             int targetSlot = (_focusedSlotIndex >= 0 && _focusedSlotIndex < slots.Count && slots[_focusedSlotIndex].IsJoined) ? _focusedSlotIndex : 0;
-            if (WasEscapePressed()) { ReturnToMainMenu(); return; }
-            if (WasLeftPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, -1);
-            if (WasRightPressed()) MatchManager.Instance.CycleSlotClass(targetSlot, 1);
-            if (WasConfirmPressed()) MatchManager.Instance.StartFromLobby();
+            if (WasEscapePressed())
+            {
+                if (!IsOnline) SoundFX.Menu(MenuCue.Back);
+                ReturnToMainMenu();
+                return;
+            }
+            if (WasLeftPressed()) CycleClass(targetSlot, -1);
+            if (WasRightPressed()) CycleClass(targetSlot, 1);
+            if (WasConfirmPressed()) StartPartyMatch();
         }
 
         private bool WasLeftPressed()
@@ -192,6 +231,7 @@ namespace RelicRumble.UI
             Matrix4x4 prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));
 
+            TrackMenuPointer();
             if (_legalOpen || _noticeThen != null)
             {
                 if (_legalOpen) DrawLegal();

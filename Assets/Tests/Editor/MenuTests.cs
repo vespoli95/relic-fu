@@ -22,6 +22,64 @@ namespace RelicRumble.Tests
         private static PartyHudUI Ui => Object.FindAnyObjectByType<PartyHudUI>();
         private static SettingsMenu Drawer => Object.FindAnyObjectByType<SettingsMenu>();
 
+        [UnityTest] public IEnumerator MenuCuesFollowLocalActions() => Play(MenuSounds());
+        private IEnumerator MenuSounds()
+        {
+            var keyboard = Plug<Keyboard>();
+            var pad = Plug<Gamepad>();
+            var fx = SoundFX.Instance;
+            var voices = Get<System.Collections.Generic.List<AudioSource>>(fx, "_voices");
+            void Heard(string name)
+            {
+                var active = voices.Where(v => v.clip != null).ToArray();
+                Assert.AreEqual(name == null ? 0 : 1, active.Length, name ?? "expected silence");
+                if (name == null) return;
+                Assert.AreEqual("menu-" + name, active[0].clip.name);
+                Assert.AreEqual(.25f, active[0].volume, .001f);
+                Assert.Zero(active[0].panStereo);
+                active[0].clip = null;
+            }
+            PersonalSettings.Current.masterVolume = PersonalSettings.Current.effectsVolume = .5f;
+            PersonalSettings.Current.musicVolume = 0;
+            Draw(Ui);
+            Draw(Ui, 1018, 685);
+            Heard("move");
+            float cooldown = Get<float>(fx, "_nextMove") - Time.unscaledTime;
+            Assert.AreEqual(.105f, cooldown, .001f);
+            yield return Frames(1);
+            // A cold Editor can spend longer than the entire cooldown on its first repaint.
+            // Model a 30 Hz pointer sweep independently of that wall-clock delay.
+            Set(fx, "_nextMove", Time.unscaledTime + cooldown - 1f / 30f);
+            Draw(Ui, 390, 640);
+            Heard(null); // Sweeping over adjacent items is throttled.
+            yield return Until(() => Time.unscaledTime >= Get<float>(fx, "_nextMove"), "the pluck stayed muted");
+            Draw(Ui, 391, 640);
+            Heard(null);
+            Draw(Ui, 1018, 685);
+            Heard("move");
+            yield return Frames(1);
+            Click(Ui, 1018, 685);
+            Heard("confirm");
+            yield return Press(keyboard, Key.Escape);
+            Heard("back");
+            yield return Press(pad, GamepadButton.Select);
+            Assert.IsTrue(Drawer.IsOpen);
+            Heard("confirm");
+            yield return Press(pad, GamepadButton.DpadUp);
+            Heard(null); // Already on the first setting.
+            yield return Press(pad, GamepadButton.DpadDown);
+            Heard("move");
+            Assert.AreEqual(1, Get<int>(Drawer, "_focus"));
+            yield return Press(keyboard, Key.RightArrow);
+            Assert.AreEqual(.05f, PersonalSettings.Current.musicVolume, .001f);
+            Heard("move");
+            yield return Press(pad, GamepadButton.East);
+            Heard("back");
+            PersonalSettings.Current.effectsVolume = 0;
+            yield return Press(keyboard, Key.Tab);
+            Heard(null);
+        }
+
         private static void EmptySeats()
         {
             foreach (var slot in Match.Slots) Match.Remove(slot);

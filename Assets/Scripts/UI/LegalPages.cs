@@ -35,7 +35,7 @@ namespace RelicRumble.UI
         private readonly Dictionary<(LegalPage,string),List<LegalBlock>> _legalBlocks = new();
         private bool _legalOpen;
         private LegalPage _legalPage;
-        private float _legalScroll;
+        private float _legalScroll, _lastDrawnScroll;
         private int _legalOpenedAt;
         // Unity files crash reports under the first one, and online games under the second.
         private string _installationId, _copiedId;
@@ -50,7 +50,7 @@ namespace RelicRumble.UI
         {
             _legalOpen = true;
             _legalPage = page;
-            _legalScroll = 0;
+            _legalScroll = _lastDrawnScroll = 0;
             _legalOpenedAt = Time.frameCount;
             _installationId ??= Identifiers.installationId ?? "";
         }
@@ -59,9 +59,9 @@ namespace RelicRumble.UI
         {
             if (Time.frameCount == _legalOpenedAt) return;
             var input = MenuInput.Read();
-            if (input.Back) { _legalOpen = false; return; }
+            if (input.Back) { SoundFX.Menu(MenuCue.Back); _legalOpen = false; return; }
             int turn = input.Page != 0 ? input.Page : input.X;
-            if (turn != 0) OpenLegal((LegalPage)(((int)_legalPage+turn+3)%3));
+            if (turn != 0) { SoundFX.Menu(MenuCue.Move); OpenLegal((LegalPage)(((int)_legalPage+turn+3)%3)); }
             // The drawing keeps it inside the page.
             _legalScroll = Mathf.Max(0,_legalScroll-(input.Y*60+input.HeldY*900*Time.unscaledDeltaTime));
         }
@@ -97,10 +97,10 @@ namespace RelicRumble.UI
             for (int i=0;i<3;i++)
             {
                 bool active = i == (int)_legalPage;
-                if (WoodButton(new Rect(420+i*138,58,132,28),((LegalPage)i).ToString(),15,active))
+                if (WoodButton(new Rect(420+i*138,58,132,28),((LegalPage)i).ToString(),15,active,cue:MenuCue.Move))
                     OpenLegal((LegalPage)i);
             }
-            if (WoodButton(new Rect(1022,58,99,28),"CLOSE [ESC]",13)) _legalOpen = false;
+            if (WoodButton(new Rect(1022,58,99,28),"CLOSE [ESC]",13,cue:MenuCue.Back)) _legalOpen = false;
 
             var blocks = LegalBlocks(_legalPage);
             var view = _legalPage == LegalPage.Privacy ? PrivacyView : LegalView;
@@ -113,6 +113,8 @@ namespace RelicRumble.UI
                 Text(block.At,block.Text,block.Size,block.Heading ? Rubric : Ink,TextAnchor.UpperLeft,block.Heading ? _grenze : _medium,true);
             }
             GUI.EndScrollView();
+            if (_legalScroll != _lastDrawnScroll) SoundFX.Menu(MenuCue.Move);
+            _lastDrawnScroll = _legalScroll;
 
             if (_legalPage != LegalPage.Privacy)
             {
@@ -149,13 +151,14 @@ namespace RelicRumble.UI
         {
             if (Time.frameCount == _noticeOpenedAt) return;
             var input = MenuInput.Read();
-            if (input.X != 0) _noticePick = Mathf.Clamp(_noticePick+input.X,0,2);
-            if (input.Back) CloseNotice(false);
+            if (input.X != 0) MenuInput.Move(ref _noticePick, Mathf.Clamp(_noticePick+input.X,0,2));
+            if (input.Back) { SoundFX.Menu(MenuCue.Back); CloseNotice(false); }
             else if (input.Confirm) ChooseFromNotice(_noticePick);
         }
 
         private void ChooseFromNotice(int pick)
         {
+            SoundFX.Menu(pick == 2 ? MenuCue.Back : MenuCue.Confirm);
             if (pick == 1) OpenLegal(LegalPage.Privacy);
             else CloseNotice(pick == 0);
         }
@@ -189,7 +192,7 @@ namespace RelicRumble.UI
             for (int i=0;i<3;i++)
             {
                 var r = new Rect(90+i*212,500,196,44);
-                if (ActionButton(r,labels[i],i == 0)) ChooseFromNotice(i);
+                if (ActionButton(r,labels[i],i == 0,i == 2 ? MenuCue.Back : MenuCue.Confirm)) ChooseFromNotice(i);
                 if (_noticePick == i) Outline(r,Gold,2);
             }
         }

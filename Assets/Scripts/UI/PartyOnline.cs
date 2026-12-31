@@ -30,7 +30,7 @@ namespace RelicRumble.UI
             }
             if (MatchManager.Instance.State != MatchState.Lobby) _onlineOpen = false;
             bool open = _onlineOpen;
-            if (open && WasEscapePressed()) CloseOnlinePanel();
+            if (open && WasEscapePressed()) { SoundFX.Menu(MenuCue.Back); CloseOnlinePanel(); }
             return open;
         }
 
@@ -39,7 +39,11 @@ namespace RelicRumble.UI
         {
             bool watching = IsOnlineGuest && MatchManager.Instance.State != MatchState.Lobby;
             if (!watching) _leaving = false;
-            else if (WasEscapePressed() || WasPadStartPressed()) _leaving = !_leaving;
+            else if (WasEscapePressed() || WasPadStartPressed())
+            {
+                _leaving = !_leaving;
+                SoundFX.Menu(_leaving ? MenuCue.Confirm : MenuCue.Back);
+            }
             OnlineWatch.HandsOff = _leaving;
             return watching;
         }
@@ -57,8 +61,8 @@ namespace RelicRumble.UI
             BattlePage();
             Text(new Rect(114,142,350,72),"Leave the game?",43,BlueInk,TextAnchor.MiddleLeft,_grenze);
             Text(new Rect(114,220,342,82),Words.Pack("A bot will fight for you. Code {0} lets you back in.",Words.Raw(Online.Code)),18,Dark,TextAnchor.UpperLeft,_italic,true);
-            if (ActionButton(new Rect(114,331,294,44),"Keep playing",true)) _leaving = false;
-            if (ActionButton(new Rect(114,384,294,44),"Leave game")) LeaveFight();
+            if (ActionButton(new Rect(114,331,294,44),"Keep playing",true,cue:MenuCue.Back)) _leaving = false;
+            if (ActionButton(new Rect(114,384,294,44),"Leave game",cue:MenuCue.Back)) LeaveFight();
             if (ActionButton(new Rect(114,437,294,44),"Settings")) OpenSettings();
         }
 
@@ -94,6 +98,7 @@ namespace RelicRumble.UI
             GUI.skin.settings.cursorColor = Ink;
             DrawRect(r,new Color(1,.96f,.85f,.8f));
             Outline(r,new Color32(122,80,38,255));
+            HoverCue(r);
             GUI.SetNextControlName(name);
             return GUI.TextField(r,value,length,_fieldText);
         }
@@ -103,7 +108,7 @@ namespace RelicRumble.UI
             _onlineName ??= Online.PlayerName;
             Backdrop("Courier");
             Text(new Rect(90,164,400,50),"Play online",44,BlueInk,TextAnchor.MiddleLeft,_grenze);
-            if (WoodButton(new Rect(611,176,99,28),IsOnline ? "LOBBY (ESC)" : "BACK (ESC)",13)) { CloseOnlinePanel(); return; }
+            if (WoodButton(new Rect(611,176,99,28),IsOnline ? "LOBBY (ESC)" : "BACK (ESC)",13,cue:MenuCue.Back)) { CloseOnlinePanel(); return; }
             DrawRect(new Rect(90,224,620,1),new Color(.37f,.23f,.09f,.48f));
             switch (Online.Status)
             {
@@ -138,6 +143,7 @@ namespace RelicRumble.UI
             if (ActionButton(new Rect(430,434,280,44),"Join game",true) || enter)
             {
                 Online.PlayerName = _onlineName;
+                if (enter) SoundFX.Menu(MenuCue.Confirm);
                 Online.Join(_onlineCode);
             }
             if (Online.Notice == null) return;
@@ -150,7 +156,7 @@ namespace RelicRumble.UI
         private void DrawOnlineWait(string what)
         {
             Text(new Rect(90,310,620,60),what,30,Rubric,font:_grenze);
-            if (ActionButton(new Rect(296,414,208,44),"Cancel")) Online.Leave();
+            if (ActionButton(new Rect(296,414,208,44),"Cancel",cue:MenuCue.Back)) Online.Leave();
         }
 
         private void DrawOnlineCode()
@@ -165,8 +171,8 @@ namespace RelicRumble.UI
             Text(plaque,string.Join(" ",Online.Code.ToCharArray()),54,Amber);
             if (WoodButton(new Rect(306,394,188,30),Time.unscaledTime < _copiedUntil ? "COPIED!" : "COPY CODE",14)) CopyCode();
             Text(new Rect(90,438,620,26),players == 1 ? "Nobody else is here yet." : Words.Pack("{0} of {1} players are here.",players,mm.Slots.Count),17,Ink);
-            if (ActionButton(new Rect(176,488,216,44),"Back to the lobby",true)) _onlineOpen = false;
-            if (ActionButton(new Rect(408,488,216,44),Online.IsHost ? "Close game" : "Leave game")) { Online.Leave(); ReturnToMainMenu(); }
+            if (ActionButton(new Rect(176,488,216,44),"Back to the lobby",true,cue:MenuCue.Back)) _onlineOpen = false;
+            if (ActionButton(new Rect(408,488,216,44),Online.IsHost ? "Close game" : "Leave game",cue:MenuCue.Back)) { Online.Leave(); ReturnToMainMenu(); }
         }
 
         private void CopyCode()
