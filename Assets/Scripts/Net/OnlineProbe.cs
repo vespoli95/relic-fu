@@ -158,13 +158,16 @@ namespace RelicRumble.Net
             var waits = new List<float>();
             for (int i = 0; i < 4 && own != null && own.IsAlive; i++)
             {
+                // Landing doesn't recharge Leap. Wait for the host's cooldown before timing a new press.
+                yield return Until(() => own == null || !own.IsAlive || ReadyToLeap(own), 5, "leap never recharged");
+                if (own == null || !own.IsAlive) break;
                 float pressed = Time.realtimeSinceStartup;
                 _hands.Leap = true;
                 while (own != null && own.IsAlive && !own.IsAirborne && Time.realtimeSinceStartup < pressed + 2) yield return null;
                 if (own == null || !own.IsAlive) break;
-                if (!own.IsAirborne) throw new InvalidOperationException("a leap never showed");
+                if (!own.IsAirborne) throw new InvalidOperationException($"leap {i + 1} never showed");
                 waits.Add(Time.realtimeSinceStartup - pressed);
-                while (own != null && own.IsAlive && own.IsAirborne) yield return null;
+                yield return Until(() => own == null || !own.IsAlive || !own.IsAirborne, 5, "a leap never landed");
                 for (float end = Time.realtimeSinceStartup + .2f; Time.realtimeSinceStartup < end;) yield return null;
             }
             if (waits.Count == 0) throw new InvalidOperationException("the guest was knocked out before it could leap");
@@ -185,6 +188,9 @@ namespace RelicRumble.Net
             // Give the goodbye time to leave.
             for (float end = Time.realtimeSinceStartup + 1; Time.realtimeSinceStartup < end;) yield return null;
         }
+
+        internal static bool ReadyToLeap(FighterController fighter) =>
+            !fighter.IsAirborne && !fighter.IsDashing && fighter.DashCooldownNormalized <= 0f;
 
         private static string Result(MatchManager match) => string.Join("\n", match.Slots.Select(s =>
         {
