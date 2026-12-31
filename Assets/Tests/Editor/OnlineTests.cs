@@ -149,6 +149,42 @@ namespace RelicRumble.Tests
         }
     }
 
+    public class OnlineLeapTests : DuelTest
+    {
+        [UnityTest] public IEnumerator GuestTimesOnlyRechargedLeaps() => Play(RepeatLeaps());
+
+        private IEnumerator RepeatLeaps()
+        {
+            Fight(ClassId.Templar);
+            yield return Settle();
+            Rival.BecomePuppet();
+
+            // Show the guest the same quantized cooldown and flags it gets over the wire.
+            bool Ready()
+            {
+                var sent = new OnlineFrame();
+                sent.Fighters.Add(Hero.Capture());
+                var seen = OnlineFrame.Read(sent.Write()).Fighters.Single();
+                Rival.Follow(seen, seen, 0, Time.deltaTime);
+                return OnlineProbe.ReadyToLeap(Rival);
+            }
+
+            Assert.IsTrue(Ready());
+            for (int i = 0; i < 4; i++)
+            {
+                Mine.Frame.LeapPressed = true;
+                yield return Until(() => Hero.IsAirborne, "a charged leap did not launch", 2);
+                Assert.IsFalse(Ready());
+                yield return Until(() => !Hero.IsAirborne, "leap never landed", 2);
+                yield return Wait(.2f);
+                Assert.IsFalse(Ready(), "the guest tried again while Leap was recharging");
+                Assert.IsFalse(Rival.IsAirborne);
+                Assert.Greater(Rival.DashCooldownNormalized, 0f);
+                yield return Until(Ready, "guest never saw a full recharge", 3);
+            }
+        }
+    }
+
     /// <summary>A real host and guest on this PC. Joining, refusals and dropping out are tested in Playtest.cs, which runs after every build.</summary>
     public class OnlineGameTests : DuelTest
     {
