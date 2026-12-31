@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace RelicRumble.Core
 {
+    internal enum MenuCue { Move, Confirm, Back }
+
     public enum SfxType
     {
         BowRelease,
@@ -60,6 +62,9 @@ namespace RelicRumble.Core
         private int _nextVoiceIndex;
         private readonly Dictionary<SfxType, AudioClip> _clips = new Dictionary<SfxType, AudioClip>();
         private readonly Dictionary<SfxType, float> _lastPlayedTime = new Dictionary<SfxType, float>();
+        private AudioClip[] _menuClips;
+        private float _nextMove;
+        private int _lastMenuFrame = -1;
 
         private void Awake()
         {
@@ -73,6 +78,29 @@ namespace RelicRumble.Core
             }
             GenerateAllClips();
             LoadCombatBank();
+            _menuClips = new[]
+            {
+                Resources.Load<AudioClip>("Media/menu-move"),
+                Resources.Load<AudioClip>("Media/menu-confirm"),
+                Resources.Load<AudioClip>("Media/menu-back")
+            };
+        }
+
+        // Local feedback only. It must never go through OnlineFx or use gameplay RNG.
+        internal static void Menu(MenuCue cue, bool pressed = false)
+        {
+            var fx = Instance;
+            if (fx == null || Loudness <= .001f || fx._lastMenuFrame == Time.frameCount) return;
+            // Throttle sweeps, held keys and drags. A new press can follow a move immediately.
+            if (cue == MenuCue.Move && !pressed && Time.unscaledTime < fx._nextMove) return;
+            fx._lastMenuFrame = Time.frameCount;
+            fx._nextMove = Time.unscaledTime + .105f;
+            var voice = fx.AcquireVoice();
+            voice.panStereo = 0f;
+            voice.pitch = 1f;
+            voice.volume = Loudness;
+            voice.clip = fx._menuClips[(int)cue];
+            voice.Play();
         }
 
         [System.Serializable]

@@ -63,7 +63,6 @@ namespace RelicRumble.Tests
             LogAssert.ignoreFailingMessages = true;
             _gameException = null;
             Application.logMessageReceived += Listen;
-            MusicPlayer.Quiet = !WithMusic;
             EditorSceneManager.OpenScene("Assets/Scenes/Arena.unity");
             UnityEngine.Random.InitState(1);
             UseTestSettings();
@@ -89,7 +88,6 @@ namespace RelicRumble.Tests
         public IEnumerator StopGame()
         {
             Application.logMessageReceived -= Listen;
-            MusicPlayer.Quiet = false;
             Time.captureDeltaTime = 0f;
             Playtest.CloseOnline();
             foreach (var device in Devices) InputSystem.RemoveDevice(device);
@@ -108,7 +106,6 @@ namespace RelicRumble.Tests
         }
 
         protected virtual bool StartsOnTitle => false;
-        protected virtual bool WithMusic => false;
 
         private static void Listen(string message, string stack, LogType type)
         {

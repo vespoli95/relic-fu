@@ -73,12 +73,12 @@ namespace RelicRumble.UI
         private static readonly Color Paper = new Color32(255,236,196,255);
         private static readonly Color Hairline = new Color32(24,42,48,74);
 
-        private bool Link(Rect r, string label, int size, Color ink, TextAnchor anchor = TextAnchor.MiddleCenter)
+        private bool Link(Rect r, string label, int size, Color ink, TextAnchor anchor = TextAnchor.MiddleCenter, MenuCue cue = MenuCue.Confirm)
         {
             bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
             Text(r,label,size,hover ? Color.Lerp(ink,Amber,.48f) : ink,anchor);
             if (hover) DrawRect(new Rect(r.x,r.yMax-2,r.width,2),ink);
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+            return MenuButton(r, cue);
         }
 
         private void DrawLobby()
@@ -101,7 +101,7 @@ namespace RelicRumble.UI
             {
                 if (_lobbySheet == LobbySheet.Details) DrawDetails(focus);
                 else DrawRules();
-                if (Link(new Rect(52,22,155,34),"BACK (ESC)",15,Scarlet,TextAnchor.MiddleLeft))
+                if (Link(new Rect(52,22,155,34),"BACK (ESC)",15,Scarlet,TextAnchor.MiddleLeft,cue:MenuCue.Back))
                     _lobbySheet = LobbySheet.None;
                 return;
             }
@@ -135,7 +135,7 @@ namespace RelicRumble.UI
                 if (Link(new Rect(52,22,240,34),Words.Pack("ONLINE {0}/8  •  {1}",players,Words.Raw(Online.Code)),
                     15,Scarlet,TextAnchor.MiddleLeft)) OpenOnlinePanel();
             }
-            else if (Link(new Rect(52,22,180,34),"MAIN MENU",15,Scarlet,TextAnchor.MiddleLeft)) ReturnToMainMenu();
+            else if (Link(new Rect(52,22,180,34),"MAIN MENU",15,Scarlet,TextAnchor.MiddleLeft,cue:MenuCue.Back)) ReturnToMainMenu();
         }
 
         private void DrawRules()
@@ -152,7 +152,7 @@ namespace RelicRumble.UI
                 Text(new Rect(188,y,280,68),value,20,hover ? Scarlet : BlueInk,TextAnchor.MiddleRight);
                 if (IsOnlineGuest) return false;
                 Text(new Rect(476,y,24,68),">",24,Scarlet);
-                return GUI.Button(r,GUIContent.none,GUIStyle.none);
+                return MenuButton(r, MenuCue.Move);
             }
             bool changed = false;
             if (Rule(0,"MODE",cfg.match.teamMode ? "TEAMS (SUN vs MOON)" : "FREE-FOR-ALL"))
@@ -189,8 +189,8 @@ namespace RelicRumble.UI
             bool editable = MatchManager.CanEdit(focus);
             if (editable)
             {
-                if (Link(new Rect(818,548,46,45),"<",30,Amber)) mm.CycleSlotClass(focus.SlotIndex,-1);
-                if (Link(new Rect(1172,548,46,45),">",30,Amber)) mm.CycleSlotClass(focus.SlotIndex,1);
+                if (Link(new Rect(818,548,46,45),"<",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,-1);
+                if (Link(new Rect(1172,548,46,45),">",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,1);
             }
             for (int i=0;i<ClassCatalog.All.Count;i++)
             {
@@ -201,7 +201,7 @@ namespace RelicRumble.UI
                 var thumb = studio?.GetThumbnail(def.Id);
                 if (thumb != null) GUI.DrawTexture(r,thumb);
                 if (selected || hover) DrawRect(new Rect(r.x+6,r.yMax+3,42,selected ? 3 : 1),selected ? Amber : Paper);
-                if (!editable || !GUI.Button(r,GUIContent.none,GUIStyle.none)) continue;
+                if (!editable || !MenuButton(r)) continue;
                 if (!focus.IsJoined) mm.ToggleSlotMode(focus.SlotIndex);
                 mm.SetSlotClass(focus.SlotIndex,def.Id);
             }
@@ -340,12 +340,12 @@ namespace RelicRumble.UI
                 if (!MatchManager.CanEdit(slot)) Text(toggle,team,13,BlueInk);
                 else if (Link(toggle,team,13,Scarlet)) mm.ToggleSlotTeam(index);
             }
-            if (!IsOnlineGuest && !(IsOnline && index == 0) && Link(new Rect(468,y,32,36),"×",21,Scarlet))
+            if (!IsOnlineGuest && !(IsOnline && index == 0) && Link(new Rect(468,y,32,36),"×",21,Scarlet,cue:MenuCue.Back))
             {
                 mm.Remove(slot);
                 return;
             }
-            if (GUI.Button(row,GUIContent.none,GUIStyle.none)) _focusedSlotIndex = index;
+            if (MenuButton(row, MenuCue.Move)) _focusedSlotIndex = index;
         }
 
         private Texture2D _pennant;
@@ -390,7 +390,11 @@ namespace RelicRumble.UI
             GUI.color = tint;
             bool hover = !waiting && start.Contains(Event.current.mousePosition);
             Text(new Rect(12,603,254,66),label,21,hover ? Color.white : Paper);
-            if (!waiting && GUI.Button(start,GUIContent.none,GUIStyle.none)) mm.StartFromLobby();
+            if (!waiting)
+            {
+                if (joined < 2 || mm.CanStart()) HoverCue(start);
+                if (GUI.Button(start, GUIContent.none, GUIStyle.none)) StartPartyMatch();
+            }
             if (Link(new Rect(307,613,143,46),"MATCH RULES",16,Scarlet)) _lobbySheet = LobbySheet.Rules;
         }
 
@@ -407,9 +411,9 @@ namespace RelicRumble.UI
             Text(new Rect(58,101,500,50),"Choose an arena",38,BlueInk,TextAnchor.MiddleLeft,_grenze);
             if (WoodButton(new Rect(1060,110,110,32),Words.Pack("Rotate all {0}",ArenaThemeBlueprints.Count),13,selected == 0))
                 SelectArena(0);
-            if (WoodButton(new Rect(1182,110,40,32),"×",17)) _pickingArena = false;
-            if (WoodButton(new Rect(876,110,44,32),"<",18,enabled:_arenaPage>0)) _arenaPage--;
-            if (WoodButton(new Rect(990,110,44,32),">",18,enabled:_arenaPage<1)) _arenaPage++;
+            if (WoodButton(new Rect(1182,110,40,32),"×",17,cue:MenuCue.Back)) _pickingArena = false;
+            if (WoodButton(new Rect(876,110,44,32),"<",18,enabled:_arenaPage>0,cue:MenuCue.Move)) _arenaPage--;
+            if (WoodButton(new Rect(990,110,44,32),">",18,enabled:_arenaPage<1,cue:MenuCue.Move)) _arenaPage++;
             Text(new Rect(920,109,70,34),Words.Raw((_arenaPage+1)+" / 2"),17,Ink);
             if (_arenaPage != 0)
             {
@@ -430,7 +434,7 @@ namespace RelicRumble.UI
                 }
                 Text(new Rect(r.x+13,r.y+133,198,32),bp.Name,21,bp.Id == selected ? Rubric : Ink,TextAnchor.MiddleLeft,_grenze);
                 Text(new Rect(r.x+13,r.y+164,198,42),bp.Hint,15,InkMid,TextAnchor.UpperLeft,_italic,true);
-                if (GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectArena(bp.Id);
+                if (MenuButton(r)) SelectArena(bp.Id);
             }
         }
 
@@ -446,7 +450,7 @@ namespace RelicRumble.UI
                 Text(new Rect(r.x+353,r.y+20,213,73),bp.Name,24,focus ? Rubric : Ink,TextAnchor.MiddleCenter,_grenze,true);
                 DrawRect(new Rect(r.x+375,r.y+100,169,1),new Color(.44f,.25f,.1f,.5f));
                 Text(new Rect(r.x+359,r.y+107,201,85),bp.Hint,16,InkMid,TextAnchor.MiddleCenter,_italic,true);
-                if (GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectArena(bp.Id);
+                if (MenuButton(r)) SelectArena(bp.Id);
             }
         }
 
@@ -470,7 +474,7 @@ namespace RelicRumble.UI
             Text(new Rect(205,104,750,50),"Phone Controllers — Scan to Join",37,BlueInk,TextAnchor.MiddleLeft,_grenze);
             Text(new Rect(205,149,850,22),"Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.",
                 14,InkMid,TextAnchor.MiddleLeft,_italic);
-            if (WoodButton(new Rect(976,113,99,28),"CLOSE (ESC)",13)) room.Visible = false;
+            if (WoodButton(new Rect(976,113,99,28),"CLOSE (ESC)",13,cue:MenuCue.Back)) room.Visible = false;
 
             if (ok) GUI.DrawTexture(new Rect(234,211,242,242),room.Code);
             else Text(new Rect(240,215,230,230),"No room",18,Rubric);
@@ -516,7 +520,7 @@ namespace RelicRumble.UI
                     if (slot.IsJoined && slot.Phone == null) mm.Remove(slot);
             if (WoodButton(new Rect(525,478,271,28),"SWITCH NETWORK",13,enabled:ok)) room.NextAddress();
             if (WoodButton(new Rect(804,478,271,28),"ONLINE PLAY (WEBRTC BRIDGE)",13,enabled:ok)) AfterNotice(room.Online);
-            if (WoodButton(new Rect(525,514,271,28),"CLOSE ROOM",13)) { room.CloseRoom(); return; }
+            if (WoodButton(new Rect(525,514,271,28),"CLOSE ROOM",13,cue:MenuCue.Back)) { room.CloseRoom(); return; }
             int joined = mm.Slots.FindAll(s => s.IsJoined).Count;
             int seconds = Mathf.CeilToInt(mm.AutoStart);
             if (WoodButton(new Rect(804,514,271,28),joined < 2 ? "NEED 2 PLAYERS" : seconds > 0 ? Words.Pack("START NOW ({0}s)",seconds) : "START BRAWL",

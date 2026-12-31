@@ -100,22 +100,23 @@ namespace RelicRumble.UI
             {
                 if (WasEscapePressed()) { ChooseAtEnd(MenuPick); return true; }
                 var end = MenuInput.Read();
-                _tutorialPick = Mathf.Clamp(_tutorialPick+(end.Y != 0 ? -end.Y : end.X),PlayPick,MenuPick);
+                MenuInput.Move(ref _tutorialPick, Mathf.Clamp(_tutorialPick+(end.Y != 0 ? -end.Y : end.X),PlayPick,MenuPick));
                 // The fight may still have a finger on the attack button.
                 if (end.Confirm && Time.unscaledTime-_tutorialOverAt > ResultsPause) ChooseAtEnd(_tutorialPick);
                 return true;
             }
-            if (WasEscapePressed() || WasPadStartPressed()) { mm.Pause(!mm.IsPaused); return true; }
+            if (WasEscapePressed() || WasPadStartPressed()) { TogglePause(mm); return true; }
             if (!mm.IsPaused) return true;
             var input = MenuInput.Read();
-            _tutorialPick = Mathf.Clamp(_tutorialPick-input.Y,ResumePick,LeavePick);
-            if (input.Back) mm.Pause(false);
+            MenuInput.Move(ref _tutorialPick, Mathf.Clamp(_tutorialPick-input.Y,ResumePick,LeavePick));
+            if (input.Back) TogglePause(mm);
             else if (input.Confirm) ChooseInPause(_tutorialPick);
             return true;
         }
 
         private void ChooseInPause(int pick)
         {
+            SoundFX.Menu(pick == PauseSettingsPick ? MenuCue.Confirm : MenuCue.Back);
             if (pick == ResumePick) MatchManager.Instance.Pause(false);
             else if (pick == PauseSettingsPick) OpenSettings();
             else LeaveTutorial();
@@ -123,6 +124,7 @@ namespace RelicRumble.UI
 
         private void ChooseAtEnd(int pick)
         {
+            SoundFX.Menu(pick == MenuPick ? MenuCue.Back : MenuCue.Confirm);
             if (pick == PlayPick) MatchManager.Instance.ReturnToLobby();
             else if (pick == AgainPick) MatchManager.Instance.TeachFrom(Lesson.Move);
             else LeaveTutorial();
@@ -136,7 +138,8 @@ namespace RelicRumble.UI
 
         private bool TutorialButton(Rect r, string title, int pick, bool accent=false)
         {
-            bool clicked = ActionButton(r,title,accent);
+            bool back = MatchManager.Instance.IsTutorialOver ? pick == MenuPick : pick != PauseSettingsPick;
+            bool clicked = ActionButton(r,title,accent,back ? MenuCue.Back : MenuCue.Confirm);
             if (_tutorialPick == pick) Outline(r,Gold,2);
             return clicked;
         }
