@@ -1,11 +1,9 @@
-"""Blender helper for Relic Rumble props and relics.
+"""Blender helper for Relic Rumble's arena props. Fighters and relics have their own: export_model.py.
 
 1) Create a ready-to-edit starter .blend with the exact 16-colour palette materials and a 1.8m fighter scale guide:
    blender --background --python factory/blender/export_prop.py -- --make-starter factory/blender/starter_prop.blend --palette arena1
-   blender --background --python factory/blender/export_prop.py -- --make-starter factory/blender/starter_relic.blend --palette relics
 
 2) Export any .blend to Unity (.fbx recommended, or .obj) with automatic inks.png UVs and inverted-hull ink outlines:
-   blender --background factory/blender/my_relic.blend --python factory/blender/export_prop.py -- --out Assets/Resources/Props/Relics/Angel.fbx --palette relics --outline 0.028
    blender --background factory/blender/my_keep.blend  --python factory/blender/export_prop.py -- --out Assets/Resources/Props/1/keep.fbx      --palette arena1 --outline 0.035
 
 Conventions (matching Assets/Scripts/Arena/ArenaProps.cs and factory/props/make_props.py):
@@ -13,7 +11,7 @@ Conventions (matching Assets/Scripts/Arena/ArenaProps.cs and factory/props/make_
 - Name helper/guide objects ending in "_NoExport" to exclude them from export.
 - Name detail meshes ending in "_NoOutline" to skip the inverted-hull black ink outline on that mesh.
 - Assign any of the 16 palette material names (gold, ember, ivory, leaf, teal, ice, violet, oak, iron, line, plus
-  stone/shade/pale/cap/roof/eave for arenas OR silver/steel/bronze/garnet/bone/sapphire for relics) and this script
+  stone/shade/pale/cap/roof/eave) and this script
   maps each face's UVs to the matching swatch center in inks.png automatically.
 """
 import argparse
@@ -49,22 +47,11 @@ ARENA_SHADES = {
     "arena10": ["444C68", "30364E", "66708E", "5A48A0", "2C9C9C", "1D6E74"], # Storm Spire
 }
 
-RELIC_SHADES = [
-    ("silver", "C9D2DA"),
-    ("steel", "8793A1"),
-    ("bronze", "B07E22"),
-    ("garnet", "8A1730"),
-    ("bone", "E2D2A6"),
-    ("sapphire", "2C56B0"),
-]
-
 LINE_SLOT = 9  # "line" (#090B12) is always slot 9 out of 16.
 
 
 def palette_for(name):
     key = (name or "arena1").lower()
-    if key == "relics":
-        return list(SHARED_INKS) + list(RELIC_SHADES)
     shades = ARENA_SHADES.get(key, ARENA_SHADES["arena1"])
     return list(SHARED_INKS) + list(zip(ARENA_SHADE_NAMES, shades))
 
@@ -83,9 +70,9 @@ def parse_args():
     p = argparse.ArgumentParser(description="Relic Rumble Blender starter & Unity prop exporter")
     p.add_argument("--make-starter", help="Create a starter .blend file at this path")
     p.add_argument("--out", help="Output .fbx or .obj path inside Assets/Resources/Props/...")
-    p.add_argument("--palette", default="arena1", help="Palette preset: arena1..arena10 or relics")
+    p.add_argument("--palette", default="arena1", help="Palette preset: arena1..arena10")
     p.add_argument("--outline", type=float, default=0.035,
-                   help="Inverted-hull ink outline thickness in metres (default 0.035; use 0.028 for relics, 0 to disable)")
+                   help="Inverted-hull ink outline thickness in metres (default 0.035, 0 to disable)")
     return p.parse_args(argv)
 
 
@@ -236,7 +223,7 @@ def export_prop(bpy, out_path, palette_name, outline_thickness):
             object_types={"MESH"},
             global_scale=1.0,
             apply_scale_options="FBX_SCALE_ALL",
-            axis_forward="-Z",
+            axis_forward="Z",  # Blender's front, -Y, becomes -Z.
             axis_up="Y",
             bake_space_transform=True,
             use_mesh_modifiers=True,
@@ -249,7 +236,7 @@ def export_prop(bpy, out_path, palette_name, outline_thickness):
             bpy.ops.wm.obj_export(
                 filepath=out_abs,
                 export_selected_objects=True,
-                forward_axis="NEGATIVE_Z",
+                forward_axis="Z",
                 up_axis="Y",
                 export_materials=False,
             )
@@ -257,7 +244,7 @@ def export_prop(bpy, out_path, palette_name, outline_thickness):
             bpy.ops.export_scene.obj(
                 filepath=out_abs,
                 use_selection=True,
-                axis_forward="-Z",
+                axis_forward="Z",
                 axis_up="Y",
                 use_materials=False,
             )

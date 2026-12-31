@@ -283,7 +283,6 @@ namespace RelicRumble.Tests
             yield return Frames(2);
             Assert.IsFalse(Aura(Hero).Visible, "the aura gives a hidden bot away");
             Hero.BreakStealth();
-            Assert.AreEqual(1, Resources.Load<Texture2D>("Props/Relics/inks").height / 16, "the colors were imported as something else");
             Hero.TakeRelic(RelicKind.None);
             yield return Frames(2);
             Assert.IsEmpty(Object.FindObjectsByType<RelicAura>());

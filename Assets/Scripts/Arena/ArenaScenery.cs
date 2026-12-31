@@ -20,14 +20,6 @@ namespace RelicRumble.Arena
             public float[] lights;
             public Node[] nodes;
             public Paint[] paints;
-            public Motion[] motions;
-            public float stride;
-        }
-
-        [Serializable] internal class Motion
-        {
-            public string name;
-            public int offset, count;
         }
 
         [Serializable] internal class Node
@@ -224,7 +216,7 @@ namespace RelicRumble.Arena
             return mesh;
         }
 
-        /// <param name="id">The arena whose floor to use. Fighters and effects have none.</param>
+        /// <param name="id">The arena whose floor to use. Effects have none.</param>
         internal static Material CreatePaint(Paint paint, int id = 0)
         {
             var mat = new Material(Resources.Load<Shader>("Scenery/" + paint.kind)) {color=Tint(paint.color,paint.alpha)};

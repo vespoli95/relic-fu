@@ -10,7 +10,7 @@ namespace RelicRumble.Arena
 
     /// <summary>
     /// How each relic looks and what players read about it. What a relic does is in Combat/FighterRelic.cs.
-    /// The models and their pictures are made by factory/props/make_relics.py.
+    /// factory/blender/export_model.py makes the models, their colors and their pictures from the .blend files next to it.
     /// </summary>
     public static class Relics
     {
@@ -74,16 +74,20 @@ namespace RelicRumble.Arena
         /// <summary>The camera looks down steeply, so relics hover and lean back to show their front. They only turn to and fro.</summary>
         internal static readonly Quaternion Lean = Quaternion.Euler(38f, 0f, 0f);
 
-        private static Material _paint;
+        private static readonly Dictionary<string, Material> Paints = new();
 
         internal static Transform Model(Transform parent, string name)
         {
-            if (_paint == null)
-                _paint = new Material(Resources.Load<Shader>("Scenery/Surface"))
-                    { mainTexture = Resources.Load<Texture2D>("Props/Relics/inks"), enableInstancing = true };
+            if (!Paints.TryGetValue(name, out var paint) || paint == null)
+            {
+                Paints[name] = paint = new Material(Resources.Load<Shader>("Scenery/Surface"))
+                    { mainTexture = Resources.Load<Texture2D>("Props/Relics/" + name), enableInstancing = true };
+                paint.SetFloat("_Gloss", .45f);
+                paint.SetFloat("_Metal", .15f);
+            }
             var t = new GameObject(name).transform;
             t.SetParent(parent, false);
-            ArenaProps.Show(t, ArenaProps.Model("Relics", name), _paint);
+            ArenaProps.Show(t, ArenaProps.Model("Relics", name), paint);
             return t;
         }
     }

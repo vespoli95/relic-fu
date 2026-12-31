@@ -66,7 +66,7 @@ flowchart TD
   P --> K[GitHub build and tests]
 ```
 
-Images, fonts, shaders, C# and audio files can be edited or replaced directly. The fighter rigs, arena scenery and combat effects are compressed `.bytes` files, so they can't be opened in an art tool. To change one, replace it with a normal Unity asset and update the code that loads it.
+Images, fonts, shaders, C# and audio files can be edited or replaced directly. The fighters and relics are made in Blender: edit their `.blend` files and export them, see `factory/blender/README.md`. The arena scenery and combat effects are compressed `.bytes` files, so they can't be opened in an art tool. To change one, replace it with a normal Unity asset and update the code that loads it.
 
 ## What gets checked
 

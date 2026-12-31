@@ -31,7 +31,7 @@ namespace RelicRumble.EditorTools
                 string name = def.Id.ToString();
                 Check(config.GetClassTuning(def.Id).displayName == name, name + " tuning");
                 Check(Resources.Load<TextAsset>("Scenery/Effects/" + (int)def.Id) != null, name + " defeat");
-                Check(Resources.Load<TextAsset>("Scenery/Rigs/" + (int)def.Id) != null, name + " animation");
+                Check(Resources.Load<GameObject>("Fighters/" + name) != null && Resources.Load<Texture2D>("Fighters/" + name) != null, name + " model");
                 Check(Resources.Load<Texture2D>("Scenery/Hud/" + name) != null, name + " score card");
                 Check(Resources.Load<Texture2D>("Media/" + name.ToLowerInvariant()) != null, name + " portrait");
                 Check(Resources.Load<Texture2D>("Scenery/Menus/Row" + name) != null, name + " party row");

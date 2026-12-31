@@ -1,105 +1,130 @@
 using System.Collections.Generic;
-using RelicRumble.Arena;
 using RelicRumble.Config;
+using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace RelicRumble.Classes
 {
-    // Every surface in the browser rig has a model-space track. The outline
-    // follows the same transform, including bow flex and cloth movement.
+    /// <summary>
+    /// A fighter's body and its moves, from Resources/Fighters. factory/blender/export_model.py makes those files from the .blend
+    /// of each fighter. Its meshes are named after the paint they get: Cloth, Metal, Glow or Outline, with Arrow in front for the
+    /// arrow on the Ranger's string.
+    /// </summary>
     internal sealed class FighterMotion
     {
-        private sealed class Model
-        {
-            public readonly List<Mesh> Meshes = new();
-            public readonly List<Material> Paints = new();
-            public readonly Dictionary<string,ArenaScenery.Motion> Motions = new();
-            public readonly ArenaScenery.SceneData Data;
+        // How many run cycles go into one turn of the walk phase, in the order of ClassId.
+        private static readonly float[] Strides = { .82f, 1.12f, 1f, 1.06f, 1.32f, .82f, 1.06f, .82f };
+        private const string Arrow = "Arrow";
 
-            public Model(ClassId id)
-            {
-                Data = ArenaScenery.Read("Rigs/"+(int)id,Meshes);
-                foreach (var paint in Data.paints) Paints.Add(ArenaScenery.CreatePaint(paint));
-                foreach (var motion in Data.motions) Motions.Add(motion.name,motion);
-                for (int i=0;i<Paints.Count;i++)
-                {
-                    if (Data.paints[i].unlit) Paints[i].SetInt("_Cull",1);
-                    else Paints[i].SetFloat("_Fighter",1);
-                }
-            }
-        }
-
-        private static readonly Dictionary<ClassId,Model> Models = new();
-        private readonly Model _model;
-        private readonly Transform[] _parts;
-        public float Stride => _model.Data.stride;
+        private readonly Animation _moves;
+        private readonly Dictionary<string,AnimationState> _states = new();
+        private readonly Transform[] _bones;
+        private readonly (Vector3 at, Quaternion turn, Vector3 size)[] _before;
         private string _motion;
         private float _blend;
+
+        public float Stride { get; }
 
         public FighterMotion(ClassId id, CharacterVisualRig rig, List<Renderer> renderers, List<Material> materials,
             bool outline = true)
         {
-            if (!Models.TryGetValue(id,out _model) || _model.Meshes[0]==null)
-                Models[id] = _model = new Model(id);
-            var paints = _model.Paints.ConvertAll(m=>new Material(m));
-            materials.AddRange(paints);
-            var nodes = _model.Data.nodes;
-            _parts = new Transform[nodes.Length];
-            // The web rigs face +Z. After reflecting Z, turn back to Unity forward.
+            Stride = Strides[(int)id];
+            // The models face the camera, like the props. Turn them to where the fighter looks.
             rig.Root.transform.localRotation = Quaternion.Euler(0,180,0);
-            for (int i=0;i<nodes.Length;i++)
+            var body = Object.Instantiate(Resources.Load<GameObject>("Fighters/"+id),rig.Root.transform,false);
+            body.name = "Body";
+            var colors = Resources.Load<Texture2D>("Fighters/"+id);
+            var paints = new Dictionary<string,Material>();
+            // Everything that moves: the skins themselves don't.
+            _bones = System.Array.FindAll(body.GetComponentsInChildren<Transform>(),
+                part => part != body.transform && !part.TryGetComponent<Renderer>(out _));
+            _before = new (Vector3,Quaternion,Vector3)[_bones.Length];
+            rig.WeaponMuzzle = System.Array.Find(_bones,bone => bone.name == "muzzle");
+            foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                var n = nodes[i];
-                bool hull = n.start!=i;
-                if (hull && !outline) continue;
-                var part = _parts[i] = new GameObject(n.name).transform;
-                part.SetParent(hull ? _parts[n.start] : rig.Root.transform,false);
-                if (n.mesh<0)
+                string paint = skin.name;
+                if (paint.StartsWith(Arrow))
                 {
-                    rig.WeaponMuzzle = part;
+                    paint = paint.Substring(Arrow.Length);
+                    if (rig.NockedArrow == null)
+                    {
+                        rig.NockedArrow = new GameObject(Arrow);
+                        rig.NockedArrow.transform.SetParent(body.transform,false);
+                    }
+                    skin.transform.SetParent(rig.NockedArrow.transform,true);
+                }
+                bool hull = paint == "Outline";
+                if (hull && !outline)
+                {
+                    skin.gameObject.SetActive(false);
                     continue;
                 }
-                if (n.name=="Arrow") rig.NockedArrow = part.gameObject;
-                part.gameObject.AddComponent<MeshFilter>().sharedMesh = _model.Meshes[n.mesh];
-                var renderer = part.gameObject.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = paints[n.paint];
-                if (hull) renderer.shadowCastingMode = ShadowCastingMode.Off;
-                renderers.Add(renderer);
+                if (!paints.TryGetValue(paint,out var material)) paints[paint] = material = Paint(paint,colors);
+                skin.sharedMaterial = material;
+                skin.shadowCastingMode = hull ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                skin.quality = SkinQuality.Bone4;
+                // Weapons swing and flips turn far outside the box of the resting body.
+                skin.localBounds = new Bounds(Vector3.zero,Vector3.one*8);
+                renderers.Add(skin);
+            }
+            materials.AddRange(paints.Values);
+
+            _moves = body.GetComponent<Animation>();
+            _moves.playAutomatically = false;
+            _moves.Stop();
+            foreach (AnimationState state in _moves)
+            {
+                // Clips are called after the armature and the action, such as Rig|Idle.
+                state.wrapMode = WrapMode.ClampForever;
+                _states[state.name.Substring(state.name.LastIndexOf('|')+1)] = state;
             }
             Pose("Idle",0,0);
         }
 
-        private static Vector3 V(float[] a,int i) => new(a[i],a[i+1],a[i+2]);
-        private static Quaternion Q(float[] a,int i) => new(a[i+3],a[i+4],a[i+5],a[i+6]);
+        private static Material Paint(string kind, Texture2D colors)
+        {
+            var paint = new Material(Resources.Load<Shader>("Scenery/Surface"));
+            if (kind == "Outline")
+            {
+                paint.color = Inks.Outline.linear;
+                paint.SetFloat("_Unlit",1);
+                paint.SetInt("_Cull",1); // Only its far side shows, around the body.
+                return paint;
+            }
+            paint.mainTexture = colors;
+            paint.SetFloat("_Fighter",1);
+            paint.SetFloat("_Metal",kind == "Metal" ? .3f : .05f);
+            paint.SetFloat("_Gloss",kind == "Metal" ? .42f : .72f);
+            paint.SetFloat("_Unlit",kind == "Glow" ? .85f : 0);
+            return paint;
+        }
 
+        /// <summary>Shows a moment of a move, from 0 to 1. A new move blends in from where the body was, except a leap.</summary>
         public void Pose(string name, float progress, float dt)
         {
-            var clip = _model.Motions[name];
             if (_motion!=name) _blend = _motion==null || name.StartsWith("Jump") ? 1 : 0;
             _motion = name;
             _blend = Mathf.Min(1,_blend+dt*17);
-            float frame = Mathf.Clamp01(progress)*(clip.count-1);
-            int i = Mathf.FloorToInt(frame);
-            float mix = frame-i;
-            int first = (clip.offset+i)*10, next = (clip.offset+Mathf.Min(clip.count-1,i+1))*10;
-            for (int k=0;k<_parts.Length;k++)
+            bool blends = _blend<1;
+            if (blends)
+                for (int i=0;i<_bones.Length;i++)
+                    _before[i] = (_bones[i].localPosition,_bones[i].localRotation,_bones[i].localScale);
+
+            var move = _states[name];
+            move.enabled = true;
+            move.weight = 1;
+            move.normalizedTime = Mathf.Clamp01(progress);
+            _moves.Sample();
+            move.enabled = false;
+
+            if (!blends) return;
+            for (int i=0;i<_bones.Length;i++)
             {
-                var n = _model.Data.nodes[k];
-                if (n.start!=k) continue;
-                var a = n.frames;
-                var t = _parts[k];
-                var p = Vector3.Lerp(V(a,first),V(a,next),mix);
-                var r = Quaternion.Lerp(Q(a,first),Q(a,next),mix);
-                var s = Vector3.Lerp(V(a,first+7),V(a,next+7),mix);
-                if (_blend<1)
-                {
-                    p = Vector3.Lerp(t.localPosition,p,_blend);
-                    r = Quaternion.Lerp(t.localRotation,r,_blend);
-                    s = Vector3.Lerp(t.localScale,s,_blend);
-                }
-                t.SetLocalPositionAndRotation(p,r);
-                t.localScale = s;
+                var (at,turn,size) = _before[i];
+                var bone = _bones[i];
+                bone.SetLocalPositionAndRotation(Vector3.Lerp(at,bone.localPosition,_blend),Quaternion.Lerp(turn,bone.localRotation,_blend));
+                bone.localScale = Vector3.Lerp(size,bone.localScale,_blend);
             }
         }
     }
