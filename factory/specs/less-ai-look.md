@@ -36,4 +36,5 @@
   - Not in the spec: the title's letters are red and dark blue on parchment instead of gold, its embers are gone, and the leap bar on the cards is blue.
   - The card and the crest are separate pictures, because cards change width with the number of players. `factory/engraving/` draws them and the title. The castle comes from the lobby's own art.
   - `factory/sound/make_abilities.py` mixes the sounds into `Media/abilities.ogg`. The Templar's ward was already a recording, so it stays. Jumps, relics, traps, drums and the drawbridge are still generated.
-  - Not compiled or run in Unity: only the syntax was checked. No tests have run. Nobody had listened to the sounds before Anthony; they were chosen by name, pitch and loudness.
+  - GitHub's Windows build and unit tests passed on 2026-12-31 (run `53006565644`, 95.8% coverage), with the new tests. The staging track (playtest, balance and online matches) has not run on it yet, and nobody has seen it in the running game.
+  - The sounds were chosen by name, pitch and loudness, not by ear, before Anthony heard them.

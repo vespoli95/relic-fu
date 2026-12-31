@@ -25,4 +25,4 @@
 - **After building:** Anthony gave the go-ahead ("Push") on 2026-12-31, together with `less-ai-look.md`.
   - Checked on arenas 11 to 14, which have captures from Unity: the median difference is 2 to 3 of 255 per colour. What differs is mostly soft shadow edges and moving water.
   - The fountains' water jets are missing from the pictures. Each drop would be about one pixel in the picker.
-  - The picker itself was only seen as a mockup.
+  - GitHub's build and unit tests passed on 2026-12-31 (run `53006565644`). The picker itself was only seen as a mockup.
