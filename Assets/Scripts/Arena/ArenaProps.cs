@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,6 +17,8 @@ namespace RelicRumble.Arena
         private static readonly Color[] WallInks =
             { Inks.Oak, Inks.Oak, Inks.Oak, Inks.Leaf, Inks.Ember, Inks.Ice, Inks.Gold, Inks.Gold, Inks.Iron, Inks.Teal,
               Inks.Oak, Inks.Ice, Inks.Leaf, Inks.Gold };
+
+        internal static Color WallInk(int arena) => WallInks[arena - 1];
 
         internal static Mesh Model(int arena, string name) => Model(arena.ToString(), name);
 
@@ -50,7 +53,7 @@ namespace RelicRumble.Arena
                 else if (t.TryGetComponent<BreakableWall>(out var wall))
                 {
                     string model = wall.Short ? "short" : "wall";
-                    wall.Dress(new[] { Model(arena, model + 0), Model(arena, model + 1), Model(arena, model + 2) }, paint, WallInks[arena - 1]);
+                    wall.Dress(new[] { Model(arena, model + 0), Model(arena, model + 1), Model(arena, model + 2) }, paint, WallInk(arena));
                 }
                 else if (t.TryGetComponent<SpikeTrap>(out var trap)) trap.Dress(Model(arena, "grate"), Model(arena, "spikes"), paint);
                 else if (t.name.StartsWith("Spout_"))
@@ -83,7 +86,30 @@ namespace RelicRumble.Arena
                     Show(cloth, Model(arena, "banner"), paint);
                 }
             }
+            foreach (var pair in ArenaThemeBlueprints.Get(arena).Portals)
+            {
+                Doorway(root.Find(pair.Name + "_A"), arena, paint);
+                Doorway(root.Find(pair.Name + "_B"), arena, paint);
+            }
             return paint;
+        }
+
+        /// <summary>A stone doorway onto a starry sky, in place of the scenery file's ring and whirl. It keeps the whirl's color.</summary>
+        private static void Doorway(Transform portal, int arena, Material stone)
+        {
+            var sky = portal.GetComponentsInChildren<MeshRenderer>(true).First(r => r.sharedMaterial.shader.name == "RelicRumble/Portal").sharedMaterial;
+            foreach (Transform old in portal) old.gameObject.SetActive(false);
+            Transform Part(string name)
+            {
+                var part = new GameObject(name).transform;
+                part.SetParent(portal, false);
+                return part;
+            }
+            Show(Part("Arch"), Model(arena, "portal"), stone);
+            var veil = Part("Veil");
+            veil.localRotation = Quaternion.Euler(24, 0, 0); // LEAN in make_props.py
+            Show(veil, Model("Portal", "veil"), sky);
+            veil.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static int Index(Transform t) => int.Parse(t.name.Substring(t.name.IndexOf('_') + 1));

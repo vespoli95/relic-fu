@@ -12,7 +12,7 @@ namespace RelicRumble.UI
 {
     /// <summary>
     /// Resolution-independent (720p Switch handheld & 1080p docked/desktop) UI for:
-    /// - 8-Slot Couch Party Class Selection Lobby with FFA/Teams, Arena Picker & Shrine Toggle
+    /// - 8-Slot Couch Party Class Selection Lobby with FFA/Teams & Arena Picker
     /// - Live Round HUD (score pips, the relic each fighter has, ability & dash bars, kill feed)
     /// - Match Victory overlay with Party Awards & instant rematch
     /// </summary>
@@ -258,6 +258,8 @@ namespace RelicRumble.UI
                     break;
             }
 
+            float dark = MatchManager.Instance.RoundFade;
+            if (dark > 0) DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.05f,.025f,.012f,Mathf.SmoothStep(0,1,dark)));
             if (_leaving) DrawLeaving();
             else if (MatchManager.Instance.IsPaused) DrawPause();
             DrawTitleFade();

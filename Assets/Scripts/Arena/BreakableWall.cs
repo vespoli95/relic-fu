@@ -5,8 +5,8 @@ using UnityEngine;
 namespace RelicRumble.Arena
 {
     /// <summary>
-    /// One section of a low wall. It stops fighters and shots until three hits have broken it. Fighters can jump over it or stand on it.
-    /// ArenaBuilder treats it as a platform without stairs, and forgets it once it breaks.
+    /// One section of a low wall, or a tower. It stops fighters and shots until three hits have broken it. Fighters can jump over a
+    /// wall or stand on it. ArenaBuilder treats walls as platforms without stairs, and forgets them once they break. A tower has a collider.
     /// </summary>
     public sealed class BreakableWall : MonoBehaviour
     {
@@ -24,6 +24,9 @@ namespace RelicRumble.Arena
         private MeshFilter _shown;
         private Color _burst;
         private float _nextHit;
+        private Transform _tower; // What a tower looks like. Walls have stages instead.
+        private Quaternion _upright;
+        private float _tall = Height;
 
         public bool Short { get; private set; }
         public float Length => LengthOf(Short);
@@ -44,6 +47,21 @@ namespace RelicRumble.Arena
             return wall;
         }
 
+        /// <summary>Makes a tower breakable. Call it on the object with its collider, after all walls are placed.</summary>
+        internal static void CreateTower(BoxCollider box, Transform look, Color burst)
+        {
+            var tower = box.gameObject.AddComponent<BreakableWall>();
+            Vector3 at = box.transform.position, size = box.size;
+            tower._ground = new Rect(at.x - size.x * .5f, at.z - size.z * .5f, size.x, size.z);
+            tower._tall = size.y;
+            tower._tower = look;
+            tower._upright = look.localRotation;
+            tower._burst = burst;
+            Placed.Add(tower);
+        }
+
+        internal bool IsTower => _tower != null;
+
         /// <param name="stages">Whole, after one hit and after two.</param>
         internal void Dress(Mesh[] stages, Material paint, Color burst)
         {
@@ -57,7 +75,7 @@ namespace RelicRumble.Arena
         /// <summary>How far a point is from the wall.</summary>
         internal float Distance(Vector3 point) => new Vector3(
             Mathf.Max(0, _ground.xMin - point.x, point.x - _ground.xMax),
-            Mathf.Max(0, -point.y, point.y - Height),
+            Mathf.Max(0, -point.y, point.y - _tall),
             Mathf.Max(0, _ground.yMin - point.z, point.z - _ground.yMax)).magnitude;
 
         /// <summary>Hits every wall within reach of an attack.</summary>
@@ -67,20 +85,22 @@ namespace RelicRumble.Arena
                 if (wall != null && wall.Left > 0 && wall.Distance(center) <= radius) wall.Hit(damage);
         }
 
-        private void Hit(int damage)
+        internal void Hit(int damage = 1)
         {
             if (Time.time < _nextHit) return;
             _nextHit = Time.time + Pause;
             Weaken(Mathf.Max(0, Left - damage));
-            var middle = transform.position + Vector3.up * (Height * .5f);
+            var middle = transform.position + Vector3.up * (_tall * .5f);
             if (Left > 0)
             {
                 VisualFactory.SpawnBurst(middle, _burst, 8, 6f, .3f, .18f);
                 SoundFX.Play(SfxType.CrateBreak, .5f);
                 return;
             }
+            // Along a wall, or up a tower.
+            var apart = IsTower ? Vector3.up * (_tall / 3) : transform.right * (Length / 3);
             for (int i = -1; i <= 1; i++)
-                VisualFactory.SpawnBurst(middle + transform.right * (i * Length / 3), _burst, 12, 8.5f, .4f, .24f);
+                VisualFactory.SpawnBurst(middle + apart * i, _burst, 12, 8.5f, .4f, .24f);
             SoundFX.Play(SfxType.CrateBreak, 1f);
             CameraRig.Instance?.AddShake(.35f, .1f);
         }
@@ -90,15 +110,30 @@ namespace RelicRumble.Arena
         {
             if (left >= Left) return;
             Left = left;
-            if (left > 0) _shown.sharedMesh = _stages[Strength - left];
+            if (left > 0)
+            {
+                if (IsTower) Lean(Strength - left);
+                else _shown.sharedMesh = _stages[Strength - left];
+            }
             else
             {
                 ArenaBuilder.Instance.RemoveWall(this);
+                if (IsTower) _tower.gameObject.SetActive(false);
                 gameObject.SetActive(false);
             }
         }
 
-        /// <summary>Two bits for each section: the hits it can still take. No arena has more than ten.</summary>
+        /// <summary>A damaged tower sinks and leans over, away from the middle of the arena. After two hits it has lost what was on top.</summary>
+        private void Lean(int hits)
+        {
+            float side = transform.position.x < 0 ? 1 : -1;
+            _tower.localRotation = Quaternion.Euler(-3 * hits, 0, side * 5 * hits) * _upright;
+            _tower.localPosition = new Vector3(_tower.localPosition.x, -.12f * hits, _tower.localPosition.z);
+            if (hits > 1)
+                foreach (Transform top in _tower) top.gameObject.SetActive(false);
+        }
+
+        /// <summary>Two bits for each one: the hits it can still take. No arena has more than ten sections and three towers.</summary>
         internal static uint Capture()
         {
             uint bits = 0;

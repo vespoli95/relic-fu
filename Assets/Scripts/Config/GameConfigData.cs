@@ -26,7 +26,7 @@ namespace RelicRumble.Config
     [Serializable]
     public class GameConfigData
     {
-        public int configVersion = 9;
+        public int configVersion = 10;
         public MatchConfig match = new MatchConfig();
         public MovementConfig movement = new MovementConfig();
         public CombatConfig combat = new CombatConfig();
@@ -139,7 +139,7 @@ namespace RelicRumble.Config
 
             cfg.classes.warlord = new ClassTuning
             {
-                displayName = "Warlord",
+                displayName = "Dwarf",
                 title = "Breaker of the Forge",
                 weaponName = "Basalt Maul",
                 abilityName = "Fault Line",
@@ -198,7 +198,7 @@ namespace RelicRumble.Config
             cfg.match.shrineSpawnInterval = 6.5f;
             cfg.movement.baseMoveSpeed = 8.8f;
             cfg.movement.dashSpeed = 14f;
-            cfg.movement.dashRecoveryDelay = 0.6f;
+            cfg.movement.dashRecoveryDelay = 0.3f;
             cfg.combat.arrowMaxSpeed = 30f;
             cfg.combat.fireballSpeed = 18f;
             cfg.combat.soulBoltSpeed = 16f;
@@ -220,7 +220,7 @@ namespace RelicRumble.Config
             cfg.match.gamePaceScale = 0.68f;
             cfg.match.enableRelicShrines = false;
             cfg.movement.baseMoveSpeed = 6.2f;
-            cfg.movement.dashRecoveryDelay = 1.35f;
+            cfg.movement.dashRecoveryDelay = 0.675f;
             return cfg;
         }
     }
@@ -234,7 +234,8 @@ namespace RelicRumble.Config
         public float entranceSeconds = 7f; // The walk over the drawbridge before round 1. 0 turns it off.
         public float roundStartCountdown = 3f;
         public float battleTitleSeconds = 1.2f; // Over the start of each round. 0 turns it and its horns off.
-        public float roundEndDelay = 2.2f;
+        public float roundEndDelay = 3.4f; // From the last knockout to the scores. The fade is its last part.
+        public float roundFadeSeconds = 0.5f; // To black before the scores, and again as long to show them. 0 turns it off.
         public float hitStopDuration = 0.065f;
         public float screenShakeIntensity = 0.45f;
         public int botCount = 0;
@@ -258,7 +259,7 @@ namespace RelicRumble.Config
         public float dashSpeed = 10.9f;
         public float dashDuration = 0.18f;
         [UnityEngine.Serialization.FormerlySerializedAs("dashCooldown")]
-        public float dashRecoveryDelay = 1f;
+        public float dashRecoveryDelay = 0.5f;
         public float dashInvulnDuration = 0.2f;
         public float knockbackForce = 10f;
     }
@@ -270,6 +271,7 @@ namespace RelicRumble.Config
         public float hitInvulnDuration = 0.42f;
 
         // Melee strike tuning
+        public float hitMargin = 0.2f; // Every attack also hits this far outside its shape.
         public float meleeRange = 2.55f;
         public float meleeCooldown = 0.52f;
         public float meleeArcDegrees = 135f;

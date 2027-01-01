@@ -15,7 +15,7 @@ antvespolidev@gmail.com
 
 许多战斗音效来自以CC0发布的素材包，其中包括rubberduck的100 CC0 SFX。
 
-技能、击倒和回合胜利号角的声音由Versilian Studios（VSCO 2和Versilian Community Sample Library）、rubberduck和Ben Burnes的录音混合而成。女巫、祭司和督军的声音来自Team Forbidden的Warfork和The Motion Monkey的Retro Arcade Sounds Pack。以上内容均以CC0发布。
+技能、击倒和回合胜利号角的声音由Versilian Studios（VSCO 2和Versilian Community Sample Library）、rubberduck和Ben Burnes的录音混合而成。女巫、祭司和矮人的声音来自Team Forbidden的Warfork和The Motion Monkey的Retro Arcade Sounds Pack。以上内容均以CC0发布。
 
 # 字体
 

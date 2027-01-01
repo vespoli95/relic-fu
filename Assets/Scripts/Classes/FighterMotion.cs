@@ -21,14 +21,27 @@ namespace RelicRumble.Classes
             {
                 Data = ArenaScenery.Read("Rigs/"+(int)id,Meshes);
                 foreach (var paint in Data.paints) Paints.Add(ArenaScenery.CreatePaint(paint));
-                foreach (var motion in Data.motions) Motions.Add(motion.name,motion);
+                foreach (var motion in Data.motions)
+                {
+                    Motions.Add(motion.name,motion);
+                    if (System.Array.IndexOf(Loops,motion.name) >= 0) CloseLoop(motion);
+                }
                 for (int i=0;i<Paints.Count;i++)
                 {
                     if (Data.paints[i].unlit) Paints[i].SetInt("_Cull",1);
                     else Paints[i].SetFloat("_Fighter",1);
                 }
             }
+
+            private void CloseLoop(ArenaScenery.Motion motion)
+            {
+                for (int i=0;i<Data.nodes.Length;i++)
+                    if (Data.nodes[i].start==i) FighterMotion.CloseLoop(Data.nodes[i].frames,motion.offset,motion.count);
+            }
         }
+
+        /// <summary>The motions that start over when they end.</summary>
+        internal static readonly string[] Loops = { "Idle", "Run", "Swim", "Float", "Ambush" };
 
         private static readonly Dictionary<ClassId,Model> Models = new();
         private readonly Model _model;
@@ -68,6 +81,28 @@ namespace RelicRumble.Classes
                 renderers.Add(renderer);
             }
             Pose("Idle",0,0);
+        }
+
+        /// <summary>
+        /// The recorded loops stop a little away from where they start, which shows as a jump every time around. This spreads
+        /// that distance over the whole motion, so that the last frame is the first one again.
+        /// </summary>
+        internal static void CloseLoop(float[] frames, int offset, int count)
+        {
+            int start = offset*10, end = (offset+count-1)*10;
+            Vector3 move = V(frames,start)-V(frames,end), grow = V(frames,start+7)-V(frames,end+7);
+            var turn = Quaternion.Inverse(Q(frames,end))*Q(frames,start);
+            for (int i=1;i<count;i++)
+            {
+                int at = start+i*10;
+                float share = Mathf.SmoothStep(0,1,i/(count-1f));
+                var p = V(frames,at)+move*share;
+                var q = Q(frames,at)*Quaternion.Slerp(Quaternion.identity,turn,share);
+                var s = V(frames,at+7)+grow*share;
+                (frames[at],frames[at+1],frames[at+2]) = (p.x,p.y,p.z);
+                (frames[at+3],frames[at+4],frames[at+5],frames[at+6]) = (q.x,q.y,q.z,q.w);
+                (frames[at+7],frames[at+8],frames[at+9]) = (s.x,s.y,s.z);
+            }
         }
 
         private static Vector3 V(float[] a,int i) => new(a[i],a[i+1],a[i+2]);

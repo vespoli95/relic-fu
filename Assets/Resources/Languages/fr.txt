@@ -4,6 +4,9 @@
 + KEYBOARD
 + CLAVIER
 
++ KEYBOARD 2
++ CLAVIER 2
+
 +1 HEART
 +1 CŒUR
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 ÉGIDE : RENVOYÉ !
-
-AI BOT
-BOT
 
 ALL PHONES READY — STARTING IN {0}...
 TÉLÉPHONES PRÊTS — DÉBUT DANS {0}...
@@ -391,9 +391,6 @@ Maître de la parade : {0} (parades : {1})
 Destructible Crates
 Caisses destructibles
 
-Details
-Détails
-
 Dodge / Walls / Moats
 Esquive / Murs / Douves
 
@@ -405,6 +402,9 @@ Rassemble les rivaux proches et ralentis-les.
 
 Drawing {0}% (2 dmg!)
 Tendu à {0} % (2 dégâts !)
+
+Dwarf
+Nain
 
 ENABLED
 OUI
@@ -472,6 +472,12 @@ CHACUN POUR SOI
 FULLSCREEN
 PLEIN ÉCRAN
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+Rapide, et redoutable de loin. Décoche cinq flèches d’un coup et bondit en arrière.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+Rapide, avec des éclats de glace fulgurants. Rassemble ses rivaux et les ralentit.
+
 Fault Line
 Faille
 
@@ -486,6 +492,9 @@ Taille des combattants
 
 Fighters
 Combattants
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+Se bat de près avec deux dagues. Disparaît dans la fumée, puis frappe très fort.
 
 Final Kill Slow-Mo
 Ralenti du dernier K.-O.
@@ -838,6 +847,9 @@ Clic milieu
 Moon
 Lune
 
+More details
+Plus de détails
+
 Mouse
 Souris
 
@@ -1069,9 +1081,6 @@ REFAIRE L’ARÈNE
 RECONN...
 RECONN...
 
-RELICS
-RELIQUES
-
 RELOAD FROM DISK
 RECHARGER LE FICHIER
 
@@ -1267,6 +1276,9 @@ Réglages
 Shift
 Maj
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+Tire des traits qui poursuivent les rivaux. Traverse les murs et laisse une bombe derrière lui.
+
 Shows frames per second during a match.
 Affiche les images par seconde pendant le combat.
 
@@ -1278,6 +1290,12 @@ Bras d’argent
 
 Slayer Award: {0} ({1} KOs)
 Plus de K.-O. : {0} ({1})
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+Plutôt lent, avec un lourd marteau de longue portée. Fend le sol et repousse ses rivaux.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+Plutôt lent, avec un large coup d’épée. Frappe le sol et lève un bouclier.
 
 Small Arena Depth
 Profondeur petite arène
@@ -1356,6 +1374,9 @@ Tu survis à un K.-O.
 
 Swing the mace in a wide, short arc for 2 damage.
 Un coup de masse large et court inflige 2 dégâts.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+Frappe de près avec sa masse. Lance sept traits de lumière et accélère.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 Gardien juré de la Citadelle du Soleil. Perce les lignes ennemies avec espadon et bouclier.
@@ -1468,6 +1489,9 @@ Thorn
 Thorn Pod
 Cosse d’épines
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+Lance des boules de feu explosives. Souffle tout autour et met le feu au sol.
+
 Thunder Keep
 Donjon du Tonnerre
 
@@ -1527,9 +1551,6 @@ Déplace-toi
 
 Walk into it. Relics make you stronger until the round ends.
 Marche dessus. Les reliques te renforcent jusqu’à la fin de la manche.
-
-Warlord
-Conquérant
 
 Water slows you down. Leap over it.
 L’eau te ralentit. Bondis par-dessus.

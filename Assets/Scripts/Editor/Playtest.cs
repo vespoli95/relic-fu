@@ -458,7 +458,8 @@ namespace RelicRumble.EditorTools
         private static void CheckWalls(ArenaBuilder arena, ArenaThemeBlueprint bp, string place)
         {
             int pillars = arena.GetComponentsInChildren<BoxCollider>().Count(box => box.name.StartsWith("Pillar_"));
-            var walls = arena.GetComponentsInChildren<BreakableWall>();
+            var walls = arena.GetComponentsInChildren<BreakableWall>().Where(wall => !wall.IsTower).ToArray();
+            Check(arena.GetComponentsInChildren<BreakableWall>().Count(wall => wall.IsTower) == pillars, place + "a pillar can't be broken");
             Check(pillars == bp.KeepPillars.Take(ArenaBuilder.IsSmall ? 2 : 3).Count(i => !PillarOnEmblem(bp, i)), $"{place}{pillars} pillars stand");
             // A small arena may lose a section that would cross the emblem.
             int sections = bp.Walls.Take(ArenaBuilder.IsSmall ? 2 : 4).Sum(wall => wall.Sections.Length);
@@ -661,7 +662,7 @@ namespace RelicRumble.EditorTools
                 for (int z = -4; z <= 4; z++)
                     on.Add((box.name, Around(box.transform.TransformPoint(box.center + Vector3.Scale(box.size, new Vector3(x, 0, z) * .125f)), 0)));
             }
-            foreach (var wall in arena.GetComponentsInChildren<BreakableWall>())
+            foreach (var wall in arena.GetComponentsInChildren<BreakableWall>().Where(wall => !wall.IsTower))
             {
                 var seen = wall.GetComponent<MeshRenderer>().bounds;
                 on.Add((wall.name, new Rect(seen.center.x - seen.extents.x + .1f, seen.center.z - seen.extents.z + .1f, seen.size.x - .2f, seen.size.z - .2f)));
@@ -721,7 +722,19 @@ namespace RelicRumble.EditorTools
             }
             Check(!wall.gameObject.activeInHierarchy && dummy.CurrentHealth == dummy.MaxHealth, "the wall did not break, or let a shot through");
             yield return Until(() => Past() > 0, 2f, "a fighter could not walk where the wall had been");
-            Results.Add("A wall broke after 3 hits");
+
+            var tower = ArenaBuilder.Instance.GetComponentsInChildren<BreakableWall>().First(w => w.IsTower);
+            at = tower.transform.position;
+            for (int hit = 1; hit <= BreakableWall.Strength; hit++)
+            {
+                Check(tower.gameObject.activeInHierarchy, $"the tower broke after {hit - 1} hits");
+                CombatProjectile.Spawn(hero, ProjectileKind.Arrow, at + new Vector3(0, .85f, -2.2f), Vector3.forward, 15f, 12f, 1, "test");
+                int left = BreakableWall.Strength - hit;
+                yield return Until(() => tower.Left == left, 1f, $"shot {hit} did not hurt the tower");
+                yield return Wait(.3f);
+            }
+            Check(!tower.gameObject.activeInHierarchy, "the tower did not break");
+            Results.Add("A wall and a tower broke after 3 hits each");
         }
 
         /// <summary>Every bush and fountain can be seen and has the parts the game moves.</summary>

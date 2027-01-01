@@ -90,6 +90,19 @@ namespace RelicRumble.Core
                 return Mathf.SmoothStep(0f, 1f, (WinnerSeconds - cfg.finalKillSlowMoDuration) / cfg.winnerZoomSeconds);
             }
         }
+        /// <summary>How dark the screen is between the end of a round and its scores, from 0 to 1. The tutorial shows no scores.</summary>
+        public float RoundFade
+        {
+            get
+            {
+                var cfg = ConfigManager.Current.match;
+                float fade = Mathf.Min(cfg.roundFadeSeconds, cfg.roundEndDelay * .5f);
+                if (fade <= 0f || Tutorial != null) return 0f;
+                if (State == MatchState.RoundOver) return Mathf.Clamp01((WinnerSeconds - cfg.roundEndDelay + fade) / fade);
+                return State == MatchState.Standings || State == MatchState.MatchOver ? Mathf.Clamp01(1f - _scoresSeconds / fade) : 0f;
+            }
+        }
+        private float _scoresSeconds;
         public bool IsSuddenDeath => State == MatchState.Playing && RoundTimerRemaining <= 0f;
         // Kept packed, so guests can show them in their own language.
         private string _banner = "CHOOSE YOUR MYSTICAL CLASS", _killFeed = "";
@@ -148,6 +161,10 @@ namespace RelicRumble.Core
             }
         }
 
+        /// <summary>A random class, but not the one this seat had.</summary>
+        private static ClassId AnotherClass(ClassId old) =>
+            ClassCatalog.GetByIndex((int)old + UnityEngine.Random.Range(1, ClassCatalog.All.Count)).Id;
+
         // Leaves the title and its main menu. Matches return to the lobby.
         public void OpenLobby()
         {
@@ -192,6 +209,8 @@ namespace RelicRumble.Core
             slot.IsJoined = false;
             slot.IsBot = true;
             slot.Name = "Open Slot";
+            // Whoever sits here next starts with a new one.
+            slot.SelectedClass = AnotherClass(slot.SelectedClass);
             OnStateChanged?.Invoke();
         }
 
@@ -274,6 +293,16 @@ namespace RelicRumble.Core
             OnStateChanged?.Invoke();
         }
 
+        /// <summary>The second player on the keyboard has the second seat. A bot makes way for them.</summary>
+        public bool CanJoinSecondKeyboard => State == MatchState.Lobby && !IsOnline && Slots[0].IsJoined && (!Slots[1].IsJoined || Slots[1].IsBot);
+
+        public void JoinSecondKeyboard()
+        {
+            if (!CanJoinSecondKeyboard) return;
+            if (!Slots[1].IsJoined) ToggleSlotMode(1);
+            ToggleSlotMode(1);
+        }
+
         public bool CanStart()
         {
             if (IsOnlineGuest) return false;
@@ -309,6 +338,8 @@ namespace RelicRumble.Core
             if (IsOnlineGuest) return;
             if (!CanStart()) return;
             Standings.Clear();
+            _relicSpots.Clear();
+            _relicMisses = 0;
             if (State == MatchState.MatchOver)
             {
                 foreach (var s in Slots)
@@ -470,26 +501,52 @@ namespace RelicRumble.Core
             CameraRig.Instance?.SetTargets(Fighters);
         }
 
-        /// <summary>Somewhere everyone has to walk to: the spot whose closest fighter is the farthest away, out of a few.</summary>
-        private bool TryFindRelicSpot(out Vector3 best)
+        // Where relics have appeared in this match, in any of its rounds.
+        private readonly List<Vector3> _relicSpots = new();
+        private int _relicMisses;
+
+        /// <summary>Finds a place for the next relic, well away from where the earlier ones of this match were.</summary>
+        internal bool TryFindRelicSpot(out Vector3 best)
         {
             best = Vector3.zero;
-            float far = -1f;
-            for (int i = 0; i < 12 && ArenaBuilder.Instance != null; i++)
+            var free = new List<Vector3>();
+            for (int i = 0; i < 16 && ArenaBuilder.Instance != null; i++)
             {
-                Vector3 spot = ArenaBuilder.Instance.GetRandomSafeInteriorPoint();
+                if (!ArenaBuilder.Instance.TryGetInteriorPoint(out var spot)) continue;
                 // In sudden death, not where the ring is about to be.
                 if (new Vector2(spot.x, spot.z).magnitude > CurrentSuddenDeathRadius - 4f) continue;
                 // A fountain, a seal or a trap would hide under the altar.
                 if (SunstoneFountain.IsNear(spot, 3.4f) || ArenaRune.IsNear(spot, 2.8f) || SpikeTrap.IsNear(spot, 2.8f)) continue;
-                float near = float.MaxValue;
-                foreach (var f in Fighters)
-                    if (f != null && f.IsAlive) near = Mathf.Min(near, Vector3.Distance(f.transform.position, spot));
-                if (near <= far) continue;
-                far = near;
-                best = spot;
+                free.Add(spot);
             }
-            return far >= 0f;
+            // They move closer together when a long match has filled the arena, but never onto the same spot.
+            foreach (float apart in new[] { 3.5f, 2.2f, 1.2f })
+            {
+                float far = -1f;
+                foreach (var spot in free)
+                {
+                    if (_relicSpots.Exists(old => new Vector2(old.x - spot.x, old.z - spot.z).sqrMagnitude < apart * apart)) continue;
+                    // Somewhere everyone has to walk to: the spot whose closest fighter is the farthest away.
+                    float near = float.MaxValue;
+                    foreach (var f in Fighters)
+                        if (f != null && f.IsAlive) near = Mathf.Min(near, Vector3.Distance(f.transform.position, spot));
+                    if (near <= far) continue;
+                    far = near;
+                    best = spot;
+                }
+                if (far < 0f) continue;
+                _relicSpots.Add(best);
+                _relicMisses = 0;
+                return true;
+            }
+            // Several misses in a row mean that no room is left, or a small arena would get no more relics. Forget the oldest spots.
+            // Sudden death leaves too little room to tell.
+            if (free.Count > 0 && !IsSuddenDeath && ++_relicMisses >= 8)
+            {
+                _relicSpots.RemoveRange(0, Mathf.Min(5, _relicSpots.Count));
+                _relicMisses = 0;
+            }
+            return false;
         }
 
         private void ClearRoundEntities()
@@ -649,13 +706,8 @@ namespace RelicRumble.Core
 
             if (winner != null) SoundFX.Voice(winner.ClassDef.Id, "Victory", winner.transform.position.x);
             ScoreRound(Standings, isTeams);
-            float wait = ConfigManager.Current.match.roundEndDelay;
-            float elapsed = 0f;
-            while (elapsed < wait)
-            {
-                if (!IsFrozen) elapsed += Time.unscaledDeltaTime;
-                yield return null;
-            }
+            // The same clock as the camera and the fade, so the screen is always dark when the scores come.
+            while (WinnerSeconds < ConfigManager.Current.match.roundEndDelay) yield return null;
 
             _slowMoTimer = 0f;
             RefreshTimeScale();
@@ -733,6 +785,8 @@ namespace RelicRumble.Core
 
         private void Update()
         {
+            if (State != MatchState.Standings && State != MatchState.MatchOver) _scoresSeconds = 0f;
+            else if (!IsFrozen) _scoresSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (State != MatchState.RoundOver) WinnerSeconds = 0f;
             else if (!IsFrozen)
             {
@@ -788,10 +842,12 @@ namespace RelicRumble.Core
             if (matchCfg.enableRelicShrines && !RelicShrine.IsOneWaiting)
             {
                 _shrineSpawnTimer -= Time.deltaTime;
-                if (_shrineSpawnTimer <= 0f && TryFindRelicSpot(out var spot))
+                if (_shrineSpawnTimer <= 0f)
                 {
-                    _shrineSpawnTimer = matchCfg.shrineSpawnInterval;
-                    RelicShrine.SpawnRandom(spot);
+                    bool found = TryFindRelicSpot(out var spot);
+                    // Without a spot, look again soon, but not in every frame.
+                    _shrineSpawnTimer = found ? matchCfg.shrineSpawnInterval : .1f;
+                    if (found) RelicShrine.SpawnRandom(spot);
                 }
             }
 

@@ -176,13 +176,13 @@ namespace RelicRumble.UI
         private void DrawPause()
         {
             BattlePage();
-            Text(new Rect(114,142,350,72),IsOnlineGuest ? "The host paused the match" : "Paused",45,BlueInk,TextAnchor.MiddleLeft,_grenze);
-            Text(new Rect(114,220,342,74),ArenaBuilder.Instance.Hint,19,Dark,TextAnchor.UpperLeft,_italic,true);
+            Text(new Rect(BattleText,142,350,72),IsOnlineGuest ? "The host paused the match" : "Paused",45,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(BattleText,220,342,74),ArenaBuilder.Instance.Hint,19,Dark,TextAnchor.UpperLeft,_italic,true);
             if (IsOnlineGuest) return;
             if (MatchManager.Instance.Tutorial != null) { DrawTutorialPause(); return; }
-            if (ActionButton(new Rect(114,331,294,44),"Resume",true,cue:MenuCue.Back)) MatchManager.Instance.Pause(false);
-            if (ActionButton(new Rect(114,384,294,44),"Settings")) OpenSettings();
-            if (ActionButton(new Rect(114,437,294,44),"Return to party",cue:MenuCue.Back)) MatchManager.Instance.ReturnToLobby();
+            if (ActionButton(new Rect(BattleText,331,294,44),"Resume",true,cue:MenuCue.Back)) MatchManager.Instance.Pause(false);
+            if (ActionButton(new Rect(BattleText,384,294,44),"Settings")) OpenSettings();
+            if (ActionButton(new Rect(BattleText,437,294,44),"Return to party",cue:MenuCue.Back)) MatchManager.Instance.ReturnToLobby();
         }
 
         private void DrawInMatchHud()
@@ -656,7 +656,7 @@ namespace RelicRumble.UI
             {
                 DrawRect(new Rect(226,top,828,34),s.WonRound ? Scarlet : new Color(.47f,.27f,.10f,.09f));
                 string team = ConfigManager.Current.match.teamMode ? Words.Show(s.TeamIndex==0 ? "Sun" : "Moon")+"   " : "";
-                Row(top,new[] {"#"+s.Rank,team+Words.Name(s.Name),s.SelectedClass.ToString(),s.Score.ToString(),
+                Row(top,new[] {"#"+s.Rank,team+Words.Name(s.Name),ClassCatalog.Get(s.SelectedClass).Tuning.displayName,s.Score.ToString(),
                     s.MatchKills.ToString(),s.Outlasted.ToString(),"+"+s.Gained,s.Points.ToString()},s.WonRound ? Cream : Dark);
                 top+=36;
             }

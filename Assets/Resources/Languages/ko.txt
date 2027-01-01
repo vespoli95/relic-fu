@@ -4,6 +4,9 @@
 + KEYBOARD
 + 키보드
 
++ KEYBOARD 2
++ 키보드 2
+
 +1 HEART
 하트 +1
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 방패 반사!
-
-AI BOT
-봇
 
 ALL PHONES READY — STARTING IN {0}...
 모두 준비 완료 — {0}초 뒤 시작...
@@ -391,9 +391,6 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 부서지는 상자
 
-Details
-상세 정보
-
 Dodge / Walls / Moats
 회피 / 벽 / 해자
 
@@ -405,6 +402,9 @@ Drag nearby rivals together and slow them.
 
 Drawing {0}% (2 dmg!)
 당기는 중 {0}% (피해 2!)
+
+Dwarf
+드워프
 
 ENABLED
 켬
@@ -472,6 +472,12 @@ FREE-FOR-ALL
 FULLSCREEN
 전체 화면
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+빠르고 멀리서 강해요. 화살 다섯 발을 한꺼번에 쏘고 뒤로 뛰어요.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+빠르고 얼음 조각을 재빨리 쏴요. 상대를 모아 느리게 해요.
+
 Fault Line
 대지 균열
 
@@ -486,6 +492,9 @@ Fighter Scale
 
 Fighters
 전사
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+쌍단검으로 가까이에서 싸워요. 연기 속으로 사라졌다가 아주 세게 쳐요.
 
 Final Kill Slow-Mo
 마지막 KO 슬로모션
@@ -838,6 +847,9 @@ Middle click
 Moon
 달
 
+More details
+더 자세히
+
 Mouse
 마우스
 
@@ -1069,9 +1081,6 @@ REBUILD ARENA
 RECONN...
 재연결...
 
-RELICS
-유물
-
 RELOAD FROM DISK
 파일에서 불러오기
 
@@ -1267,6 +1276,9 @@ Settings
 Shift
 Shift
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+상대를 따라 휘는 탄을 쏴요. 벽을 뚫고 도약하며 폭탄을 남겨요.
+
 Shows frames per second during a match.
 대전 중에 초당 프레임 수를 보여 줘요.
 
@@ -1278,6 +1290,12 @@ Silver Arm
 
 Slayer Award: {0} ({1} KOs)
 최다 KO: {0} ({1}회)
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+느리지만 무거운 망치가 멀리 닿아요. 땅을 갈라 상대를 밀쳐내요.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+느리지만 검을 넓게 휘둘러요. 땅을 내리치고 방패를 들어요.
 
 Small Arena Depth
 작은 아레나 세로
@@ -1356,6 +1374,9 @@ KO를 한 번 버텨요
 
 Swing the mace in a wide, short arc for 2 damage.
 철퇴를 짧고 넓게 휘둘러 피해 2를 줘요.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+가까이에서 철퇴를 휘둘러요. 빛줄기 일곱 발을 쏘고 빨라져요.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 태양 성채에 맹세한 수호자. 대검과 방패로 적진을 뚫어요.
@@ -1468,6 +1489,9 @@ Thorn
 Thorn Pod
 가시 꼬투리
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+폭발하는 불덩이를 던져요. 주위를 모두 날리고 땅에 불을 붙여요.
+
 Thunder Keep
 천둥 성
 
@@ -1527,9 +1551,6 @@ Walk around
 
 Walk into it. Relics make you stronger until the round ends.
 걸어가서 닿으면 돼요. 라운드가 끝날 때까지 강해져요.
-
-Warlord
-전쟁군주
 
 Water slows you down. Leap over it.
 물속에서는 느려져요. 뛰어넘으세요.

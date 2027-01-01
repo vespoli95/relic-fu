@@ -36,10 +36,10 @@ namespace RelicRumble.Arena
         /// <summary>What can hide a fighter: how far to its side they are in view, and how far behind it.</summary>
         private readonly List<(Vector3 at, float clear, float reach)> _tall = new();
 
-        public bool IsInMoat(Vector3 position)
+        public bool IsInMoat(Vector3 position, float margin = 0)
         {
             foreach (var moat in _moats)
-                if (moat.Contains(position)) return true;
+                if (moat.Contains(position, margin)) return true;
             return false;
         }
 
@@ -120,7 +120,7 @@ namespace RelicRumble.Arena
             BuildColliders(bp, w, d, leftOut);
             // Bake before adding breakable props. Bots can strike crates to open their path.
             Physics.SyncTransforms();
-            float clearance = .52f * cfg.fighterScale + .12f;
+            float clearance = (Combat.FighterController.BodyRadius + .04f) * cfg.fighterScale;
             var traps = _arenaRoot.GetComponentsInChildren<SpikeTrap>();
             Routes = new AI.ArenaRoutes(w, d, point => Inside(point, clearance) && !System.Array.Exists(traps, trap => trap.Covers(point, .55f)) &&
                 SampleGroundElevation(point.x, point.z, 10f) < .15f &&
@@ -243,7 +243,11 @@ namespace RelicRumble.Arena
             }
         }
 
-        internal void RemoveWall(BreakableWall wall) => _elevatedPlatforms.RemoveAll(p => p.Wall == wall);
+        internal void RemoveWall(BreakableWall wall)
+        {
+            if (wall.IsTower) _tall.RemoveAll(t => (t.at - wall.transform.position).sqrMagnitude < .01f);
+            else _elevatedPlatforms.RemoveAll(p => p.Wall == wall);
+        }
 
         private static float Distance(Rect a, Rect b) => new Vector2(
             Mathf.Max(0, a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(0, a.yMin - b.yMax, b.yMin - a.yMax)).magnitude;
@@ -322,6 +326,7 @@ namespace RelicRumble.Arena
                 var shape = obj.AddComponent<BoxCollider>();
                 shape.size = new Vector3(width,2.3f * Mathf.Max(1, bp.PillarScale[i]),width);
                 shape.center = Vector3.up * shape.size.y * .5f;
+                BreakableWall.CreateTower(shape, _arenaRoot.transform.Find($"RunePillar_{i}"), ArenaProps.WallInk(bp.Id));
             }
         }
 
@@ -440,7 +445,7 @@ namespace RelicRumble.Arena
         internal List<Vector3> WayIn(Vector3 from, Vector3 to)
         {
             const float aside = .6f;
-            float clearance = .52f * ConfigManager.Current.arena.fighterScale + .35f;
+            float clearance = Combat.FighterController.BodyRadius * ConfigManager.Current.arena.fighterScale + .27f;
             // Water, platforms and breakable walls have no colliders.
             bool Flat(Vector3 at) => !IsInMoat(at) && SampleGroundElevation(at.x, at.z, 10f) < .15f;
             _waysIn ??= new AI.ArenaRoutes(Width, Depth, point => Inside(point, clearance) &&
@@ -608,21 +613,42 @@ namespace RelicRumble.Arena
             return false;
         }
 
-        public Vector3 GetRandomSafeInteriorPoint()
+        public Vector3 GetRandomSafeInteriorPoint() =>
+            TryGetInteriorPoint(out var point) ? point : ClampToDryPoint(Vector3.zero);
+
+        /// <summary>Water counts as this much wider for a relic. Its altar and its aura reach that far around it.</summary>
+        internal const float RelicRoom = 1.5f;
+
+        /// <summary>A random spot with room for a relic: level ground, away from water, props and edges.</summary>
+        internal bool TryGetInteriorPoint(out Vector3 candidate)
         {
-            for (int attempt = 0; attempt < 12; attempt++)
+            for (int attempt = 0; attempt < 24; attempt++)
             {
-                Vector3 candidate = new Vector3(
+                candidate = new Vector3(
                     Random.Range(-Width * 0.28f, Width * 0.28f),
                     0f,
                     Random.Range(-Depth * 0.26f, Depth * 0.26f));
-                if (Inside(candidate, 1f) && !IsInMoat(candidate) && !_elevatedPlatforms.Exists(p => p.Wall != null && p.Wall.Distance(candidate) < 1f) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
+                var at = candidate;
+                if (Inside(candidate, 1f) && !IsInMoat(candidate, RelicRoom) && IsLevel(candidate, .8f) && !_elevatedPlatforms.Exists(p => p.Wall != null && p.Wall.Distance(at) < 1f) && Physics.OverlapSphere(candidate + Vector3.up * 0.8f, 1.0f, 1 << 0).Length == 0)
                 {
                     candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
-                    return candidate;
+                    return true;
                 }
             }
-            return Vector3.zero;
+            candidate = Vector3.zero;
+            return false;
+        }
+
+        // The edge of a platform or its stairs would cut through an altar.
+        private bool IsLevel(Vector3 at, float around)
+        {
+            float y = SampleGroundElevation(at.x, at.z, 10f);
+            for (int i = 0; i < 4; i++)
+            {
+                float x = at.x + (i < 2 ? -around : around), z = at.z + (i % 2 == 0 ? -around : around);
+                if (Mathf.Abs(SampleGroundElevation(x, z, 10f) - y) > .01f) return false;
+            }
+            return true;
         }
 
         public void UpdateSuddenDeathVisual(bool active, float radius)
@@ -686,7 +712,7 @@ namespace RelicRumble.Arena
             return new Vector2(side, up).normalized;
         }
 
-        private Vector3 SafePoint(Vector3 pos, float radius, bool groundOnly)
+        private Vector3 SafePoint(Vector3 pos, float radius, bool groundOnly, float fromWater = -1)
         {
             pos.y = 0;
             // Search outwards from the authored location when custom settings move cover.
@@ -697,6 +723,7 @@ namespace RelicRumble.Arena
                 if (!Inside(candidate, radius)) continue;
                 candidate.y = SampleGroundElevation(candidate.x, candidate.z, 10f);
                 if (groundOnly && (candidate.y > .1f || IsInMoat(candidate))) continue;
+                if (fromWater >= 0 && IsInMoat(candidate, fromWater)) continue;
                 if (!Physics.CheckSphere(candidate + Vector3.up * .65f, radius, 1 << 0, QueryTriggerInteraction.Ignore))
                     return candidate;
             }
@@ -705,5 +732,9 @@ namespace RelicRumble.Arena
 
         public static Vector3 ClampToSafeArenaPoint(Vector3 pos) =>
             Instance == null ? pos : Instance.SafePoint(pos, .65f, false);
+
+        /// <summary>The same, but never in the water or so close to it that a relic would touch it.</summary>
+        public static Vector3 ClampToDryPoint(Vector3 pos) =>
+            Instance == null ? pos : Instance.SafePoint(pos, .65f, false, RelicRoom);
     }
 }

@@ -162,12 +162,7 @@ namespace RelicRumble.UI
             }
             if (Rule(1,"ARENA",cfg.arena.arenaPreset == 0 ? Words.Pack("ROTATE ALL {0}",ArenaThemeBlueprints.Count) :
                 Words.Upper(ArenaBuilder.GetThemeName(cfg.arena.arenaPreset)))) PickingArena = true;
-            if (Rule(2,"RELICS",cfg.match.enableRelicShrines ? "ON" : "OFF"))
-            {
-                cfg.match.enableRelicShrines = !cfg.match.enableRelicShrines;
-                changed = true;
-            }
-            if (Rule(3,"FIRST TO",cfg.match.pointsToWin == 1 ? "1 WIN" : Words.Pack("{0} WINS",cfg.match.pointsToWin)))
+            if (Rule(2,"FIRST TO",cfg.match.pointsToWin == 1 ? "1 WIN" : Words.Pack("{0} WINS",cfg.match.pointsToWin)))
             {
                 cfg.match.pointsToWin = cfg.match.pointsToWin >= 10 ? 1 : cfg.match.pointsToWin+1;
                 changed = true;
@@ -182,20 +177,22 @@ namespace RelicRumble.UI
             if (studio != null) studio.Preview = hero.Id;
             DrawPortrait(new Rect(795,110,446,446),hero.Id);
             if (_lobbySheet == LobbySheet.Details) return;
-            Text(new Rect(866,538,304,62),hero.Tuning.displayName,43,Paper,TextAnchor.MiddleCenter,_grenze);
+            // With the details open, the name is at the top of them.
+            Text(new Rect(866,514,304,54),hero.Tuning.displayName,43,Paper,TextAnchor.MiddleCenter,_grenze);
             if (_lobbySheet != LobbySheet.None) return;
 
             var mm = MatchManager.Instance;
             bool editable = MatchManager.CanEdit(focus);
             if (editable)
             {
-                if (Link(new Rect(818,548,46,45),"<",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,-1);
-                if (Link(new Rect(1172,548,46,45),">",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,1);
+                if (Link(new Rect(818,519,46,45),"<",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,-1);
+                if (Link(new Rect(1172,519,46,45),">",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,1);
             }
+            Text(new Rect(828,565,380,46),hero.Summary,16,Paper,TextAnchor.MiddleCenter,_medium,true);
             for (int i=0;i<ClassCatalog.All.Count;i++)
             {
                 var def = ClassCatalog.GetByIndex(i);
-                var r = new Rect(798+i*55,601,54,54);
+                var r = new Rect(798+i*55,612,54,54);
                 bool selected = def == hero;
                 bool hover = editable && r.Contains(Event.current.mousePosition);
                 var thumb = studio?.GetThumbnail(def.Id);
@@ -205,7 +202,7 @@ namespace RelicRumble.UI
                 if (!focus.IsJoined) mm.ToggleSlotMode(focus.SlotIndex);
                 mm.SetSlotClass(focus.SlotIndex,def.Id);
             }
-            if (Link(new Rect(935,666,166,38),"Details",20,Amber)) _lobbySheet = LobbySheet.Details;
+            if (Link(new Rect(918,675,200,36),"More details",20,Amber)) _lobbySheet = LobbySheet.Details;
         }
 
         private void DrawDetails(PlayerSlotSetup focus)
@@ -273,6 +270,11 @@ namespace RelicRumble.UI
             if (!IsOnlineGuest && open != null &&
                 Link(new Rect(botFirst ? 52 : 213,213,115,34),"+ ADD BOT",16,Scarlet,
                     botFirst ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter)) Join(open);
+            if (mm.CanJoinSecondKeyboard && Link(new Rect(172,213,158,34),"+ KEYBOARD 2",16,Scarlet))
+            {
+                mm.JoinSecondKeyboard();
+                _focusedSlotIndex = 1;
+            }
             if (IsOnline)
             {
                 Text(new Rect(52,213,156,34),"Invite code",17,BlueInk,TextAnchor.MiddleLeft);
@@ -326,12 +328,8 @@ namespace RelicRumble.UI
             else if (slot.Phone != null)
                 source = !slot.Phone.Connected ? "RECONN..." : slot.Phone.Ready ? "READY" : "PHONE";
             else if (slot.Pad >= 0) source = Words.Pack("PAD {0}",slot.Pad+1);
-            else source = slot.IsBot ? "AI BOT" : index == 0 ? "HOST KB" : "KEYS 2";
-            if (!IsOnline && index == 1 && slot.IsBot)
-            {
-                if (Link(new Rect(320,y,81,36),"KEYS 2",13,Scarlet)) mm.ToggleSlotMode(index);
-            }
-            else Text(new Rect(320,y,81,36),source,12,InkMid);
+            else source = slot.IsBot ? "BOT" : index == 0 ? "HOST KB" : "KEYS 2";
+            Text(new Rect(320,y,81,36),source,12,InkMid);
 
             if (ConfigManager.Current.match.teamMode)
             {
@@ -504,7 +502,7 @@ namespace RelicRumble.UI
                 if (slot.Phone != null) Outline(r,Color.Lerp(def.AccentColor,InkMid,.4f));
                 string tag = !slot.IsJoined ? "OPEN FOR QR" : slot.Phone != null ?
                     !slot.Phone.Connected ? "RECONN..." : slot.Phone.Ready ? "READY" : Words.Upper(def.Tuning.displayName) :
-                    slot.Pad >= 0 ? "GAMEPAD" : slot.IsBot ? "AI BOT" : i == 0 ? "HOST KB" : "KEYS 2";
+                    slot.Pad >= 0 ? "GAMEPAD" : slot.IsBot ? "BOT" : i == 0 ? "HOST KB" : "KEYS 2";
                 bool ready = slot.Phone?.Connected == true && slot.Phone.Ready;
                 float width = Width(tag,10)+14;
                 Text(new Rect(r.x+11,r.y,26,33),$"P{i+1}",12,Rubric,TextAnchor.MiddleLeft);

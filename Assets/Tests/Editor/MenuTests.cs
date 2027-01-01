@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using RelicRumble.Arena;
@@ -101,9 +102,9 @@ namespace RelicRumble.Tests
             var second = ClassCatalog.GetByIndex(1).Id;
             Click(Ui, 880, 626);
             Assert.AreEqual(second, Match.Slots[0].SelectedClass);
-            Click(Ui, 1195, 570);
+            Click(Ui, 1195, 541);
             Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[0].SelectedClass);
-            Click(Ui, 842, 570);
+            Click(Ui, 842, 541);
             Assert.AreEqual(second, Match.Slots[0].SelectedClass);
 
             Click(Ui, 100, 230); // An open seat
@@ -122,7 +123,7 @@ namespace RelicRumble.Tests
             Assert.IsTrue(Match.Slots[0].IsJoined);
             for (int i = 1; i < 8; i++) Click(Ui, 100, 230);
             Assert.IsTrue(Match.Slots.All(s => s.IsJoined));
-            Click(Ui, 356, RowY(1));
+            Click(Ui, 251, 230); // + KEYBOARD 2
             Assert.IsFalse(Match.Slots[1].IsBot, "no second keyboard");
             Click(Ui, 482, RowY(3));
             Assert.IsFalse(Match.Slots[3].IsJoined);
@@ -133,6 +134,51 @@ namespace RelicRumble.Tests
             Click(Ui, 100, 230);
             Assert.IsTrue(Match.Slots[3].IsBot && Match.Slots[3].IsJoined);
             Assert.AreEqual(3, Get<int>(Ui, "_focusedSlotIndex"));
+            yield return null;
+        }
+
+        private static List<string> Texts()
+        {
+            var texts = new List<string>();
+            PartyHudUI.Drawn = (text, _, _, _) => texts.Add(text);
+            Draw(Ui);
+            PartyHudUI.Drawn = null;
+            return texts;
+        }
+
+        [UnityTest] public IEnumerator BotsAreCalledBotAndTheSecondKeyboardHasAButton() => Play(BotLabels());
+        private IEnumerator BotLabels()
+        {
+            EmptySeats();
+            CollectionAssert.DoesNotContain(Texts(), "+ KEYBOARD 2", "the first keyboard comes first");
+            Match.ToggleSlotMode(0);
+            Match.ToggleSlotMode(1);
+            CollectionAssert.Contains(Texts(), "BOT");
+            CollectionAssert.DoesNotContain(Texts(), "KEYS 2", "the first bot looks like a keyboard");
+            Click(Ui, 251, 230);
+            Assert.AreEqual((true, false, "Player 2"), (Match.Slots[1].IsJoined, Match.Slots[1].IsBot, Match.Slots[1].Name));
+            CollectionAssert.Contains(Texts(), "KEYS 2");
+            CollectionAssert.DoesNotContain(Texts(), "+ KEYBOARD 2");
+            // It also works without a bot in that seat.
+            Match.Remove(Match.Slots[1]);
+            Click(Ui, 251, 230);
+            Assert.IsTrue(Match.Slots[1].IsJoined && !Match.Slots[1].IsBot);
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator TheLobbySaysWhatEachFighterDoes() => Play(Summaries());
+        private IEnumerator Summaries()
+        {
+            EmptySeats();
+            Match.ToggleSlotMode(0);
+            foreach (var def in ClassCatalog.All)
+            {
+                Match.SetSlotClass(0, def.Id);
+                var texts = Texts();
+                CollectionAssert.Contains(texts, def.Summary);
+                CollectionAssert.Contains(texts, "More details");
+            }
+            Assert.AreEqual(8, ClassCatalog.All.Select(c => c.Summary).Distinct().Count());
             yield return null;
         }
 
@@ -167,13 +213,10 @@ namespace RelicRumble.Tests
             cfg.match.teamMode = false;
             Click(Ui, 390, 640);
             Assert.AreEqual(PartyHudUI.LobbySheet.Rules, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
-            bool shrines = cfg.match.enableRelicShrines;
             int goal = cfg.match.pointsToWin;
             Click(Ui, 305, 222);
             Assert.IsTrue(cfg.match.teamMode);
             Click(Ui, 305, 368);
-            Assert.AreEqual(!shrines, cfg.match.enableRelicShrines);
-            Click(Ui, 305, 441);
             Assert.AreEqual(goal >= 10 ? 1 : goal + 1, cfg.match.pointsToWin);
             Click(Ui, 305, 295);
             Assert.IsTrue(Ui.PickingArena);

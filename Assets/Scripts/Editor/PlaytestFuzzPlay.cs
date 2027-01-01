@@ -30,7 +30,7 @@ namespace RelicRumble.EditorTools
         private static readonly (MatchState state, string[] steps)[] Steps =
         {
             (MatchState.Title, new[] { "open the lobby", "start the tutorial" }),
-            (MatchState.Lobby, new[] { "start", "open the menu", "fill or empty a seat", "remove someone", "change class", "change team", "join with a gamepad", "change a rule", "use a preset", "open Tuning" }),
+            (MatchState.Lobby, new[] { "start", "open the menu", "fill or empty a seat", "remove someone", "change class", "change team", "join with a gamepad", "join with a second keyboard", "change a rule", "use a preset", "open Tuning" }),
             (MatchState.Countdown, new[] { "pause", "leave", "change a rule", "rebuild the arena", "open Tuning" }),
             (MatchState.Playing, new[] { "pause", "leave", "change a rule", "rebuild the arena", "open Tuning", "use a preset", "knock someone out", "knock everyone out" }),
             (MatchState.RoundOver, new[] { "pause", "leave", "change a rule", "rebuild the arena", "open Tuning" }),
@@ -134,13 +134,28 @@ namespace RelicRumble.EditorTools
             }
             Check(CombatProjectile.AllActive.Count < 400, $"{CombatProjectile.AllActive.Count} shots are in the air");
             foreach (var shot in CombatProjectile.AllActive) Check(shot != null && IsFinite(shot.transform.position) && shot.transform.position.magnitude < 150, $"a {shot?.Kind} is at {shot?.transform.position}");
-            foreach (var relic in RelicShrine.Active) Check(relic != null && IsFinite(relic.transform.position), "a relic is nowhere");
+            foreach (var relic in RelicShrine.Active)
+            {
+                Check(relic != null && IsFinite(relic.transform.position), "a relic is nowhere");
+                Check(!ArenaBuilder.Instance.IsInMoat(relic.transform.position), $"a relic lies in the water ({ArenaBuilder.Instance.CurrentArenaName})");
+            }
+        }
+
+        /// <summary>No two relics of a match appear on one spot.</summary>
+        private static void CheckRelicSpots(MatchManager match)
+        {
+            var spots = Peek<List<Vector3>>(match, "_relicSpots");
+            for (int i = 0; i < spots.Count; i++)
+                for (int j = 0; j < i; j++)
+                    Check(new Vector2(spots[i].x - spots[j].x, spots[i].z - spots[j].z).magnitude > 1.19f, $"two relics shared a spot ({ArenaBuilder.Instance.CurrentArenaName})");
         }
 
         private static void CheckSeats(MatchManager match)
         {
             Check(match.Slots.Count == 8 && Enumerable.Range(0, 8).All(i => match.Slots[i].SlotIndex == i), "the seats are mixed up");
             Check(IsFinite(Time.timeScale) && Time.timeScale >= 0 && Time.timeScale <= 1.5f, $"time runs at {Time.timeScale}");
+            CheckShare(match.RoundFade, "the fade between rounds");
+            Check(match.RoundFade == 0 || match.State is MatchState.RoundOver or MatchState.Standings or MatchState.MatchOver, $"the screen is dark in the {match.State}");
         }
 
         /// <summary>What holds at any time, also outside a fight.</summary>
@@ -191,6 +206,7 @@ namespace RelicRumble.EditorTools
                 if (frame % 10 == 0) CheckMatch(match);
                 if (frame % 45 == 0)
                 {
+                    CheckRelicSpots(match);
                     FuzzHands.Show(hud);
                     FuzzHands.Show(callouts);
                 }
@@ -313,8 +329,16 @@ namespace RelicRumble.EditorTools
                 Check(IsFinite(next) && Mathf.Abs(next.x) < w && Mathf.Abs(next.z) < d, $"a bot's way leads outside {place}");
                 var spot = arena.GetRandomSafeInteriorPoint();
                 Check(IsFinite(spot) && !arena.OverGap(spot), $"a relic would fall over the edge {place}");
+                Check(!arena.IsInMoat(spot), $"a relic would stand in the water {place}");
                 Check(IsFinite(ArenaBuilder.ClampToSafeArenaPoint(from)), $"the closest safe place is nowhere {place}");
+                var bank = ArenaBuilder.ClampToDryPoint(from);
+                Check(IsFinite(bank) && !arena.IsInMoat(bank), $"a dropped relic would lie in the water {place}");
             }
+
+            // Guests hear of broken walls and towers as one number. Random bits, and then everything is broken.
+            BreakableWall.Follow((uint)fuzz.WildInt());
+            BreakableWall.Follow(0);
+            Check(BreakableWall.Capture() == 0 && arena.GetComponentsInChildren<BreakableWall>().Length == 0, $"a broken wall or tower still stands {place}");
         }
 
         // ---- A match, and everything players can do to it ----
@@ -332,6 +356,11 @@ namespace RelicRumble.EditorTools
                 case "change class": match.CycleSlotClass(fuzz.Int(-1, 8), fuzz.WildInt() % 1000); break;
                 case "change team": match.ToggleSlotTeam(fuzz.Int(-1, 8)); break;
                 case "join with a gamepad": match.JoinPad(fuzz.Int(4)); break;
+                case "join with a second keyboard":
+                    bool room = match.CanJoinSecondKeyboard;
+                    match.JoinSecondKeyboard();
+                    Check(!room || (match.Slots[1].IsJoined && !match.Slots[1].IsBot), "the second keyboard got no seat");
+                    break;
                 case "pause": match.Pause(!match.IsPaused); break;
                 case "leave": match.ReturnToLobby(); break;
                 case "rebuild the arena": ArenaBuilder.Instance.BuildArena(Mathf.Max(1, match.RoundNumber)); break;

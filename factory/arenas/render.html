@@ -27,11 +27,13 @@ void main(){vec3 albedo=base*mix(vec3(1),tint,useTint)*linear(texture(art,tex).r
  vec3 c=diffuse*(ambient+hemi)+(diffuse+f*distr*vis)*sun*nl*shadow();
  result=vec4(toScreen(mix(c+emission,albedo,unlit)),alpha);}`,
 Portal:HEAD+`
-void main(){vec2 p=local.xy;float r=length(p),a=atan(p.y,p.x);
- float wave=sin(5.*a-time*3.+11.*r)+.5*sin(9.*a+time*4.),spiral=.5+.5*sin(3.*a+18.*r-time*4.+wave);
- float edge=abs(r-.88+.026*wave),glow=exp(-edge*7.),arc=exp(-edge*32.);
- vec3 c=vec3(.04,.02,.18)+base*(glow+r*spiral*spiral*.52)+arc;
- float al=.72*(1.-smoothstep(.75,.96,r))+glow;result=vec4(c,min(1.,al)*(1.-smoothstep(1.1,1.35,r)));}`,
+float hash(vec2 c){return fract(sin(dot(c,vec2(12.99,78.23)))*43758.55);}
+void main(){float t=floor(time*12.)/12.;vec2 cell=floor(local.xy/.065),p=(cell+.5)*.065;
+ float band=floor(clamp(p.y/2.55+.035*sin(p.x*5.+t*.9),0.,1.)*6.)/5.;
+ vec3 night=mix(vec3(.06,.09,.25),base,.1),pale=mix(base,vec3(1.,.97,.84),.6),c=band<.25?mix(pale,base,band*4.):mix(base,night,clamp((band-.25)*1.7,0.,1.));
+ vec2 square=floor(cell/7.),at=cell-square*7.-3.;at-=floor(vec2(hash(square),hash(square+5.))*3.)-1.;
+ float shine=.5+.5*sin(t*(1.+hash(square+9.))+6.3*hash(square+2.)),arm=abs(at.x)+abs(at.y);
+ if(band>.3&&hash(square+13.)>.3&&(arm<.5||(arm<1.5&&shine>.45)))c=vec3(1.,.95,.74);result=vec4(c,1.);}`,
 Current:HEAD+`
 void main(){float x=local.x,z=world.z+time*5.,riffle=sin(z*3.+6.*x+sin(z*2.-x*5.)),wave=sin(z*5.+12.*x+riffle);
  float edge=smoothstep(.74,.95,abs(x)+.045*wave),gleam=sin(x*36.+.38*riffle)+cos(z*2.1+2.*sin(x*19.));

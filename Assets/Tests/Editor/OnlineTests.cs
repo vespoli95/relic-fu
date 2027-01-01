@@ -155,6 +155,7 @@ namespace RelicRumble.Tests
 
         private IEnumerator RepeatLeaps()
         {
+            Config.movement.dashRecoveryDelay = 1; // Long enough to look while it recharges on the ground.
             Fight(ClassId.Templar);
             yield return Settle();
             Rival.BecomePuppet();

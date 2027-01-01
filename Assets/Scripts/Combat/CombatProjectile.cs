@@ -410,6 +410,7 @@ namespace RelicRumble.Combat
                 }
                 else
                 {
+                    if (hit.collider != null && hit.collider.TryGetComponent<BreakableWall>(out var tower)) tower.Hit();
                     VisualFactory.SpawnBurst(hit.point, _accentColor, 6, 5f, 0.20f, 0.12f);
                     SoundFX.Play(SfxType.Clash, 0.32f, 0.12f);
                 }
@@ -440,7 +441,7 @@ namespace RelicRumble.Combat
             var fighters = MatchManager.Instance?.Fighters;
             if (fighters == null) return false;
 
-            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f);
+            float radius = _hitRadius * Mathf.Lerp(1f, _baseScale, 0.65f) + FighterController.HitMargin;
 
             for (int i = 0; i < fighters.Count; i++)
             {
@@ -514,7 +515,7 @@ namespace RelicRumble.Combat
 
                 Vector3 diff = f.transform.position - center;
                 diff.y = 0f;
-                if (f == directTarget || (diff.magnitude <= r && !Classes.ClassAbilityRunner.IsBlocked(center, f.transform.position, f.FighterScale)))
+                if (f == directTarget || (diff.magnitude <= r + FighterController.HitMargin && !Classes.ClassAbilityRunner.IsBlocked(center, f.transform.position, f.FighterScale)))
                 {
                     Vector3 pushDir = diff.sqrMagnitude > 0.01f ? diff.normalized : _velocity.normalized;
                     f.ReceiveHit(LethalAttacker, pushDir, _damage, _sourceLabel);

@@ -284,6 +284,17 @@ namespace RelicRumble.Config
                 cfg.configVersion = 9;
             }
 
+            if (cfg.configVersion < 10)
+            {
+                // A longer round end, leaps twice as often, and the Warlord is a Dwarf now. Values that players chose stay.
+                var defaults = new GameConfigData();
+                if (Mathf.Approximately(cfg.match.roundEndDelay, 2.2f)) cfg.match.roundEndDelay = defaults.match.roundEndDelay;
+                foreach (float old in new[] { 1f, .6f, 1.35f })
+                    if (Mathf.Approximately(cfg.movement.dashRecoveryDelay, old)) { cfg.movement.dashRecoveryDelay = old * .5f; break; }
+                if (cfg.classes.warlord.displayName == "Warlord") cfg.classes.warlord.displayName = "Dwarf";
+                cfg.configVersion = 10;
+            }
+
             ReplaceBrokenNumbers(cfg, GameConfigData.CreateDefault());
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
@@ -294,6 +305,7 @@ namespace RelicRumble.Config
             cfg.match.shrineSpawnInterval = Mathf.Clamp(cfg.match.shrineSpawnInterval, 3f, 30f);
             cfg.match.finalKillSlowMoScale = Mathf.Clamp(cfg.match.finalKillSlowMoScale, 0.1f, 1f);
             cfg.match.finalKillSlowMoDuration = Mathf.Clamp(cfg.match.finalKillSlowMoDuration, 0f, 1.5f);
+            cfg.match.roundFadeSeconds = Mathf.Clamp(cfg.match.roundFadeSeconds, 0f, 2f);
             cfg.match.winnerZoomSeconds = Mathf.Clamp(cfg.match.winnerZoomSeconds, 0f, 3f);
             cfg.match.gamePaceScale = Mathf.Clamp(cfg.match.gamePaceScale, 0.35f, 1.5f);
 
@@ -302,6 +314,7 @@ namespace RelicRumble.Config
             cfg.movement.dashRecoveryDelay = Mathf.Clamp(cfg.movement.dashRecoveryDelay, 0f, 3f);
 
             cfg.combat.fighterMaxHealth = Mathf.Clamp(cfg.combat.fighterMaxHealth, 1, 12);
+            cfg.combat.hitMargin = Mathf.Clamp(cfg.combat.hitMargin, 0f, 1f);
             cfg.combat.meleeRange = Mathf.Clamp(cfg.combat.meleeRange, 1.5f, 4.5f);
             cfg.combat.meleeCooldown = Mathf.Clamp(cfg.combat.meleeCooldown, 0.2f, 1.4f);
             cfg.combat.arrowMinSpeed = Mathf.Clamp(cfg.combat.arrowMinSpeed, 8f, 36f);
@@ -443,7 +456,7 @@ namespace RelicRumble.Config
             AddClassSliders(list, "Necromancer", c => c.classes.necromancer);
             AddClassSliders(list, "Pyromancer", c => c.classes.pyromancer);
             AddClassSliders(list, "Bandit", c => c.classes.bandit);
-            AddClassSliders(list, "Warlord", c => c.classes.warlord);
+            AddClassSliders(list, "Dwarf", c => c.classes.warlord);
             AddClassSliders(list, "Witch", c => c.classes.witch);
             AddClassSliders(list, "Priest", c => c.classes.priest);
 

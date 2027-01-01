@@ -148,7 +148,7 @@ namespace RelicRumble.UI
         {
             string[] titles = {"Resume","Settings","Leave tutorial"};
             for (int i=0;i<titles.Length;i++)
-                if (TutorialButton(new Rect(114,331+i*53,294,44),titles[i],i,i == ResumePick)) { ChooseInPause(i); return; }
+                if (TutorialButton(new Rect(BattleText,331+i*53,294,44),titles[i],i,i == ResumePick)) { ChooseInPause(i); return; }
         }
 
         // ---- The practice round ----
@@ -246,11 +246,11 @@ namespace RelicRumble.UI
         private void DrawTutorialEnd()
         {
             BattlePage();
-            Text(new Rect(114,142,350,72),"You're ready!",44,BlueInk,TextAnchor.MiddleLeft,_grenze);
-            Text(new Rect(114,220,342,74),"There are eight fighters and six relics to try.",19,Dark,TextAnchor.UpperLeft,_italic,true);
+            Text(new Rect(BattleText,142,350,72),"You're ready!",44,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(BattleText,220,342,74),"There are eight fighters and six relics to try.",19,Dark,TextAnchor.UpperLeft,_italic,true);
             string[] titles = {"Play a local game","Again","Main menu"};
             for (int i=0;i<titles.Length;i++)
-                if (TutorialButton(new Rect(114,331+i*53,294,44),titles[i],i,i == PlayPick)) { ChooseAtEnd(i); return; }
+                if (TutorialButton(new Rect(BattleText,331+i*53,294,44),titles[i],i,i == PlayPick)) { ChooseAtEnd(i); return; }
         }
     }
 }

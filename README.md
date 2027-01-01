@@ -160,9 +160,9 @@ All three workflows need two repository secrets under **Settings → Secrets and
 
 ## Playing in Unity
 
-All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Slot 1 — Add Host KB**, add bots, connect controllers or open a phone room. To share a keyboard, add a bot to slot two and select **Keys 2**. Select a player row and choose a fighter from the class buttons, or use the arrows on the row.
+All eight seats start open with the bundled rules. Press **Enter** for a quick keyboard match against a bot. For a party, select **Slot 1 — Add Host KB**, add bots, connect controllers or open a phone room. To share a keyboard, select **+ Keyboard 2**. Select a player row and choose a fighter from the class buttons, or use the arrows on the row.
 
-Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fighter on each side. Choose a single map or **Rotate all arenas** to cycle through the ten [arena rules](#browser-arenas-and-fighters). You can also toggle relic shrines and set the number of round wins needed to win the match. The leaderboard counts 100 points per win, 10 per enemy knockout and 1 per opponent outlasted.
+Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fighter on each side. Choose a single map or **Rotate all arenas** to cycle through the ten [arena rules](#browser-arenas-and-fighters). You can also set the number of round wins needed to win the match. The leaderboard counts 100 points per win, 10 per enemy knockout and 1 per opponent outlasted.
 
 ### Fighters
 
@@ -173,7 +173,7 @@ Choose **Free for all** or **Sun vs Moon**. Team matches need at least one fight
 | Necromancer | Soul Bolt homes in on a rival. | Soul Blink teleports through walls, leaves a bomb and slows foes on arrival. |
 | Pyromancer | Fireball explodes on impact. | Cinder Nova burns nearby fighters and leaves pools of fire. |
 | Bandit | Twin Dagger Slash can knock out a rival in one hit from stealth. | Smoke Bomb hides the Bandit, increases speed and slows rivals. |
-| Warlord | Maul Sweep has a long reach and a slow swing. | Fault Line breaks crates and knocks enemies back. |
+| Dwarf | Maul Sweep has a long reach and a slow swing. | Fault Line breaks crates and knocks enemies back. |
 | Witch | Ice Lance pierces crates. | Winter Hex pulls enemies together and slows them. |
 | Priest | Mace Sweep covers a wide, short arc. | Holy Volley fires seven bolts of light and grants haste. |
 

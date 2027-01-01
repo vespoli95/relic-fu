@@ -314,6 +314,11 @@ class Arena:
             elif t.name == "Battlements":
                 if (t.matrix()[:3, :3] @ (0, 0, 1))[2] < -.3: t.r = t.r @ euler(y=180)
                 t.show(model(self.id, "merlon"), self.inks)
+            elif any(t.name in (p["Name"] + "_A", p["Name"] + "_B") for p in self.bp["Portals"]):
+                light = next(c.paint for c in t.all() if c.mesh is not None and c.paint["kind"] == "Portal")
+                for c in t.children: c.active = False
+                Node("Arch", t).show(model(self.id, "portal"), self.inks)
+                Node("Veil", t, r=euler(24)).show(model("Portal", "veil"), dict(light, doubleSided=True), False)
             elif t.name in ("BannerCloth", "VineBlossom") and t.mesh is not None:
                 hanger = t.parent
                 clear(hanger)

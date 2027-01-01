@@ -81,7 +81,7 @@ namespace RelicRumble.Classes
             {
                 Vector3 offset = rival.transform.position - start;
                 float along = Vector3.Dot(offset, forward);
-                if (along < 0 || along > reach || Mathf.Abs(offset.x * forward.z - offset.z * forward.x) > 1.3f) continue;
+                if (along < 0 || along > reach + FighterController.HitMargin || Mathf.Abs(offset.x * forward.z - offset.z * forward.x) > 1.3f + FighterController.HitMargin) continue;
                 int health = rival.CurrentHealth;
                 rival.ReceiveHit(_fighter, forward, 2, tuning.abilityName);
                 if (!rival.IsAlive || rival.CurrentHealth == health) continue;
@@ -106,7 +106,7 @@ namespace RelicRumble.Classes
             {
                 Vector3 delta = rival.transform.position - center;
                 delta.y = 0;
-                if (delta.magnitude > radius) continue;
+                if (delta.magnitude > radius + FighterController.HitMargin) continue;
                 rival.ApplyKnockback(delta.normalized * impulse);
                 if (slow) rival.ApplySlow(.55f, 1.8f);
                 rival.ReceiveHit(owner, delta.normalized, damage, label);

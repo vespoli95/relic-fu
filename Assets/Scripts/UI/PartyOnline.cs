@@ -59,11 +59,11 @@ namespace RelicRumble.UI
         private void DrawLeaving()
         {
             BattlePage();
-            Text(new Rect(114,142,350,72),"Leave the game?",43,BlueInk,TextAnchor.MiddleLeft,_grenze);
-            Text(new Rect(114,220,342,82),Words.Pack("A bot will fight for you. Code {0} lets you back in.",Words.Raw(Online.Code)),18,Dark,TextAnchor.UpperLeft,_italic,true);
-            if (ActionButton(new Rect(114,331,294,44),"Keep playing",true,cue:MenuCue.Back)) _leaving = false;
-            if (ActionButton(new Rect(114,384,294,44),"Leave game",cue:MenuCue.Back)) LeaveFight();
-            if (ActionButton(new Rect(114,437,294,44),"Settings")) OpenSettings();
+            Text(new Rect(BattleText,142,350,72),"Leave the game?",43,BlueInk,TextAnchor.MiddleLeft,_grenze);
+            Text(new Rect(BattleText,220,342,82),Words.Pack("A bot will fight for you. Code {0} lets you back in.",Words.Raw(Online.Code)),18,Dark,TextAnchor.UpperLeft,_italic,true);
+            if (ActionButton(new Rect(BattleText,331,294,44),"Keep playing",true,cue:MenuCue.Back)) _leaving = false;
+            if (ActionButton(new Rect(BattleText,384,294,44),"Leave game",cue:MenuCue.Back)) LeaveFight();
+            if (ActionButton(new Rect(BattleText,437,294,44),"Settings")) OpenSettings();
         }
 
         private void LeaveFight()

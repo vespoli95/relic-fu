@@ -31,6 +31,16 @@ namespace RelicRumble.Tests
             Assert.IsFalse(Match.Slots[1].IsJoined);
             Match.ToggleSlotMode(99);
 
+            // Whoever sits down next starts with another fighter.
+            for (int i = 0; i < 20; i++)
+            {
+                var before = Match.Slots[3].SelectedClass;
+                Match.ToggleSlotMode(3);
+                Assert.AreEqual(before, Match.Slots[3].SelectedClass);
+                Match.Remove(Match.Slots[3]);
+                Assert.AreNotEqual(before, Match.Slots[3].SelectedClass);
+            }
+
             Match.JoinPad(0);
             Match.JoinPad(0);
             Assert.AreEqual(1, Match.Slots.Count(s => s.Pad == 0));
@@ -211,8 +221,16 @@ namespace RelicRumble.Tests
             Assert.Less(Vector3.Angle(Hero.transform.forward, Vector3.back), 1, "the winner looks away");
             Assert.IsFalse(Hero.IsStealthed || Hero.AbilityActiveSecondsRemaining > 0, "the move should come without the ability");
 
-            yield return Until(() => Match.State == MatchState.Standings, "the scores never came", 5);
-            yield return Frames(2);
+            Assert.AreEqual(0, Match.RoundFade, "the screen went dark before anyone could see the winner");
+            float darkest = 0;
+            yield return Until(() =>
+            {
+                if (Match.State == MatchState.RoundOver) darkest = Match.RoundFade;
+                return Match.State == MatchState.Standings;
+            }, "the scores never came", 6);
+            Assert.Greater(darkest, .5f, "the scores cut in without a fade");
+            Assert.Greater(Match.RoundFade, .5f);
+            yield return Until(() => Match.RoundFade == 0, "the scores stayed dark", 2);
             Assert.Greater(Shot(Hero).distance, usual * .8f, "the usual view should be back behind the scores");
         }
 
@@ -243,7 +261,7 @@ namespace RelicRumble.Tests
         {
             Config.match.screenShakeIntensity = 0;
             Fight(ClassId.Templar);
-            Hero.TeleportTo(new Vector3(12, 0, .5f - ArenaBuilder.Depth * .5f));
+            Hero.TeleportTo(new Vector3(12, 0, .6f - ArenaBuilder.Depth * .5f)); // As close as a fighter gets
             yield return Settle();
             // How steeply the camera looks down on the hero, from straight ahead of the wall.
             float Steepness()
@@ -252,7 +270,7 @@ namespace RelicRumble.Tests
                 return Mathf.Atan2(way.y, -way.z) * Mathf.Rad2Deg;
             }
             float usual = Steepness();
-            Assert.AreEqual(.5f, ArenaBuilder.Instance.FloorBelow(Hero.transform.position, 3), .06f);
+            Assert.AreEqual(.6f, ArenaBuilder.Instance.FloorBelow(Hero.transform.position, 3), .06f);
             Rival.ReceiveLethalHit(Hero, Vector3.left, "test");
             yield return Until(() => Match.State == MatchState.RoundOver, "the round did not end", 2);
             yield return ArriveAtTheWinner();

@@ -16,6 +16,8 @@ namespace RelicRumble.Classes
         public string BasicAttackSummary;
         public string AbilityRoleTag;
         public string AbilityShortHint;
+        /// <summary>How the fighter plays, in two short sentences, for the lobby. The rest is under "More details".</summary>
+        public string Summary;
 
         public ClassTuning Tuning => ConfigManager.Current.GetClassTuning(Id);
     }
@@ -34,7 +36,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Radiant Cleave",
                 BasicAttackSummary = "MELEE: A wide greatsword swing deals 2 damage to each foe in front.",
                 AbilityRoleTag = "SHOCKWAVE • SHIELD",
-                AbilityShortHint = "Slam the ground and raise a shield."
+                AbilityShortHint = "Slam the ground and raise a shield.",
+                Summary = "Slow, with a wide sword swing. Slams the ground and raises a shield."
             },
             new ClassDefinition
             {
@@ -46,7 +49,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Longbow Arrow",
                 BasicAttackSummary = "RANGED BOW: Hold to draw — quick shot (1 dmg) or full draw (2 dmg!).",
                 AbilityRoleTag = "5-ARROW BARRAGE",
-                AbilityShortHint = "Loose five arrows and leap back."
+                AbilityShortHint = "Loose five arrows and leap back.",
+                Summary = "Fast, and best from far away. Looses five arrows at once and hops back."
             },
             new ClassDefinition
             {
@@ -58,7 +62,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Soul Bolt",
                 BasicAttackSummary = "RANGED HOMING: Fires a spectral bolt that curves toward rivals (1 dmg).",
                 AbilityRoleTag = "BLINK • WRAITH BOMB",
-                AbilityShortHint = "Blink through walls and leave a wraith."
+                AbilityShortHint = "Blink through walls and leave a wraith.",
+                Summary = "Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind."
             },
             new ClassDefinition
             {
@@ -70,7 +75,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Fireball",
                 BasicAttackSummary = "RANGED SPLASH: Hurls an explosive fireball that blasts an area (1 dmg).",
                 AbilityRoleTag = "MEGA BLAST • FIRE",
-                AbilityShortHint = "Ring yourself with fire."
+                AbilityShortHint = "Ring yourself with fire.",
+                Summary = "Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire."
             },
             new ClassDefinition
             {
@@ -82,7 +88,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Twin Dagger Slash",
                 BasicAttackSummary = "MELEE: Twin daggers deal 2 damage. Strike from stealth for 5 damage.",
                 AbilityRoleTag = "STEALTH • AMBUSH",
-                AbilityShortHint = "Vanish, then strike hard from stealth."
+                AbilityShortHint = "Vanish, then strike hard from stealth.",
+                Summary = "Fights up close with two daggers. Vanishes in smoke, then strikes very hard."
             },
             new ClassDefinition
             {
@@ -94,7 +101,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Maul Sweep",
                 BasicAttackSummary = "A slow, long-reaching hammer swing deals 2 damage.",
                 AbilityRoleTag = "LINE BREAK • PUSH",
-                AbilityShortHint = "Split the ground and knock rivals back."
+                AbilityShortHint = "Split the ground and knock rivals back.",
+                Summary = "Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back."
             },
             new ClassDefinition
             {
@@ -106,7 +114,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Ice Lance",
                 BasicAttackSummary = "Fire a fast, straight shard that pierces crates and deals 1 damage.",
                 AbilityRoleTag = "PULL • SLOW",
-                AbilityShortHint = "Drag nearby rivals together and slow them."
+                AbilityShortHint = "Drag nearby rivals together and slow them.",
+                Summary = "Fast, with quick shards of ice. Pulls rivals together and slows them."
             },
             new ClassDefinition
             {
@@ -118,7 +127,8 @@ namespace RelicRumble.Classes
                 BasicAttackName = "Mace Sweep",
                 BasicAttackSummary = "Swing the mace in a wide, short arc for 2 damage.",
                 AbilityRoleTag = "HOLY BOLTS • HASTE",
-                AbilityShortHint = "Cast seven bolts of light."
+                AbilityShortHint = "Cast seven bolts of light.",
+                Summary = "Swings a mace up close. Casts seven bolts of light and speeds up."
             }
         };
 

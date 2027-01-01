@@ -4,6 +4,9 @@
 + KEYBOARD
 + KLAWIATURA
 
++ KEYBOARD 2
++ KLAWIATURA 2
+
 +1 HEART
 +1 SERCE
 
@@ -60,9 +63,6 @@ EGIDA BLOKUJE!
 
 AEGIS REFLECT!
 EGIDA ODBIJA!
-
-AI BOT
-BOT
 
 ALL PHONES READY — STARTING IN {0}...
 TELEFONY GOTOWE — START ZA {0}...
@@ -391,9 +391,6 @@ Mistrz odbić: {0} (odbicia: {1})
 Destructible Crates
 Kruche skrzynie
 
-Details
-Szczegóły
-
 Dodge / Walls / Moats
 Unik / Mury / Fosy
 
@@ -405,6 +402,9 @@ Drag nearby rivals together and slow them.
 
 Drawing {0}% (2 dmg!)
 Naciąg {0}% (2 obrażenia!)
+
+Dwarf
+Krasnolud
 
 ENABLED
 TAK
@@ -472,6 +472,12 @@ KAŻDY NA KAŻDEGO
 FULLSCREEN
 PEŁNY EKRAN
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+Szybki, najlepszy z daleka. Wypuszcza pięć strzał naraz i odskakuje w tył.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+Szybka, z błyskawicznymi odłamkami lodu. Ściąga rywali i spowalnia ich.
+
 Fault Line
 Uskok
 
@@ -486,6 +492,9 @@ Rozmiar wojowników
 
 Fighters
 Wojownicy
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+Walczy z bliska dwoma sztyletami. Znika w dymie, a potem uderza bardzo mocno.
 
 Final Kill Slow-Mo
 Zwolnione tempo na koniec
@@ -838,6 +847,9 @@ Middle click
 Moon
 Księżyc
 
+More details
+Więcej szczegółów
+
 Mouse
 Mysz
 
@@ -1069,9 +1081,6 @@ ODBUDUJ ARENĘ
 RECONN...
 ŁĄCZENIE...
 
-RELICS
-RELIKWIE
-
 RELOAD FROM DISK
 WCZYTAJ Z PLIKU
 
@@ -1267,6 +1276,9 @@ Ustawienia
 Shift
 Shift
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+Strzela pociskami, które skręcają ku rywalom. Przenika przez ściany i zostawia bombę.
+
 Shows frames per second during a match.
 Pokazuje klatki na sekundę podczas walki.
 
@@ -1278,6 +1290,12 @@ Srebrne ramię
 
 Slayer Award: {0} ({1} KOs)
 Najwięcej KO: {0} ({1})
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+Powolny, z ciężkim młotem o dużym zasięgu. Rozłupuje ziemię i odrzuca rywali.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+Powolny, z szerokim zamachem miecza. Uderza w ziemię i unosi tarczę.
 
 Small Arena Depth
 Głębokość małej areny
@@ -1356,6 +1374,9 @@ Przetrwasz jedno KO
 
 Swing the mace in a wide, short arc for 2 damage.
 Szeroki, krótki zamach buławą zadaje 2 obrażenia.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+Walczy z bliska buzdyganem. Rzuca siedem pocisków światła i przyspiesza.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 Zaprzysiężony obrońca Słonecznej Cytadeli. Przełamuje szeregi wroga mieczem i tarczą.
@@ -1468,6 +1489,9 @@ Cierń
 Thorn Pod
 Ciernisty strąk
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+Rzuca wybuchającymi kulami ognia. Razi wszystkich wokół i podpala ziemię.
+
 Thunder Keep
 Baszta Gromu
 
@@ -1527,9 +1551,6 @@ Pochodź trochę
 
 Walk into it. Relics make you stronger until the round ends.
 Wejdź na nią. Relikwie wzmacniają cię do końca rundy.
-
-Warlord
-Wódz
 
 Water slows you down. Leap over it.
 Woda cię spowalnia. Przeskocz ją.

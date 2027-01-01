@@ -117,6 +117,7 @@ namespace RelicRumble.Tests
         [UnityTest] public IEnumerator FightersLeap() => Play(Leaps());
         private IEnumerator Leaps()
         {
+            Config.movement.dashRecoveryDelay = 1; // Long enough to try again in the meantime.
             Fight(ClassId.Pyromancer);
             Rival.TeleportTo(new Vector3(15, 0, -10)); // Out of the way
             yield return Settle();
@@ -219,6 +220,44 @@ namespace RelicRumble.Tests
             Assert.Greater(Hero.PrimaryCooldownNormalized, 0);
             Rival.Heal();
             Assert.AreEqual(Rival.MaxHealth - 1, Rival.CurrentHealth);
+        }
+
+        [UnityTest] public IEnumerator CloseCallsGoToTheAttacker() => Play(CloseCalls());
+        private IEnumerator CloseCalls()
+        {
+            float margin = Config.combat.hitMargin;
+            Assert.Greater(margin, 0);
+            IEnumerator Swing(Vector3 way, bool hits, string what)
+            {
+                Hero.TeleportTo(Here);
+                Rival.TeleportTo(Here + way);
+                yield return Wait(1.5f);
+                Hero.TeleportTo(Here);
+                while (Rival.CurrentHealth < Rival.MaxHealth) Rival.Heal();
+                yield return Frames(2);
+                Mine.Frame.ThrowPressed = true;
+                yield return Frames(2);
+                Assert.AreEqual(hits, Rival.CurrentHealth < Rival.MaxHealth, what);
+            }
+            Fight(ClassId.Bandit);
+            float reach = Hero.MeleeReach;
+            yield return Swing(Vector3.left * (reach + margin * .6f), true, "just out of reach should still hit");
+            yield return Swing(Vector3.left * (reach + margin * 2f), false, "the blades are too long");
+            // 53 degrees is the edge of the Bandit's swing.
+            yield return Swing(Quaternion.Euler(0, 56, 0) * Vector3.left * 1.9f, true, "the edge of the swing should still hit");
+            yield return Swing(Quaternion.Euler(0, 75, 0) * Vector3.left * 1.9f, false, "the swing is too wide");
+        }
+
+        [UnityTest] public IEnumerator FightersKeepTheirDistance() => Play(Distance());
+        private IEnumerator Distance()
+        {
+            Fight(ClassId.Templar);
+            Hero.TeleportTo(There + Vector3.right * 2);
+            yield return Settle();
+            Mine.Frame.Move = Vector2.left;
+            float apart = 9;
+            for (float end = Time.time + .6f; Time.time < end; apart = Mathf.Min(apart, Vector3.Distance(Hero.transform.position, Rival.transform.position))) yield return null;
+            Assert.That(apart, Is.InRange(1.03f, 1.2f), "two fighters should stop a body's width apart");
         }
 
         [UnityTest] public IEnumerator AWardBlocksOneHitAndSendsShotsBack() => Play(Ward());
@@ -333,7 +372,7 @@ namespace RelicRumble.Tests
         {
             Fight(id);
             // As close as two fighters can stand.
-            Hero.TeleportTo(There + Vector3.right * .95f);
+            Hero.TeleportTo(There + Vector3.right * 1.13f);
             yield return Settle();
             Mine.Frame.ThrowPressed = Mine.Frame.ThrowHeld = true;
             yield return Frames(2);

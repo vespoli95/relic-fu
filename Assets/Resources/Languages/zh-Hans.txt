@@ -4,6 +4,9 @@
 + KEYBOARD
 + 键盘
 
++ KEYBOARD 2
++ 键盘 2
+
 +1 HEART
 生命 +1
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 圣盾反弹！
-
-AI BOT
-电脑
 
 ALL PHONES READY — STARTING IN {0}...
 手机全部就绪 — {0}秒后开始...
@@ -391,9 +391,6 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 可破坏的箱子
 
-Details
-详情
-
 Dodge / Walls / Moats
 闪避 / 矮墙 / 护城河
 
@@ -405,6 +402,9 @@ Drag nearby rivals together and slow them.
 
 Drawing {0}% (2 dmg!)
 蓄力 {0}%（2点伤害！）
+
+Dwarf
+矮人
 
 ENABLED
 开
@@ -472,6 +472,12 @@ FREE-FOR-ALL
 FULLSCREEN
 全屏
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+速度快，擅长远攻。同时射出五支箭，再向后跃开。
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+速度快，冰片飞得也快。拉拢对手并使其减速。
+
 Fault Line
 裂地
 
@@ -486,6 +492,9 @@ Fighter Scale
 
 Fighters
 战士
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+用双匕首近身作战。消失在烟雾中，再狠狠一击。
 
 Final Kill Slow-Mo
 最后一击慢动作
@@ -838,6 +847,9 @@ Middle click
 Moon
 月亮
 
+More details
+更多详情
+
 Mouse
 鼠标
 
@@ -1069,9 +1081,6 @@ REBUILD ARENA
 RECONN...
 重连中...
 
-RELICS
-遗物
-
 RELOAD FROM DISK
 从文件重新加载
 
@@ -1267,6 +1276,9 @@ Settings
 Shift
 Shift
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+射出会转向对手的飞弹。穿墙闪现，留下一枚炸弹。
+
 Shows frames per second during a match.
 对战时显示每秒帧数。
 
@@ -1278,6 +1290,12 @@ Silver Arm
 
 Slayer Award: {0} ({1} KOs)
 击倒王：{0}（{1}次）
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+速度较慢，重锤攻击距离远。劈开地面，击退对手。
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+速度较慢，挥剑范围宽。猛击地面，举起护盾。
 
 Small Arena Depth
 小竞技场纵深
@@ -1356,6 +1374,9 @@ Survive one knockout
 
 Swing the mace in a wide, short arc for 2 damage.
 挥动战锤，短距离大范围横扫，造成2点伤害。
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+用钉头锤近身攻击。射出七道光弹并加速。
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 太阳堡垒的誓约守卫，凭巨剑和盾牌冲破敌阵。
@@ -1468,6 +1489,9 @@ Thorn
 Thorn Pod
 荆棘荚
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+投出会爆炸的火球。轰击周围所有人，点燃地面。
+
 Thunder Keep
 雷霆堡
 
@@ -1527,9 +1551,6 @@ Walk around
 
 Walk into it. Relics make you stronger until the round ends.
 走过去就能拿到。遗物会让你变强，直到回合结束。
-
-Warlord
-督军
 
 Water slows you down. Leap over it.
 水会让你减速。跳过去。

@@ -88,7 +88,7 @@ namespace RelicRumble.Tests
         public void EveryClassHasItsOwnTuning()
         {
             var cfg = GameConfigData.CreateDefault();
-            foreach (var def in ClassCatalog.All) Assert.AreEqual(def.Id.ToString(), cfg.GetClassTuning(def.Id).displayName);
+            foreach (var def in ClassCatalog.All) Assert.AreEqual(def.Id == ClassId.Warlord ? "Dwarf" : def.Id.ToString(), cfg.GetClassTuning(def.Id).displayName);
             Assert.AreSame(cfg.classes.templar, cfg.GetClassTuning((ClassId)99));
         }
 
@@ -129,7 +129,7 @@ namespace RelicRumble.Tests
 
             cfg.classes = new ClassesConfig { templar = null, ranger = null, necromancer = null, pyromancer = null, bandit = null, warlord = null, witch = null, priest = null };
             ConfigManager.Sanitize(cfg);
-            foreach (var def in ClassCatalog.All) Assert.AreEqual(def.Id.ToString(), cfg.GetClassTuning(def.Id).displayName);
+            foreach (var def in ClassCatalog.All) Assert.AreEqual(def.Id == ClassId.Warlord ? "Dwarf" : def.Id.ToString(), cfg.GetClassTuning(def.Id).displayName);
         }
 
         [Test]
@@ -560,6 +560,56 @@ namespace RelicRumble.Tests
             }
             Assert.Greater(most, 20, "no sparks flew");
             foreach (string pose in new[] { "Run", "Idle", "Attack1", "Cast", "Draw", "Jump0" }) CollectionAssert.Contains(poses, pose);
+        }
+
+        [Test]
+        public void SavesFromBeforeTheDwarfGetTheNewNumbers()
+        {
+            var fresh = GameConfigData.CreateDefault();
+            foreach (var (recharge, now) in new[] { (1f, .5f), (.6f, .3f), (1.35f, .675f), (2f, 2f) })
+            {
+                var cfg = GameConfigData.CreateDefault();
+                (cfg.configVersion, cfg.movement.dashRecoveryDelay, cfg.match.roundEndDelay) = (9, recharge, recharge == 2f ? 5f : 2.2f);
+                cfg.classes.warlord.displayName = "Warlord";
+                ConfigManager.Sanitize(cfg);
+                Assert.AreEqual(now, cfg.movement.dashRecoveryDelay, .0001f, "leaps recharge in half the time, unless someone chose their own");
+                Assert.AreEqual(recharge == 2f ? 5f : fresh.match.roundEndDelay, cfg.match.roundEndDelay);
+                Assert.AreEqual("Dwarf", cfg.classes.warlord.displayName);
+                ConfigManager.Sanitize(cfg);
+                Assert.AreEqual(now, cfg.movement.dashRecoveryDelay, .0001f, "it was halved twice");
+            }
+            Assert.AreEqual(.5f, fresh.movement.dashRecoveryDelay);
+        }
+
+        [Test]
+        public void LoopsEndWhereTheyStart([Values] ClassId id)
+        {
+            var parent = new GameObject("Loop test").transform;
+            var paints = new List<Material>();
+            try
+            {
+                var rig = ClassVisualBuilder.BuildCharacterMesh(parent, ClassCatalog.Get(id), new List<Renderer>(), paints, false);
+                var parts = rig.Root.GetComponentsInChildren<Transform>();
+                foreach (string loop in FighterMotion.Loops)
+                {
+                    if (loop == "Ambush" && id != ClassId.Bandit) continue;
+                    // Past the short blend from the motion before.
+                    for (int i = 0; i < 4; i++) rig.Motion.Pose(loop, 0, 1);
+                    var start = parts.Select(p => (p.localPosition, p.localRotation, p.localScale)).ToArray();
+                    rig.Motion.Pose(loop, 1, 1);
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        Assert.Less((parts[i].localPosition - start[i].localPosition).magnitude, .002f, $"{parts[i].name} jumps when {loop} starts over");
+                        Assert.Less(Quaternion.Angle(parts[i].localRotation, start[i].localRotation), .3f, $"{parts[i].name} turns when {loop} starts over");
+                        Assert.Less((parts[i].localScale - start[i].localScale).magnitude, .002f, $"{parts[i].name} grows when {loop} starts over");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent.gameObject);
+                foreach (var paint in paints) Object.DestroyImmediate(paint);
+            }
         }
 
         // ---- Bot routes ----

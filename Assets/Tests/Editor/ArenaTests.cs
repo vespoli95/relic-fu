@@ -27,7 +27,7 @@ namespace RelicRumble.Tests
                 ArenaBuilder.Instance.BuildArena();
                 yield return null; // The last arena is gone after this frame.
                 // Some arenas have no plants or no fountain.
-                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("spout", "Jets") })
+                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("spout", "Jets"), ("portal", "Veil") })
                     if (Resources.Load($"Props/{arena}/{model}") != null)
                         Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
             }
@@ -453,6 +453,89 @@ namespace RelicRumble.Tests
             }, "the barrel did not blow up the wall", 3);
         }
 
+        [UnityTest] public IEnumerator TowersBreakLikeWalls() => Play(Towers());
+        private IEnumerator Towers()
+        {
+            Fight(ClassId.Ranger, cover: true);
+            var arena = ArenaBuilder.Instance;
+            Rival.TeleportTo(new Vector3(15, 0, -10));
+            var towers = arena.GetComponentsInChildren<BreakableWall>().Where(w => w.IsTower).ToArray();
+            Assert.AreEqual(ArenaThemeBlueprints.Get(1).KeepPillars.Length, towers.Length);
+            var tower = towers[0];
+            var at = tower.transform.position;
+            var look = GameObject.Find("RunePillar_" + tower.name.Substring("Pillar_".Length)).transform;
+            var upright = look.localRotation;
+            Assert.AreNotEqual(Vector2.zero, arena.WayIntoView(at + Vector3.forward * 1.6f));
+
+            // An arrow is a hit too, and it stops there.
+            var arrow = CombatProjectile.Spawn(Hero, ProjectileKind.Arrow, at + new Vector3(0, .85f, -2.2f), Vector3.forward, 15, 12, 1, "test");
+            yield return Until(() => arrow == null, "the arrow flew through the tower", 1);
+            Assert.AreEqual(BreakableWall.Strength - 1, tower.Left);
+            Assert.Greater(Quaternion.Angle(upright, look.localRotation), 3, "a damaged tower should look damaged");
+            yield return Wait(.3f);
+            BreakableWall.HitNear(at + Vector3.back * 1.2f, .6f);
+            yield return Wait(.3f);
+            Assert.IsTrue(Physics.CheckSphere(at + Vector3.up, .3f, 1 << 0), "it fell too early");
+            BreakableWall.HitNear(at + Vector3.back * 1.2f, .6f);
+            Assert.AreEqual(0, tower.Left);
+            yield return Frames(2);
+            Assert.IsFalse(look.gameObject.activeSelf || Physics.CheckSphere(at + Vector3.up, .3f, 1 << 0), "the broken tower is still there");
+            Assert.AreEqual(Vector2.zero, arena.WayIntoView(at + Vector3.forward * 1.6f), "a broken tower hides nobody");
+
+            // Guests get them after the walls.
+            int bit = arena.GetComponentsInChildren<BreakableWall>(true).Count(w => !w.IsTower) * 2;
+            Assert.AreEqual(0u, BreakableWall.Capture() >> bit & 3);
+            Assert.AreEqual(3u, BreakableWall.Capture() >> bit + 2 & 3);
+            BreakableWall.Follow(BreakableWall.Capture() & ~(3u << bit + 2));
+            Assert.AreEqual(0, towers[1].Left);
+            Assert.IsFalse(towers[1].gameObject.activeSelf);
+        }
+
+        [UnityTest] public IEnumerator RelicsStayDryAndNeverShareASpot([Values(1, 2, 6, 8)] int id) => Play(RelicSpots(id));
+        private IEnumerator RelicSpots(int id)
+        {
+            foreach (int small in new[] { 0, 8 })
+            {
+                Fight(ClassId.Ranger, cover: true, arena: id);
+                Config.arena.smallMaxFighters = small;
+                var arena = ArenaBuilder.Instance;
+                arena.BuildArena();
+                yield return null;
+                var spots = new System.Collections.Generic.List<Vector3>();
+                for (int tries = 0; spots.Count < 25 && tries < 300; tries++)
+                    if (Match.TryFindRelicSpot(out var spot)) spots.Add(spot);
+                Assert.AreEqual(25, spots.Count, "relics ran out of room");
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    Assert.IsFalse(arena.IsInMoat(spots[i], ArenaBuilder.RelicRoom - .01f), $"{spots[i]} is in the water or at its edge");
+                    for (int j = 0; j < i; j++)
+                        Assert.Greater(new Vector2(spots[i].x - spots[j].x, spots[i].z - spots[j].z).magnitude, 1.19f, "two relics on one spot");
+                }
+                // Someone who falls while swimming leaves it on the bank.
+                foreach (var pool in arena.GetComponentsInChildren<MoatWaterHazard>())
+                {
+                    var dropped = RelicShrine.Drop(pool.transform.position, RelicKind.Thorn);
+                    Assert.IsFalse(arena.IsInMoat(dropped.transform.position, ArenaBuilder.RelicRoom - .01f), "a dropped relic lies in the water");
+                }
+            }
+        }
+
+        [UnityTest] public IEnumerator SmallArenasNeverRunOutOfRelics() => Play(CrowdedRelics());
+        private IEnumerator CrowdedRelics()
+        {
+            Config.arena.arenaWidth = 24;
+            Config.arena.arenaDepth = 16;
+            Fight(ClassId.Ranger);
+            yield return null;
+            // Far more than fit at once, so the oldest spots have to become free again.
+            var spots = new System.Collections.Generic.List<Vector3>();
+            for (int tries = 0; spots.Count < 60 && tries < 1500; tries++)
+                if (Match.TryFindRelicSpot(out var spot)) spots.Add(spot);
+            Assert.AreEqual(60, spots.Count, "no more relics came");
+            for (int i = 1; i < spots.Count; i++)
+                Assert.Greater(new Vector2(spots[i].x - spots[i - 1].x, spots[i].z - spots[i - 1].z).magnitude, 1.19f, "two relics in a row on one spot");
+        }
+
         [UnityTest] public IEnumerator GuestsSeeTheHostsWalls() => Play(HostsWalls());
         private IEnumerator HostsWalls()
         {
@@ -603,7 +686,7 @@ namespace RelicRumble.Tests
                 for (int i = 0; i < 20; i++)
                 {
                     var spot = arena.GetRandomSafeInteriorPoint();
-                    Assert.IsFalse(arena.IsInMoat(spot), "a shrine would stand in the water");
+                    Assert.IsFalse(arena.IsInMoat(spot, ArenaBuilder.RelicRoom - .01f), "a relic would stand in the water");
                 }
                 yield return null;
             }

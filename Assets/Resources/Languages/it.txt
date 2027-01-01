@@ -4,6 +4,9 @@
 + KEYBOARD
 + TASTIERA
 
++ KEYBOARD 2
++ TASTIERA 2
+
 +1 HEART
 +1 CUORE
 
@@ -60,9 +63,6 @@ EGIDA: PARATO!
 
 AEGIS REFLECT!
 EGIDA: RIFLESSO!
-
-AI BOT
-BOT
 
 ALL PHONES READY — STARTING IN {0}...
 TELEFONI PRONTI — INIZIO TRA {0}...
@@ -391,9 +391,6 @@ Maestro della deviazione: {0} (deviazioni: {1})
 Destructible Crates
 Casse distruttibili
 
-Details
-Dettagli
-
 Dodge / Walls / Moats
 Schivata / Muri / Fossati
 
@@ -405,6 +402,9 @@ Raduna i rivali vicini e rallentali.
 
 Drawing {0}% (2 dmg!)
 Teso al {0}% (2 danni!)
+
+Dwarf
+Nano
 
 ENABLED
 SÌ
@@ -472,6 +472,12 @@ TUTTI CONTRO TUTTI
 FULLSCREEN
 SCHERMO INT.
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+Veloce, e ideale da lontano. Scocca cinque frecce insieme e balza indietro.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+Veloce, con rapide schegge di ghiaccio. Raduna i rivali e li rallenta.
+
 Fault Line
 Faglia
 
@@ -486,6 +492,9 @@ Dimensioni combattenti
 
 Fighters
 Combattenti
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+Combatte da vicino con due pugnali. Svanisce nel fumo, poi colpisce fortissimo.
 
 Final Kill Slow-Mo
 Rallenty dell’ultimo KO
@@ -838,6 +847,9 @@ Clic centrale
 Moon
 Luna
 
+More details
+Più dettagli
+
 Mouse
 Mouse
 
@@ -1069,9 +1081,6 @@ RIFAI ARENA
 RECONN...
 RICONN...
 
-RELICS
-RELIQUIE
-
 RELOAD FROM DISK
 RICARICA IL FILE
 
@@ -1267,6 +1276,9 @@ Impostazioni
 Shift
 Maiusc
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+Scaglia dardi che inseguono i rivali. Attraversa i muri e lascia una bomba.
+
 Shows frames per second during a match.
 Mostra i fotogrammi al secondo durante la partita.
 
@@ -1278,6 +1290,12 @@ Braccio d’argento
 
 Slayer Award: {0} ({1} KOs)
 Più KO: {0} ({1})
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+Lento, con un pesante martello a lunga portata. Spacca il suolo e respinge i rivali.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+Lento, con un ampio fendente di spada. Colpisce il suolo e alza uno scudo.
 
 Small Arena Depth
 Profondità arena piccola
@@ -1356,6 +1374,9 @@ Sopravvivi a un KO
 
 Swing the mace in a wide, short arc for 2 damage.
 Un colpo di mazza ampio e corto infligge 2 danni.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+Colpisce da vicino con la mazza. Lancia sette dardi di luce e accelera.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 Guardiano giurato della Cittadella del Sole. Sfonda le linee nemiche con spadone e scudo.
@@ -1468,6 +1489,9 @@ Spina
 Thorn Pod
 Baccello di spine
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+Lancia palle di fuoco esplosive. Investe tutti intorno a sé e incendia il suolo.
+
 Thunder Keep
 Torrione del Tuono
 
@@ -1527,9 +1551,6 @@ Muoviti
 
 Walk into it. Relics make you stronger until the round ends.
 Vacci sopra. Le reliquie ti rafforzano fino alla fine del round.
-
-Warlord
-Condottiero
 
 Water slows you down. Leap over it.
 L’acqua ti rallenta. Superala con un balzo.

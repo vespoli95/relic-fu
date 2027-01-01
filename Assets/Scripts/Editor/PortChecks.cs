@@ -29,7 +29,7 @@ namespace RelicRumble.EditorTools
             foreach (var def in ClassCatalog.All)
             {
                 string name = def.Id.ToString();
-                Check(config.GetClassTuning(def.Id).displayName == name, name + " tuning");
+                Check(config.GetClassTuning(def.Id).displayName == GameConfigData.CreateDefault().GetClassTuning(def.Id).displayName, name + " tuning");
                 Check(Resources.Load<TextAsset>("Scenery/Effects/" + (int)def.Id) != null, name + " defeat");
                 Check(Resources.Load<TextAsset>("Scenery/Rigs/" + (int)def.Id) != null, name + " animation");
                 Check(Resources.Load<Texture2D>("Scenery/Hud/Crest" + name) != null, name + " crest");

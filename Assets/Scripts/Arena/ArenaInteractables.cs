@@ -122,10 +122,11 @@ namespace RelicRumble.Arena
             _waterMat.SetInt("count", _count);
         }
 
-        public bool Contains(Vector3 position)
+        /// <param name="margin">How far past the edge still counts.</param>
+        public bool Contains(Vector3 position, float margin = 0)
         {
             Vector3 local = position - transform.position;
-            return Mathf.Abs(local.x) < _halfExtents.x && Mathf.Abs(local.z) < _halfExtents.y;
+            return Mathf.Abs(local.x) < _halfExtents.x + margin && Mathf.Abs(local.z) < _halfExtents.y + margin;
         }
     }
 

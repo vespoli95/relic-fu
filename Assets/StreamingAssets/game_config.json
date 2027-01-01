@@ -1,5 +1,5 @@
 {
-    "configVersion": 9,
+    "configVersion": 10,
     "match": {
         "pointsToWin": 5,
         "roundTimeSeconds": 30.0,
@@ -7,7 +7,8 @@
         "entranceSeconds": 7.0,
         "roundStartCountdown": 3.0,
         "battleTitleSeconds": 1.2,
-        "roundEndDelay": 2.200000047683716,
+        "roundEndDelay": 3.4,
+        "roundFadeSeconds": 0.5,
         "hitStopDuration": 0.06499999761581421,
         "screenShakeIntensity": 0.44999998807907107,
         "botCount": 0,
@@ -26,13 +27,14 @@
         "acceleration": 44.0,
         "dashSpeed": 10.9,
         "dashDuration": 0.18,
-        "dashRecoveryDelay": 1,
+        "dashRecoveryDelay": 0.5,
         "dashInvulnDuration": 0.2,
         "knockbackForce": 10.0
     },
     "combat": {
         "fighterMaxHealth": 10,
         "hitInvulnDuration": 0.42,
+        "hitMargin": 0.2,
         "meleeRange": 2.55,
         "meleeCooldown": 0.52,
         "meleeArcDegrees": 135.0,
@@ -163,7 +165,7 @@
             "startingShieldCharges": 0
         },
         "warlord": {
-            "displayName": "Warlord",
+            "displayName": "Dwarf",
             "title": "Breaker of the Forge",
             "weaponName": "Basalt Maul",
             "abilityName": "Fault Line",

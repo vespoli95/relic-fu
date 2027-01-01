@@ -4,6 +4,9 @@
 + KEYBOARD
 + TASTATUR
 
++ KEYBOARD 2
++ TASTATUR 2
+
 +1 HEART
 +1 HERZ
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 ÄGIS WIRFT ZURÜCK!
-
-AI BOT
-BOT
 
 ALL PHONES READY — STARTING IN {0}...
 ALLE HANDYS BEREIT — START IN {0}...
@@ -391,9 +391,6 @@ Meister der Abwehr: {0} (abgewehrt: {1})
 Destructible Crates
 Zerstörbare Kisten
 
-Details
-Details
-
 Dodge / Walls / Moats
 Ausweichen / Mauern / Gräben
 
@@ -405,6 +402,9 @@ Zieh nahe Rivalen zusammen und bremse sie.
 
 Drawing {0}% (2 dmg!)
 Gespannt: {0} % (2 Schaden!)
+
+Dwarf
+Zwerg
 
 ENABLED
 AN
@@ -472,6 +472,12 @@ JEDER GEGEN JEDEN
 FULLSCREEN
 VOLLBILD
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+Schnell und am besten aus der Ferne. Schießt fünf Pfeile auf einmal und springt zurück.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+Schnell, mit flinken Eissplittern. Zieht Rivalen zusammen und bremst sie.
+
 Fault Line
 Erdspalte
 
@@ -486,6 +492,9 @@ Kämpfer: Größe
 
 Fighters
 Kämpfer
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+Kämpft aus der Nähe mit zwei Dolchen. Verschwindet im Rauch und schlägt dann sehr hart zu.
 
 Final Kill Slow-Mo
 Zeitlupe beim letzten K. o.
@@ -838,6 +847,9 @@ Mittelklick
 Moon
 Mond
 
+More details
+Mehr Details
+
 Mouse
 Maus
 
@@ -1069,9 +1081,6 @@ ARENA NEU BAUEN
 RECONN...
 VERBINDE...
 
-RELICS
-RELIKTE
-
 RELOAD FROM DISK
 DATEI NEU LADEN
 
@@ -1267,6 +1276,9 @@ Einstellungen
 Shift
 Umschalt
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+Schießt Geschosse, die Rivalen verfolgen. Springt durch Wände und lässt eine Bombe zurück.
+
 Shows frames per second during a match.
 Zeigt im Kampf die Bilder pro Sekunde.
 
@@ -1278,6 +1290,12 @@ Silberarm
 
 Slayer Award: {0} ({1} KOs)
 Meiste K. o.: {0} ({1})
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+Langsam, mit schwerem Hammer und großer Reichweite. Spaltet den Boden und stößt Rivalen zurück.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+Langsam, mit weitem Schwerthieb. Schlägt auf den Boden und hebt den Schild.
 
 Small Arena Depth
 Kleine Arena: Tiefe
@@ -1356,6 +1374,9 @@ Du überstehst einen K. o.
 
 Swing the mace in a wide, short arc for 2 damage.
 Ein weiter, kurzer Kolbenschwung macht 2 Schaden.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+Schwingt aus der Nähe den Streitkolben. Wirft sieben Lichtgeschosse und wird schneller.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 Eingeschworener Wächter der Sonnenzitadelle. Bricht mit Großschwert und Schild durch die Reihen.
@@ -1468,6 +1489,9 @@ Dorn
 Thorn Pod
 Dornenkapsel
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+Wirft explodierende Feuerbälle. Trifft alle ringsum und setzt den Boden in Brand.
+
 Thunder Keep
 Donnerburg
 
@@ -1527,9 +1551,6 @@ Lauf umher
 
 Walk into it. Relics make you stronger until the round ends.
 Lauf hinein. Relikte stärken dich bis zum Ende der Runde.
-
-Warlord
-Kriegsherr
 
 Water slows you down. Leap over it.
 Wasser bremst dich. Spring darüber.

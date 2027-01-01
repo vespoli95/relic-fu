@@ -273,7 +273,6 @@ namespace RelicRumble.Tests
             Match.Slots[1].IsBot = false;
             Match.Slots[1].Name = "Gamepad 1";
             Config.match.teamMode = true;
-            Config.match.enableRelicShrines = !Config.match.enableRelicShrines;
             Config.match.pointsToWin = 1;
             Compare("team selection", Ui);
             Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.Rules);

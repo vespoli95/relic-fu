@@ -21,6 +21,8 @@ namespace RelicRumble.Combat
         private const float JumpVelocity = 12.8f;
         private const float JumpGravity = 42.0f;
         private const float FlipDuration = 0.48f;
+        /// <summary>How close walls and other fighters get to the middle of one, before its scale.</summary>
+        internal const float BodyRadius = 0.62f;
 
         public int SlotIndex { get; private set; }
         public int TeamIndex { get; private set; } = -1; // -1 = Free-For-All, 0 = Gold Team, 1 = Azure Team
@@ -149,6 +151,7 @@ namespace RelicRumble.Combat
 
             _cc = gameObject.AddComponent<CharacterController>();
             _cc.slopeLimit = 45f;
+            _cc.skinWidth = 0.05f; // It comes on top of the radius. Any wider, and nobody fits between the closest props.
 
             BuildFighterVisuals();
             ApplyFighterScale(ConfigManager.Current.arena.fighterScale);
@@ -240,7 +243,7 @@ namespace RelicRumble.Combat
 
             if (_cc != null)
             {
-                _cc.radius = 0.52f * FighterScale;
+                _cc.radius = BodyRadius * FighterScale;
                 _cc.height = 1.65f * FighterScale;
                 _cc.center = new Vector3(0f, 0.82f * FighterScale, 0f);
                 _cc.stepOffset = 0.25f * FighterScale;
@@ -478,6 +481,9 @@ namespace RelicRumble.Combat
             }
         }
 
+        /// <summary>How far outside the exact shape of an attack someone still gets hit, so that close calls go to the one who attacks.</summary>
+        internal static float HitMargin => ConfigManager.Current.combat.hitMargin;
+
         private void ExecuteMeleeStrike(CombatConfig cCfg)
         {
             bool isTemplar = ClassDef.Id == ClassId.Templar;
@@ -529,10 +535,11 @@ namespace RelicRumble.Combat
                 Vector3 toOther = other.transform.position - transform.position;
                 toOther.y = 0f;
                 float dist = toOther.magnitude;
-                if (dist <= reach)
+                if (dist <= reach + HitMargin)
                 {
                     float angle = dist > 0.01f ? Vector3.Angle(_facing, toOther / dist) : 0f;
-                    if (angle > halfArc) continue;
+                    // The same margin at the sides of the swing.
+                    if (angle > halfArc + Mathf.Atan2(HitMargin, dist) * Mathf.Rad2Deg) continue;
                     if (ClassAbilityRunner.IsBlocked(transform.position, other.transform.position, FighterScale)) continue;
                     other.ReceiveHit(this, _facing, empoweredLunge ? AmbushDamage : 2, attackLabel);
                 }
@@ -653,7 +660,7 @@ namespace RelicRumble.Combat
             Vector3 pos = transform.position;
             if (ArenaBuilder.Instance != null)
             {
-                pos = ArenaBuilder.Instance.ResolveElevatedWallCollision(pos, 0.52f * FighterScale, _posY);
+                pos = ArenaBuilder.Instance.ResolveElevatedWallCollision(pos, BodyRadius * FighterScale, _posY);
             }
 
             float supportY = ArenaBuilder.Instance != null ? ArenaBuilder.Instance.SampleGroundElevation(pos.x, pos.z, _posY) : 0f;

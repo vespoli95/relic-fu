@@ -147,7 +147,7 @@ namespace RelicRumble.Arena
         {
             pos.y = 0f;
             float safe = Mathf.Max(0f, (MatchManager.Instance != null ? MatchManager.Instance.CurrentSuddenDeathRadius : float.MaxValue) - 2f);
-            return Spawn(ArenaBuilder.ClampToSafeArenaPoint(Vector3.ClampMagnitude(pos, safe)), kind, true);
+            return Spawn(ArenaBuilder.ClampToDryPoint(Vector3.ClampMagnitude(pos, safe)), kind, true);
         }
 
         public static RelicShrine Spawn(Vector3 pos, RelicKind kind, bool dropped = false)

@@ -15,7 +15,7 @@ antvespolidev@gmail.com
 
 Многие звуки боя взяты из наборов, выпущенных под CC0, в том числе 100 CC0 SFX от rubberduck.
 
-Звуки умений, нокаута и победной фанфары сведены из записей Versilian Studios (VSCO 2 и Versilian Community Sample Library), rubberduck и Ben Burnes. Голоса Ведьмы, Жреца и Воеводы взяты из Warfork от Team Forbidden и Retro Arcade Sounds Pack от The Motion Monkey. Всё это выпущено под CC0.
+Звуки умений, нокаута и победной фанфары сведены из записей Versilian Studios (VSCO 2 и Versilian Community Sample Library), rubberduck и Ben Burnes. Голоса Ведьмы, Жреца и Гнома взяты из Warfork от Team Forbidden и Retro Arcade Sounds Pack от The Motion Monkey. Всё это выпущено под CC0.
 
 # Шрифты
 

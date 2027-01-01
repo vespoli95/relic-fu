@@ -4,6 +4,9 @@
 + KEYBOARD
 + キーボード
 
++ KEYBOARD 2
++ キーボード 2
+
 +1 HEART
 ハート +1
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 神盾リフレクト！
-
-AI BOT
-ボット
 
 ALL PHONES READY — STARTING IN {0}...
 全員準備完了 — {0}秒後に開始...
@@ -391,9 +391,6 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 壊れる木箱
 
-Details
-詳細
-
 Dodge / Walls / Moats
 回避 / 壁 / 堀
 
@@ -405,6 +402,9 @@ Drag nearby rivals together and slow them.
 
 Drawing {0}% (2 dmg!)
 引き絞り {0}%（2ダメージ！）
+
+Dwarf
+ドワーフ
 
 ENABLED
 オン
@@ -472,6 +472,12 @@ FREE-FOR-ALL
 FULLSCREEN
 全画面
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+足が速く、遠くからの攻撃が得意。矢を5本同時に放ち、後ろへ跳ぶ。
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+足が速く、氷のかけらを素早く撃つ。敵を引き寄せて遅くする。
+
 Fault Line
 地割れ
 
@@ -486,6 +492,9 @@ Fighter Scale
 
 Fighters
 ファイター
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+二本の短剣で近くから戦う。煙の中に消え、とても強く斬る。
 
 Final Kill Slow-Mo
 決着スローモーション
@@ -838,6 +847,9 @@ Middle click
 Moon
 月
 
+More details
+もっと詳しく
+
 Mouse
 マウス
 
@@ -1069,9 +1081,6 @@ REBUILD ARENA
 RECONN...
 再接続中
 
-RELICS
-レリック
-
 RELOAD FROM DISK
 ファイルから再読込
 
@@ -1267,6 +1276,9 @@ Settings
 Shift
 Shift
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+敵を追って曲がる弾を撃つ。壁を抜けて跳び、爆弾を残す。
+
 Shows frames per second during a match.
 対戦中に1秒あたりのフレーム数を表示します。
 
@@ -1278,6 +1290,12 @@ Silver Arm
 
 Slayer Award: {0} ({1} KOs)
 最多KO：{0}（{1}回）
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+足は遅いが、重いハンマーが遠くまで届く。地面を割り、敵を吹き飛ばす。
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+足は遅いが、剣を大きく振る。地面を打ち、盾を構える。
 
 Small Arena Depth
 小アリーナの奥行き
@@ -1356,6 +1374,9 @@ Survive one knockout
 
 Swing the mace in a wide, short arc for 2 damage.
 メイスを近く広く振り払い、2ダメージ。
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+近くの敵をメイスで打つ。光弾を7発放ち、足が速くなる。
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 太陽の城塞に誓いを立てた守護者。大剣と盾で敵陣を破る。
@@ -1468,6 +1489,9 @@ Thorn
 Thorn Pod
 茨のさや
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+爆発する火の玉を投げる。まわりの敵を吹き飛ばし、地面を燃やす。
+
 Thunder Keep
 雷の砦
 
@@ -1527,9 +1551,6 @@ Walk around
 
 Walk into it. Relics make you stronger until the round ends.
 歩いて触れるだけ。ラウンドが終わるまで強くなれる。
-
-Warlord
-武将
 
 Water slows you down. Leap over it.
 水の中では遅くなる。跳び越えよう。

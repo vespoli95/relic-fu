@@ -4,6 +4,9 @@
 + KEYBOARD
 + КЛАВИАТУРА
 
++ KEYBOARD 2
++ КЛАВИАТУРА 2
+
 +1 HEART
 +1 СЕРДЦЕ
 
@@ -60,9 +63,6 @@ AEGIS BLOCK!
 
 AEGIS REFLECT!
 ЭГИДА ОТРАЖАЕТ!
-
-AI BOT
-БОТ
 
 ALL PHONES READY — STARTING IN {0}...
 ТЕЛЕФОНЫ ГОТОВЫ — СТАРТ ЧЕРЕЗ {0}...
@@ -391,9 +391,6 @@ Deflect Master: {0} ({1} deflects)
 Destructible Crates
 Хрупкие ящики
 
-Details
-Подробнее
-
 Dodge / Walls / Moats
 Уклонение / Стены / Рвы
 
@@ -405,6 +402,9 @@ Drag nearby rivals together and slow them.
 
 Drawing {0}% (2 dmg!)
 Натяжение {0} % (урон 2!)
+
+Dwarf
+Гном
 
 ENABLED
 ВКЛ
@@ -472,6 +472,12 @@ FREE-FOR-ALL
 FULLSCREEN
 ВЕСЬ ЭКРАН
 
+Fast, and best from far away. Looses five arrows at once and hops back.
+Быстрый боец, лучше всего издали. Выпускает пять стрел сразу и отпрыгивает назад.
+
+Fast, with quick shards of ice. Pulls rivals together and slows them.
+Быстрая, с летучими осколками льда. Стягивает врагов и замедляет их.
+
 Fault Line
 Разлом
 
@@ -486,6 +492,9 @@ Fighter Scale
 
 Fighters
 Бойцы
+
+Fights up close with two daggers. Vanishes in smoke, then strikes very hard.
+Дерётся вблизи двумя кинжалами. Исчезает в дыму, а потом бьёт очень сильно.
 
 Final Kill Slow-Mo
 Замедление последнего КО
@@ -838,6 +847,9 @@ Middle click
 Moon
 Луна
 
+More details
+Подробнее
+
 Mouse
 Мышь
 
@@ -1069,9 +1081,6 @@ REBUILD ARENA
 RECONN...
 СВЯЗЬ...
 
-RELICS
-РЕЛИКВИИ
-
 RELOAD FROM DISK
 ИЗ ФАЙЛА
 
@@ -1267,6 +1276,9 @@ Settings
 Shift
 Shift
 
+Shoots bolts that curve after rivals. Blinks through walls and leaves a bomb behind.
+Стреляет снарядами, которые сворачивают к врагам. Проходит сквозь стены и оставляет бомбу.
+
 Shows frames per second during a match.
 Показывает число кадров в секунду во время боя.
 
@@ -1278,6 +1290,12 @@ Silver Arm
 
 Slayer Award: {0} ({1} KOs)
 Больше всех КО: {0} ({1})
+
+Slow, with a heavy hammer and a long reach. Cracks the ground and knocks rivals back.
+Медлителен, но тяжёлый молот достаёт далеко. Раскалывает землю и отбрасывает врагов.
+
+Slow, with a wide sword swing. Slams the ground and raises a shield.
+Медлителен, но широко бьёт мечом. Ударяет по земле и поднимает щит.
 
 Small Arena Depth
 Глубина малой арены
@@ -1356,6 +1374,9 @@ Survive one knockout
 
 Swing the mace in a wide, short arc for 2 damage.
 Широкий короткий взмах булавой: урон 2.
+
+Swings a mace up close. Casts seven bolts of light and speeds up.
+Бьёт вблизи булавой. Выпускает семь лучей света и ускоряется.
 
 Sworn guardian of the Sun Citadel. Breaks through enemy lines with a greatsword and shield.
 Верный страж Солнечной Цитадели. Прорывает ряды врагов мечом и щитом.
@@ -1468,6 +1489,9 @@ Thorn
 Thorn Pod
 Шипастый стручок
 
+Throws fireballs that explode. Blasts everyone nearby and sets the ground on fire.
+Бросает взрывные огненные шары. Бьёт всех вокруг и поджигает землю.
+
 Thunder Keep
 Громовая Башня
 
@@ -1527,9 +1551,6 @@ Walk around
 
 Walk into it. Relics make you stronger until the round ends.
 Подойди к ней вплотную. Реликвии усиливают тебя до конца раунда.
-
-Warlord
-Воевода
 
 Water slows you down. Leap over it.
 Вода замедляет. Перепрыгни её.

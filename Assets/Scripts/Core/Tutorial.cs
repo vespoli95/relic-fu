@@ -158,7 +158,7 @@ namespace RelicRumble.Core
                 nearest = far;
                 best = spot;
             }
-            RelicShrine.Spawn(ArenaBuilder.ClampToSafeArenaPoint(best), RelicKind.SilverArm);
+            RelicShrine.Spawn(ArenaBuilder.ClampToDryPoint(best), RelicKind.SilverArm);
             SoundFX.Play(SfxType.RelicAppears, .8f, 0f);
         }
 

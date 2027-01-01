@@ -15,7 +15,7 @@ antvespolidev@gmail.com
 
 戦闘音の多くは、rubberduckの100 CC0 SFXなど、CC0で公開された素材集のものです。
 
-能力、KO、ラウンド勝利のファンファーレの音は、Versilian Studios（VSCO 2とVersilian Community Sample Library）、rubberduck、Ben Burnesの録音から作りました。魔女、司祭、武将の声は、Team ForbiddenのWarforkと、The Motion MonkeyのRetro Arcade Sounds Packのものです。すべてCC0で公開されています。
+能力、KO、ラウンド勝利のファンファーレの音は、Versilian Studios（VSCO 2とVersilian Community Sample Library）、rubberduck、Ben Burnesの録音から作りました。魔女、司祭、ドワーフの声は、Team ForbiddenのWarforkと、The Motion MonkeyのRetro Arcade Sounds Packのものです。すべてCC0で公開されています。
 
 # 書体
 

@@ -25,12 +25,15 @@ namespace RelicRumble.UI
             DrawRect(new Rect(159,99,962,1),Hairline);
         }
 
+        // The margin's picture is 16% of the page's width. Drawn this wide at full height, it keeps its shape.
+        private const float BattleMargin = 205, BattleText = 210, BattleWidth = 590;
+
         // A single column of paper over a running battle, with a narrow red binding.
         private void BattlePage()
         {
             DrawRect(new Rect(0,0,RefWidth,RefHeight),new Color(.04f,.06f,.08f,.48f));
-            Chronicle(new Rect(0,0,LeafWidth,RefHeight),114,0);
-            Binding(LeafWidth);
+            Chronicle(new Rect(0,0,BattleWidth,RefHeight),BattleMargin,0);
+            Binding(BattleWidth);
         }
 
         private void Binding(float edge)

@@ -58,7 +58,9 @@ namespace RelicRumble.EditorTools
             Between(rules.match.roundTimeSeconds, 15, 180, "roundTimeSeconds");
             Between(rules.match.gamePaceScale, .35f, 1.5f, "gamePaceScale");
             Between(rules.match.botCount, 0, 7, "botCount");
+            Between(rules.match.roundFadeSeconds, 0, 2, "roundFadeSeconds");
             Between(rules.combat.fighterMaxHealth, 1, 12, "fighterMaxHealth");
+            Between(rules.combat.hitMargin, 0, 1, "hitMargin");
             Between(rules.combat.arrowMaxSpeed, rules.combat.arrowMinSpeed, 48, "arrowMaxSpeed");
             Between(rules.arena.arenaPreset, 0, ArenaThemeBlueprints.Count, "arenaPreset");
             Between(rules.arena.fighterScale, .45f, 1.4f, "fighterScale");
