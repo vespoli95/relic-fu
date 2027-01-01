@@ -426,6 +426,26 @@ namespace RelicRumble.Tests
             Assert.AreEqual(usual.classes.witch.abilityPower, cfg.classes.witch.abilityPower);
             Assert.AreEqual(usual.classes.ranger.displayName, cfg.classes.ranger.displayName);
             Assert.AreEqual(90, cfg.combat.meleeArcDegrees, "a good number changed too");
+
+            cfg.movement.knockbackForce = cfg.classes.priest.moveSpeedMultiplier = 1e30f;
+            cfg.match.roundStartCountdown = 1e30f;
+            ConfigManager.Sanitize(cfg);
+            Assert.AreEqual((40f, 4f, 30f), (cfg.movement.knockbackForce, cfg.classes.priest.moveSpeedMultiplier, cfg.match.roundStartCountdown));
+            // None of the game's own rules, and nothing Tuning offers, is anywhere near the limits.
+            foreach (var preset in new[] { GameConfigData.CreateDefault(), GameConfigData.CreateHyperChaosPreset(), GameConfigData.CreateTacticalDuelPreset() })
+            {
+                string before = JsonUtility.ToJson(preset);
+                ConfigManager.Sanitize(preset);
+                Assert.AreEqual(before, JsonUtility.ToJson(preset));
+            }
+            foreach (var slider in ConfigManager.BuildSliderDescriptors().Where(s => s.Category is "Movement" or "Combat" || s.Category.StartsWith("Class")))
+                foreach (float value in new[] { slider.Min, slider.Max })
+                {
+                    var tuned = GameConfigData.CreateDefault();
+                    slider.Setter(tuned, value);
+                    ConfigManager.Sanitize(tuned);
+                    if (slider.Label != "Arrow Max Speed") Assert.AreEqual(value, slider.Getter(tuned), .001f, slider.Category + ": " + slider.Label);
+                }
         }
 
         [Test]

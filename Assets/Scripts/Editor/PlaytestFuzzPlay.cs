@@ -372,6 +372,7 @@ namespace RelicRumble.EditorTools
                 var choices = Steps.First(s => s.state == match.State).steps;
                 string what = fuzz.Pick(choices);
                 if ((what == "leave" || what == "open the menu") && fuzz.Chance(.7f)) what = match.State == MatchState.Lobby ? "start" : "open Tuning";
+                if (match.State == MatchState.MatchOver && what is "start" or "leave" && fuzz.Chance(.6f)) what = fuzz.Pick(new[] { "change a rule", "rebuild the arena", "open Tuning" });
                 // The tutorial has its own rules, and nobody can change them there.
                 if (match.Tutorial != null && (what is "use a preset" or "change a rule" or "knock everyone out")) what = "pause";
                 var state = match.State;
@@ -707,7 +708,7 @@ namespace RelicRumble.EditorTools
                     Check(room.IsHost, "a guest closed the host's game: " + room.Notice);
                     Check(match.Slots[0].IsJoined && !match.Slots[0].IsBot && match.Slots[0].Online == null, "a guest took the host's seat");
                     foreach (var slot in match.Slots)
-                        Check(slot.Name.Length > 0 && slot.Name.Length <= 14 && Enum.IsDefined(typeof(ClassId), slot.SelectedClass) && slot.TeamIndex is 0 or 1, $"seat {slot.SlotIndex + 1} is '{slot.Name}', {slot.SelectedClass}, team {slot.TeamIndex}");
+                        Check(slot.Name.Length > 0 && slot.Name.Length <= 14 && Enum.IsDefined(typeof(ClassId), slot.SelectedClass) && slot.TeamIndex is 0 or 1, $"a guest's seat is impossible (seat {slot.SlotIndex + 1} is '{slot.Name}', {slot.SelectedClass}, team {slot.TeamIndex})");
                     Check(match.Slots.Where(s => s.Online?.Connected == true).Select(s => s.Online.Peer).Distinct().Count() == match.Slots.Count(s => s.Online?.Connected == true), "one guest has two seats");
                     if (match.State == MatchState.Playing)
                         foreach (var f in match.Fighters) Check(IsFinite(f.transform.position), $"a guest sent the {f.ClassDef.Id} nowhere");
@@ -791,8 +792,8 @@ namespace RelicRumble.EditorTools
                 Check(match.Slots.Count(s => s.Phone != null) <= 8, "more than eight phones play");
                 foreach (var slot in match.Slots)
                 {
-                    Check(slot.Name.Length > 0 && slot.Name.Length <= 14, $"seat {slot.SlotIndex + 1} is called '{slot.Name}'");
-                    Check(slot.Phone == null || (slot.IsJoined && !slot.IsBot), $"the phone in seat {slot.SlotIndex + 1} has no fighter");
+                    Check(slot.Name.Length > 0 && slot.Name.Length <= 14, $"a phone's name is too long or empty (seat {slot.SlotIndex + 1} is called '{slot.Name}')");
+                    Check(slot.Phone == null || (slot.IsJoined && !slot.IsBot), $"a phone has no fighter (seat {slot.SlotIndex + 1})");
                 }
                 foreach (var (_, socket) in phones)
                     Check(socket.Last.Length == 0 || (socket.Last[0] == '{' && socket.Last[^1] == '}'), "a phone heard something that is not JSON");
