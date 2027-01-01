@@ -170,7 +170,7 @@ namespace RelicRumble.Core
         // Translates the packed parts of a text and leaves the rest. Another PC may have sent it, so it can be damaged.
         private static string Unpack(string text, int depth)
         {
-            if (depth > MaxDepth) throw new System.InvalidOperationException("too deep");
+            if (depth > MaxDepth) return "";
             var result = new StringBuilder();
             for (int i = 0; i < text.Length; i++)
             {

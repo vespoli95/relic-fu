@@ -187,6 +187,7 @@ namespace RelicRumble.Core
             if (IsOnlineGuest || (IsOnline && slot.SlotIndex == 0)) return;
             if (slot.Online != null) OnlineRoom.Instance.Kick(slot);
             slot.Online = null;
+            slot.Phone = null;
             slot.Pad = -1;
             slot.IsJoined = false;
             slot.IsBot = true;
@@ -690,7 +691,7 @@ namespace RelicRumble.Core
                 slot.Gained = points - slot.Points;
                 slot.Points = points;
             }
-            rows.Sort((a, b) => a.Points == b.Points ? a.SlotIndex.CompareTo(b.SlotIndex) : a.Points.CompareTo(b.Points));
+            rows.Sort((a, b) => a.Points == b.Points ? a.SlotIndex.CompareTo(b.SlotIndex) : b.Points.CompareTo(a.Points));
             for (int i = 0; i < rows.Count; i++)
                 rows[i].Rank = i > 0 && rows[i].Points == rows[i - 1].Points ? rows[i - 1].Rank : i + 1;
         }
