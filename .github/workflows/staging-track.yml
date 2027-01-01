@@ -17,7 +17,7 @@ on:
         default: 'RelicRumble'
         type: string
       fuzz_seed:
-        description: 'Optional integer seed to reproduce a specific fuzz run (leave blank for automatic run-based seed)'
+        description: 'Seed of an earlier fuzz run, or a replay number from its report to run only that case (blank for new input)'
         required: false
         default: ''
         type: string
