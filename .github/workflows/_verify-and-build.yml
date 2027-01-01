@@ -56,13 +56,18 @@ on:
         required: false
         default: false
         type: boolean
+      run_update_test:
+        description: 'Whether a Windows computer updates real copies of the built game'
+        required: false
+        default: false
+        type: boolean
       fuzz_seed:
         description: 'Optional seed, or a replay number from a fuzzing report'
         required: false
         default: ''
         type: string
       channel:
-        description: 'Where the built game gets its updates: staging, prod, or empty for never. Also runs the update test'
+        description: 'Where the built game gets its updates: staging, prod, or empty for never'
         required: false
         default: ''
         type: string
@@ -403,7 +408,7 @@ jobs:
   update-test:
     name: Update a real copy of the game
     needs: build-windows
-    if: ${{ inputs.channel != '' }}
+    if: ${{ inputs.run_update_test }}
     runs-on: windows-latest
     timeout-minutes: 15
     concurrency:
@@ -413,7 +418,7 @@ jobs:
       - *script
       - *game
       - name: Update it, then break an update halfway
-        run: .github/scripts/update-test.ps1 ${{ inputs.channel }}
+        run: .github/scripts/update-test.ps1 ${{ inputs.channel || 'staging' }}
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

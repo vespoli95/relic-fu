@@ -53,6 +53,7 @@ jobs:
       run_balance: true
       run_online_tests: true
       run_fuzz: true
+      run_update_test: true
       channel: prod
 
   publish-prod:

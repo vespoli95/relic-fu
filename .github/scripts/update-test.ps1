@@ -6,6 +6,10 @@ $logs = Join-Path $PWD 'update-logs'
 $work = Join-Path $env:RUNNER_TEMP 'update test' # Players' folders have spaces too.
 New-Item -ItemType Directory -Force $logs, $work | Out-Null
 
+# Runs that only check have no channel, because their build must never update.
+$channelFile = 'game\RelicRumble_Data\StreamingAssets\channel.txt'
+if (-not (Test-Path $channelFile)) { Set-Content $channelFile $Channel }
+
 # The "new version" is the same build with one more file. Its number only has to differ.
 $marker = 'RelicRumble_Data\StreamingAssets\new.txt'
 $fresh = "$work\fresh"

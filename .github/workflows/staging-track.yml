@@ -49,6 +49,7 @@ jobs:
       run_balance: true
       run_online_tests: true
       run_fuzz: true
+      run_update_test: true
       fuzz_seed: ${{ inputs.fuzz_seed || '' }}
       # Only complete runs on main become releases. Weekly runs have no inputs, and they count.
       channel: ${{ github.ref == 'refs/heads/main' && !inputs.fuzz_seed && (inputs.build_name || 'RelicRumble') == 'RelicRumble' && (github.event_name == 'schedule' || inputs.release) && 'staging' || '' }}
