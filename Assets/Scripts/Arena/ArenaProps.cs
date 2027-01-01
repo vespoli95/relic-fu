@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using RelicRumble.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -86,30 +85,7 @@ namespace RelicRumble.Arena
                     Show(cloth, Model(arena, "banner"), paint);
                 }
             }
-            foreach (var pair in ArenaThemeBlueprints.Get(arena).Portals)
-            {
-                Doorway(root.Find(pair.Name + "_A"), arena, paint);
-                Doorway(root.Find(pair.Name + "_B"), arena, paint);
-            }
             return paint;
-        }
-
-        /// <summary>A stone doorway onto a starry sky, in place of the scenery file's ring and whirl. It keeps the whirl's color.</summary>
-        private static void Doorway(Transform portal, int arena, Material stone)
-        {
-            var sky = portal.GetComponentsInChildren<MeshRenderer>(true).First(r => r.sharedMaterial.shader.name == "RelicRumble/Portal").sharedMaterial;
-            foreach (Transform old in portal) old.gameObject.SetActive(false);
-            Transform Part(string name)
-            {
-                var part = new GameObject(name).transform;
-                part.SetParent(portal, false);
-                return part;
-            }
-            Show(Part("Arch"), Model(arena, "portal"), stone);
-            var veil = Part("Veil");
-            veil.localRotation = Quaternion.Euler(24, 0, 0); // LEAN in make_props.py
-            Show(veil, Model("Portal", "veil"), sky);
-            veil.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static int Index(Transform t) => int.Parse(t.name.Substring(t.name.IndexOf('_') + 1));

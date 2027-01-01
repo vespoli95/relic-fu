@@ -27,7 +27,7 @@ namespace RelicRumble.Tests
                 ArenaBuilder.Instance.BuildArena();
                 yield return null; // The last arena is gone after this frame.
                 // Some arenas have no plants or no fountain.
-                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("spout", "Jets"), ("portal", "Veil") })
+                foreach (var (model, part) in new[] { ("banner", "Cloth"), ("foliage0", "Plant"), ("spout", "Jets") })
                     if (Resources.Load($"Props/{arena}/{model}") != null)
                         Assert.IsNotNull(GameObject.Find(part), $"{ArenaThemeBlueprints.Get(arena).Name} still has the shared {model}");
             }

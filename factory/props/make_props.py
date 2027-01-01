@@ -744,41 +744,6 @@ def tower(style):
     return p
 
 
-ARCH = .74   # Half the width of a portal's opening, in metres.
-SPRING = 1.75  # How high its posts are, where the arch starts.
-LEAN = 24     # The camera looks down steeply, so the doorway leans back to show what is in it. The same as in ArenaProps.cs.
-
-
-def portal(style):
-    """A stone doorway on a low step. What is in it is veil(), which the game draws in the portal's own colour."""
-    p = Prop()
-    for s in (-1, 1):
-        x = s*(ARCH+.2)
-        for i, (w, ink) in enumerate(((.46, 'stone'), (.4, 'pale'), (.46, 'stone'), (.4, 'pale'))):
-            p.box((x, .02+i*.43+.215, 0), (w, .43, .42 if i % 2 else .46), ink, line=.03)
-        p.box((x, SPRING+.02, 0), (.58, .14, .56), style['trim'], line=.03)
-    # Wedges around the arch, with an odd number so that the keystone sits in the middle.
-    low, n = SPRING+.09, 9
-    for i in range(n):
-        a, b = (math.pi*(i+k)/n for k in (.02, .98))
-        key = i == n//2
-        r, q = ARCH-(.06 if key else 0), ARCH+(.56 if key else .4)
-        ring = [(r*math.cos(a), r*math.sin(a)), (q*math.cos(a), q*math.sin(a)), (q*math.cos(b), q*math.sin(b)), (r*math.cos(b), r*math.sin(b))]
-        p.plate(ring, .54 if key else .44, 'pale' if key or i % 2 else 'stone', (0, low, 0), line=.03)
-    p.plate([(0, .2), (.13, 0), (0, -.2), (-.13, 0)], .08, style['trim'], (0, low+ARCH+.25, -.29), line=.025)
-    p.faces = [([turn(q, LEAN) for q in f], ink) for f, ink in p.faces]
-    p.box((0, .03, .12), (2.7, .1, 1.1), 'shade')
-    for s in (-1, 1): p.box((s*(ARCH+.2), .14, .05), (.62, .24, .74), 'shade')
-    return p
-
-
-def veil():
-    """What fills the doorway: its opening, a little larger so that the stones cover the edge. Both sides show. The game leans it."""
-    p, r, low = Prop(), ARCH+.06, SPRING+.09
-    p.leaf([(-r, .08), (r, .08), *((r*math.cos(i*math.pi/12), low+r*math.sin(i*math.pi/12)) for i in range(13))], 'ivory')
-    return p
-
-
 def step(style):
     """The ground under the opening, from the floor's edge at 0 to the hinge."""
     p = Prop()
@@ -1403,7 +1368,6 @@ ARENAS = {1: dict(spout=spout(), merlon=merlon(), banner=banner(),
 for arena, (part, ink) in WALLS.items(): ARENAS[arena].update({f'{size}{n}': wall(part, ink, n, size) for size in BROKEN for n in range(3)})
 for arena, style in TRAPS.items(): ARENAS[arena].update(grate=grate(style), spikes=spikes(style))
 for arena, style in GATES.items(): ARENAS[arena].update(tower=tower(style), bridge=bridge(style), road=road(style), step=step(style), chain=chain())
-for arena in GATES.keys()-{5}: ARENAS[arena]['portal'] = portal(GATES[arena])  # The forge has none.
 for arena, c in CASTLES.items():
     ARENAS[arena].update(curtain0=curtain(c), curtain1=curtain(c, False), corner=corner(c), gatehouse=gatehouse(c), **{part.__name__: part(c) for part in c['parts']})
 
@@ -1414,4 +1378,3 @@ if __name__ == '__main__':
             prop.save(folder, name)
             print(arena, name, prop.triangles(), 'triangles')
         inks(os.path.join(folder, 'inks.png'), arena)
-    veil().save(os.path.join(OUT, 'Portal'), 'veil')
