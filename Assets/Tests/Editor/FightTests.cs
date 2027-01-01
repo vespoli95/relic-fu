@@ -474,7 +474,8 @@ namespace RelicRumble.Tests
 
             var barrel = Object.FindObjectsByType<AlchemistBarrel>().OrderByDescending(b => b.transform.position.x).First();
             var at = barrel.transform.position;
-            Rival.TeleportTo(at + Vector3.left * 2);
+            // Too far for the fireball itself, so that only the barrel's blast can hurt.
+            Rival.TeleportTo(at + Vector3.left * 2.7f);
             yield return Settle();
             int before = Rival.CurrentHealth;
             CombatProjectile.Spawn(Hero, ProjectileKind.Fireball, at + new Vector3(0, .85f, -1.2f), Vector3.forward, 15, 12, 1, "test");
