@@ -453,7 +453,7 @@ namespace RelicRumble.Arena
         public Vector3 GetSpawnPoint(int slotIndex)
         {
             if (_spawnPoints.Count == 0) return Vector3.zero;
-            return _spawnPoints[slotIndex % _spawnPoints.Count];
+            return _spawnPoints[slotIndex % _spawnPoints.Count] * (slotIndex == 7 ? 1.6f : 1);
         }
 
         public float SampleGroundElevation(float x, float z, float currentY)

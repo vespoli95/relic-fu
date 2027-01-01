@@ -171,7 +171,7 @@ namespace RelicRumble.Config
             // Keyboard 1 and Keyboard 2 share one keyboard, so neither may take the other's keys.
             foreach (var d in new[] { BindDevice.Keyboard1, BindDevice.Keyboard2 })
                 foreach (var a in KeyboardActions)
-                    if ((d != device || a != target) && Real(d, Get(d, a)) == Real(device, code)) return true;
+                    if (d == device && a != target && Real(d, Get(d, a)) == Real(device, code)) return true;
             return false;
         }
 

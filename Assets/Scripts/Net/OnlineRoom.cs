@@ -101,7 +101,7 @@ namespace RelicRumble.Net
         public static string CleanName(string name, string fallback)
         {
             string clean = Regex.Replace(name ?? "", @"[^\p{L}\p{N} _!.\-']", "").Trim();
-            return clean.Length == 0 ? fallback : clean.Substring(0, Math.Min(clean.Length, 14));
+            return clean.Length == 0 ? fallback : clean.Substring(0, Math.Min(clean.Length, 15));
         }
 
         public static string CleanCode(string code) => Regex.Replace((code ?? "").ToUpperInvariant(), "[^A-Z0-9]", "");
@@ -343,7 +343,7 @@ namespace RelicRumble.Net
                 return;
             }
             if (Match.State != MatchState.Lobby) return;
-            if (message.type == "class" && Enum.IsDefined(typeof(ClassId), message.value)) slot.SelectedClass = (ClassId)message.value;
+            if (message.type == "class") slot.SelectedClass = (ClassId)message.value;
             if (message.type == "team") slot.TeamIndex = 1 - slot.TeamIndex;
             Match.NotifySlots();
         }

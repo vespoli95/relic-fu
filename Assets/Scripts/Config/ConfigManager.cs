@@ -285,7 +285,7 @@ namespace RelicRumble.Config
             }
 
             ReplaceBrokenNumbers(cfg, GameConfigData.CreateDefault());
-            cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
+            
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
             // Any quicker and they would have to sprint.
             if (cfg.match.entranceSeconds != 0f) cfg.match.entranceSeconds = Mathf.Clamp(cfg.match.entranceSeconds, 4f, 10f);

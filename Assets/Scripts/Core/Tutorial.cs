@@ -78,7 +78,7 @@ namespace RelicRumble.Core
         internal void GiveSeatsBack(List<PlayerSlotSetup> slots)
         {
             for (int i = 0; i < slots.Count; i++)
-                (slots[i].IsJoined, slots[i].IsBot, slots[i].Name, slots[i].TeamIndex, slots[i].SelectedClass, slots[i].Pad) = _seats[i];
+                (slots[i].IsJoined, slots[i].IsBot, slots[i].Name, slots[i].TeamIndex, _, slots[i].Pad) = _seats[i];
         }
 
         internal IInputSource InputFor(int seat) => seat == 0 ? _input : _bot = new TrainingBot();

@@ -83,7 +83,7 @@ namespace RelicRumble.Net
             to.Write((byte)Fighters.Count);
             foreach (var f in Fighters)
             {
-                to.Write((byte)f.Slot); to.Write((ushort)f.Flags); to.Write((byte)f.Health); to.Write((byte)f.Relic);
+                to.Write((byte)f.Slot); to.Write((ushort)f.Flags); to.Write((byte)(f.Health & 7)); to.Write((byte)f.Relic);
                 to.Point(f.Position); to.Meters(f.Ground); to.Angle(f.Yaw); to.Write((byte)f.Pose); to.Small(f.Progress, 255);
                 to.Small(f.Primary, 255); to.Small(f.Ability, 255); to.Small(f.Dash, 255); to.Small(f.Charge, 255); to.Small(f.ActiveSeconds, 10);
             }

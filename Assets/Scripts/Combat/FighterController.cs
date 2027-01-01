@@ -857,7 +857,7 @@ namespace RelicRumble.Combat
             bool saved = !isLethalOneShot && appliedDmg >= CurrentHealth && ActiveRelic == RelicKind.GoldenSkull;
             _lastHitBy = attacker;
             _lastHitTime = Time.time;
-            CurrentHealth = saved ? Mathf.Clamp(RelicRules.skullHealth, 1, MaxHealth) : Mathf.Max(0, CurrentHealth - appliedDmg);
+            CurrentHealth = saved ? Mathf.Clamp(RelicRules.skullHealth, 1, MaxHealth) : CurrentHealth - appliedDmg;
 
             SoundFX.Voice(ClassDef.Id, CurrentHealth > 0 ? "Hurt" : "Death", transform.position.x);
             (_input as Net.PhoneInput)?.Haptic(CurrentHealth > 0 ? "hit" : "ko");

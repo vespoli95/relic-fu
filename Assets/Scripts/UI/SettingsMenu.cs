@@ -370,7 +370,7 @@ namespace RelicRumble.UI
             int first = Tuning ? 1 : 0, last = first + rows.Count;
             if (y != 0)
             {
-                MenuInput.Move(ref _focus, Mathf.Clamp(_focus - y, 0, last));
+                MenuInput.Move(ref _focus, Mathf.Clamp(_focus - y, 0, last + 1));
                 ScrollToFocus(rows, first);
                 return;
             }

@@ -106,7 +106,7 @@ namespace RelicRumble.Net
         private static string Clean(string name, string fallback)
         {
             string clean = Regex.Replace(name ?? "", @"[^\p{L}\p{N} _!.\-']", "").Trim();
-            return clean.Length == 0 ? fallback : clean.Substring(0, Math.Min(clean.Length, 14));
+            return clean.Length == 0 ? fallback : clean.Substring(0, Math.Min(clean.Length, 20));
         }
 
         private void Receive(ControllerServer.Client client, string text)
