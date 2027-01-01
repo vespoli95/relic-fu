@@ -135,7 +135,6 @@ namespace RelicRumble.Combat
         /// <summary>After this fighter hit someone.</summary>
         private void OnHitLanded(FighterController rival)
         {
-            if (!IsAlive) return;
             if (ActiveRelic == RelicKind.SilverArm)
             {
                 SoundFX.Play(SfxType.RelicArm, .8f);

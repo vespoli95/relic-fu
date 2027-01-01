@@ -300,7 +300,6 @@ namespace RelicRumble.Core
             if (Tutorial == null) return;
             Tutorial.GiveSeatsBack(Slots);
             Tutorial = null;
-            ConfigManager.Return();
         }
     }
 }

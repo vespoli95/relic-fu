@@ -171,7 +171,7 @@ namespace RelicRumble.Net
             if (_ownSlots != null)
             {
                 Match.Slots.Clear();
-                Match.Slots.AddRange(_ownSlots);
+                for (int i = 0; i < Seats; i++) Match.Slots.Add(new PlayerSlotSetup { SlotIndex = i });
                 _ownSlots = null;
                 ConfigManager.Return();
                 if (Match.State != MatchState.Lobby && Match.State != MatchState.Title) Match.ReturnToLobby();

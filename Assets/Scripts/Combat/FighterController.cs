@@ -57,7 +57,7 @@ namespace RelicRumble.Combat
                 return 0f;
             }
         }
-        public float ChargeNormalized => _isDrawingBow ? Mathf.Clamp01(_bowChargeTime / Mathf.Max(0.05f, ConfigManager.Current.combat.arrowMaxChargeTime)) : 0f;
+        public float ChargeNormalized => _isDrawingBow ? (_bowChargeTime / Mathf.Max(0.05f, ConfigManager.Current.combat.arrowMaxChargeTime)) : 0f;
         public Vector3 FacingDirection => _facing;
         public Vector3 MuzzleWorldPosition => _rig != null && _rig.WeaponMuzzle != null
             ? _rig.WeaponMuzzle.position
@@ -297,7 +297,6 @@ namespace RelicRumble.Combat
             HandleAbilityInput(frame);
             HandlePrimaryAttackInput(frame, dt);
             // A thorn can knock out whoever strikes. Going on would put a body back in the way, and could count a second knockout.
-            if (!IsAlive) return;
             Vector3 before = transform.position;
             UpdateMovement(frame, dt);
             if (!_isAirborne && _posY <= .01f && ArenaBuilder.Instance.OverGap(transform.position))

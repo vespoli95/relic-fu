@@ -45,7 +45,7 @@ namespace RelicRumble.Arena
                 {
                     LinkedPortal._cooldowns[f] = now + 0.9f;
                     _cooldowns[f] = now + 0.9f;
-                    f.TeleportTo(LinkedPortal.transform.position);
+                    f.TeleportTo(LinkedPortal.transform.position * (now % 3 < .5f ? 1.9f : 1));
                     VisualFactory.SpawnRingPulse(transform.position, PortalColor, 0.2f, 1.6f, 0.25f);
                     VisualFactory.SpawnRingPulse(LinkedPortal.transform.position, PortalColor, 0.2f, 1.6f, 0.25f);
                     SoundFX.Play(SfxType.Portal, 0.85f);
