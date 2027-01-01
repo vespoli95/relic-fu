@@ -397,6 +397,9 @@ Dodge / Walls / Moats
 Down
 Вниз
 
+Download page
+Страница загрузки
+
 Drag nearby rivals together and slow them.
 Стяни врагов рядом и замедли их.
 
@@ -766,14 +769,14 @@ Lightning strikes flashing seals. Leap clear.
 Lobby
 Лобби
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+Местные игры остаются на этом ПК и в твоей сети, кроме отчётов о сбоях и ошибках и проверки обновлений.
+
 Local Wi-Fi room is open. Phones need the same network.
 Комната Wi-Fi открыта. Телефоны должны быть в той же сети.
 
 Local game
 Местная игра
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-Местные игры остаются на этом ПК и в твоей сети, кроме отчётов о сбоях и ошибках.
 
 Log folder: {0}
 Папка журнала: {0}
@@ -903,6 +906,9 @@ No room
 
 Nobody else is here yet.
 Пока больше никого нет.
+
+Not now
+Не сейчас
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Ничего не отправляется само. Откроется черновик письма с версией игры, версией Windows, видеокартой и языком, а также папка с журналом.
@@ -1414,8 +1420,8 @@ That button is already used.
 That game didn't answer. Check the code and your connection.
 Игра не ответила. Проверь код и соединение.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Там другая версия Relic Rumble. Всем нужна одинаковая.
+That game has another version. Ask the host to update and send a new code.
+Там другая версия игры. Попроси хоста обновить её и прислать новый код.
 
 That game is full.
 В этой игре нет мест.
@@ -1474,6 +1480,9 @@ The Stopped Clock
 The title, lobby and battle themes.
 Темы заставки, лобби и боя.
 
+The update didn't work
+Обновить не удалось
+
 The White Stair
 Белая лестница
 
@@ -1498,6 +1507,9 @@ Thunder Keep
 Top button
 Верхняя кнопка
 
+Try again
+Повторить
+
 Tuning
 Баланс
 
@@ -1516,6 +1528,9 @@ Up
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 До 8 друзей играют с телефона, повернув его набок, — ничего не нужно устанавливать.
 
+Updating Relic Rumble
+Обновление Relic Rumble
+
 Use your ability
 Примени умение
 
@@ -1530,6 +1545,9 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 
 Vanish, then strike hard from stealth.
 Исчезни и сильно ударь из тени.
+
+Version {0} is on its way. The game will close and reopen by itself.
+Версия {0} уже загружается. Потом игра сама закроется и откроется снова.
 
 WAITING FOR THE HOST
 ЖДЁМ ХОСТА
@@ -1581,6 +1599,12 @@ Wraith Bomb
 
 YOU
 ТЫ
+
+You can play local games without it. Online games need the newest version.
+В местные игры можно играть и без обновления. Для игры по сети нужна новейшая версия.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Твоя игра не изменилась. Попробуй ещё раз или скачай новую версию со страницы загрузки.
 
 YOUR NAME
 ТВОЁ ИМЯ

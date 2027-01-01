@@ -53,6 +53,7 @@ jobs:
       run_balance: true
       run_online_tests: true
       run_fuzz: true
+      channel: prod
 
   publish-prod:
     name: Publish Production Release (Manual Only)
@@ -68,7 +69,9 @@ jobs:
       - name: Read project version metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: ProjectSettings/ProjectSettings.asset
+          sparse-checkout: |
+            ProjectSettings/ProjectSettings.asset
+            .github/scripts/latest.sh
           sparse-checkout-cone-mode: false
 
       - name: Resolve release tag
@@ -117,16 +120,22 @@ jobs:
       - name: Package production ZIP
         env:
           TAG_NAME: ${{ steps.tag.outputs.tag_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           ZIP_PATH="${GITHUB_WORKSPACE}/RelicRumble-Windows-x64-${TAG_NAME}.zip"
           (cd prod-dist && zip -r "$ZIP_PATH" .)
           ls -lh "$ZIP_PATH"
+          # Games from this track look for this file on the newest release.
+          bash .github/scripts/latest.sh "$VERSION" "$TAG_NAME" "$ZIP_PATH" > latest.json
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ steps.tag.outputs.tag_name }}
           name: Relic Rumble ${{ steps.tag.outputs.tag_name }}
-          files: RelicRumble-Windows-x64-${{ steps.tag.outputs.tag_name }}.zip
+          files: |
+            RelicRumble-Windows-x64-${{ steps.tag.outputs.tag_name }}.zip
+            latest.json
+          make_latest: true
           body: ${{ inputs.release_notes }}
           generate_release_notes: true

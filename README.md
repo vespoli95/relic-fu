@@ -4,6 +4,10 @@ A fast-paced couch party brawler set in mystical medieval lore, built as a **Uni
 
 > **Development is Unity only.** Start with [Running Unity on Windows](#running-unity-on-windows). The browser version is no longer developed or deployed. Its source stays in `web/` because Unity's models, arenas, HUD frames, audio and phone controller are generated from it.
 
+## Updates
+
+Games from the [releases](https://github.com/vespoli95/relic-rumble/releases) update themselves when they start, and online games need the newest version. Unpack the `.zip` into a folder of its own that you can write to. A staging run that passes every check becomes the next release. Builds from the dev track or your own PC never update.
+
 ## Browser Version (No Longer Developed)
 
 The standalone browser port lives in [`web/`](web/) (TypeScript + Vite + Three.js + Web Audio API).

@@ -397,6 +397,9 @@ Schivata / Muri / Fossati
 Down
 Giù
 
+Download page
+Pagina dei download
+
 Drag nearby rivals together and slow them.
 Raduna i rivali vicini e rallentali.
 
@@ -766,14 +769,14 @@ I fulmini colpiscono i sigilli lampeggianti. Salta via.
 Lobby
 Lobby
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+Le partite locali restano su questo PC e sulla tua rete, tranne le segnalazioni di arresti anomali ed errori e la ricerca di aggiornamenti.
+
 Local Wi-Fi room is open. Phones need the same network.
 La stanza Wi-Fi è aperta. I telefoni devono usare la stessa rete.
 
 Local game
 Partita locale
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-Le partite locali restano su questo PC e sulla tua rete, tranne le segnalazioni di arresti anomali ed errori.
 
 Log folder: {0}
 Cartella log: {0}
@@ -903,6 +906,9 @@ Nessuna stanza
 
 Nobody else is here yet.
 Non c’è ancora nessun altro.
+
+Not now
+Non ora
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Non viene inviato nulla in automatico. Apre una bozza di email con versione del gioco, versione di Windows, scheda grafica e lingua, insieme alla cartella dei log.
@@ -1414,8 +1420,8 @@ Questo tasto è già usato.
 That game didn't answer. Check the code and your connection.
 La partita non ha risposto. Controlla il codice e la connessione.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Quella partita usa un’altra versione di Relic Rumble. Serve la stessa per tutti.
+That game has another version. Ask the host to update and send a new code.
+Quella partita usa un’altra versione. Chiedi all’host di aggiornare e mandare un nuovo codice.
 
 That game is full.
 Quella partita è piena.
@@ -1474,6 +1480,9 @@ L’Orologio Fermo
 The title, lobby and battle themes.
 I temi di titolo, lobby e battaglia.
 
+The update didn't work
+L’aggiornamento non è riuscito
+
 The White Stair
 La scala bianca
 
@@ -1498,6 +1507,9 @@ Torrione del Tuono
 Top button
 Tasto in alto
 
+Try again
+Riprova
+
 Tuning
 Parametri
 
@@ -1516,6 +1528,9 @@ Su
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Fino a 8 amici usano il telefono in orizzontale come gamepad — senza installare nulla.
 
+Updating Relic Rumble
+Aggiornamento di Relic Rumble
+
 Use your ability
 Usa la tua abilità
 
@@ -1530,6 +1545,9 @@ Svanisci, rallenti i nemici vicini e corri il 48% più veloce. Dall’ombra, 5 d
 
 Vanish, then strike hard from stealth.
 Svanisci, poi colpisci forte dall’ombra.
+
+Version {0} is on its way. The game will close and reopen by itself.
+La versione {0} è in arrivo. Poi il gioco si chiude e si riapre da solo.
 
 WAITING FOR THE HOST
 IN ATTESA DELL’HOST
@@ -1581,6 +1599,12 @@ Bomba spettrale
 
 YOU
 TU
+
+You can play local games without it. Online games need the newest version.
+Puoi giocare in locale anche senza aggiornare. Le partite online richiedono l’ultima versione.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Il tuo gioco non è cambiato. Riprova, oppure prendi la nuova versione dalla pagina dei download.
 
 YOUR NAME
 IL TUO NOME

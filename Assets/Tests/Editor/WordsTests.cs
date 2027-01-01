@@ -298,6 +298,20 @@ namespace RelicRumble.Tests
             PhoneRoom.Instance.CloseRoom();
             Set(Ui, "_onlineOpen", true);
             Compare("online play", Ui);
+            var notice = typeof(OnlineRoom).GetProperty("Notice");
+            notice.SetValue(OnlineRoom.Instance, OnlineRoom.Explain("build"));
+            Compare("another version", Ui);
+            notice.SetValue(OnlineRoom.Instance, null);
+
+            var updates = new Playtest.LocalUpdates { Version = "1.0.1234" };
+            GameUpdater.Source = updates;
+            _ = GameUpdater.Instance.Check();
+            yield return Until(() => updates.Downloads == 1, "the update did not start");
+            Compare("an update", Ui);
+            updates.Finish(new IOException("test"));
+            yield return Until(() => GameUpdater.Instance.Stage == UpdateStage.Failed, "the update did not fail");
+            Compare("a failed update", Ui);
+            GameUpdater.Instance.Forget();
             Set(Ui, "_onlineOpen", false);
 
             Drawer.SetOpen(true);

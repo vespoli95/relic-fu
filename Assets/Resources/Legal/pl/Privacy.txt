@@ -1,8 +1,8 @@
 # W skrócie
 
-Relic Rumble nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
+Relic Rumble nie ma kont ani reklam. Wysyła do Unity raporty o awariach i błędach, także podczas gier lokalnych. Po uruchomieniu pyta GitHub o aktualizacje. Gry online wymagają też serwerów Unity, które widzą twój adres IP.
 
-Ta strona została ostatnio zmieniona 29 grudnia 2026 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
+Ta strona została ostatnio zmieniona 1 stycznia 2027 r. Za grę i za to, co tu napisano, odpowiada Anthony Vespoli. W sprawie swoich danych pisz na adres antvespolidev@gmail.com.
 
 # Co zostaje na tym komputerze
 
@@ -15,6 +15,10 @@ Unity Relay przekazuje wiadomości między graczami. W tym celu Unity otrzymuje 
 Pozostali gracze w twojej grze otrzymują twoją nazwę, wybranego wojownika i to, co robisz w meczu. Gra nie podaje im twojego adresu IP.
 
 Używamy tego tylko po to, by działała gra, o którą prosisz. Nie sprzedajemy tych danych i nie używamy ich do reklam.
+
+# Aktualizacje
+
+Po uruchomieniu oraz zanim utworzysz grę online lub do niej dołączysz, gra pyta GitHub, czy jest nowsza wersja. Stamtąd też pobiera nowe wersje. GitHub widzi wtedy twój adres IP i obowiązują jego własne zasady prywatności. My widzimy tylko, ile razy pobrano każdą wersję. W grze nie można wyłączyć tego sprawdzania.
 
 # Kiedy używasz telefonów jako padów
 

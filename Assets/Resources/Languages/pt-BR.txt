@@ -397,6 +397,9 @@ Esquiva / Muros / Fossos
 Down
 Baixo
 
+Download page
+Página de download
+
 Drag nearby rivals together and slow them.
 Junte os rivais próximos e deixe-os lentos.
 
@@ -766,14 +769,14 @@ Raios atingem os selos que piscam. Salte para longe.
 Lobby
 Sala
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+As partidas locais ficam neste PC e na sua própria rede, exceto os relatórios de falhas e erros e a busca por atualizações.
+
 Local Wi-Fi room is open. Phones need the same network.
 A sala Wi-Fi está aberta. Os celulares precisam estar na mesma rede.
 
 Local game
 Partida local
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-As partidas locais ficam neste PC e na sua própria rede, exceto os relatórios de falhas e erros.
 
 Log folder: {0}
 Pasta de registros: {0}
@@ -903,6 +906,9 @@ Sem sala
 
 Nobody else is here yet.
 Ainda não há mais ninguém aqui.
+
+Not now
+Agora não
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Nada é enviado sozinho. Isso abre um rascunho de e-mail com a versão do jogo, a versão do Windows, sua placa de vídeo e o idioma, além da pasta de registros.
@@ -1414,8 +1420,8 @@ Esse botão já está em uso.
 That game didn't answer. Check the code and your connection.
 A partida não respondeu. Confira o código e sua conexão.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Essa partida usa outra versão de Relic Rumble. Todos precisam da mesma.
+That game has another version. Ask the host to update and send a new code.
+Essa partida usa outra versão. Peça ao anfitrião para atualizar e mandar um novo código.
 
 That game is full.
 Essa partida está cheia.
@@ -1474,6 +1480,9 @@ O Relógio Parado
 The title, lobby and battle themes.
 Os temas do título, da sala e do combate.
 
+The update didn't work
+A atualização não funcionou
+
 The White Stair
 A escada branca
 
@@ -1498,6 +1507,9 @@ Torre do Trovão
 Top button
 Botão de cima
 
+Try again
+Tentar de novo
+
 Tuning
 Ajuste fino
 
@@ -1516,6 +1528,9 @@ Cima
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Até 8 amigos usam o celular na horizontal como controle — sem instalar nada.
 
+Updating Relic Rumble
+Atualizando Relic Rumble
+
 Use your ability
 Use sua habilidade
 
@@ -1530,6 +1545,9 @@ Suma, deixe lentos os inimigos próximos e corra 48% mais. Das sombras, 5 de dan
 
 Vanish, then strike hard from stealth.
 Suma e golpeie forte das sombras.
+
+Version {0} is on its way. The game will close and reopen by itself.
+A versão {0} está a caminho. Depois, o jogo fecha e abre de novo sozinho.
 
 WAITING FOR THE HOST
 ESPERANDO O ANFITRIÃO
@@ -1581,6 +1599,12 @@ Bomba espectral
 
 YOU
 VOCÊ
+
+You can play local games without it. Online games need the newest version.
+Você pode jogar partidas locais sem atualizar. As partidas online precisam da versão mais recente.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Seu jogo não mudou. Tente de novo ou baixe a nova versão na página de download.
 
 YOUR NAME
 SEU NOME

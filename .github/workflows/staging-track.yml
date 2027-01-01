@@ -21,6 +21,11 @@ on:
         required: false
         default: ''
         type: string
+      release:
+        description: 'Send it to players as an update if every check passes'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -45,3 +50,34 @@ jobs:
       run_online_tests: true
       run_fuzz: true
       fuzz_seed: ${{ inputs.fuzz_seed || '' }}
+      # Only complete runs on main become releases. Weekly runs have no inputs, and they count.
+      channel: ${{ github.ref == 'refs/heads/main' && !inputs.fuzz_seed && (inputs.build_name || 'RelicRumble') == 'RelicRumble' && (github.event_name == 'schedule' || inputs.release) && 'staging' || '' }}
+
+  # Players' games find it the next time they start, or before their next online game.
+  release:
+    name: Release it to players
+    needs: pipeline
+    if: ${{ needs.pipeline.outputs.channel == 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: staging-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.pipeline.outputs.version }}
+    steps:
+      - name: Get the release script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - name: Get the game
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: RelicRumble-Windows-x64-Staging
+          path: game
+      - name: Publish the release, then point the game at it
+        run: bash .github/scripts/release-staging.sh game

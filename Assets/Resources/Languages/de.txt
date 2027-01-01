@@ -397,6 +397,9 @@ Ausweichen / Mauern / Gräben
 Down
 Runter
 
+Download page
+Download-Seite
+
 Drag nearby rivals together and slow them.
 Zieh nahe Rivalen zusammen und bremse sie.
 
@@ -766,14 +769,14 @@ Blitze treffen blinkende Siegel. Spring weg.
 Lobby
 Lobby
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz, außer Absturz- und Fehlerberichten und der Suche nach Updates.
+
 Local Wi-Fi room is open. Phones need the same network.
 Der WLAN-Raum ist offen. Handys brauchen dasselbe Netz.
 
 Local game
 Lokales Spiel
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-Lokale Spiele bleiben auf diesem PC und in deinem eigenen Netz, außer Absturz- und Fehlerberichten.
 
 Log folder: {0}
 Protokollordner: {0}
@@ -903,6 +906,9 @@ Kein Raum
 
 Nobody else is here yet.
 Noch ist niemand anderes da.
+
+Not now
+Nicht jetzt
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Nichts wird von selbst gesendet. Dies öffnet eine E-Mail-Vorlage mit Spielversion, Windows-Version, Grafikkarte und Sprache sowie den Protokollordner.
@@ -1414,8 +1420,8 @@ Diese Taste ist schon belegt.
 That game didn't answer. Check the code and your connection.
 Das Spiel antwortet nicht. Prüfe den Code und deine Verbindung.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Dieses Spiel läuft mit einer anderen Version von Relic Rumble. Alle brauchen dieselbe.
+That game has another version. Ask the host to update and send a new code.
+Andere Version: Der Host muss das Spiel aktualisieren und einen neuen Code schicken.
 
 That game is full.
 Das Spiel ist voll.
@@ -1474,6 +1480,9 @@ Die stehende Uhr
 The title, lobby and battle themes.
 Die Themen von Titel, Lobby und Kampf.
 
+The update didn't work
+Das Update hat nicht geklappt
+
 The White Stair
 Die weiße Treppe
 
@@ -1498,6 +1507,9 @@ Donnerburg
 Top button
 Obere Taste
 
+Try again
+Erneut versuchen
+
 Tuning
 Werte
 
@@ -1516,6 +1528,9 @@ Hoch
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Bis zu 8 Handys werden quer gehalten zu Controllern — ganz ohne App.
 
+Updating Relic Rumble
+Relic Rumble wird aktualisiert
+
 Use your ability
 Setz deine Fähigkeit ein
 
@@ -1530,6 +1545,9 @@ Verschwinde, bremse nahe Gegner und werde 48 % schneller. Aus dem Schatten: 5 S
 
 Vanish, then strike hard from stealth.
 Verschwinde und schlag hart aus dem Schatten zu.
+
+Version {0} is on its way. The game will close and reopen by itself.
+Version {0} ist unterwegs. Danach schließt sich das Spiel und öffnet sich von selbst wieder.
 
 WAITING FOR THE HOST
 WARTEN AUF DEN HOST
@@ -1581,6 +1599,12 @@ Geisterbombe
 
 YOU
 DU
+
+You can play local games without it. Online games need the newest version.
+Lokale Spiele gehen auch ohne Update. Online-Spiele brauchen die neueste Version.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Dein Spiel ist unverändert. Versuche es erneut oder hol dir die neue Version auf der Download-Seite.
 
 YOUR NAME
 DEIN NAME

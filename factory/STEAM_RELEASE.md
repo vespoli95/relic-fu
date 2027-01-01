@@ -29,7 +29,7 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 - [ ] **Controller support decision on the Online panel** (`Assets/Scripts/UI/PartyOnline.cs`): either add gamepad navigation + text input (`SteamUtils.ShowGamepadTextInput` or on-screen picker / Steam Friend Invites) for **Full Controller Support**, or list **Partial Controller Support** on Steam
 - [ ] **Unity Engine Diagnostics privacy check**: `WindowsBuildTools.cs` enables `EngineDiagnosticsSettings.enabled = true` on launch with no opt-out; either add a toggle/consent gate or confirm with a lawyer that crash-only reporting is compliant for EU/UK/Quebec (Law 25) and your age rating
 - [ ] **Lock `companyName` and release `bundleVersion`**: confirm whether `WindowsBuildTools.cs` keeps `companyName = "RelicRumble"` (controls `%USERPROFILE%\AppData\LocalLow\<companyName>\Relic Rumble\` and Steam Cloud path) and set the real `1.0.0` version in `ProjectSettings/ProjectSettings.asset` before publishing
-- [ ] **Host a public HTTPS Privacy Policy page** matching `Assets/Resources/Legal/Privacy.txt` (required by Unity Relay and Steamworks Store Page)
+- [ ] **Host a public HTTPS Privacy Policy page** matching `Assets/Resources/Legal/Privacy.txt` (required by Unity Relay and Steamworks Store Page). Its "Updates" part is about GitHub, so a Steam build needs other words there
 - [ ] **Trigger a verified release** via `prod-track.yml`
 
 ### Recommended Steamworks SDK Integrations (`Steamworks.NET` or `Facepunch.Steamworks`)
@@ -41,6 +41,8 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 ### CI/CD — SteamPipe Deployment
 - [ ] Create a **dedicated Steamworks Build Account** (separate Steam user with **only** `Edit App Metadata` + `Publish App Changes To Steam` permissions)
 - [ ] Generate Steam Guard cached login (`config.vdf`) via `steamcmd`, base64-encode it, and add `STEAM_USERNAME`, `STEAM_CONFIG_VDF`, `STEAM_APP_ID`, and `STEAM_DEPOT_ID` to GitHub's `production` environment secrets
+- [ ] **Build for Steam without the GitHub updater**: give the Steam build no `channel` (or delete `RelicRumble_Data/StreamingAssets/channel.txt` before uploading), because Steam replaces the files itself. The prod track's own build has the channel `prod` and would update itself from GitHub
+- [ ] **Keep online games on one version on Steam**: add a Steam version of `IUpdates` (`Assets/Scripts/Net/Updates.cs`) that asks for the newest build and sends players to Steam to get it, and choose it in `GameUpdater.Choose` for the channel `steam`. Until then, the host still refuses any other build (`factory/specs/auto-updater.md`)
 - [ ] Add SteamPipe VDF templates (`app_build.vdf`, `depot_build.vdf` — leaving `setlive` blank or targeting a `staging` beta branch, **never** auto-setting `default` live) and wire the upload step into `.github/workflows/prod-track.yml`
 
 ---

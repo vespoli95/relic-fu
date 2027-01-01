@@ -60,6 +60,8 @@ namespace RelicRumble.UI
                 return;
             }
             if (_noticeThen != null) { UpdateNotice(); return; }
+            if (UpdateShows) { UpdateUpdate(); return; }
+            _updateShown = false;
             if (MatchManager.Instance.State == MatchState.Title)
             {
                 UpdateTitle();
@@ -232,10 +234,11 @@ namespace RelicRumble.UI
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Screen.width / RefWidth, Screen.height / RefHeight, 1f));
 
             TrackMenuPointer();
-            if (_legalOpen || _noticeThen != null)
+            if (_legalOpen || _noticeThen != null || UpdateShows)
             {
                 if (_legalOpen) DrawLegal();
-                else DrawNotice();
+                else if (_noticeThen != null) DrawNotice();
+                else DrawUpdate();
                 DrawTitleFade();
                 GUI.matrix = prevMatrix;
                 return;

@@ -21,7 +21,8 @@ namespace RelicRumble.EditorTools
     // Fuzz targets that only read something: files, messages and texts. Each case is over at once, so there are thousands.
     public static partial class Playtest
     {
-        private const string LanguageGroup = "Languages", MessageGroup = "Online messages, whole and damaged";
+        private const string LanguageGroup = "Languages", MessageGroup = "Online messages, whole and damaged", UpdateGroup = "Updates";
+        private static readonly string[] UpdateKinds = { "installed", "refused", "could not be installed" };
         private static readonly string[] Packets = { "frame", "effects", "controls" }, Damage = { "whole", "damaged", "noise" };
 
         private static IEnumerable<FuzzTarget> DataTargets()
@@ -32,6 +33,8 @@ namespace RelicRumble.EditorTools
             yield return new FuzzTarget { Id = "settings-file", Name = "Settings file and remapped buttons", Cases = 2500, Run = FuzzSettingsFile };
             yield return new FuzzTarget { Id = "texts", Name = "Names, codes and packed texts", Cases = 8000, Run = FuzzTexts };
             yield return new FuzzTarget { Id = "packets", Name = "Online packets", Cases = 8000, Run = FuzzPackets };
+            Expect(UpdateGroup, UpdateKinds);
+            yield return new FuzzTarget { Id = "updates", Name = "Update files (latest.json and the .zip)", Cases = 900, Run = FuzzUpdates };
             yield return new FuzzTarget { Id = "room-code", Name = "QR codes", Cases = 600, Run = FuzzRoomCode };
         }
 
@@ -364,6 +367,73 @@ namespace RelicRumble.EditorTools
 
             string json = new OnlineMessage { type = "lobby", name = fuzz.Garbage(20), seats = new[] { new OnlineSeatInfo() }, match = new OnlineMatchInfo { scores = new[] { new OnlineScore() } } }.Json();
             _ = OnlineMessage.Parse(fuzz.Chance(.5f) ? fuzz.MutateJson(json) : fuzz.Mutate(json));
+        }
+
+        // ---- Updates ----
+
+        private static readonly string[] GameFiles = { "RelicRumble.exe", "UnityPlayer.dll", "RelicRumble_Data/app.info" };
+        private static readonly string[] BadPaths = { "../x", "a/../../x", "..\\x", "/x", "C:\\x", "C:x", ".update/x", ".UPDATE", "a//b", ".", "..", "a/.", "a./b", "nul:", "RelicRumble_Data", "RelicRumble.exe/x" };
+
+        /// <summary>Whatever arrives, the game ends up whole: the old one or the new one. Nothing else in or around its folder changes.</summary>
+        private static IEnumerator FuzzUpdates(MatchManager match, FuzzInput fuzz, int i)
+        {
+            Debug.unityLogger.filterLogType = LogType.Error;
+            Tried();
+            string json = JsonUtility.ToJson(new GameRelease { version = "1.0." + fuzz.Int(999), tag = "staging-v1", file = "game.zip", bytes = fuzz.Int(1, 99999), sha256 = new string('a', 64) });
+            var release = GameRelease.Parse(fuzz.Chance(.1f) ? json : fuzz.Chance(.6f) ? fuzz.MutateJson(json) : fuzz.Mutate(json));
+            if (release != null)
+                foreach (string name in new[] { release.version, release.tag, release.file })
+                    Check(name.Length > 0 && name[0] != '.' && name.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '.' or '_' or '-'), $"a release can be called '{name}'");
+
+            string around = Path.Combine(Application.temporaryCachePath, "fuzz-update"), root = Path.Combine(around, "game");
+            if (Directory.Exists(around)) Directory.Delete(around, true);
+            Directory.CreateDirectory(Path.Combine(root, "RelicRumble_Data"));
+            foreach (string name in GameFiles) File.WriteAllText(Path.Combine(root, name), "old");
+            File.WriteAllText(Path.Combine(root, "photo.txt"), "mine");
+
+            var names = new List<string>(GameFiles);
+            for (int extra = fuzz.Int(4); extra > 0; extra--)
+                names.Add(fuzz.Chance(.5f) ? "RelicRumble_Data/level" + extra : fuzz.Chance(.5f) ? fuzz.Pick(BadPaths) : Whole(fuzz.Garbage(12)) + "x");
+            if (fuzz.Chance(.1f)) names.RemoveAt(fuzz.Int(3));
+            string zip = Path.Combine(around, "game.zip");
+            using (var archive = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create))
+                foreach (string name in names)
+                {
+                    using var to = new StreamWriter(archive.CreateEntry(name).Open());
+                    to.Write("new");
+                }
+            if (fuzz.Chance(.3f)) File.WriteAllBytes(zip, fuzz.Mutate(File.ReadAllBytes(zip)));
+
+            string kind = "refused";
+            string[] now = null;
+            try
+            {
+                string fresh = UpdateFiles.In(root, UpdateFiles.New);
+                UpdateFiles.Unpack(zip, fresh, _ => { }, default);
+                // A damaged .zip can hold other texts. The checksum comes before this, so the real game never gets that far.
+                now = GameFiles.Select(name => File.ReadAllText(Path.Combine(fresh, name))).ToArray();
+            }
+            catch (Exception) { }
+            if (now != null)
+            {
+                // Sometimes a file is in use, or all of them are gone by the time they are installed.
+                string started = null;
+                int stuck = fuzz.Chance(.3f) ? fuzz.Int(1, 8) : 0;
+                UpdateFiles.Moving = _ => { if (--stuck == 0) throw new IOException("test"); };
+                bool worked;
+                try { worked = UpdateFiles.Finish(root, () => { if (fuzz.Chance(.1f)) Directory.Delete(UpdateFiles.In(root, UpdateFiles.New), true); return true; }, (exe, _) => started = exe, 0); }
+                finally { UpdateFiles.Moving = null; }
+                Check(started == Path.Combine(root, "RelicRumble.exe"), "the game did not start again");
+                kind = worked ? "installed" : "could not be installed";
+            }
+            Seen(UpdateGroup, kind);
+            for (int f = 0; f < GameFiles.Length; f++)
+                Check(File.ReadAllText(Path.Combine(root, GameFiles[f])) == (kind == "installed" ? now[f] : "old"), $"{GameFiles[f]} is from the wrong version after an update was {kind}");
+            Check(File.ReadAllText(Path.Combine(root, "photo.txt")) == "mine", "an update changed someone's own file");
+            Check(Directory.GetFileSystemEntries(around).Length == 2, "an update wrote outside the game's folder");
+            Directory.Delete(around, true);
+            Debug.unityLogger.filterLogType = LogType.Log;
+            yield break;
         }
 
         private static IEnumerator FuzzRoomCode(MatchManager match, FuzzInput fuzz, int i)

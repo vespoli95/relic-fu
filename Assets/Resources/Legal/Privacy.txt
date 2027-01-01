@@ -1,8 +1,8 @@
 # In short
 
-Relic Rumble has no account and no ads. It sends crash and error reports to Unity, even in local games. Online games also need Unity's servers, which see your IP address.
+Relic Rumble has no account and no ads. It sends crash and error reports to Unity, even in local games. When it starts, it asks GitHub for updates. Online games also need Unity's servers, which see your IP address.
 
-This page was last changed on 29 December 2026. Anthony Vespoli is responsible for the game and for what is written here. Write to antvespolidev@gmail.com with any question about your data.
+This page was last changed on 1 January 2027. Anthony Vespoli is responsible for the game and for what is written here. Write to antvespolidev@gmail.com with any question about your data.
 
 # What stays on this PC
 
@@ -15,6 +15,10 @@ Unity Relay carries the messages between players. To do that, Unity gets your IP
 The other players in your game get your name, the fighter you pick and what you do in the match. They don't get your IP address from the game.
 
 We use this only to run the game you asked for. We don't sell it, and we don't use it for ads.
+
+# Updates
+
+When the game starts, and before you create or join an online game, it asks GitHub if there is a newer version. It also downloads new versions from there. GitHub then sees your IP address, and its own privacy statement applies. We only see how often each version was downloaded. You can't turn the check off in the game.
 
 # When you use phones as controllers
 

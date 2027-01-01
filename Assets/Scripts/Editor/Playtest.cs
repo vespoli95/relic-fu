@@ -806,6 +806,32 @@ namespace RelicRumble.EditorTools
                 code == Code ? Task.FromResult(Route) : throw new OnlineException(OnlineRoom.NoSuchGame);
         }
 
+        /// <summary>Stands in for GitHub. The download goes on until Finish is called.</summary>
+        internal sealed class LocalUpdates : IUpdates
+        {
+            public string Version = "999.0";
+            public bool IsDown;
+            public int Downloads, Restarts;
+            public Action<float> Say;
+            private TaskCompletionSource<bool> _work;
+
+            public string Page => "https://example.com/releases";
+            public Task<string> Newest() => IsDown ? throw new IOException("Nobody answers.") : Task.FromResult(Version);
+            public async Task Prepare(Action<float> progress, System.Threading.CancellationToken stop)
+            {
+                Downloads++;
+                Say = progress;
+                var work = _work = new TaskCompletionSource<bool>();
+                using (stop.Register(() => work.TrySetCanceled())) await work.Task;
+            }
+            public void Restart() => Restarts++;
+            public void Finish(Exception problem = null)
+            {
+                if (problem == null) _work?.TrySetResult(true);
+                else _work?.TrySetException(problem);
+            }
+        }
+
         /// <summary>The game hosts, and scripted guests join, get refused, drop out and come back.</summary>
         private static IEnumerator HostOnline(MatchManager match)
         {

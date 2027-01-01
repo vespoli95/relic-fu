@@ -18,7 +18,7 @@ namespace RelicRumble.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureBootstrapped()
         {
-            if (_bootstrapped) return;
+            if (_bootstrapped || Net.GameUpdater.IsInstalling) return;
             var existing = FindAnyObjectByType<GameBootstrap>();
             if (existing == null)
             {
@@ -75,6 +75,7 @@ namespace RelicRumble.Core
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (GetComponent<Net.PhoneRoom>() == null) gameObject.AddComponent<Net.PhoneRoom>();
             if (GetComponent<Net.OnlineRoom>() == null) gameObject.AddComponent<Net.OnlineRoom>();
+            if (GetComponent<Net.GameUpdater>() == null) gameObject.AddComponent<Net.GameUpdater>();
 #endif
             if (GetComponent<ClassPortraitStudio>() == null)
                 gameObject.AddComponent<ClassPortraitStudio>();

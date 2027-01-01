@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Reflection;
@@ -40,7 +41,7 @@ namespace RelicRumble.EditorTools
 
         private static readonly string[] Screens =
         {
-            "Title", "Main menu", "Lobby", "Lobby details", "Lobby rules", "Arena picker", "Phone room", "Play online", "Online notice", "Credits", "Privacy", "Licences",
+            "Title", "Main menu", "Lobby", "Lobby details", "Lobby rules", "Arena picker", "Phone room", "Play online", "Online notice", "Update", "Credits", "Privacy", "Licences",
             "Settings Sound", "Settings Screen", "Settings Controls", "Settings Accessibility", "Settings Tuning", "Remapping a button", "Report a bug",
             "Fight", "Pause", "Scores", "Results", "Tutorial", "Tutorial paused"
         };
@@ -94,7 +95,7 @@ namespace RelicRumble.EditorTools
             if (Drawer.IsOpen) Drawer.SetOpen(false);
             MatchManager.Instance.SetTuningMenuOpen(false);
             var hud = Hud;
-            foreach (string open in new[] { "_legalOpen", "_pickingArena", "_onlineOpen", "_leaving", "_menuOpen", "_wantsOnline", "_wantsTutorial" }) Poke(hud, open, false);
+            foreach (string open in new[] { "_legalOpen", "_pickingArena", "_onlineOpen", "_leaving", "_menuOpen", "_wantsOnline", "_wantsTutorial", "_updateLater" }) Poke(hud, open, false);
             Poke(hud, "_noticeThen", null);
             Poke(hud, "_lobbySheet", PartyHudUI.LobbySheet.None);
             Poke(hud, "_titleFade", -1f);
@@ -439,6 +440,7 @@ namespace RelicRumble.EditorTools
             if (drawer.IsOpen) return drawer.IsListening ? "Remapping a button" : drawer.IsBugReportOpen ? "Report a bug" : "Settings " + drawer.Current;
             if (Peek<bool>(hud, "_legalOpen")) return Peek<PartyHudUI.LegalPage>(hud, "_legalPage").ToString();
             if (Peek<Action>(hud, "_noticeThen") != null) return "Online notice";
+            if (hud.UpdateShows) return "Update";
             switch (match.State)
             {
                 case MatchState.Title: return Peek<bool>(hud, "_menuOpen") ? "Main menu" : "Title";
@@ -473,6 +475,12 @@ namespace RelicRumble.EditorTools
                 case "Phone room": PhoneRoom.Instance.Open(); break;
                 case "Play online": Poke(hud, "_onlineOpen", true); break;
                 case "Online notice": PersonalSettings.Current.privacySeen = 0; hud.AfterNotice(() => { }); break;
+                case "Update":
+                    Poke(hud, "_onlineOpen", fuzz.Chance(.5f));
+                    if (!Peek<bool>(hud, "_onlineOpen")) match.OpenMenu();
+                    GameUpdater.Source = new LocalUpdates();
+                    _ = GameUpdater.Instance.Check();
+                    break;
                 case "Credits": hud.OpenLegal(PartyHudUI.LegalPage.Credits); break;
                 case "Privacy": hud.OpenLegal(PartyHudUI.LegalPage.Privacy); break;
                 case "Licences": hud.OpenLegal(PartyHudUI.LegalPage.Licences); break;
@@ -531,11 +539,19 @@ namespace RelicRumble.EditorTools
                     Poke(Hud, "_onlineCode", fuzz.Chance(.3f) ? Code : fuzz.Garbage(12));
                 }
                 else if (what < 97) FuzzHands.Replug(fuzz);
+                else if (GameUpdater.Source is LocalUpdates updates && GameUpdater.Instance.Stage == UpdateStage.Downloading && fuzz.Chance(.7f))
+                {
+                    updates.Say?.Invoke(fuzz.Float(0, 1));
+                    updates.Finish(new IOException("test")); // Never a success, because that closes the game.
+                }
                 else for (int wait = fuzz.Int(40); wait > 0; wait--) yield return null;
                 yield return null;
                 FuzzHands.Show(callouts);
                 CheckMatch(match);
                 CheckControls(PersonalSettings.Current.controls);
+                // Only Not now leads from an update to a local game, and nothing leads online.
+                Check(!GameUpdater.Instance.IsOutdated || OnlineRoom.Instance.Status is OnlineStatus.Off or OnlineStatus.Creating or OnlineStatus.Joining, "an old version got online");
+                Check(!Hud.UpdateShows || match.State is MatchState.Title or MatchState.Lobby, "an update covers a match");
             }
         }
 

@@ -397,6 +397,9 @@ Unik / Mury / Fosy
 Down
 Dół
 
+Download page
+Strona pobierania
+
 Drag nearby rivals together and slow them.
 Ściągnij pobliskich rywali i spowolnij ich.
 
@@ -766,14 +769,14 @@ Pioruny biją w migające pieczęcie. Odskocz.
 Lobby
 Lobby
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+Gry lokalne zostają na tym komputerze i w twojej sieci, z wyjątkiem raportów o awariach i błędach oraz sprawdzania aktualizacji.
+
 Local Wi-Fi room is open. Phones need the same network.
 Pokój Wi-Fi jest otwarty. Telefony muszą być w tej samej sieci.
 
 Local game
 Gra lokalna
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-Gry lokalne zostają na tym komputerze i w twojej sieci, z wyjątkiem raportów o awariach i błędach.
 
 Log folder: {0}
 Folder logów: {0}
@@ -903,6 +906,9 @@ Brak pokoju
 
 Nobody else is here yet.
 Nikogo więcej jeszcze nie ma.
+
+Not now
+Nie teraz
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Nic nie jest wysyłane automatycznie. Otwiera szkic wiadomości z wersją gry, wersją Windows, kartą graficzną i językiem oraz folder z logami.
@@ -1414,8 +1420,8 @@ Ten przycisk jest już zajęty.
 That game didn't answer. Check the code and your connection.
 Gra nie odpowiada. Sprawdź kod i połączenie.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Ta gra działa w innej wersji Relic Rumble. Wszyscy muszą mieć tę samą.
+That game has another version. Ask the host to update and send a new code.
+Ta gra ma inną wersję. Poproś hosta, by ją zaktualizował i wysłał nowy kod.
 
 That game is full.
 Ta gra jest pełna.
@@ -1474,6 +1480,9 @@ Zatrzymany Zegar
 The title, lobby and battle themes.
 Motywy tytułu, lobby i walki.
 
+The update didn't work
+Aktualizacja się nie udała
+
 The White Stair
 Białe Schody
 
@@ -1498,6 +1507,9 @@ Baszta Gromu
 Top button
 Górny przycisk
 
+Try again
+Spróbuj ponownie
+
 Tuning
 Parametry
 
@@ -1516,6 +1528,9 @@ Góra
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Do 8 osób gra telefonem trzymanym poziomo — bez instalowania aplikacji.
 
+Updating Relic Rumble
+Aktualizowanie Relic Rumble
+
 Use your ability
 Użyj swojej mocy
 
@@ -1530,6 +1545,9 @@ Znikasz, spowalniasz pobliskich wrogów i biegniesz o 48% szybciej. Z ukrycia: 5
 
 Vanish, then strike hard from stealth.
 Zniknij i uderz mocno z ukrycia.
+
+Version {0} is on its way. The game will close and reopen by itself.
+Wersja {0} jest w drodze. Potem gra sama się zamknie i otworzy ponownie.
 
 WAITING FOR THE HOST
 CZEKAMY NA HOSTA
@@ -1581,6 +1599,12 @@ Widmowa bomba
 
 YOU
 TY
+
+You can play local games without it. Online games need the newest version.
+W gry lokalne zagrasz bez aktualizacji. Gry online wymagają najnowszej wersji.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Twoja gra się nie zmieniła. Spróbuj ponownie albo pobierz nową wersję ze strony pobierania.
 
 YOUR NAME
 TWOJA NAZWA

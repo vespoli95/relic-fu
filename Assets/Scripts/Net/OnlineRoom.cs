@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using RelicRumble.Classes;
 using RelicRumble.Config;
 using RelicRumble.Core;
@@ -73,6 +74,7 @@ namespace RelicRumble.Net
         private bool _configChanged;
         private float _nextSync;
         private int _attempt;
+        private string _lastCode;
         private MatchManager Match => MatchManager.Instance;
 
         private void Awake()
@@ -92,7 +94,7 @@ namespace RelicRumble.Net
 
         public static string Explain(string reason) => reason switch
         {
-            "build" => "That game is a different version of Relic Rumble. Everyone needs the same build.",
+            "build" => "That game has another version. Ask the host to update and send a new code.",
             "full" => "That game is full.",
             "started" => "That match has already started. Join when it ends.",
             _ => "The host didn't let you in."
@@ -112,6 +114,7 @@ namespace RelicRumble.Net
             int attempt = Begin(OnlineStatus.Creating);
             try
             {
+                if (!await IsNewest(attempt)) return;
                 // Spare connections let a ninth player hear that the game is full.
                 var route = await Codes.Create(Seats + 2);
                 if (attempt != _attempt) return;
@@ -131,12 +134,23 @@ namespace RelicRumble.Net
             int attempt = Begin(OnlineStatus.Joining);
             try
             {
+                // Someone who drops out has to get back in, even if a new version came out during the match.
+                if (code != _lastCode && !await IsNewest(attempt)) return;
                 var route = await Codes.Join(code);
                 if (attempt != _attempt) return;
                 _guest = new OnlineGuest(route, Build, PlayerId(), PlayerName);
                 Code = code;
             }
             catch (Exception e) { Fail(attempt, e); }
+        }
+
+        // With an older version, this stops and the update takes over the screen.
+        private async Task<bool> IsNewest(int attempt)
+        {
+            bool newest = GameUpdater.Instance == null || await GameUpdater.Instance.MayPlayOnline();
+            if (attempt != _attempt) return false;
+            if (!newest) Leave();
+            return newest;
         }
 
         /// <summary>Closes the game as its host, leaves it as a guest, or gives up on connecting.</summary>
@@ -395,6 +409,7 @@ namespace RelicRumble.Net
             if (Status == OnlineStatus.Joining)
             {
                 Status = OnlineStatus.Guest;
+                _lastCode = Code;
                 if (PhoneRoom.Instance != null && PhoneRoom.Instance.Room != null) PhoneRoom.Instance.CloseRoom();
                 _ownSlots = new List<PlayerSlotSetup>(Match.Slots);
                 Match.Slots.Clear();

@@ -65,7 +65,7 @@ namespace RelicRumble.Core
             if (!string.IsNullOrEmpty(folder)) OpenTarget(FolderUri(folder));
         }
 
-        private static void OpenTarget(string target)
+        internal static void OpenTarget(string target)
         {
             if (OpenUrl != null) { OpenUrl(target); return; }
             Application.OpenURL(target);

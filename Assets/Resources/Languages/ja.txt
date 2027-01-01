@@ -397,6 +397,9 @@ Dodge / Walls / Moats
 Down
 下
 
+Download page
+ダウンロードページ
+
 Drag nearby rivals together and slow them.
 近くの敵を引き寄せて遅くする。
 
@@ -766,14 +769,14 @@ Lightning strikes flashing seals. Leap clear.
 Lobby
 ロビー
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+クラッシュやエラーの報告と更新の確認を除き、ローカルゲームはこのPCと自分のネットワークの中だけで動きます。
+
 Local Wi-Fi room is open. Phones need the same network.
 Wi-Fiルームが開いています。スマホも同じネットワークに接続してください。
 
 Local game
 ローカルゲーム
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-クラッシュやエラーの報告を除き、ローカルゲームはこのPCと自分のネットワークの中だけで動きます。
 
 Log folder: {0}
 ログフォルダ：{0}
@@ -903,6 +906,9 @@ No room
 
 Nobody else is here yet.
 まだ誰もいません。
+
+Not now
+あとで
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 自動で送信されることはありません。ゲームのバージョン、Windowsのバージョン、グラフィックボード、言語が入った下書きメールとログフォルダを開きます。
@@ -1414,8 +1420,8 @@ That button is already used.
 That game didn't answer. Check the code and your connection.
 ゲームから応答がありません。コードと接続を確認してください。
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-相手のRelic Rumbleはバージョンが違います。全員同じバージョンが必要です。
+That game has another version. Ask the host to update and send a new code.
+相手のゲームはバージョンが違います。ホストに更新して新しいコードを送ってもらってください。
 
 That game is full.
 そのゲームは満員です。
@@ -1474,6 +1480,9 @@ The Stopped Clock
 The title, lobby and battle themes.
 タイトル、ロビー、戦闘の曲。
 
+The update didn't work
+更新できませんでした
+
 The White Stair
 白の階段
 
@@ -1498,6 +1507,9 @@ Thunder Keep
 Top button
 上ボタン
 
+Try again
+もう一度試す
+
 Tuning
 調整
 
@@ -1516,6 +1528,9 @@ Up
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 最大8人のスマホが横向きのコントローラーに — アプリは不要です。
 
+Updating Relic Rumble
+Relic Rumbleを更新しています
+
 Use your ability
 アビリティを使おう
 
@@ -1530,6 +1545,9 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 
 Vanish, then strike hard from stealth.
 姿を消し、影から強く斬る。
+
+Version {0} is on its way. The game will close and reopen by itself.
+バージョン{0}をダウンロードしています。終わると、ゲームは自動で閉じて、もう一度開きます。
 
 WAITING FOR THE HOST
 ホストを待っています
@@ -1581,6 +1599,12 @@ Wraith Bomb
 
 YOU
 あなた
+
+You can play local games without it. Online games need the newest version.
+ローカルゲームは更新しなくても遊べます。オンラインゲームには最新バージョンが必要です。
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+ゲームは元のままです。もう一度試すか、ダウンロードページから新しいバージョンを入手してください。
 
 YOUR NAME
 あなたの名前

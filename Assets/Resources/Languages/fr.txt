@@ -397,6 +397,9 @@ Esquive / Murs / Douves
 Down
 Bas
 
+Download page
+Page de téléchargement
+
 Drag nearby rivals together and slow them.
 Rassemble les rivaux proches et ralentis-les.
 
@@ -766,14 +769,14 @@ La foudre frappe les sceaux clignotants. Bondis hors de portée.
 Lobby
 Salon
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports de plantage et d’erreur et la recherche de mises à jour.
+
 Local Wi-Fi room is open. Phones need the same network.
 Le salon Wi-Fi est ouvert. Les téléphones doivent être sur le même réseau.
 
 Local game
 Partie locale
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-Les parties locales restent sur ce PC et ton propre réseau, sauf les rapports de plantage et d’erreur.
 
 Log folder: {0}
 Dossier des journaux : {0}
@@ -903,6 +906,9 @@ Pas de salon
 
 Nobody else is here yet.
 Personne d’autre pour l’instant.
+
+Not now
+Pas maintenant
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 Rien n’est envoyé tout seul. Cela ouvre un brouillon avec la version du jeu, la version de Windows, ta carte graphique et ta langue, ainsi que le dossier des journaux.
@@ -1414,8 +1420,8 @@ Ce bouton est déjà utilisé.
 That game didn't answer. Check the code and your connection.
 Cette partie n’a pas répondu. Vérifie le code et ta connexion.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-Cette partie utilise une autre version de Relic Rumble. Il faut tous la même.
+That game has another version. Ask the host to update and send a new code.
+Autre version du jeu : demande à l’hôte de le mettre à jour et d’envoyer un nouveau code.
 
 That game is full.
 Cette partie est complète.
@@ -1474,6 +1480,9 @@ L’Horloge arrêtée
 The title, lobby and battle themes.
 Les thèmes du titre, du salon et des combats.
 
+The update didn't work
+La mise à jour a échoué
+
 The White Stair
 L’escalier blanc
 
@@ -1498,6 +1507,9 @@ Donjon du Tonnerre
 Top button
 Bouton du haut
 
+Try again
+Réessayer
+
 Tuning
 Équilibrage
 
@@ -1516,6 +1528,9 @@ Haut
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 Jusqu’à 8 amis jouent avec leur téléphone à l’horizontale — sans rien installer.
 
+Updating Relic Rumble
+Mise à jour de Relic Rumble
+
 Use your ability
 Utilise ton pouvoir
 
@@ -1530,6 +1545,9 @@ Disparais, ralentis les ennemis proches et cours 48 % plus vite. Depuis l’omb
 
 Vanish, then strike hard from stealth.
 Disparais, puis frappe fort depuis l’ombre.
+
+Version {0} is on its way. The game will close and reopen by itself.
+La version {0} arrive. Ensuite, le jeu se ferme et se rouvre tout seul.
 
 WAITING FOR THE HOST
 EN ATTENTE DE L’HÔTE
@@ -1581,6 +1599,12 @@ Bombe spectrale
 
 YOU
 TOI
+
+You can play local games without it. Online games need the newest version.
+Tu peux jouer en local sans cette mise à jour. Les parties en ligne exigent la dernière version.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+Ton jeu n’a pas changé. Réessaie, ou récupère la nouvelle version sur la page de téléchargement.
 
 YOUR NAME
 TON NOM

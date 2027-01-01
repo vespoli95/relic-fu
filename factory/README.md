@@ -46,7 +46,7 @@ flowchart LR
    - The agent then adjusts the characters outside the limits, in small steps, and pushes again until it passes. It never changes the limits, the duels or the bots to get there.
    - It tells Anthony each number it changed, and the win rates before and after. If a text mentions the number, steps 5 and 6 apply.
    - After three tries without a pass, it stops and asks him.
-9. **Release.** Anthony starts the prod track when he wants to publish. Agents never do this.
+9. **Release.** A staging run that passes every check, the weekly one included, goes to players as an update. Agents that only want the checks turn `release` off. Anthony starts the prod track when he wants to publish there. Agents never do this.
 
 Work on one feature at a time. Unity can't open the same project folder twice.
 
@@ -78,6 +78,8 @@ Every push to `main` is built and unit-tested, which proves that the C# compiles
 - **Online play** is tested with scripted players: joining, dropping out, and full matches on a good and a bad connection.
 
 After the upload, two copies of the real `.exe` also play each other online on one computer. Once the game is linked to Unity Cloud, two computers do the same over the internet. The host and guest have to end with the same result.
+
+On both tracks, a Windows computer also lets two real copies of the game update themselves. The first has to come back as the new version. The second can't replace one of its files, so it has to come back as the old one, unchanged. Nothing is released if either goes wrong. It reads the update from a folder, so the download from GitHub itself isn't tried.
 
 It checks that combat works, not that it looks right or feels good. The result is a note on the run's page. The `.exe` is uploaded even if the playtest fails. When a character's attack or ability changes on purpose, update the playtest with it.
 
@@ -149,3 +151,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-28 | Balance gate: bot duels when the characters change, and nobody wins more than 75% or less than 25% | Anthony asked for it. He chose about 100 duels from random places to keep it quick |
 | 2026-12-29 | No playtest by Anthony, and no verdicts in specs | He asked for it. There is one branch now, so nothing waits on `dev`. GitHub's automatic playtest stays |
 | 2027-01-01 | Fuzz the whole game on the staging and prod tracks, and report what it covered | Anthony asked for it. Pushes stay as fast, and the report has no minimum because the unit tests have one |
+| 2027-01-01 | Staging runs that pass become releases, and the game updates itself to them | Anthony asked for it, so that everyone online has the same version |

@@ -218,6 +218,7 @@ namespace RelicRumble.EditorTools
             {
                 Time.captureDeltaTime = 1f / 30f;
                 OnlineLink.TestLine = null;
+                GameUpdater.Instance.Forget();
                 Debug.unityLogger.filterLogType = LogType.Log;
                 UnplugAll();
                 CloseOnline();

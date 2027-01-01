@@ -76,6 +76,7 @@ namespace RelicRumble.UI
         private void OpenOnlinePanel() => AfterNotice(() =>
         {
             _onlineOpen = true;
+            _updateLater = false;
             _onlineName ??= Online.PlayerName;
         });
 

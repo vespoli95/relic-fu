@@ -397,6 +397,9 @@ Dodge / Walls / Moats
 Down
 아래
 
+Download page
+다운로드 페이지
+
 Drag nearby rivals together and slow them.
 가까운 상대를 모아 느리게 해요.
 
@@ -766,14 +769,14 @@ Lightning strikes flashing seals. Leap clear.
 Lobby
 로비
 
+Local games stay on this PC and your own network, apart from crash and error reports and update checks.
+충돌 및 오류 보고서와 업데이트 확인을 빼면 로컬 게임은 이 PC와 내 네트워크 안에만 머물러요.
+
 Local Wi-Fi room is open. Phones need the same network.
 Wi-Fi 방이 열렸어요. 휴대폰도 같은 네트워크여야 해요.
 
 Local game
 로컬 게임
-
-Local games stay on this PC and your own network, apart from crash and error reports.
-충돌 및 오류 보고서를 빼면 로컬 게임은 이 PC와 내 네트워크 안에만 머물러요.
 
 Log folder: {0}
 로그 폴더: {0}
@@ -903,6 +906,9 @@ No room
 
 Nobody else is here yet.
 아직 아무도 없어요.
+
+Not now
+나중에
 
 Nothing is sent by itself. This opens a draft email with your game version, Windows version, graphics card and language, and opens the log folder.
 자동으로 전송되지 않아요. 게임 버전, Windows 버전, 그래픽 카드, 언어가 담긴 이메일 초안과 로그 폴더를 열어 줘요.
@@ -1414,8 +1420,8 @@ That button is already used.
 That game didn't answer. Check the code and your connection.
 그 게임이 응답하지 않아요. 코드와 연결을 확인하세요.
 
-That game is a different version of Relic Rumble. Everyone needs the same build.
-그 게임은 다른 버전의 Relic Rumble이에요. 모두 같은 버전이어야 해요.
+That game has another version. Ask the host to update and send a new code.
+그 게임은 버전이 달라요. 호스트에게 업데이트하고 새 코드를 보내 달라고 하세요.
 
 That game is full.
 그 게임은 꽉 찼어요.
@@ -1474,6 +1480,9 @@ The Stopped Clock
 The title, lobby and battle themes.
 타이틀, 로비, 전투 음악.
 
+The update didn't work
+업데이트하지 못했어요
+
 The White Stair
 하얀 계단
 
@@ -1498,6 +1507,9 @@ Thunder Keep
 Top button
 위쪽 버튼
 
+Try again
+다시 시도
+
 Tuning
 조정
 
@@ -1516,6 +1528,9 @@ Up
 Up to 8 friends turn their phones into horizontal arcade controllers — no app install needed.
 친구 8명까지 휴대폰을 가로로 눕혀 컨트롤러로 써요 — 앱 설치는 필요 없어요.
 
+Updating Relic Rumble
+Relic Rumble 업데이트 중
+
 Use your ability
 기술을 써 보세요
 
@@ -1530,6 +1545,9 @@ Vanish, slow nearby foes and gain 48% speed. Strike from stealth for 5 damage.
 
 Vanish, then strike hard from stealth.
 모습을 감추고 숨어서 세게 쳐요.
+
+Version {0} is on its way. The game will close and reopen by itself.
+새 버전 {0} 받는 중이에요. 다 되면 게임이 저절로 닫혔다가 다시 열려요.
 
 WAITING FOR THE HOST
 호스트를 기다리는 중
@@ -1581,6 +1599,12 @@ Wraith Bomb
 
 YOU
 나
+
+You can play local games without it. Online games need the newest version.
+로컬 게임은 업데이트 없이도 할 수 있어요. 온라인 게임에는 최신 버전이 필요해요.
+
+Your game hasn't changed. Try again, or get the new version from the download page.
+게임은 그대로예요. 다시 해 보거나 다운로드 페이지에서 새 버전을 받으세요.
 
 YOUR NAME
 내 이름
