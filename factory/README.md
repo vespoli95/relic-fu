@@ -123,6 +123,7 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-29 | Medieval menus | 2 | Check small details at the capture resolution both on the page and inside scrolling controls. |
 | 2026-12-30 | PC pointer | 0 | Capture native Windows cursors and their hotspots separately because Unity frame captures omit the pointer. |
 | 2026-12-30 | Medieval music and menu sounds | 1 | Preview the same fight effects over each candidate and check rapid changes between keyboard and gamepad. |
+| 2027-01-01 | Round of fixes | 0 | When a change makes something random, look for tests that relied on the old fixed order. |
 
 ## Decisions
 

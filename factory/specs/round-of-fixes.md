@@ -1,6 +1,6 @@
 # Round of fixes
 
-**Status:** look approved on 2027-01-01, on main, waiting for the staging run
+**Status:** on main
 
 > -in champ select, the champ turning animation has a hard cut when the animation resets - fix
 > -in champ select, there should be a short summary of what the champ does, and then you can go to "more details"
@@ -44,9 +44,9 @@
   - The switch in **Settings > Tuning** for relics stays. Only the button in the match rules is gone.
 - **Text:** eight summaries, "Dwarf", "More details" and "+ KEYBOARD 2" are new, and the credits name the Dwarf. "Warlord", "AI BOT", "RELICS" and "Details" are gone.
 - **Tests:** unit tests for the loops, seats, labels, summaries, hit margin, distance, towers, relic spots, fade and old saves. The playtest also breaks a tower. The fuzz test checks relic spots, water, the fade, broken towers, the second keyboard and the new numbers.
-- **After building:** compiled against Unity 6000.7 without errors, but not run in Unity. Anthony was shown mockups made outside Unity from the game's own models, pictures, texts and shaders.
+- **After building:** Anthony approved the look on 2027-01-01 from mockups made outside Unity from the game's own models, pictures, texts and shaders.
   - Reviewed again on top of the fuzzing update (`0d07a95`). Found and fixed: relics could stop coming for the rest of a long match in a small custom arena.
   - Unit tests passed on 2027-01-01 (run `53192567676`, 95.8%), after the barrel test moved its rival out of the fireball's wider blast.
   - Staging (run `53194041435`): online matches passed, and fuzzing reached 90.0% and 477 of 478 situations without a bug. Balance passed, but the spread grew: Ranger 71%, Dwarf 68%, Witch 64%, Templar 50%, Necromancer 43%, Priest 43%, Bandit 36%, Pyromancer 25%. Before it was 32% to 61%. No numbers were changed for it.
-  - The playtest's online fight failed in that run without a knockout. Emptied seats get random fighters now, so the test seats one of each itself.
+  - The playtest's online fight failed in that run without a knockout. Emptied seats get random fighters now, so the test seats one of each itself. Everything passed in the next run (`53196678975`).
   - Seen on the way: the main menu and settings squeeze the same margin art, less than the pause menu did.
