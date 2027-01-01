@@ -296,6 +296,8 @@ namespace RelicRumble.Combat
             HandleLeapInput(frame);
             HandleAbilityInput(frame);
             HandlePrimaryAttackInput(frame, dt);
+            // A thorn can knock out whoever strikes. Going on would put a body back in the way, and could count a second knockout.
+            if (!IsAlive) return;
             Vector3 before = transform.position;
             UpdateMovement(frame, dt);
             if (!_isAirborne && _posY <= .01f && ArenaBuilder.Instance.OverGap(transform.position))
@@ -304,7 +306,7 @@ namespace RelicRumble.Combat
                 return;
             }
             UseRelic(dt, before);
-            UpdateVisualStates(dt);
+            if (IsAlive) UpdateVisualStates(dt);
         }
 
         private void UpdateTimers(float dt)

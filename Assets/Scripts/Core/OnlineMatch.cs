@@ -48,7 +48,7 @@ namespace RelicRumble.Core
             foreach (int seat in info.standings ?? Array.Empty<int>())
                 if (seat >= 0 && seat < Slots.Count) Standings.Add(Slots[seat]);
             RoundNumber = info.roundNumber;
-            TitleDuration = info.titleSeconds;
+            TitleDuration = info.titleSeconds > 0f ? Mathf.Min(info.titleSeconds, 10f) : 0f;
             _banner = info.banner ?? "";
             _killFeed = info.killFeed ?? "";
             if (info.countRound != _shownRound)

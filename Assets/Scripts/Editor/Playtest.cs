@@ -1198,6 +1198,7 @@ namespace RelicRumble.EditorTools
 
         private static void Check(bool ok, string failure)
         {
+            _checks++;
             if (!ok) throw new InvalidOperationException(failure);
         }
 

@@ -49,6 +49,10 @@ namespace RelicRumble.Config
             Key.CapsLock, Key.NumLock, Key.ScrollLock, Key.ContextMenu
         };
 
+        // Parsing alone would also take a number, even one that no keyboard has.
+        // IMESelected is in the list of keys, but it isn't one.
+        private static readonly HashSet<string> KeyNames = new(Array.FindAll(Enum.GetNames(typeof(Key)), name => name != "IMESelected")), PadNames = new(Enum.GetNames(typeof(GamepadButton)));
+
         private static readonly Dictionary<string, string> ShortNames = new()
         {
             [MouseLeft] = "LMB", [MouseRight] = "RMB", [MouseMiddle] = "MMB",
@@ -89,11 +93,16 @@ namespace RelicRumble.Config
         {
             if (string.IsNullOrEmpty(code)) return false;
             if (device == BindDevice.Gamepad)
-                return Enum.TryParse(code, out GamepadButton pad) && Array.IndexOf(PadButtons, pad) >= 0;
+                return PadNames.Contains(code) && Enum.TryParse(code, out GamepadButton pad) && Array.IndexOf(PadButtons, pad) >= 0;
             if (device == BindDevice.Keyboard1 && (code == MouseLeft || code == MouseRight || code == MouseMiddle))
                 return true;
-            return Enum.TryParse(code, out Key key) && !IsReservedKey(key);
+            return KeyNames.Contains(code) && Enum.TryParse(code, out Key key) && !IsReservedKey(key);
         }
+
+        /// <summary>The same for every name of one button. South, A and Cross are one, and so are RightAlt and AltGr.</summary>
+        private static string Real(BindDevice device, string code) =>
+            device == BindDevice.Gamepad ? Enum.TryParse(code, out GamepadButton pad) ? ((int)pad).ToString() : code
+            : Enum.TryParse(code, out Key key) ? ((int)key).ToString() : code;
 
         public string Get(BindDevice device, BindAction action) => (device, action) switch
         {
@@ -156,13 +165,13 @@ namespace RelicRumble.Config
             if (device == BindDevice.Gamepad)
             {
                 foreach (var a in GamepadActions)
-                    if (a != target && Get(BindDevice.Gamepad, a) == code) return true;
+                    if (a != target && Real(device, Get(device, a)) == Real(device, code)) return true;
                 return false;
             }
             // Keyboard 1 and Keyboard 2 share one keyboard, so neither may take the other's keys.
             foreach (var d in new[] { BindDevice.Keyboard1, BindDevice.Keyboard2 })
                 foreach (var a in KeyboardActions)
-                    if ((d != device || a != target) && Get(d, a) == code) return true;
+                    if ((d != device || a != target) && Real(d, Get(d, a)) == Real(device, code)) return true;
             return false;
         }
 
@@ -196,7 +205,7 @@ namespace RelicRumble.Config
                 foreach (var a in ActionsFor(d))
                 {
                     string code = Get(d, a);
-                    if (!IsValid(d, code) || !seen.Add(code)) { broken = true; break; }
+                    if (!IsValid(d, code) || !seen.Add(Real(d, code))) { broken = true; break; }
                 }
             if (!broken) return;
             foreach (var d in devices)

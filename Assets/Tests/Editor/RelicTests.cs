@@ -71,6 +71,22 @@ namespace RelicRumble.Tests
             Assert.AreEqual(hurt + 2, Hero.CurrentHealth);
         }
 
+        /// <summary>The fuzz test found this: the rest of that frame put the body back, where nobody could see it but everyone ran into it.</summary>
+        [UnityTest] public IEnumerator WhoeverFallsToAThornIsOutOfTheWay() => Play(FallToAThorn());
+        private IEnumerator FallToAThorn()
+        {
+            Fight(ClassId.Templar);
+            Rival.TakeRelic(RelicKind.Thorn);
+            yield return Settle();
+            Hero.ReceiveHit(null, Vector3.right, Hero.MaxHealth - 1, "test");
+            yield return Settle(); // It pushed the hero away.
+            yield return Strike();
+            yield return Frames(2);
+            Assert.IsFalse(Hero.IsAlive, "the thorn did not hurt");
+            Assert.IsFalse(Hero.GetComponent<CharacterController>().enabled, "the fallen fighter is still in the way");
+            Assert.AreEqual(1, Match.Slots[Rival.SlotIndex].MatchKills);
+        }
+
         [UnityTest] public IEnumerator TheThornHurtsWhoeverHits([ValueSource(nameof(MeleeAndRanged))] ClassId id) => Play(Prick(id));
         private IEnumerator Prick(ClassId id)
         {

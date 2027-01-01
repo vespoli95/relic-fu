@@ -408,6 +408,77 @@ namespace RelicRumble.Tests
                 }
         }
 
+        // ---- What the fuzz test found. See PlaytestFuzz.cs. ----
+
+        [Test]
+        public void BrokenNumbersAndNamesGoBackToTheUsualOnes()
+        {
+            var cfg = GameConfigData.CreateDefault();
+            var usual = GameConfigData.CreateDefault();
+            cfg.movement.knockbackForce = float.NaN;
+            cfg.match.gamePaceScale = float.NaN;
+            cfg.classes.witch.abilityPower = float.NegativeInfinity;
+            cfg.classes.ranger.displayName = "";
+            cfg.combat.meleeArcDegrees = 90;
+            ConfigManager.Sanitize(cfg);
+            Assert.AreEqual(usual.movement.knockbackForce, cfg.movement.knockbackForce);
+            Assert.AreEqual(usual.match.gamePaceScale, cfg.match.gamePaceScale);
+            Assert.AreEqual(usual.classes.witch.abilityPower, cfg.classes.witch.abilityPower);
+            Assert.AreEqual(usual.classes.ranger.displayName, cfg.classes.ranger.displayName);
+            Assert.AreEqual(90, cfg.combat.meleeArcDegrees, "a good number changed too");
+
+            cfg.movement.knockbackForce = cfg.classes.priest.moveSpeedMultiplier = 1e30f;
+            cfg.match.roundStartCountdown = 1e30f;
+            ConfigManager.Sanitize(cfg);
+            Assert.AreEqual((40f, 4f, 30f), (cfg.movement.knockbackForce, cfg.classes.priest.moveSpeedMultiplier, cfg.match.roundStartCountdown));
+            // None of the game's own rules, and nothing Tuning offers, is anywhere near the limits.
+            foreach (var preset in new[] { GameConfigData.CreateDefault(), GameConfigData.CreateHyperChaosPreset(), GameConfigData.CreateTacticalDuelPreset() })
+            {
+                string before = JsonUtility.ToJson(preset);
+                ConfigManager.Sanitize(preset);
+                Assert.AreEqual(before, JsonUtility.ToJson(preset));
+            }
+            foreach (var slider in ConfigManager.BuildSliderDescriptors().Where(s => s.Category is "Movement" or "Combat" || s.Category.StartsWith("Class")))
+                foreach (float value in new[] { slider.Min, slider.Max })
+                {
+                    var tuned = GameConfigData.CreateDefault();
+                    slider.Setter(tuned, value);
+                    ConfigManager.Sanitize(tuned);
+                    if (slider.Label != "Arrow Max Speed") Assert.AreEqual(value, slider.Getter(tuned), .001f, slider.Category + ": " + slider.Label);
+                }
+        }
+
+        [Test]
+        public void DamagedVolumesGoBackToTheUsualOnes()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PersonalSettings.FilePath));
+            File.WriteAllText(PersonalSettings.FilePath, "{\"masterVolume\":NaN,\"textScale\":NaN,\"shake\":0.5}");
+            var mine = PersonalSettings.Load();
+            Assert.AreEqual((.65f, 1f, .5f), (mine.masterVolume, mine.textScale, mine.shake));
+        }
+
+        [Test]
+        public void ButtonsHaveToExistAndOneButtonDoesOneThing()
+        {
+            foreach (string odd in new[] { "15", "191", " A", "A,B", "a", "IMESelected" })
+                Assert.IsFalse(ControlBindings.IsValid(BindDevice.Keyboard1, odd), $"'{odd}' is no key");
+            Assert.IsFalse(ControlBindings.IsValid(BindDevice.Gamepad, "3"));
+            // South, A and Cross are one button.
+            var controls = new ControlBindings();
+            Assert.IsFalse(controls.TrySet(BindDevice.Gamepad, BindAction.Leap, "Cross"), "South already attacks");
+            controls.padJump = "A";
+            controls.k1Jump = "191";
+            controls.Sanitize();
+            Assert.AreEqual(("West", "Space"), (controls.padJump, controls.k1Jump));
+        }
+
+        [Test]
+        public void DamagedTextsShowNoMarks()
+        {
+            foreach (string text in new[] { Words.Raw("a\uE000b"), "a\uE002b", Words.Pack("a{0}b", "\uE003") })
+                Assert.AreEqual("ab", Words.Show(text));
+        }
+
         // ---- Scoring ----
 
         private static PlayerSlotSetup Row(int slot, int team, int wins, int kills, int outAt) =>

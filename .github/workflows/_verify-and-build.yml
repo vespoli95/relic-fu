@@ -52,12 +52,12 @@ on:
         default: false
         type: boolean
       run_fuzz:
-        description: 'Whether to run basic parser and randomized combat fuzzing'
+        description: 'Whether to fuzz the whole game on three computers and report what was covered'
         required: false
         default: false
         type: boolean
       fuzz_seed:
-        description: 'Optional integer seed for reproducible fuzz runs'
+        description: 'Optional seed, or a replay number from a fuzzing report'
         required: false
         default: ''
         type: string
@@ -446,13 +446,18 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # Random and damaged input for every part of the game. Three computers use different seeds, and the next job adds them up.
   fuzz:
-    name: Fuzz parsers & chaotic combat
+    name: Fuzzing (${{ matrix.shard }}/3)
     if: ${{ inputs.run_fuzz }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     concurrency:
-      group: ${{ inputs.concurrency_prefix }}-fuzz-${{ github.ref }}
+      group: ${{ inputs.concurrency_prefix }}-fuzz-${{ matrix.shard }}-${{ github.ref }}
       cancel-in-progress: ${{ inputs.cancel_in_progress }}
     steps:
       - name: Check Unity account secrets
@@ -477,14 +482,13 @@ jobs:
             Library-StandaloneWindows64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-StandaloneWindows64-
 
-      - name: Run staging fuzzing
+      - name: Fuzz the game
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
-        timeout-minutes: 10
+        timeout-minutes: 15
         env:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ inputs.unity_version }}
@@ -493,8 +497,47 @@ jobs:
           manualExit: true
           versioning: None
           allowDirtyBuild: true
-          customParameters: ${{ inputs.fuzz_seed != '' && format('-fuzzSeed {0}', inputs.fuzz_seed) || '' }}
+          # Every run gets a new seed: its own number. A seed typed in by hand, or a replay number from a report, comes first.
+          customParameters: >-
+            -fuzzShard ${{ matrix.shard }}/3 -fuzzSeed ${{ inputs.fuzz_seed || github.run_id }} -enableCodeCoverage -debugCodeOptimization
 
-      - name: Show fuzz summary
+      - name: Keep the numbers
         if: ${{ !cancelled() }}
-        run: if [ -f Logs/fuzz.md ]; then cat Logs/fuzz.md >> "$GITHUB_STEP_SUMMARY"; fi
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-shard-${{ matrix.shard }}
+          path: Logs/fuzz
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
+  fuzz-report:
+    name: Fuzzing report
+    needs: fuzz
+    if: ${{ inputs.run_fuzz && !cancelled() && needs.fuzz.result != 'skipped' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Get the report script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Get the numbers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fuzz-shard-*
+          path: fuzz
+
+      - name: Show what was covered
+        run: python3 .github/scripts/fuzz.py fuzz 3
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-report
+          path: fuzz/fuzz-report.md
+          if-no-files-found: warn
+          retention-days: 30
+          overwrite: true

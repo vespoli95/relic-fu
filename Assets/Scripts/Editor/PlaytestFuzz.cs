@@ -2,43 +2,85 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
-using RelicRumble.Arena;
-using RelicRumble.Classes;
-using RelicRumble.Combat;
+using System.Text.RegularExpressions;
 using RelicRumble.Config;
 using RelicRumble.Core;
-using RelicRumble.Input;
 using RelicRumble.Net;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Debug = UnityEngine.Debug;
 
 namespace RelicRumble.EditorTools
 {
     /// <summary>
-    /// Basic staging fuzzer: throws malformed/extreme inputs at config, settings, text, online sanitizers and bug report
-    /// URLs, then runs randomized chaotic combat matches checking for exceptions, NaN/Inf physics, and stuck rounds.
+    /// The fuzz test. It feeds the game random and damaged input, and checks after each piece that the rules still hold: nobody is
+    /// nowhere, no health is impossible, no seat is lost, nothing throws. PlaytestFuzzData.cs has the targets that only read
+    /// something, and PlaytestFuzzPlay.cs those that play.
+    /// GitHub runs it on three computers with different seeds. Each writes Logs/fuzz/shard-N.json, and .github/scripts/fuzz.py
+    /// makes one report of them.
     /// Unity -batchmode -projectPath . -executeMethod RelicRumble.EditorTools.Playtest.RunFuzzFromCli (without -quit)
+    ///   -fuzzShard 1/3      which computer this is
+    ///   -fuzzSeed anything  the same seed gives the same input. A replay number from a report runs only that one case, ten times.
+    ///   -enableCodeCoverage -debugCodeOptimization   to see which lines ran
     /// </summary>
     public static partial class Playtest
     {
-        private const int ParserIterations = 500;
-        private const int FuzzMatches = 8;
+        private static string FuzzFolder => Path.Combine(Application.dataPath, "..", "Logs", "fuzz");
 
-        private static string FuzzReport => Path.Combine(Application.dataPath, "..", "Logs", "fuzz.md");
+        /// <summary>One part of the game, and how to throw random input at it.</summary>
+        private sealed class FuzzTarget
+        {
+            public string Id, Name;
+            public int Cases;
+            /// <summary>It stops after this, so one slow target can't take the time of the others.</summary>
+            public float MostSeconds = 60f;
+            public Func<MatchManager, FuzzInput, int, IEnumerator> Run;
+
+            public int Done;
+            public long Inputs, Checks;
+            public float Seconds;
+            /// <summary>What went wrong, the first case that shows it, and how many did.</summary>
+            public readonly Dictionary<string, (string text, string replay, int times)> Bugs = new();
+        }
+
+        /// <summary>Situations that should come up, such as each character in each arena, and the ones that did.</summary>
+        private static readonly SortedDictionary<string, (SortedSet<string> all, SortedSet<string> seen)> Situations = new(StringComparer.Ordinal);
+        private static FuzzTarget _target;
+        private const int ReplayTries = 10;
+        private static long _checks;
 
         public static void RunFuzzFromCli() => EnterGame(FuzzKey);
 
-        private static int ResolveFuzzSeed()
+        private static void Expect(string group, IEnumerable<string> all) =>
+            Situations[group] = (new SortedSet<string>(all, StringComparer.Ordinal), new SortedSet<string>(StringComparer.Ordinal));
+
+        private static void Seen(string group, string what)
+        {
+            if (Situations.TryGetValue(group, out var s) && s.all.Contains(what)) s.seen.Add(what);
+            else throw new InvalidOperationException($"'{what}' is not one of the situations in '{group}', so update the fuzz test");
+        }
+
+        /// <summary>Counts pieces of input. A case can be one piece, or a whole fight of them.</summary>
+        private static void Tried(int count = 1) => _target.Inputs += count;
+
+        private static string Argument(string name)
         {
             var args = Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
-                if (args[i] == "-fuzzSeed" && int.TryParse(args[i + 1], out int explicitSeed)) return explicitSeed;
-            string run = Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER");
-            if (!string.IsNullOrEmpty(run) && int.TryParse(run, out int runSeed)) return runSeed * 7919 + 1337;
-            return 1337;
+            int at = Array.IndexOf(args, name);
+            return at >= 0 && at + 1 < args.Length ? args[at + 1].Trim() : "";
+        }
+
+        /// <summary>The same number on every PC, unlike GetHashCode.</summary>
+        private static int Mix(string text)
+        {
+            uint hash = 2166136261;
+            foreach (char c in text) hash = (hash ^ c) * 16777619;
+            return (int)(hash & 0x7fffffff);
         }
 
         private static IEnumerator RunFuzz(MatchManager match)
@@ -46,235 +88,188 @@ namespace RelicRumble.EditorTools
             Results.Clear();
             Failures.Clear();
             Outcomes.Clear();
-            int seed = ResolveFuzzSeed();
-            var rng = new System.Random(seed);
-            Debug.Log($"[Fuzz] Starting staging fuzz run with seed {seed}");
+            Situations.Clear();
+
+            // A replay number is seed.shard.target.case.
+            string seed = Argument("-fuzzSeed"), shard = Argument("-fuzzShard"), onlyTarget = null;
+            int onlyCase = -1;
+            var replay = Regex.Match(seed, @"^(.+)\.(\d+)\.([a-z-]+)\.(\d+)$");
+            if (replay.Success)
+                (seed, shard, onlyTarget, onlyCase) = (replay.Groups[1].Value, replay.Groups[2].Value, replay.Groups[3].Value, int.Parse(replay.Groups[4].Value));
+            if (seed.Length == 0) seed = DateTime.Now.Ticks.ToString();
+            shard = shard.Split('/')[0];
+            if (!int.TryParse(shard, out int computer)) computer = 1;
+            Debug.Log($"[Fuzz] Seed {seed} on computer {computer}. Counting lines: {FuzzCoverage.IsOn}");
 
             Time.captureDeltaTime = 1f / 30f;
-            UnityEngine.Random.InitState(seed);
             if (Camera.main != null) Camera.main.cullingMask = 0;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             OnDemandRendering.renderFrameInterval = 100;
+            OnlineRoom.Codes = new LocalCodes();
+            BugReport.OpenUrl = _ => { };
+            Application.logMessageReceived += HearErrors;
 
-            yield return Attempt(match, "Title screen", LeaveTitle(match));
-            yield return Attempt(match, $"Config & settings fuzz ({ParserIterations}x)", FuzzConfigAndSettings(rng));
-            yield return Attempt(match, $"Text, online & bug-report fuzz ({ParserIterations}x)", FuzzStringsAndNet(rng));
+            // Nothing here may touch the real settings and rules.
+            byte[] rules = File.ReadAllBytes(ConfigManager.StreamingConfigPath);
+            string settings = Path.Combine(Application.temporaryCachePath, "fuzz-settings");
+            if (Directory.Exists(settings)) Directory.Delete(settings, true);
+            Directory.CreateDirectory(settings);
+            PersonalSettings.Folder = settings;
+            PersonalSettings.Load();
 
-            var cfg = ConfigManager.Current;
-            cfg.match.entranceSeconds = cfg.match.battleTitleSeconds = cfg.match.roundStartCountdown = cfg.match.hitStopDuration = 0f;
-            cfg.match.roundTimeSeconds = 25f;
-            cfg.match.pointsToWin = 1;
-
-            var allClasses = ClassCatalog.All;
-            for (int m = 0; m < FuzzMatches; m++)
-            {
-                int fighters = rng.Next(2, 9);
-                int arena = rng.Next(1, ArenaThemeBlueprints.Count + 1);
-                bool teams = rng.Next(2) == 0;
-                bool shrines = rng.Next(2) == 0;
-                int traps = rng.Next(0, 4);
-                var classes = new ClassId[fighters];
-                for (int i = 0; i < fighters; i++)
-                    classes[i] = allClasses[(m * 3 + i + rng.Next(allClasses.Count)) % allClasses.Count].Id;
-                string label = $"Match {m + 1}/{FuzzMatches} ({fighters}p, arena {arena}, {(teams ? "teams" : "FFA")})";
-                yield return Attempt(match, label, FuzzCombatMatch(match, rng, classes, arena, teams, shrines, traps));
-            }
-
-            ConfigManager.ResetToDefaults(false);
-            WriteFuzzReport(seed);
-            foreach (string failure in Failures) Debug.Log("::error title=Fuzz failed::" + failure);
-            bool passed = Failures.Count == 0;
-            if (passed) Debug.Log($"::notice title=Fuzz passed::Seed {seed}: {Outcomes.Count} checks passed ({ParserIterations}x parser fuzz + {FuzzMatches} chaotic matches).");
-            EditorApplication.Exit(passed ? 0 : 1);
-        }
-
-        private static IEnumerator FuzzConfigAndSettings(System.Random rng)
-        {
-            string baseConfig = JsonUtility.ToJson(GameConfigData.CreateDefault());
-            for (int i = 0; i < ParserIterations; i++)
-            {
-                string mutated = MutateString(rng, baseConfig);
-                ConfigManager.Borrow(mutated);
-                var cur = ConfigManager.Current;
-                Check(cur != null && cur.match != null && cur.combat != null && cur.arena != null, "borrowed config had null section");
-                Check(cur.match.pointsToWin >= 1 && cur.match.roundTimeSeconds >= 15f, "borrowed match config out of range");
-                Check(cur.combat.fighterMaxHealth >= 1 && cur.combat.arrowMaxSpeed >= cur.combat.arrowMinSpeed, "borrowed combat config invalid");
-                ConfigManager.Return();
-            }
-
-            string prevFolder = PersonalSettings.Folder;
-            string tempDir = Path.Combine(Application.temporaryCachePath, "fuzz-settings-" + rng.Next(100000));
-            try
-            {
-                PersonalSettings.Folder = tempDir;
-                Directory.CreateDirectory(tempDir);
-                string baseSettings = JsonUtility.ToJson(new PersonalSettings());
-                var devices = (BindDevice[])Enum.GetValues(typeof(BindDevice));
-                var actions = (BindAction[])Enum.GetValues(typeof(BindAction));
-                for (int i = 0; i < ParserIterations; i++)
-                {
-                    File.WriteAllText(PersonalSettings.FilePath, MutateString(rng, baseSettings));
-                    var loaded = PersonalSettings.Load();
-                    Check(loaded.masterVolume >= 0f && loaded.masterVolume <= 1f, "fuzzed masterVolume out of range");
-                    Check(loaded.textScale >= 1f && loaded.textScale <= PersonalSettings.MaxTextScale, "fuzzed textScale out of range");
-                    Check(loaded.controls != null, "fuzzed controls was null");
-
-                    // Try random rebinding calls and ensure no duplicate/invalid bindings ever appear.
-                    var dev = devices[rng.Next(devices.Length)];
-                    var act = actions[rng.Next(actions.Length)];
-                    loaded.controls.TrySet(dev, act, RandomGarbage(rng, 24));
-                    var kbSeen = new HashSet<string>();
-                    foreach (var d in new[] { BindDevice.Keyboard1, BindDevice.Keyboard2 })
-                        foreach (var a in ControlBindings.KeyboardActions)
-                            Check(kbSeen.Add(loaded.controls.Get(d, a)), "duplicate keyboard binding after fuzz");
-                    var padSeen = new HashSet<string>();
-                    foreach (var a in ControlBindings.GamepadActions)
-                        Check(padSeen.Add(loaded.controls.Get(BindDevice.Gamepad, a)), "duplicate gamepad binding after fuzz");
-                }
-            }
-            finally
-            {
-                PersonalSettings.Folder = prevFolder;
-                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
-                PersonalSettings.Load();
-            }
+            // What the game runs just to start is no credit to the fuzz test.
+            FuzzCoverage.Stop("start");
+            match.OpenLobby();
             yield return null;
-        }
 
-        private static IEnumerator FuzzStringsAndNet(System.Random rng)
-        {
-            for (int i = 0; i < ParserIterations; i++)
+            var targets = DataTargets().Concat(PlayTargets(computer)).ToList();
+            foreach (var target in targets)
             {
-                string s = RandomGarbage(rng, 64);
-                string cleanName = OnlineRoom.CleanName(s, "Fallback");
-                Check(!string.IsNullOrEmpty(cleanName) && cleanName.Length <= 14, $"CleanName invariant broken: '{cleanName}'");
-
-                string cleanCode = OnlineRoom.CleanCode(s);
-                foreach (char c in cleanCode)
-                    Check((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'), $"CleanCode leaked char '{c}'");
-
-                // Exercise packed/control/private-use chars through Words.Show and Words.Read.
-                _ = Words.Show(s);
-                _ = Words.Read(s);
-
-                string mailto = BugReport.BuildMailtoUrl(s, RandomGarbage(rng, 32), RandomGarbage(rng, 32), s);
-                Check(mailto.StartsWith("mailto:" + BugReport.Email + "?subject="), "mailto prefix broken");
-                string query = mailto.Substring(mailto.IndexOf('?') + 1);
-                Check(query.Split('&').Length == 2 && !query.Contains("#"), "mailto query encoding broken");
+                if (onlyTarget != null && target.Id != onlyTarget) continue;
+                yield return RunTarget(match, target, $"{seed}.{computer}.{target.Id}", onlyCase, rules);
+                Debug.Log($"[Fuzz] {target.Name}: {target.Done} of {target.Cases} cases, {target.Inputs} inputs, {target.Checks} checks, {target.Bugs.Count} bugs, {target.Seconds:0.0} s");
             }
-            yield return null;
+
+            Application.logMessageReceived -= HearErrors;
+            BugReport.OpenUrl = null;
+            PersonalSettings.Folder = null;
+            File.WriteAllBytes(ConfigManager.StreamingConfigPath, rules);
+            Directory.CreateDirectory(FuzzFolder);
+            File.WriteAllText(Path.Combine(FuzzFolder, $"shard-{computer}.json"), FuzzJson(seed, computer, targets));
+            int bugs = 0;
+            foreach (var target in targets)
+                foreach (var (text, number, times) in target.Bugs.Values)
+                {
+                    bugs++;
+                    Debug.Log($"::error title=Fuzzing found a bug::{target.Name}: {text} ({times} times). Replay it with fuzz_seed {number}. The log says what was going on.");
+                }
+            if (bugs == 0) Debug.Log($"::notice title=Fuzzing found nothing::Computer {computer}, seed {seed}: {targets.Sum(t => t.Inputs)} inputs, {targets.Sum(t => t.Checks)} checks");
+            EditorApplication.Exit(bugs == 0 ? 0 : 1);
         }
 
-        private static IEnumerator FuzzCombatMatch(
-            MatchManager match, System.Random rng, ClassId[] classes, int arena, bool teams, bool shrines, int traps)
+        /// <summary>Runs every case of one target. A case that fails is noted, and the next one starts clean.</summary>
+        private static IEnumerator RunTarget(MatchManager match, FuzzTarget target, string name, int only, byte[] rules)
         {
-            var cfg = ConfigManager.Current;
-            cfg.arena.arenaPreset = arena;
-            cfg.match.teamMode = teams;
-            cfg.match.enableRelicShrines = shrines;
-            cfg.arena.trapCount = traps;
-
-            StartMatch(match, classes);
-            for (int i = 0; i < match.Fighters.Count; i++)
-                if (i % 2 == 0) Control(match.Fighters[i], new ChaoticFuzzInput(rng.Next()));
-
-            int frames = 0;
-            for (float end = Time.time + 35f; match.State == MatchState.Playing && Time.time < end;)
+            _target = target;
+            var clock = Stopwatch.StartNew();
+            long checks = _checks;
+            FuzzCoverage.Start();
+            // A replay tries its one case again and again, because fights also follow the real clock and don't always go the same way.
+            int cases = only >= 0 ? ReplayTries : target.Cases;
+            for (int turn = 0; turn < cases && clock.Elapsed.TotalSeconds < target.MostSeconds; turn++)
             {
-                frames++;
-                if (frames % 5 == 0)
+                int i = only >= 0 ? only : turn;
+                string number = $"{name}.{i}";
+                var fuzz = new FuzzInput(Mix(number));
+                UnityEngine.Random.InitState(fuzz.Int(int.MaxValue));
+                _gameException = null;
+                string failure = null;
+                var steps = new Stack<IEnumerator>();
+                steps.Push(target.Run(match, fuzz, i));
+                bool waited = false;
+                while (steps.Count > 0)
                 {
-                    foreach (var f in match.Fighters)
-                    {
-                        if (f == null || !f.IsAlive) continue;
-                        Vector3 p = f.transform.position;
-                        Check(IsFinite(p), $"{f.name} had non-finite position {p}");
-                        Check(p.magnitude < 120f, $"{f.name} flew out of bounds to {p}");
-                    }
+                    bool more = false;
+                    try { more = steps.Peek().MoveNext(); }
+                    catch (InvalidOperationException e) when (e.StackTrace.Contains("Playtest.Check")) { failure = e.Message; }
+                    catch (Exception e) { failure = $"{e.GetType().Name}: {e.Message} {Where(e.StackTrace)}"; }
+                    failure ??= _gameException;
+                    if (failure != null) break;
+                    if (!more) steps.Pop();
+                    else if (steps.Peek().Current is IEnumerator inner) steps.Push(inner);
+                    else { waited = true; yield return null; }
                 }
+                target.Done++;
+                if (failure != null)
+                {
+                    // The same bug shows up with other numbers and names in other cases. Checks put those in brackets.
+                    string key = Regex.Replace(Regex.Replace(failure, @"\([^()]*\)", ""), @"-?\d+([.,]\d+)?(E[+-]\d+)?", "#");
+                    target.Bugs[key] = target.Bugs.TryGetValue(key, out var known) ? (known.text, known.replay, known.times + 1) : (failure, number, 1);
+                    Debug.Log($"[Fuzz] {number}: {failure}\n{Moment(match)}");
+                }
+                if (!waited && failure == null) continue;
+                // Whatever a failed case left behind must not fail the next one.
+                CleanUp(match, rules);
+                yield return null;
                 yield return null;
             }
-            Check(_gameException == null, _gameException);
-            match.ReturnToLobby();
+            CleanUp(match, rules);
+            target.Checks = _checks - checks;
+            target.Seconds = (float)clock.Elapsed.TotalSeconds;
+            FuzzCoverage.Stop(target.Id);
             yield return null;
         }
 
-        private static bool IsFinite(Vector3 v) =>
-            !float.IsNaN(v.x) && !float.IsInfinity(v.x) &&
-            !float.IsNaN(v.y) && !float.IsInfinity(v.y) &&
-            !float.IsNaN(v.z) && !float.IsInfinity(v.z);
-
-        private static string MutateString(System.Random rng, string input)
+        /// <summary>What was going on when something failed. A rare bug may not come back, so this has to be enough to find it.</summary>
+        private static string Moment(MatchManager match)
         {
-            int mode = rng.Next(6);
-            if (mode == 0) return "";
-            if (mode == 1) return RandomGarbage(rng, 48);
-            if (mode == 2) return input.Substring(0, rng.Next(input.Length));
-            var sb = new StringBuilder(input);
-            int edits = rng.Next(1, 12);
-            for (int e = 0; e < edits && sb.Length > 0; e++)
+            var moment = new StringBuilder($"[Fuzz]   {match.State}, round {match.RoundNumber}, {match.RoundTimerRemaining:0.0} s left, {(match.IsFrozen ? "paused, " : "")}arena {ConfigManager.Current.arena.arenaPreset}");
+            foreach (var f in match.Fighters)
+                if (f != null)
+                    moment.Append($"\n[Fuzz]   seat {f.SlotIndex + 1}: {f.ClassDef.Id}, team {f.TeamIndex}, {f.CurrentHealth} of {f.MaxHealth} health, at {f.transform.position}, relic {f.ActiveRelic}" +
+                        $"{(f.IsAirborne ? ", in the air" : "")}{(f.IsDashing ? ", leaping" : "")}{(f.IsStealthed ? ", hidden" : "")}{(f.IsSwimming ? ", swimming" : "")}{(f.IsAlive ? "" : ", down")}");
+            return moment.ToString();
+        }
+
+        private static void CleanUp(MatchManager match, byte[] rules)
+        {
+            try
             {
-                int at = rng.Next(sb.Length);
-                if (rng.Next(3) == 0) sb.Remove(at, Math.Min(rng.Next(1, 10), sb.Length - at));
-                else if (rng.Next(2) == 0) sb.Insert(at, rng.Next(2) == 0 ? "-999999" : "999999");
-                else sb[at] = (char)rng.Next(32, 126);
+                Time.captureDeltaTime = 1f / 30f;
+                OnlineLink.TestLine = null;
+                Debug.unityLogger.filterLogType = LogType.Log;
+                UnplugAll();
+                CloseOnline();
+                if (PhoneRoom.Instance.Room != null) PhoneRoom.Instance.CloseRoom();
+                CloseMenus();
+                match.Pause(false);
+                match.ReturnToLobby();
+                for (int i = 0; i < match.Slots.Count; i++) match.Remove(match.Slots[i]);
+                ConfigManager.Return();
+                File.WriteAllBytes(ConfigManager.StreamingConfigPath, rules);
+                ConfigManager.Load();
+                if (File.Exists(PersonalSettings.FilePath)) File.Delete(PersonalSettings.FilePath);
+                PersonalSettings.Load().language = "en";
+                PersonalSettings.Current.privacySeen = PersonalSettings.PrivacyVersion;
+                AudioListener.volume = 1;
             }
-            return sb.ToString();
+            catch (Exception e) { Debug.Log($"::error title=The fuzz test could not clean up::{e}"); }
         }
 
-        private static string RandomGarbage(System.Random rng, int maxLen)
+        /// <summary>The first line of the game's own code in a stack trace.</summary>
+        private static string Where(string stack) =>
+            stack?.Split('\n').Select(line => line.Trim()).FirstOrDefault(line => line.Contains("RelicRumble.") && !line.Contains("EditorTools")) ?? "";
+
+        // Unity logs an error instead of throwing when a position is not a number, for example.
+        private static void HearErrors(string message, string stack, LogType type)
         {
-            const string pool = "abcXYZ0123456789 \n\r\t{}[]\"'&?#+=%<>\\/\uE000\uE001\uE002\uE003\uE004éü日한Ж";
-            int len = rng.Next(0, maxLen + 1);
-            var sb = new StringBuilder(len);
-            for (int i = 0; i < len; i++) sb.Append(pool[rng.Next(pool.Length)]);
-            return sb.ToString();
+            if (type != LogType.Error && type != LogType.Assert) return;
+            string where = Where(stack);
+            if (where.Length > 0) _gameException ??= $"{message} {where}";
         }
 
-        private static void WriteFuzzReport(int seed)
+        // ---- The report ----
+
+        private static string FuzzJson(string seed, int computer, List<FuzzTarget> targets)
         {
-            var sb = new StringBuilder();
-            sb.AppendLine($"### Staging Fuzz Report (seed `{seed}`)");
-            sb.AppendLine();
-            sb.AppendLine("| Check | Result | Time | Detail |");
-            sb.AppendLine("| --- | --- | --- | --- |");
-            foreach (var (name, passed, seconds, detail) in Outcomes)
-                sb.AppendLine($"| {name} | {(passed ? "PASS" : "FAIL")} | {seconds:0.0}s | {detail ?? ""} |");
-            Directory.CreateDirectory(Path.GetDirectoryName(FuzzReport));
-            File.WriteAllText(FuzzReport, sb.ToString());
-        }
+            string Quote(string text) => FuzzInput.Quote(text);
+            string List(IEnumerable<string> items) => "[" + string.Join(",", items) + "]";
+            string Map(IEnumerable<KeyValuePair<string, string>> items) => "{" + string.Join(",", items.Select(i => Quote(i.Key) + ":" + i.Value)) + "}";
+            string Files(SortedDictionary<string, SortedSet<int>> files) =>
+                Map(files.Select(f => new KeyValuePair<string, string>(f.Key, List(f.Value.Select(line => line.ToString())))));
+            string Number(float value) => value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 
-        /// <summary>Deterministic chaotic input source that mashes movement, aim, attacks, leaps and abilities.</summary>
-        private sealed class ChaoticFuzzInput : IInputSource
-        {
-            private readonly System.Random _rng;
-            private bool _holding;
-
-            public ChaoticFuzzInput(int seed) => _rng = new System.Random(seed);
-
-            public FighterInputFrame PollInput(FighterController self)
-            {
-                bool prevHold = _holding;
-                if (_rng.Next(6) == 0) _holding = !_holding;
-                float scale = _rng.Next(10) == 0 ? 5f : 1f; // Occasional unnormalized vector to test clamping
-                var move = new Vector2((float)(_rng.NextDouble() * 2 - 1), (float)(_rng.NextDouble() * 2 - 1)) * scale;
-                var aim = new Vector2((float)(_rng.NextDouble() * 2 - 1), (float)(_rng.NextDouble() * 2 - 1));
-                if (_rng.Next(8) == 0) aim = Vector2.zero;
-
-                return new FighterInputFrame
-                {
-                    Move = move,
-                    Aim = aim,
-                    HasCursorWorldPos = _rng.Next(4) == 0,
-                    CursorWorldPos = new Vector3((float)(_rng.NextDouble() * 40 - 20), 0f, (float)(_rng.NextDouble() * 40 - 20)),
-                    ThrowHeld = _holding,
-                    ThrowPressed = _holding && !prevHold,
-                    ThrowReleased = !_holding && prevHold,
-                    LeapPressed = _rng.Next(6) == 0,
-                    AbilityPressed = _rng.Next(15) == 0
-                };
-            }
+            var json = new StringBuilder("{");
+            json.Append($"\"seed\":{Quote(seed)},\"shard\":{computer},\"targets\":");
+            json.Append(List(targets.Select(t =>
+                $"{{\"id\":{Quote(t.Id)},\"name\":{Quote(t.Name)},\"cases\":{t.Cases},\"done\":{t.Done},\"inputs\":{t.Inputs},\"checks\":{t.Checks},\"seconds\":{Number(t.Seconds)},\"bugs\":" +
+                List(t.Bugs.Select(b => $"{{\"key\":{Quote(b.Key)},\"text\":{Quote(b.Value.text)},\"replay\":{Quote(b.Value.replay)},\"times\":{b.Value.times}}}")) + "}")));
+            json.Append(",\"situations\":").Append(Map(Situations.Select(s => new KeyValuePair<string, string>(s.Key,
+                $"{{\"all\":{List(s.Value.all.Select(Quote))},\"seen\":{List(s.Value.seen.Select(Quote))}}}"))));
+            json.Append(",\"lines\":").Append(Files(FuzzCoverage.Lines));
+            json.Append(",\"ran\":").Append(Map(FuzzCoverage.Ran.Select(r => new KeyValuePair<string, string>(r.Key, Files(r.Value)))));
+            return json.Append("}").ToString();
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using RelicRumble.Arena;
 using UnityEngine;
 
@@ -215,6 +216,7 @@ namespace RelicRumble.Config
             if (cfg.arena == null) cfg.arena = new ArenaConfig();
             if (cfg.title == null) cfg.title = new TitleConfig();
             if (cfg.online == null) cfg.online = new OnlineConfig();
+            if (cfg.visuals == null) cfg.visuals = new VisualsConfig();
             if (cfg.classes == null) cfg.classes = GameConfigData.CreateDefault().classes;
             if (cfg.classes.templar == null) cfg.classes.templar = GameConfigData.CreateDefault().classes.templar;
             if (cfg.classes.ranger == null) cfg.classes.ranger = GameConfigData.CreateDefault().classes.ranger;
@@ -222,10 +224,15 @@ namespace RelicRumble.Config
             if (cfg.classes.pyromancer == null) cfg.classes.pyromancer = GameConfigData.CreateDefault().classes.pyromancer;
             // JsonUtility can leave omitted inline objects empty on older saves.
             bool Missing(ClassTuning t) => t == null || string.IsNullOrEmpty(t.displayName) || t.displayName == "Hero";
-            if (Missing(cfg.classes.warlord) || Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
+            if (Missing(cfg.classes.templar) || Missing(cfg.classes.ranger) || Missing(cfg.classes.necromancer) || Missing(cfg.classes.pyromancer) ||
+                Missing(cfg.classes.warlord) || Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
                 cfg.classes.bandit.displayName == "Shadowblade")
             {
                 var defaults = GameConfigData.CreateDefault().classes;
+                if (Missing(cfg.classes.templar)) cfg.classes.templar = defaults.templar;
+                if (Missing(cfg.classes.ranger)) cfg.classes.ranger = defaults.ranger;
+                if (Missing(cfg.classes.necromancer)) cfg.classes.necromancer = defaults.necromancer;
+                if (Missing(cfg.classes.pyromancer)) cfg.classes.pyromancer = defaults.pyromancer;
                 if (Missing(cfg.classes.bandit)) cfg.classes.bandit = defaults.bandit;
                 if (Missing(cfg.classes.warlord)) cfg.classes.warlord = defaults.warlord;
                 if (Missing(cfg.classes.witch)) cfg.classes.witch = defaults.witch;
@@ -277,6 +284,7 @@ namespace RelicRumble.Config
                 cfg.configVersion = 9;
             }
 
+            ReplaceBrokenNumbers(cfg, GameConfigData.CreateDefault());
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
             // Any quicker and they would have to sprint.
@@ -326,9 +334,60 @@ namespace RelicRumble.Config
             cfg.visuals.effectStepsPerSecond = Mathf.Clamp(cfg.visuals.effectStepsPerSecond, 0, 60);
             cfg.visuals.effectTileMeters = Mathf.Clamp(cfg.visuals.effectTileMeters, 0.05f, 0.5f);
 
+            // Far beyond what Tuning offers. They only stop a damaged file from throwing fighters out of the arena, or waiting forever.
+            cfg.match.suddenDeathShrinkSpeed = Mathf.Clamp(cfg.match.suddenDeathShrinkSpeed, 0.1f, 50f);
+            cfg.match.roundStartCountdown = Mathf.Clamp(cfg.match.roundStartCountdown, 0f, 30f);
+            cfg.match.battleTitleSeconds = Mathf.Clamp(cfg.match.battleTitleSeconds, 0f, 30f);
+            cfg.match.roundEndDelay = Mathf.Clamp(cfg.match.roundEndDelay, 0f, 30f);
+            cfg.match.hitStopDuration = Mathf.Clamp(cfg.match.hitStopDuration, 0f, 1f);
+            cfg.match.screenShakeIntensity = Mathf.Clamp(cfg.match.screenShakeIntensity, 0f, 5f);
+            cfg.movement.acceleration = Mathf.Clamp(cfg.movement.acceleration, 1f, 500f);
+            cfg.movement.dashDuration = Mathf.Clamp(cfg.movement.dashDuration, 0.02f, 1f);
+            cfg.movement.dashInvulnDuration = Mathf.Clamp(cfg.movement.dashInvulnDuration, 0f, 5f);
+            cfg.movement.knockbackForce = Mathf.Clamp(cfg.movement.knockbackForce, 0f, 40f);
+            cfg.combat.hitInvulnDuration = Mathf.Clamp(cfg.combat.hitInvulnDuration, 0f, 5f);
+            cfg.combat.meleeArcDegrees = Mathf.Clamp(cfg.combat.meleeArcDegrees, 10f, 360f);
+            cfg.combat.meleeLungeDistance = Mathf.Clamp(cfg.combat.meleeLungeDistance, 0f, 10f);
+            cfg.combat.arrowMaxChargeTime = Mathf.Clamp(cfg.combat.arrowMaxChargeTime, 0.05f, 10f);
+            cfg.combat.arrowCooldown = Mathf.Clamp(cfg.combat.arrowCooldown, 0.05f, 30f);
+            cfg.combat.fireballCooldown = Mathf.Clamp(cfg.combat.fireballCooldown, 0.05f, 30f);
+            cfg.combat.soulBoltCooldown = Mathf.Clamp(cfg.combat.soulBoltCooldown, 0.05f, 30f);
+            cfg.combat.arrowRange = Mathf.Clamp(cfg.combat.arrowRange, 1f, 100f);
+            cfg.combat.fireballRange = Mathf.Clamp(cfg.combat.fireballRange, 1f, 100f);
+            cfg.combat.soulBoltRange = Mathf.Clamp(cfg.combat.soulBoltRange, 1f, 100f);
+            cfg.combat.fireballSplashRadius = Mathf.Clamp(cfg.combat.fireballSplashRadius, 0f, 20f);
+            cfg.combat.soulBoltTurnRate = Mathf.Clamp(cfg.combat.soulBoltTurnRate, 0f, 50f);
+            cfg.relics.footReach = Mathf.Clamp(cfg.relics.footReach, 0f, 20f);
+            cfg.relics.angelRange = Mathf.Clamp(cfg.relics.angelRange, 0f, 100f);
+            foreach (ClassId id in Enum.GetValues(typeof(ClassId)))
+            {
+                var hero = cfg.GetClassTuning(id);
+                hero.moveSpeedMultiplier = Mathf.Clamp(hero.moveSpeedMultiplier, 0.1f, 4f);
+                hero.attackSpeedMultiplier = Mathf.Clamp(hero.attackSpeedMultiplier, 0.1f, 10f);
+                hero.abilityCooldown = Mathf.Clamp(hero.abilityCooldown, 0.1f, 60f);
+                hero.abilityDuration = Mathf.Clamp(hero.abilityDuration, 0f, 60f);
+                hero.abilityRadius = Mathf.Clamp(hero.abilityRadius, 0.1f, 60f);
+                hero.abilityPower = Mathf.Clamp(hero.abilityPower, 0f, 10f);
+                hero.startingShieldCharges = Mathf.Clamp(hero.startingShieldCharges, 0, 20);
+            }
+
             cfg.title.introSeconds = Mathf.Clamp(cfg.title.introSeconds, 0f, 10f);
             cfg.title.promptPulseSeconds = Mathf.Clamp(cfg.title.promptPulseSeconds, 0.5f, 5f);
             cfg.title.fadeSeconds = Mathf.Clamp(cfg.title.fadeSeconds, 0.1f, 3f);
+        }
+
+        /// <summary>A damaged file can hold NaN or Infinity, and clamping lets NaN through. Those go back to the usual number.</summary>
+        private static void ReplaceBrokenNumbers(object section, object usual)
+        {
+            foreach (var field in section.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                object value = field.GetValue(section);
+                if (value is float number)
+                {
+                    if (float.IsNaN(number) || float.IsInfinity(number)) field.SetValue(section, field.GetValue(usual));
+                }
+                else if (value != null && field.FieldType.IsClass && field.FieldType != typeof(string)) ReplaceBrokenNumbers(value, field.GetValue(usual));
+            }
         }
 
         public static List<SliderDescriptor> BuildSliderDescriptors()

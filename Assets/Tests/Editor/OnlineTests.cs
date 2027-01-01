@@ -209,6 +209,7 @@ namespace RelicRumble.Tests
             host.Send(guest, new OnlineMessage { type = "config", config = JsonUtility.ToJson(Config) }.Json());
             host.Send(guest, new OnlineMessage { type = "lobby", seats = seats }.Json());
             yield return Until(() => { host.Update(); return OnlineRoom.Instance.IsGuest; }, "the game did not join");
+            host.Send(guest, new OnlineMessage { type = "seat", value = 610 }.Json()); // There are eight.
             Draw(ui); // The lobby, as a guest
             bool teams = Config.match.teamMode;
             Click(ui, 390, 640);
@@ -224,9 +225,14 @@ namespace RelicRumble.Tests
             Click(ui, 165, 640);
             Assert.AreEqual(MatchState.Lobby, Match.State);
             Assert.IsFalse(Match.CanStart(), "only the host can start");
-            var info = new OnlineMatchInfo { state = (int)MatchState.Playing, roundNumber = 1, countRound = 1, banner = "Fight", scores = new OnlineScore[0], standings = new[] { 0, 1, 2 } };
+            var info = new OnlineMatchInfo { state = (int)MatchState.Playing, roundNumber = 1, countRound = 1, titleSeconds = float.NaN, banner = "Fight", scores = new OnlineScore[0], standings = new[] { 0, 1, 2 } };
             host.Send(guest, new OnlineMessage { type = "match", match = info }.Json());
             yield return Until(() => { host.Update(); return Match.Fighters.Count == 3; }, "the fight did not start");
+            Assert.AreEqual((2, 0f), (OnlineRoom.Instance.OwnSeat, Match.TitleDuration));
+            // A pose that only the Bandit has, for the Templar.
+            var seen = Match.Fighters[0].Capture();
+            seen.Pose = 9;
+            Match.Fighters[0].Follow(seen, seen, 0, .1f);
             Draw(ui);
             Click(ui, 1210, 80); // Leave
             Assert.IsTrue(Get<bool>(ui, "_leaving"));
@@ -296,6 +302,7 @@ namespace RelicRumble.Tests
             Assert.IsNotEmpty(Object.FindObjectsByType<TransientRingPulse>());
             OnlineFx.Replay(bytes.Take(5).ToArray(), Match.Fighters); // Cut off
             OnlineFx.Replay(new byte[] { 200 }, Match.Fighters); // Nonsense
+            OnlineFx.Replay(new byte[] { 5, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255 }, Match.Fighters); // A callout of impossible length
             OnlineFx.Set(OnlineFx.Mode.Normal);
             yield return Wait(.5f);
         }
