@@ -1031,10 +1031,16 @@ namespace RelicRumble.EditorTools
         internal static IEnumerator HostFight(MatchManager match)
         {
             var room = OnlineRoom.Instance;
-            foreach (var slot in match.Slots) match.Remove(slot);
+            foreach (var slot in match.Slots)
+            {
+                match.Remove(slot);
+                // One of each, because an emptied seat gets a random fighter. Some mixes don't knock anyone out in 8 seconds.
+                slot.SelectedClass = ClassCatalog.GetByIndex(slot.SlotIndex).Id;
+            }
             room.Create();
             var ada = Guest("ada", "Ada");
             Recording.Clear();
+            _endingScores = null;
             ada.Recorder = (text, bytes) => Recording.Add((Time.realtimeSinceStartup, text, bytes));
             yield return Online(() => ada.Joined, 10f, "could not join", () => WhyNot(ada));
             for (int i = 2; i < 8; i++) match.ToggleSlotMode(i);
@@ -1068,15 +1074,16 @@ namespace RelicRumble.EditorTools
                     $"{slot.Name}'s score was different for the guest");
             }
             Check(ada.Match.standings.SequenceEqual(match.Standings.Select(s => s.SlotIndex)), "the guest saw another leaderboard");
-            Check(match.Slots.Sum(s => s.MatchKills) > 0 && most > 0, "the test fight had no knockouts or shots");
             _endingScores = match.Slots.Select(s => s.Points).ToArray();
+            int knockouts = match.Slots.Sum(s => s.MatchKills);
+            Check(knockouts > 0 && most > 0, $"the test fight had {knockouts} knockouts and {most} shots at once");
             Results.Add($"Online fight matched{Line}, {Recording.Sum(r => r.text?.Length ?? r.bytes.Length) / 1024} KB in {end - Recording[0].at:0}s");
         }
 
         /// <summary>Plays that recording to this game as a guest. Its own fighters must end up where the host's did.</summary>
         internal static IEnumerator WatchFight(MatchManager match)
         {
-            Check(Recording.Count > 0 && Ending.Count == 8, "there was no recorded fight to watch");
+            Check(Recording.Count > 0 && Ending.Count == 8 && _endingScores != null, "there was no recorded fight to watch");
             var room = OnlineRoom.Instance;
             foreach (var slot in match.Slots) match.Remove(slot);
             _host = new OnlineLink(LocalCodes.Route, true);

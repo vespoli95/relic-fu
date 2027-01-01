@@ -46,4 +46,7 @@
 - **Tests:** unit tests for the loops, seats, labels, summaries, hit margin, distance, towers, relic spots, fade and old saves. The playtest also breaks a tower. The fuzz test checks relic spots, water, the fade, broken towers, the second keyboard and the new numbers.
 - **After building:** compiled against Unity 6000.7 without errors, but not run in Unity. Anthony was shown mockups made outside Unity from the game's own models, pictures, texts and shaders.
   - Reviewed again on top of the fuzzing update (`0d07a95`). Found and fixed: relics could stop coming for the rest of a long match in a small custom arena.
-  - Seen on the way: the main menu and settings squeeze the same margin art, less than the pause menu did. The balance duels have to run after the push.
+  - Unit tests passed on 2027-01-01 (run `53192567676`, 95.8%), after the barrel test moved its rival out of the fireball's wider blast.
+  - Staging (run `53194041435`): online matches passed, and fuzzing reached 90.0% and 477 of 478 situations without a bug. Balance passed, but the spread grew: Ranger 71%, Dwarf 68%, Witch 64%, Templar 50%, Necromancer 43%, Priest 43%, Bandit 36%, Pyromancer 25%. Before it was 32% to 61%. No numbers were changed for it.
+  - The playtest's online fight failed in that run without a knockout. Emptied seats get random fighters now, so the test seats one of each itself.
+  - Seen on the way: the main menu and settings squeeze the same margin art, less than the pause menu did.
