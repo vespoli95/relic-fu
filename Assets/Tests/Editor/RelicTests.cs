@@ -79,6 +79,7 @@ namespace RelicRumble.Tests
             Rival.TakeRelic(RelicKind.Thorn);
             yield return Settle();
             Hero.ReceiveHit(null, Vector3.right, Hero.MaxHealth - 1, "test");
+            yield return Settle(); // It pushed the hero away.
             yield return Strike();
             yield return Frames(2);
             Assert.IsFalse(Hero.IsAlive, "the thorn did not hurt");

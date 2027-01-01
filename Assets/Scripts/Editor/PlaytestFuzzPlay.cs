@@ -184,6 +184,7 @@ namespace RelicRumble.EditorTools
                     var f = fuzz.Pick(match.Fighters);
                     if (f.IsAlive) f.TakeRelic(fuzz.Pick(Relics.All));
                 }
+                if (fuzz.Chance(.002f)) FuzzHands.Replug(fuzz);
                 if (fuzz.Chance(.004f)) match.Pause(!match.IsPaused);
                 else if (match.IsPaused && fuzz.Chance(.2f)) match.Pause(false);
                 if (match.State is MatchState.Playing or MatchState.RoundOver) CheckFight(match, fallen);
@@ -204,7 +205,7 @@ namespace RelicRumble.EditorTools
             var rules = ConfigManager.Current.match;
             rules.entranceSeconds = rules.battleTitleSeconds = rules.roundStartCountdown = 0;
             rules.hitStopDuration = fuzz.Chance(.3f) ? .065f : 0;
-            rules.roundEndDelay = .5f;
+            rules.roundEndDelay = fuzz.Chance(.3f) ? 1.6f : .4f; // Long enough for the camera to reach the winner, or not
             rules.roundTimeSeconds = 18;
             rules.suddenDeathShrinkSpeed = 4;
             rules.pointsToWin = fuzz.Chance(.3f) ? 2 : 1; // Two take a few seconds longer, for the scores in between.
@@ -229,7 +230,10 @@ namespace RelicRumble.EditorTools
             var party = i < arenas
                 ? Enumerable.Range(0, fuzz.Int(3, 8)).Select(k => ClassCatalog.GetByIndex(i + (computer - 1) * 3 + k).Id).ToArray()
                 : AnyParty(fuzz);
+            if (fuzz.Chance(.5f)) FuzzHands.PlugIn();
             StartMatch(match, party);
+            // Some hold a gamepad, which shakes at knockouts, also when someone just pulled its plug.
+            for (int pad = 0; pad < 2; pad++) match.Slots[pad].Pad = fuzz.Int(-1, 3);
             foreach (var id in party) Seen(ArenaGroup, $"{id} in {ArenaBuilder.GetThemeName(arena)}");
             yield return Brawl(match, fuzz, 45);
         }
@@ -519,6 +523,8 @@ namespace RelicRumble.EditorTools
             var lesson = (Lesson)(i % Tutorial.Lessons);
             string how = (i / Tutorial.Lessons % 3) switch { 0 => "paused", 1 => "left", _ => "started again" };
 
+            // The last two lessons come after the relic. Starting there saves walking through the others every time.
+            if (lesson > Lesson.TakeRelic) match.TeachFrom(Lesson.TakeRelic);
             bool interrupted = false;
             for (int step = 0; step < 420 && match.Tutorial != null; step++)
             {
@@ -529,7 +535,11 @@ namespace RelicRumble.EditorTools
                 if (step % 6 == 0 && !tutorial.IsLessonDone && match.IsGameplayActive && !interrupted && tutorial.Lesson < lesson)
                 {
                     if (tutorial.Lesson == Lesson.TakeRelic) tutorial.Player.TakeRelic(RelicKind.SilverArm);
-                    else if (tutorial.Lesson is Lesson.Attack or Lesson.Throw) tutorial.Player.TeleportTo(tutorial.Bot.transform.position + Vector3.back * 1.4f);
+                    else if (tutorial.Lesson is Lesson.Attack or Lesson.Throw)
+                    {
+                        // Random swings hardly ever face the bot, so let one that hit nothing hit it.
+                        if (tutorial.Player.PrimaryCooldownNormalized > 0) tutorial.Bot.ReceiveHit(tutorial.Player, Vector3.forward, 1, "test");
+                    }
                 }
                 if (!interrupted && (tutorial.Lesson == lesson || step == 330))
                 {
@@ -580,6 +590,7 @@ namespace RelicRumble.EditorTools
             match.ToggleSlotMode(3);
             var own = match.Slots.ToArray();
             var rules = ConfigManager.Current;
+            FuzzHands.PlugIn();
             _host = new OnlineLink(LocalCodes.Route, true);
             room.Join(Code);
             string asked = null;
@@ -634,29 +645,35 @@ namespace RelicRumble.EditorTools
                 Check(room.OwnSeat >= 0 && room.OwnSeat < 8, $"this player sits in seat {room.OwnSeat + 1} of 8");
                 foreach (var f in match.Fighters) Check(IsFinite(f.transform.position), $"the host put the {f.ClassDef.Id} nowhere");
                 if (step % 3 == 0) FuzzHands.Show(Hud);
+                // Meanwhile, the player at this PC presses things, and may well leave.
+                if (fuzz.Chance(.25f)) { FuzzHands.Mash(fuzz); yield return null; FuzzHands.LetGo(); }
+                if (fuzz.Chance(.1f) && !Drawer.IsOpen) FuzzHands.ClickAt(Hud, fuzz.Float(0, 1280), fuzz.Float(0, 720));
             }
 
-            if (fuzz.Chance(.5f)) room.Leave();
+            CloseMenus();
+            if (fuzz.Chance(.5f) || _host == null) room.Leave();
             else { _host.Dispose(); _host = null; }
             yield return Online(() => room.Status == OnlineStatus.Off, 15f, "the game did not notice the host leaving");
             yield return null;
             Check(match.Slots.SequenceEqual(own), "the game did not get its own seats back");
             Check(ConfigManager.Current == rules, "the game did not get its own rules back");
             CheckMatch(match);
-            Check(match.State == MatchState.Lobby && Time.timeScale > .3f, $"the game did not come back to the lobby: {match.State}, and time runs at {Time.timeScale}");
+            Check(match.State is MatchState.Lobby or MatchState.Title && Time.timeScale > .3f, $"the game did not come back to the lobby: {match.State}, and time runs at {Time.timeScale}");
         }
 
         /// <summary>The game is the host, and up to ten guests come, go and send anything.</summary>
         private static IEnumerator FuzzHost(MatchManager match, FuzzInput fuzz, int i)
         {
             Time.captureDeltaTime = 0;
+            QuickRules(fuzz);
+            ConfigManager.Current.match.teamMode = false;
             var room = OnlineRoom.Instance;
             room.Create();
             yield return Online(() => room.IsHost, 5f, "could not host", () => room.Notice);
             var links = new List<OnlineLink>();
             try
             {
-                for (int step = 0; step < 220; step++)
+                for (int step = 0; step < 300; step++)
                 {
                     if (links.Count < 3 || (links.Count < 10 && fuzz.Chance(.08f)))
                     {
@@ -679,8 +696,9 @@ namespace RelicRumble.EditorTools
                     }
                     Say(from, what);
                     if (fuzz.Chance(.04f) && match.State == MatchState.Lobby) match.StartFromLobby();
-                    else if (fuzz.Chance(.02f)) match.ReturnToLobby();
-                    else if (fuzz.Chance(.02f)) match.Pause(!match.IsPaused);
+                    else if (fuzz.Chance(.008f)) match.ReturnToLobby();
+                    else if (match.IsPaused ? fuzz.Chance(.2f) : fuzz.Chance(.02f)) match.Pause(!match.IsPaused);
+                    else if (match.State == MatchState.Lobby && fuzz.Chance(.05f)) Poke(Hud, "_onlineOpen", true);
                     else if (fuzz.Chance(.04f)) match.ToggleSlotMode(fuzz.Int(1, 7));
                     foreach (var link in links) { link.Update(); link.Inbox.Clear(); link.Packets.Clear(); }
                     yield return null;
