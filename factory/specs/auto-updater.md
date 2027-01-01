@@ -30,5 +30,6 @@
   - Fuzzing: random and damaged `latest.json` and zip files.
 - **After building:** on `main`. Anthony saw mockups of every new and changed screen, drawn by the game's own menu code outside Unity, and gave the go-ahead ("Yea push") on 2027-01-01.
   - Checked outside Unity with the game's own code: installing, undoing, damaged downloads, cancelling, the screens, and 6,000 random updates. The release script ran against a stand-in for GitHub.
-  - Not tried yet: compiling in Unity, a real update on Windows, and a download from GitHub. The first two run on GitHub after the push.
+  - GitHub's build and unit tests passed on 2027-01-01 (run `53206104717`, 95.7% coverage).
+  - Not tried yet: a real update on Windows, the new fuzzing, and a download from GitHub. The first two run on the staging track, also with `release` off. The last needs two releases.
   - The repository has to stay public, or games can't find their updates. Windows may warn about the game, because it isn't signed.
