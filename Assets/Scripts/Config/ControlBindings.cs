@@ -50,7 +50,8 @@ namespace RelicRumble.Config
         };
 
         // Parsing alone would also take a number, even one that no keyboard has.
-        private static readonly HashSet<string> KeyNames = new(Enum.GetNames(typeof(Key))), PadNames = new(Enum.GetNames(typeof(GamepadButton)));
+        // IMESelected is in the list of keys, but it isn't one.
+        private static readonly HashSet<string> KeyNames = new(Array.FindAll(Enum.GetNames(typeof(Key)), name => name != "IMESelected")), PadNames = new(Enum.GetNames(typeof(GamepadButton)));
 
         private static readonly Dictionary<string, string> ShortNames = new()
         {
@@ -95,7 +96,7 @@ namespace RelicRumble.Config
                 return PadNames.Contains(code) && Enum.TryParse(code, out GamepadButton pad) && Array.IndexOf(PadButtons, pad) >= 0;
             if (device == BindDevice.Keyboard1 && (code == MouseLeft || code == MouseRight || code == MouseMiddle))
                 return true;
-            return KeyNames.Contains(code) && Enum.TryParse(code, out Key key) && key != Key.IMESelected && !IsReservedKey(key);
+            return KeyNames.Contains(code) && Enum.TryParse(code, out Key key) && !IsReservedKey(key);
         }
 
         /// <summary>The same for every name of one button. South, A and Cross are one, and so are RightAlt and AltGr.</summary>
