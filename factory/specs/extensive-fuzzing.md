@@ -17,3 +17,20 @@
 *Agent notes. Anthony can skip these.*
 
 - **Lane:** core systems
+- **Details:**
+  - 16 targets. `PlaytestFuzzData.cs` has those that only read something, `PlaytestFuzzPlay.cs` those that play. `FuzzInput.cs` makes the input, `FuzzHands.cs` the keyboard, gamepads and phones.
+  - `FuzzCoverage.cs` asks Unity which lines ran, per target. `.github/scripts/fuzz.py` adds up the three computers.
+  - Lines that run only while the game starts are not counted. Neither is what runs on network threads, as in the unit tests.
+- **Text:** none
+- **Tests:** the targets themselves. Every bug they found has a unit test.
+- **Found and fixed:**
+  - A fighter knocked out by their own attack, by a rival's Thorn, left an invisible body in the way until the round ended.
+  - A damaged settings file could hold a key that no keyboard has, or one button for two things.
+  - Damaged rules, also an online host's, could hold NaN or huge numbers, which threw fighters and the camera out of the game.
+  - A broken online host could stop a guest's game with an impossible seat, pose, title or callout.
+  - Damaged texts showed the game's own marks.
+  - The old fuzz test used seed 1337 in every run, because Unity never got the run's number.
+- **After building:**
+  - Checked with 24 bugs planted on purpose. It caught 22, and the other two turned out to change nothing.
+  - A replay uses the same input, but a fight can still go another way. So it tries ten times, and the log lists everyone's state at the first failure.
+  - Not covered: Unity Relay itself, real phones, two real computers, and how anything looks or feels.

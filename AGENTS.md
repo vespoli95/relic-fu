@@ -8,7 +8,7 @@
 Only one long-lived branch (`main`) is maintained going forward.
 
 - **Dev track (`dev-track.yml`, automatic on `main`)**: Default branch for all agent work. Start from the latest `main` (`git fetch origin && git checkout main && git pull --ff-only origin main`). Pushes and pull requests to `main` build the Unity Windows executable (`RelicRumble-Windows-x64-Dev`) and run the sharded unit tests with the 90% coverage gate.
-- **Staging track (`staging-track.yml`, manual + weekly on `main`)**: Runs on manual `workflow_dispatch` and weekly (Sundays 06:00 UTC) against `main`. Builds `RelicRumble-Windows-x64-Staging` and runs the headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`), character balance duels (`PlaytestBalance.cs`), local + internet online match tests, and basic parser + chaotic combat fuzzing (`PlaytestFuzz.cs`).
+- **Staging track (`staging-track.yml`, manual + weekly on `main`)**: Runs on manual `workflow_dispatch` and weekly (Sundays 06:00 UTC) against `main`. Builds `RelicRumble-Windows-x64-Staging` and runs the headless combat playtest (`Assets/Scripts/Editor/Playtest.cs`), character balance duels (`PlaytestBalance.cs`), local + internet online match tests, and fuzzing of the whole game on three computers (`PlaytestFuzz.cs`), with a report of what it covered.
 - **Prod track (`prod-track.yml`, manual-only on `main`)**: Manual-only release (`workflow_dispatch` on `main`). **NEVER** trigger `prod-track.yml`. It runs the full verification suite (unit tests, playtest, balance, online matches, and fuzzing) and publishes a GitHub Release when triggered manually by the user.
 
 ## Agent Workflow Rules
@@ -36,5 +36,8 @@ Only one long-lived branch (`main`) is maintained going forward.
   - Never change the limits, the duels or the bots to get a pass. After three tries without one, stop and ask the user.
   - Tell the user each number you changed, and the win rates before and after.
   - If you add a file that decides how strong a character is, list it in `.github/scripts/characters.py`.
+- **Fuzzing (`PlaytestFuzz.cs`).** When a feature adds something that reads input (a file, a message, a menu, a button) or a new rule, screen or relic, add it to a target in `PlaytestFuzzData.cs` or `PlaytestFuzzPlay.cs`, in the same push. Check what always has to hold, not only that nothing throws.
+  - To see one bug again, start the staging track with the report's replay number as `fuzz_seed`. It runs that one case ten times on each computer. Fights also follow the real clock, so a rare bug in one may not come back. The first run's log lists what everyone was doing when it happened, after `[Fuzz]`.
+  - Fix the bug in the game and add a unit test for it. Never make a check looser to get past it, unless the check is wrong.
 - **Steam release checklist (`factory/STEAM_RELEASE.md`).** Whenever a change satisfies an item on `factory/STEAM_RELEASE.md`, check it off (`- [x]`) with the date in the same commit, and update any notes there if the change affects what remains.
 - For any other feature or bug fix that is implemented: automatically commit & push to `origin main`. Commit only the files your change touched. No local check is needed, and don't wait for a playtest. GitHub builds and unit-tests every push to `main` (Dev Track): look at the result, and if it fails, fix it and push again. If a character's attack or ability changes on purpose, update the playtest in the same commit. Never loosen it just to make it pass. Say what you couldn't test.

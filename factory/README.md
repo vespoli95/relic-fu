@@ -85,6 +85,15 @@ Each feature adds the tests in its spec to the same playtest, in the same push a
 
 **Balance playtest** (`Assets/Scripts/Editor/PlaytestBalance.cs`): the duels of the balance gate, in their own job on the staging and prod tracks. It runs unless the same characters already passed. `.github/scripts/characters.py` lists what counts as a character change: their code, and the class, combat and movement numbers in `game_config.json`. The run's page shows who beat whom. Each character has only 28 duels, so a result near a limit is partly luck, and bots don't play like people.
 
+**Fuzzing** (`Assets/Scripts/Editor/PlaytestFuzz.cs`) is also on the staging and prod tracks. Three computers throw new random and damaged input at the whole game for about 6 minutes: fights, arenas, menus, settings, the tutorial, online games and phones. After each piece it checks that the rules still hold, for example that nobody has less than 0 health or is outside the arena. The "Fuzzing report" on the run's page shows:
+
+- **How much of the game's code it ran,** per area and per file. It counts lines like the unit tests do, so the two can be compared. There is no minimum.
+- **Which situations came up,** such as each character in each arena, and which never did.
+- **Whether running it longer would help.**
+- **Each bug,** with a number. Start the staging track with that number as `fuzz_seed` to try only that case again. Fights also follow the real clock, so a rare bug in one may not come back.
+
+It can't tell whether something looks, sounds or feels right. It also doesn't try Unity's own online service, or what runs only while the game starts.
+
 Gate 2 catches art and audio that look or sound wrong. How the game feels to play isn't checked by any step.
 
 **Unit tests** (`Assets/Tests/Editor/`) run at the same time as the build. They play short scripted fights, click through the menus, and check the scoring, damage, arenas, sound, phones and online messages. They also draw the main screens in every language and fail if a text there has no translation, gets too small or is cut off. They can't tell whether a translation is right, or see a screen no test draws. The run fails if a test fails or if they run less than 90% of the game's code. The run's page lists each file. To run them on a PC, use **Window > General > Test Runner** in Unity.
@@ -138,3 +147,4 @@ After each feature, add one line to the log below. If the same problem appears t
 | 2026-12-28 | A clear brief skips the spec approval | Anthony asked for it. The spec is still written and shown, so he can still step in |
 | 2026-12-28 | Balance gate: bot duels when the characters change, and nobody wins more than 75% or less than 25% | Anthony asked for it. He chose about 100 duels from random places to keep it quick |
 | 2026-12-29 | No playtest by Anthony, and no verdicts in specs | He asked for it. There is one branch now, so nothing waits on `dev`. GitHub's automatic playtest stays |
+| 2027-01-01 | Fuzz the whole game on the staging and prod tracks, and report what it covered | Anthony asked for it. Pushes stay as fast, and the report has no minimum because the unit tests have one |

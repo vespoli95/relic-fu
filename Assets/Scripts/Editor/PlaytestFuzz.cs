@@ -25,7 +25,7 @@ namespace RelicRumble.EditorTools
     /// makes one report of them.
     /// Unity -batchmode -projectPath . -executeMethod RelicRumble.EditorTools.Playtest.RunFuzzFromCli (without -quit)
     ///   -fuzzShard 1/3      which computer this is
-    ///   -fuzzSeed anything  the same seed gives the same input. A replay number from a report runs only that one case.
+    ///   -fuzzSeed anything  the same seed gives the same input. A replay number from a report runs only that one case, ten times.
     ///   -enableCodeCoverage -debugCodeOptimization   to see which lines ran
     /// </summary>
     public static partial class Playtest
@@ -51,6 +51,7 @@ namespace RelicRumble.EditorTools
         /// <summary>Situations that should come up, such as each character in each arena, and the ones that did.</summary>
         private static readonly SortedDictionary<string, (SortedSet<string> all, SortedSet<string> seen)> Situations = new(StringComparer.Ordinal);
         private static FuzzTarget _target;
+        private const int ReplayTries = 10;
         private static long _checks;
 
         public static void RunFuzzFromCli() => EnterGame(FuzzKey);
@@ -141,7 +142,7 @@ namespace RelicRumble.EditorTools
                 foreach (var (text, number, times) in target.Bugs.Values)
                 {
                     bugs++;
-                    Debug.Log($"::error title=Fuzzing found a bug::{target.Name}: {text} ({times} times). Replay it with fuzz_seed {number}");
+                    Debug.Log($"::error title=Fuzzing found a bug::{target.Name}: {text} ({times} times). Replay it with fuzz_seed {number}. The log says what was going on.");
                 }
             if (bugs == 0) Debug.Log($"::notice title=Fuzzing found nothing::Computer {computer}, seed {seed}: {targets.Sum(t => t.Inputs)} inputs, {targets.Sum(t => t.Checks)} checks");
             EditorApplication.Exit(bugs == 0 ? 0 : 1);
@@ -154,9 +155,11 @@ namespace RelicRumble.EditorTools
             var clock = Stopwatch.StartNew();
             long checks = _checks;
             FuzzCoverage.Start();
-            for (int i = 0; i < target.Cases && clock.Elapsed.TotalSeconds < target.MostSeconds; i++)
+            // A replay tries its one case again and again, because fights also follow the real clock and don't always go the same way.
+            int cases = only >= 0 ? ReplayTries : target.Cases;
+            for (int turn = 0; turn < cases && clock.Elapsed.TotalSeconds < target.MostSeconds; turn++)
             {
-                if (only >= 0 && i != only) continue;
+                int i = only >= 0 ? only : turn;
                 string number = $"{name}.{i}";
                 var fuzz = new FuzzInput(Mix(number));
                 UnityEngine.Random.InitState(fuzz.Int(int.MaxValue));
@@ -183,7 +186,7 @@ namespace RelicRumble.EditorTools
                     // The same bug shows up with other numbers and names in other cases. Checks put those in brackets.
                     string key = Regex.Replace(Regex.Replace(failure, @"\([^()]*\)", ""), @"-?\d+([.,]\d+)?(E[+-]\d+)?", "#");
                     target.Bugs[key] = target.Bugs.TryGetValue(key, out var known) ? (known.text, known.replay, known.times + 1) : (failure, number, 1);
-                    Debug.Log($"[Fuzz] {number}: {failure}");
+                    Debug.Log($"[Fuzz] {number}: {failure}\n{Moment(match)}");
                 }
                 if (!waited && failure == null) continue;
                 // Whatever a failed case left behind must not fail the next one.
@@ -196,6 +199,17 @@ namespace RelicRumble.EditorTools
             target.Seconds = (float)clock.Elapsed.TotalSeconds;
             FuzzCoverage.Stop(target.Id);
             yield return null;
+        }
+
+        /// <summary>What was going on when something failed. A rare bug may not come back, so this has to be enough to find it.</summary>
+        private static string Moment(MatchManager match)
+        {
+            var moment = new StringBuilder($"[Fuzz]   {match.State}, round {match.RoundNumber}, {match.RoundTimerRemaining:0.0} s left, {(match.IsFrozen ? "paused, " : "")}arena {ConfigManager.Current.arena.arenaPreset}");
+            foreach (var f in match.Fighters)
+                if (f != null)
+                    moment.Append($"\n[Fuzz]   seat {f.SlotIndex + 1}: {f.ClassDef.Id}, team {f.TeamIndex}, {f.CurrentHealth} of {f.MaxHealth} health, at {f.transform.position}, relic {f.ActiveRelic}" +
+                        $"{(f.IsAirborne ? ", in the air" : "")}{(f.IsDashing ? ", leaping" : "")}{(f.IsStealthed ? ", hidden" : "")}{(f.IsSwimming ? ", swimming" : "")}{(f.IsAlive ? "" : ", down")}");
+            return moment.ToString();
         }
 
         private static void CleanUp(MatchManager match, byte[] rules)

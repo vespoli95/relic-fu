@@ -9,7 +9,7 @@ Living document for shipping **Relic Rumble** on Steam (Windows x64).
 ## 1. Already Done (Baseline on `main`)
 
 - [x] Automated Windows x64 Unity `6000.7.0f1` build (`RelicRumble.exe`) stripping `*_BurstDebugInformation_DoNotShip` and `*_BackUpThisFolder_ButDontShipItWithYourGame` (`.github/actions/build-windows/action.yml`, `Assets/Scripts/Editor/WindowsBuildTools.cs`)
-- [x] CI verification across Dev/Staging/Prod tracks on `main`: Dev runs Windows build + 90%+ unit test coverage gate (`dev-track.yml`); Staging runs manually & weekly with combat playtest (`Playtest.cs`), character balance duels (`PlaytestBalance.cs`), online/internet match tests, and basic parser + combat fuzzing (`PlaytestFuzz.cs`) (`staging-track.yml`)
+- [x] CI verification across Dev/Staging/Prod tracks on `main`: Dev runs Windows build + 90%+ unit test coverage gate (`dev-track.yml`); Staging runs manually & weekly with combat playtest (`Playtest.cs`), character balance duels (`PlaytestBalance.cs`), online/internet match tests, and fuzzing of the whole game with a coverage report (`PlaytestFuzz.cs`) (`staging-track.yml`)
 - [x] Manual-only prod release workflow on `main` (`.github/workflows/prod-track.yml`)
 - [x] Full 11-language localization (`en`, `de`, `es`, `fr`, `it`, `pl`, `pt-BR`, `ru`, `zh-Hans`, `ja`, `ko`) with font glyph verification (`Assets/Scripts/Core/Words.cs`, `Assets/Tests/Editor/WordsTests.cs`)
 - [x] Personal settings persisted separately in `settings.json` (`Application.persistentDataPath`) covering audio, resolution, fullscreen, V-Sync, frame limit, FPS, vibration, and accessibility (`Assets/Scripts/Config/PersonalSettings.cs`)

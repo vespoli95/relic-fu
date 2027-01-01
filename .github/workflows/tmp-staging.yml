@@ -1,0 +1,25 @@
+name: Temporary staging check
+on:
+  push:
+    branches: [extensive-fuzzing]
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_verify-and-build.yml
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    with:
+      unity_version: auto
+      build_name: RelicRumble
+      artifact_name: RelicRumble-Windows-x64-Check
+      retention_days: 1
+      concurrency_prefix: check
+      cancel_in_progress: false
+      run_unit_tests: true
+      run_playtest: true
+      run_balance: true
+      run_online_tests: true
+      run_fuzz: true
