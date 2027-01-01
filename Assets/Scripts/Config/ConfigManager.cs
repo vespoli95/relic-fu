@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using RelicRumble.Arena;
 using UnityEngine;
 
@@ -215,6 +216,7 @@ namespace RelicRumble.Config
             if (cfg.arena == null) cfg.arena = new ArenaConfig();
             if (cfg.title == null) cfg.title = new TitleConfig();
             if (cfg.online == null) cfg.online = new OnlineConfig();
+            if (cfg.visuals == null) cfg.visuals = new VisualsConfig();
             if (cfg.classes == null) cfg.classes = GameConfigData.CreateDefault().classes;
             if (cfg.classes.templar == null) cfg.classes.templar = GameConfigData.CreateDefault().classes.templar;
             if (cfg.classes.ranger == null) cfg.classes.ranger = GameConfigData.CreateDefault().classes.ranger;
@@ -222,10 +224,15 @@ namespace RelicRumble.Config
             if (cfg.classes.pyromancer == null) cfg.classes.pyromancer = GameConfigData.CreateDefault().classes.pyromancer;
             // JsonUtility can leave omitted inline objects empty on older saves.
             bool Missing(ClassTuning t) => t == null || string.IsNullOrEmpty(t.displayName) || t.displayName == "Hero";
-            if (Missing(cfg.classes.warlord) || Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
+            if (Missing(cfg.classes.templar) || Missing(cfg.classes.ranger) || Missing(cfg.classes.necromancer) || Missing(cfg.classes.pyromancer) ||
+                Missing(cfg.classes.warlord) || Missing(cfg.classes.bandit) || Missing(cfg.classes.witch) || Missing(cfg.classes.priest) ||
                 cfg.classes.bandit.displayName == "Shadowblade")
             {
                 var defaults = GameConfigData.CreateDefault().classes;
+                if (Missing(cfg.classes.templar)) cfg.classes.templar = defaults.templar;
+                if (Missing(cfg.classes.ranger)) cfg.classes.ranger = defaults.ranger;
+                if (Missing(cfg.classes.necromancer)) cfg.classes.necromancer = defaults.necromancer;
+                if (Missing(cfg.classes.pyromancer)) cfg.classes.pyromancer = defaults.pyromancer;
                 if (Missing(cfg.classes.bandit)) cfg.classes.bandit = defaults.bandit;
                 if (Missing(cfg.classes.warlord)) cfg.classes.warlord = defaults.warlord;
                 if (Missing(cfg.classes.witch)) cfg.classes.witch = defaults.witch;
@@ -277,6 +284,7 @@ namespace RelicRumble.Config
                 cfg.configVersion = 9;
             }
 
+            ReplaceBrokenNumbers(cfg, GameConfigData.CreateDefault());
             cfg.match.pointsToWin = Mathf.Clamp(cfg.match.pointsToWin, 1, 15);
             cfg.match.roundTimeSeconds = Mathf.Clamp(cfg.match.roundTimeSeconds, 15f, 180f);
             // Any quicker and they would have to sprint.
@@ -329,6 +337,20 @@ namespace RelicRumble.Config
             cfg.title.introSeconds = Mathf.Clamp(cfg.title.introSeconds, 0f, 10f);
             cfg.title.promptPulseSeconds = Mathf.Clamp(cfg.title.promptPulseSeconds, 0.5f, 5f);
             cfg.title.fadeSeconds = Mathf.Clamp(cfg.title.fadeSeconds, 0.1f, 3f);
+        }
+
+        /// <summary>A damaged file can hold NaN or Infinity, and clamping lets NaN through. Those go back to the usual number.</summary>
+        private static void ReplaceBrokenNumbers(object section, object usual)
+        {
+            foreach (var field in section.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                object value = field.GetValue(section);
+                if (value is float number)
+                {
+                    if (float.IsNaN(number) || float.IsInfinity(number)) field.SetValue(section, field.GetValue(usual));
+                }
+                else if (value != null && field.FieldType.IsClass && field.FieldType != typeof(string)) ReplaceBrokenNumbers(value, field.GetValue(usual));
+            }
         }
 
         public static List<SliderDescriptor> BuildSliderDescriptors()

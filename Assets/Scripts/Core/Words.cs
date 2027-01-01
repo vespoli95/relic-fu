@@ -141,7 +141,16 @@ namespace RelicRumble.Core
             if (Shown.TryGetValue(text, out string shown)) return shown;
             // Clocks never stop making new texts.
             if (Shown.Count >= 2000) Shown.Clear();
-            return Shown[text] = text.IndexOf(Open) < 0 ? Find(text) : Unpack(text, 0);
+            return Shown[text] = Unmarked(text.IndexOf(Open) < 0 ? Find(text) : Unpack(text, 0));
+        }
+
+        // A damaged text can have marks left over. The fonts have no picture for them.
+        private static string Unmarked(string text)
+        {
+            var clean = new StringBuilder(text.Length);
+            foreach (char c in text)
+                if (c < Open || c > Capitals) clean.Append(c);
+            return clean.Length == text.Length ? text : clean.ToString();
         }
 
         private static string Find(string english)

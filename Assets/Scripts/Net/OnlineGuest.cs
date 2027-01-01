@@ -109,7 +109,7 @@ namespace RelicRumble.Net
                 var message = OnlineMessage.Parse(text);
                 switch (message?.type)
                 {
-                    case "seat": Seat = message.value; break;
+                    case "seat": if (message.value >= 0 && message.value < OnlineRoom.Seats) Seat = message.value; break;
                     case "lobby": if (message.seats?.Length == OnlineRoom.Seats) Lobby = message.seats; break;
                     case "config": Config = message.config; break;
                     case "match": Match = message.match; break;

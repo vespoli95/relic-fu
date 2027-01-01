@@ -75,7 +75,8 @@ namespace RelicRumble.Classes
 
         public void Pose(string name, float progress, float dt)
         {
-            var clip = _model.Motions[name];
+            // Only the Bandit sneaks and only the Ranger draws a bow, but another PC can ask for any pose.
+            if (!_model.Motions.TryGetValue(name,out var clip)) clip = _model.Motions[name = "Idle"];
             if (_motion!=name) _blend = _motion==null || name.StartsWith("Jump") ? 1 : 0;
             _motion = name;
             _blend = Mathf.Min(1,_blend+dt*17);

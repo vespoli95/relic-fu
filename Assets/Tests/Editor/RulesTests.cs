@@ -408,6 +408,57 @@ namespace RelicRumble.Tests
                 }
         }
 
+        // ---- What the fuzz test found. See PlaytestFuzz.cs. ----
+
+        [Test]
+        public void BrokenNumbersAndNamesGoBackToTheUsualOnes()
+        {
+            var cfg = GameConfigData.CreateDefault();
+            var usual = GameConfigData.CreateDefault();
+            cfg.movement.knockbackForce = float.NaN;
+            cfg.match.gamePaceScale = float.NaN;
+            cfg.classes.witch.abilityPower = float.NegativeInfinity;
+            cfg.classes.ranger.displayName = "";
+            cfg.combat.meleeArcDegrees = 90;
+            ConfigManager.Sanitize(cfg);
+            Assert.AreEqual(usual.movement.knockbackForce, cfg.movement.knockbackForce);
+            Assert.AreEqual(usual.match.gamePaceScale, cfg.match.gamePaceScale);
+            Assert.AreEqual(usual.classes.witch.abilityPower, cfg.classes.witch.abilityPower);
+            Assert.AreEqual(usual.classes.ranger.displayName, cfg.classes.ranger.displayName);
+            Assert.AreEqual(90, cfg.combat.meleeArcDegrees, "a good number changed too");
+        }
+
+        [Test]
+        public void DamagedVolumesGoBackToTheUsualOnes()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PersonalSettings.FilePath));
+            File.WriteAllText(PersonalSettings.FilePath, "{\"masterVolume\":NaN,\"textScale\":NaN,\"shake\":0.5}");
+            var mine = PersonalSettings.Load();
+            Assert.AreEqual((.65f, 1f, .5f), (mine.masterVolume, mine.textScale, mine.shake));
+        }
+
+        [Test]
+        public void ButtonsHaveToExistAndOneButtonDoesOneThing()
+        {
+            foreach (string odd in new[] { "15", "191", " A", "A,B", "a", "IMESelected" })
+                Assert.IsFalse(ControlBindings.IsValid(BindDevice.Keyboard1, odd), $"'{odd}' is no key");
+            Assert.IsFalse(ControlBindings.IsValid(BindDevice.Gamepad, "3"));
+            // South, A and Cross are one button.
+            var controls = new ControlBindings();
+            Assert.IsFalse(controls.TrySet(BindDevice.Gamepad, BindAction.Leap, "Cross"), "South already attacks");
+            controls.padJump = "A";
+            controls.k1Jump = "191";
+            controls.Sanitize();
+            Assert.AreEqual(("West", "Space"), (controls.padJump, controls.k1Jump));
+        }
+
+        [Test]
+        public void DamagedTextsShowNoMarks()
+        {
+            foreach (string text in new[] { Words.Raw("a\uE000b"), "a\uE002b", Words.Pack("a{0}b", "\uE003") })
+                Assert.AreEqual("ab", Words.Show(text));
+        }
+
         // ---- Scoring ----
 
         private static PlayerSlotSetup Row(int slot, int team, int wins, int kills, int outAt) =>

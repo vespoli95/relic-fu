@@ -84,11 +84,13 @@ namespace RelicRumble.Config
 
         private void Sanitize()
         {
-            masterVolume = Mathf.Clamp01(masterVolume);
-            musicVolume = Mathf.Clamp01(musicVolume);
-            effectsVolume = Mathf.Clamp01(effectsVolume);
-            shake = Mathf.Clamp01(shake);
-            textScale = Mathf.Clamp(textScale, 1f, MaxTextScale);
+            // A damaged file can hold NaN, which clamping lets through.
+            static float Within(float value, float low, float high, float usual) => float.IsNaN(value) ? usual : Mathf.Clamp(value, low, high);
+            masterVolume = Within(masterVolume, 0f, 1f, .65f);
+            musicVolume = Within(musicVolume, 0f, 1f, .3f);
+            effectsVolume = Within(effectsVolume, 0f, 1f, 1f);
+            shake = Within(shake, 0f, 1f, 1f);
+            textScale = Within(textScale, 1f, MaxTextScale, 1f);
             if (width < 640 || height < 360) width = height = 0;
             if (Array.IndexOf(FrameLimits, frameLimit) < 0) frameLimit = 60;
             onlineId ??= "";

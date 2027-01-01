@@ -46,6 +46,7 @@ namespace RelicRumble.EditorTools
         // Quotes and brackets break parsers, and the last few are the game's own marks for packed texts.
         private const string Letters = "abcXYZ0123456789 _-.!'\n\r\t{}[]\"\\&?#+=%<>/;:,\uE000\uE001\uE002\uE003\uE004éüßЖя日本한국🗡\u200B\u0000";
 
+        /// <summary>It can hold half a character, as when a text is cut in the wrong place.</summary>
         public string Garbage(int longest)
         {
             int length = Int(0, longest);

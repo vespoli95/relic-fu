@@ -44,16 +44,16 @@ namespace RelicRumble.EditorTools
             foreach (var field in section.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
             {
                 object value = field.GetValue(section);
-                if (value is float number) Check(IsFinite(number), $"{path}{field.Name} is {number}");
+                if (value is float number) Check(IsFinite(number), $"a rule is not a real number ({path}{field.Name} is {number})");
                 else if (value != null && field.FieldType.IsClass && field.FieldType.Namespace == typeof(GameConfigData).Namespace) CheckNumbers(value, $"{path}{field.Name}.");
-                else if (field.FieldType.IsClass) Check(value != null, $"{path}{field.Name} is missing");
+                else if (field.FieldType.IsClass) Check(value != null, $"a rule is missing ({path}{field.Name})");
             }
         }
 
         private static void CheckRules(GameConfigData rules)
         {
             CheckNumbers(rules, "");
-            void Between(float value, float low, float high, string name) => Check(value >= low && value <= high, $"{name} is {value}, not {low} to {high}");
+            void Between(float value, float low, float high, string name) => Check(value >= low && value <= high, $"a rule is out of range ({name} is {value}, not {low} to {high})");
             Between(rules.match.pointsToWin, 1, 15, "pointsToWin");
             Between(rules.match.roundTimeSeconds, 15, 180, "roundTimeSeconds");
             Between(rules.match.gamePaceScale, .35f, 1.5f, "gamePaceScale");
@@ -63,7 +63,7 @@ namespace RelicRumble.EditorTools
             Between(rules.arena.arenaPreset, 0, ArenaThemeBlueprints.Count, "arenaPreset");
             Between(rules.arena.fighterScale, .45f, 1.4f, "fighterScale");
             Between(rules.online.updatesPerSecond, 10, 60, "updatesPerSecond");
-            foreach (var hero in ClassCatalog.All) Check(!string.IsNullOrEmpty(rules.GetClassTuning(hero.Id)?.displayName), $"{hero.Id} has no name");
+            foreach (var hero in ClassCatalog.All) Check(!string.IsNullOrEmpty(rules.GetClassTuning(hero.Id)?.displayName), $"a character has no name ({hero.Id})");
         }
 
         private static IEnumerator FuzzRulesFile(MatchManager match, FuzzInput fuzz, int i)
@@ -126,12 +126,15 @@ namespace RelicRumble.EditorTools
         {
             if (device == BindDevice.Gamepad)
             {
-                Check(Enum.TryParse(code, out GamepadButton button) && Array.IndexOf(ControlBindings.PadButtons, button) >= 0, $"no gamepad has the button '{code}'");
+                Check(Enum.TryParse(code, out GamepadButton button) && Array.IndexOf(ControlBindings.PadButtons, button) >= 0, $"no gamepad has this button ({code})");
                 return "pad " + (int)button;
             }
             if (code == ControlBindings.MouseLeft || code == ControlBindings.MouseRight || code == ControlBindings.MouseMiddle) return code;
             // The game asks the keyboard for this key in every frame, and the keyboard throws if it has no such key.
-            Check(Enum.TryParse(code, out Key key) && Enum.IsDefined(typeof(Key), key) && key != Key.None, $"no keyboard has the key '{code}'");
+            bool exists = Enum.TryParse(code, out Key key);
+            try { exists &= (Keyboard.current ?? InputSystem.AddDevice<Keyboard>())[key] != null; }
+            catch (ArgumentOutOfRangeException) { exists = false; }
+            Check(exists, $"no keyboard has this key ({code})");
             return "key " + (int)key;
         }
 
@@ -144,7 +147,7 @@ namespace RelicRumble.EditorTools
                 {
                     string code = controls.Get(device, action), real = RealButton(device, code), what = $"{device} {action}";
                     var taken = device == BindDevice.Gamepad ? buttons : keys;
-                    Check(!taken.ContainsKey(real), $"one button does two things: {what} and {(taken.TryGetValue(real, out string other) ? other : "")}");
+                    Check(!taken.ContainsKey(real), $"one button does two things ({what} and {(taken.TryGetValue(real, out string other) ? other : "")})");
                     taken[real] = what;
                     Check(!string.IsNullOrEmpty(Words.Show(controls.ActionCap(device, action))) && !string.IsNullOrEmpty(Words.Show(controls.DockCap(device, action))) &&
                         !string.IsNullOrEmpty(Words.Show(controls.DockTitle(device, action, "Attack"))) && !string.IsNullOrEmpty(Words.Show(ControlBindings.ButtonLabel(code))), $"{what} has no label");
@@ -192,6 +195,9 @@ namespace RelicRumble.EditorTools
 
         // ---- Texts ----
 
+        /// <summary>Without halves of characters, which can't be sent at all.</summary>
+        private static string Whole(string text) => new(text.Where(c => !char.IsSurrogate(c)).ToArray());
+
         private static string AnyPack(FuzzInput fuzz, int depth) => fuzz.Int(depth > 0 ? 7 : 3) switch
         {
             0 => fuzz.Garbage(24),
@@ -229,7 +235,7 @@ namespace RelicRumble.EditorTools
             foreach (var pair in Words.Read(fuzz.Chance(.5f) ? text : fuzz.Mutate("ROUND {0}\nMANCHE {0}\n\nBattle\nBataille\n\nReady\nPrêt\n")))
                 Check(pair.Key != null && pair.Value.Trim().Length > 0, "a translation is empty");
 
-            string system = new(fuzz.Garbage(32).Where(c => !char.IsSurrogate(c)).ToArray());
+            string system = Whole(fuzz.Garbage(32));
             string mail = BugReport.BuildMailtoUrl(system, system, fuzz.Chance(.1f) ? null : system, Words.Code);
             Check(mail.StartsWith($"mailto:{BugReport.Email}?subject="), "the bug report goes to someone else");
             string query = mail.Substring(mail.IndexOf('?') + 1);
@@ -240,7 +246,7 @@ namespace RelicRumble.EditorTools
         // ---- Online packets ----
 
         private static Vector3 AnySpot(FuzzInput fuzz) => fuzz.Chance(.9f)
-            ? new Vector3(fuzz.Float(-24, 24), fuzz.Float(0, 3), fuzz.Float(-15, 15)) : new Vector3(fuzz.Float(-330, 330), fuzz.Float(-330, 330), fuzz.Float(-330, 330));
+            ? new Vector3(fuzz.Float(-24, 24), fuzz.Float(0, 3), fuzz.Float(-15, 15)) : new Vector3(fuzz.Float(-320, 320), fuzz.Float(-320, 320), fuzz.Float(-320, 320)); // Packets go up to 327 m.
 
         private static void AddThings(FuzzInput fuzz, List<ThingFrame> to)
         {
@@ -292,7 +298,7 @@ namespace RelicRumble.EditorTools
                     case 2: to.Write((byte)(fuzz.Chance(.9f) ? fuzz.Int(40) : fuzz.Int(256))); Small(1); to.Meters(.1f); break; // A sound
                     case 3: to.Write((byte)(fuzz.Chance(.9f) ? fuzz.Int(8) : fuzz.Int(256))); to.Write((byte)fuzz.Int(6)); to.Meters(fuzz.Float(-20, 20)); break; // A voice
                     case 4: to.Write((byte)fuzz.Int(12)); to.Write((sbyte)fuzz.Int(-1, 8)); Point(); Point(); to.Point(Vector3.one * fuzz.Float(0, 2)); break; // A clip
-                    case 5: Point(); to.Write(fuzz.Chance(.5f) ? AnyPack(fuzz, 2) : fuzz.Garbage(40)); Small(4); Small(1); break; // A callout
+                    case 5: Point(); to.Write(Whole(fuzz.Chance(.5f) ? AnyPack(fuzz, 2) : fuzz.Garbage(40))); Small(4); Small(1); break; // A callout
                     case 6: Small(2); break; // A shake
                     case 7: Point(); Point(); to.Meters(fuzz.Float(0, 3)); break; // A tether
                     case 8: Point(); to.Meters(fuzz.Float(0, 8)); break; // A nova

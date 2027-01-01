@@ -121,6 +121,7 @@ if every:
     out.append("")
     if start_only:
         out.append(f"Another {len(start_only)} lines ({percent(len(start_only), len(every))}) only run while the game starts, before any random input. They are not counted.\n")
+    out.append("Unity doesn't count what runs on network threads, so the phone web server looks less covered than it is. The unit tests have the same gap.\n")
     if len(by_shard) > 1:
         # When another computer with other random input hardly finds new lines, more of the same won't either.
         so_far, steps = set(), []

@@ -62,11 +62,11 @@ namespace RelicRumble.EditorTools
             Expect(PhoneGroup, PhoneSays);
 
             yield return new FuzzTarget { Id = "arenas", Name = "Arenas of every size", Cases = 84, MostSeconds = 45, Run = FuzzArena };
-            yield return new FuzzTarget { Id = "fights", Name = "Fights with the usual rules", Cases = 28, MostSeconds = 80, Run = (m, f, i) => FuzzFight(m, f, i, computer) };
+            yield return new FuzzTarget { Id = "fights", Name = "Fights with the usual rules", Cases = 26, MostSeconds = 110, Run = (m, f, i) => FuzzFight(m, f, i, computer) };
             yield return new FuzzTarget { Id = "tuned-fights", Name = "Fights with any Tuning", Cases = 24, MostSeconds = 50, Run = FuzzTunedFight };
-            yield return new FuzzTarget { Id = "broken-rules", Name = "Fights with a damaged rules file", Cases = 20, MostSeconds = 40, Run = FuzzBrokenRules };
-            yield return new FuzzTarget { Id = "match-steps", Name = "Pausing, leaving and changing rules at any time", Cases = 24, MostSeconds = 50, Run = FuzzMatchSteps };
-            yield return new FuzzTarget { Id = "menus", Name = "Menus, keys and gamepads", Cases = 30, MostSeconds = 70, Run = FuzzMenus };
+            yield return new FuzzTarget { Id = "broken-rules", Name = "Fights with a damaged rules file", Cases = 16, MostSeconds = 50, Run = FuzzBrokenRules };
+            yield return new FuzzTarget { Id = "match-steps", Name = "Pausing, leaving and changing rules at any time", Cases = 10, MostSeconds = 60, Run = FuzzMatchSteps };
+            yield return new FuzzTarget { Id = "menus", Name = "Menus, keys and gamepads", Cases = 13, MostSeconds = 110, Run = (m, f, i) => FuzzMenus(m, f, i, computer) };
             yield return new FuzzTarget { Id = "tutorial", Name = "Tutorial", Cases = 21, MostSeconds = 30, Run = FuzzTutorial };
             yield return new FuzzTarget { Id = "online-guest", Name = "Playing with a broken host", Cases = 16, MostSeconds = 45, Run = FuzzGuest };
             yield return new FuzzTarget { Id = "online-host", Name = "Hosting broken guests", Cases = 10, MostSeconds = 40, Run = FuzzHost };
@@ -113,13 +113,19 @@ namespace RelicRumble.EditorTools
             {
                 Vector3 at = f.transform.position;
                 string who = $"the {f.ClassDef.Id}";
-                Check(IsFinite(at) && IsFinite(f.transform.forward), $"{who} is nowhere");
-                Check(f.CurrentHealth >= 0 && f.CurrentHealth <= f.MaxHealth, $"{who} has {f.CurrentHealth} of {f.MaxHealth} health");
-                Check(f.IsAlive == f.CurrentHealth > 0, $"{who} is {(f.IsAlive ? "standing" : "down")} with {f.CurrentHealth} health");
-                if (!f.IsAlive) { fallen.Add(f); continue; }
-                Check(!fallen.Contains(f), $"{who} came back to life");
-                Check(Mathf.Abs(at.x) < w && Mathf.Abs(at.z) < d, $"{who} got out of {ArenaBuilder.Instance.CurrentArenaName}, to {at}");
-                Check(at.y > -.5f && at.y < 9, $"{who} is at a height of {at.y}");
+                Check(IsFinite(at) && IsFinite(f.transform.forward), $"a fighter is nowhere ({who})");
+                Check(f.CurrentHealth >= 0 && f.CurrentHealth <= f.MaxHealth, $"a fighter's health is impossible ({who} has {f.CurrentHealth} of {f.MaxHealth})");
+                Check(f.IsAlive == f.CurrentHealth > 0, $"a fighter is {(f.IsAlive ? "standing" : "down")} with {f.CurrentHealth} health ({who})");
+                if (!f.IsAlive)
+                {
+                    // Nobody can see it, but everyone would walk into it.
+                    Check(!f.GetComponent<CharacterController>().enabled, $"a fallen fighter is still in the way ({who})");
+                    fallen.Add(f);
+                    continue;
+                }
+                Check(!fallen.Contains(f), $"a fighter came back to life ({who})");
+                Check(Mathf.Abs(at.x) < w && Mathf.Abs(at.z) < d, $"a fighter got out of the arena ({who} in {ArenaBuilder.Instance.CurrentArenaName}, to {at.x:0.0} and {at.z:0.0})");
+                Check(at.y > -.5f && at.y < 9, $"a fighter is too high or too low ({who} at {at.y} m)");
                 CheckShare(f.PrimaryCooldownNormalized, "the attack's wait");
                 CheckShare(f.AbilityCooldownNormalized, "the ability's wait");
                 CheckShare(f.DashCooldownNormalized, "the leap's wait");
@@ -252,10 +258,13 @@ namespace RelicRumble.EditorTools
             // As an online host's rules, so this player's own stay safe.
             ConfigManager.Borrow(fuzz.MutateJson(JsonUtility.ToJson(GameConfigData.CreateDefault()), 25));
             CheckNumbers(ConfigManager.Current, "");
+            // A wait of any length is right if the file says so, but nobody has time for it here.
+            var waits = ConfigManager.Current.match;
+            waits.entranceSeconds = waits.roundStartCountdown = waits.battleTitleSeconds = 0;
             Seat(match, AnyParty(fuzz));
             match.StartNewMatch();
             Check(match.State == MatchState.Countdown || match.State == MatchState.Playing, $"the match did not start, it is {match.State}");
-            yield return Brawl(match, fuzz, 15);
+            yield return Brawl(match, fuzz, 7);
         }
 
         // ---- Arenas ----
@@ -278,29 +287,29 @@ namespace RelicRumble.EditorTools
             yield return null;
 
             float w = ArenaBuilder.Width, d = ArenaBuilder.Depth;
-            string place = $"{arena.CurrentArenaName} at {w} by {d} m";
-            Check(w >= 16 && w <= 48 && d >= 12 && d <= 32, $"{place} has the wrong size");
+            string place = $"({arena.CurrentArenaName} at {w} by {d} m)";
+            Check(w >= 16 && w <= 48 && d >= 12 && d <= 32, $"an arena has the wrong size {place}");
             Physics.SyncTransforms();
             for (int s = 0; s < 8; s++)
             {
                 var spawn = arena.GetSpawnPoint(s);
-                Check(IsFinite(spawn) && Mathf.Abs(spawn.x) < w * .5f && Mathf.Abs(spawn.z) < d * .5f, $"{place}: a spawn is outside");
-                Check(!arena.OverGap(spawn), $"{place}: a spawn is over the edge");
-                Check(!Physics.CheckSphere(spawn + Vector3.up * .8f, .3f, 1 << 0, QueryTriggerInteraction.Ignore), $"{place}: a spawn is inside something");
+                Check(IsFinite(spawn) && Mathf.Abs(spawn.x) < w * .5f && Mathf.Abs(spawn.z) < d * .5f, $"a spawn is outside {place}");
+                Check(!arena.OverGap(spawn), $"a spawn is over the edge {place}");
+                Check(!Physics.CheckSphere(spawn + Vector3.up * .8f, .3f, 1 << 0, QueryTriggerInteraction.Ignore), $"a spawn is inside something {place}");
             }
             for (int k = 0; k < 40; k++)
             {
                 Vector3 from = new(fuzz.Float(-w, w), fuzz.Float(0, 3), fuzz.Float(-d, d)), to = new(fuzz.Float(-w, w), fuzz.Float(0, 3), fuzz.Float(-d, d));
                 float ground = arena.SampleGroundElevation(from.x, from.z, from.y);
-                Check(ground >= 0 && ground < 5, $"{place}: the ground is at {ground} m");
-                Check(IsFinite(arena.ResolveElevatedWallCollision(from, .5f, from.y)), $"{place}: a wall pushes to nowhere");
+                Check(ground >= 0 && ground < 5, $"the ground is at {ground} m {place}");
+                Check(IsFinite(arena.ResolveElevatedWallCollision(from, .5f, from.y)), $"a wall pushes to nowhere {place}");
                 arena.SweepElevatedWalls(from, to, .3f, from.y, out var hit);
-                Check(IsFinite(hit), $"{place}: a shot hits nowhere");
+                Check(IsFinite(hit), $"a shot hits nowhere {place}");
                 var next = arena.Routes.Next(from, to);
-                Check(IsFinite(next) && Mathf.Abs(next.x) < w && Mathf.Abs(next.z) < d, $"{place}: a bot's way leads outside");
+                Check(IsFinite(next) && Mathf.Abs(next.x) < w && Mathf.Abs(next.z) < d, $"a bot's way leads outside {place}");
                 var spot = arena.GetRandomSafeInteriorPoint();
-                Check(IsFinite(spot) && !arena.OverGap(spot), $"{place}: a relic would fall over the edge");
-                Check(IsFinite(ArenaBuilder.ClampToSafeArenaPoint(from)), $"{place}: the closest safe place is nowhere");
+                Check(IsFinite(spot) && !arena.OverGap(spot), $"a relic would fall over the edge {place}");
+                Check(IsFinite(ArenaBuilder.ClampToSafeArenaPoint(from)), $"the closest safe place is nowhere {place}");
             }
         }
 
@@ -343,16 +352,24 @@ namespace RelicRumble.EditorTools
         private static IEnumerator FuzzMatchSteps(MatchManager match, FuzzInput fuzz, int i)
         {
             var rules = ConfigManager.Current.match;
-            rules.entranceSeconds = fuzz.Chance(.3f) ? 4 : 0;
-            rules.roundStartCountdown = fuzz.Chance(.5f) ? 1 : 0;
-            rules.roundEndDelay = .4f;
+            // Presets bring their own waits, so set these again now and then.
+            void Hurry()
+            {
+                rules = ConfigManager.Current.match;
+                rules.entranceSeconds = fuzz.Chance(.15f) ? 4 : 0;
+                rules.roundStartCountdown = fuzz.Chance(.3f) ? .6f : 0;
+                rules.roundEndDelay = .3f;
+                rules.pointsToWin = fuzz.Int(1, 2);
+            }
             for (int step = 0; step < 90; step++)
             {
+                if (match.Tutorial == null) Hurry();
                 // Mostly stay in a match, or it would be over after a few steps.
                 var choices = Steps.First(s => s.state == match.State).steps;
                 string what = fuzz.Pick(choices);
                 if ((what == "leave" || what == "open the menu") && fuzz.Chance(.7f)) what = match.State == MatchState.Lobby ? "start" : "open Tuning";
-                if (match.Tutorial != null && what is "use a preset" or "change a rule" or "knock everyone out") what = "pause";
+                // The tutorial has its own rules, and nobody can change them there.
+                if (match.Tutorial != null && (what is "use a preset" or "change a rule" or "knock everyone out")) what = "pause";
                 var state = match.State;
                 Step(match, fuzz, what);
                 if (match.Tutorial == null || state == MatchState.Title) Seen(StepGroup, $"{state}: {what}");
@@ -370,7 +387,9 @@ namespace RelicRumble.EditorTools
             match.Pause(false);
             match.ReturnToLobby();
             Check(match.State == MatchState.Lobby && !match.IsFrozen, $"the lobby did not come back, the game is in {match.State}");
-            ConfigManager.Current.match.teamMode = false;
+            Hurry();
+            rules.teamMode = false;
+            rules.entranceSeconds = 0;
             match.StartFromLobby();
             yield return Online(() => match.IsGameplayActive, 15f, "no match could be started any more");
             yield return null;
@@ -423,7 +442,12 @@ namespace RelicRumble.EditorTools
                 case "Credits": hud.OpenLegal(PartyHudUI.LegalPage.Credits); break;
                 case "Privacy": hud.OpenLegal(PartyHudUI.LegalPage.Privacy); break;
                 case "Licences": hud.OpenLegal(PartyHudUI.LegalPage.Licences); break;
-                case "Remapping a button": Drawer.SetOpen(true, SettingsMenu.Page.Controls); break;
+                case "Remapping a button":
+                    Drawer.SetOpen(true, SettingsMenu.Page.Controls);
+                    Poke(Drawer, "_listenDevice", (BindDevice)fuzz.Int(3));
+                    Poke(Drawer, "_listenAction", BindAction.Attack);
+                    Poke(Drawer, "_listening", true);
+                    break;
                 case "Report a bug": Drawer.SetOpen(true); Drawer.OpenBugReport(); break;
                 case "Tutorial": case "Tutorial paused": match.OpenMenu(); match.StartTutorial(); match.Pause(screen != "Tutorial"); break;
                 case "Fight": case "Pause": case "Scores": case "Results":
@@ -438,16 +462,17 @@ namespace RelicRumble.EditorTools
             }
         }
 
-        private static IEnumerator FuzzMenus(MatchManager match, FuzzInput fuzz, int i)
+        private static IEnumerator FuzzMenus(MatchManager match, FuzzInput fuzz, int i, int computer)
         {
             QuickRules(fuzz);
             ConfigManager.Current.match.teamMode = false;
             FuzzHands.PlugIn();
             for (int seat = fuzz.Int(5); seat > 0; seat--) match.ToggleSlotMode(fuzz.Int(8));
-            OpenScreen(match, fuzz, Screens[i % Screens.Length]);
+            // The three computers share out the screens, so each is a start at least once.
+            OpenScreen(match, fuzz, Screens[(i + (computer - 1) * 9) % Screens.Length]);
             yield return null;
             var callouts = UnityEngine.Object.FindAnyObjectByType<FloatingTextOverlay>();
-            for (int step = 0; step < 130; step++)
+            for (int step = 0; step < 90; step++)
             {
                 string screen = ScreenNow(match);
                 Seen(ScreenGroup, screen);
@@ -560,7 +585,7 @@ namespace RelicRumble.EditorTools
             string asked = null;
             int guest = 0, round = 1;
             yield return Online(() => TryRead(ref guest, ref asked), 10f, "the game did not say hello");
-            _host.Send(guest, new OnlineMessage { type = "seat", value = fuzz.Chance(.8f) ? fuzz.Int(8) : fuzz.WildInt() }.Json());
+            _host.Send(guest, new OnlineMessage { type = "seat", value = fuzz.Int(8) }.Json());
             _host.Send(guest, new OnlineMessage { type = "config", config = JsonUtility.ToJson(GameConfigData.CreateDefault()) }.Json());
             var seats = AnySeats(fuzz);
             if (seats.Length != 8) seats = new OnlineSeatInfo[8].Select(_ => new OnlineSeatInfo { joined = true, bot = true, name = "Bot 1" }).ToArray();

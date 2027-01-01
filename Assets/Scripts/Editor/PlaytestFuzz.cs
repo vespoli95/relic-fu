@@ -180,8 +180,8 @@ namespace RelicRumble.EditorTools
                 target.Done++;
                 if (failure != null)
                 {
-                    // The same bug shows up with other numbers in other cases.
-                    string key = Regex.Replace(failure, @"-?\d+([.,]\d+)?(E[+-]\d+)?", "#");
+                    // The same bug shows up with other numbers and names in other cases. Checks put those in brackets.
+                    string key = Regex.Replace(Regex.Replace(failure, @"\([^()]*\)", ""), @"-?\d+([.,]\d+)?(E[+-]\d+)?", "#");
                     target.Bugs[key] = target.Bugs.TryGetValue(key, out var known) ? (known.text, known.replay, known.times + 1) : (failure, number, 1);
                     Debug.Log($"[Fuzz] {number}: {failure}");
                 }

@@ -129,7 +129,7 @@ namespace RelicRumble.Net
                 }
                 for (int i = from.ReadByte(); i > 0; i--) frame.Runes.Add(from.Small(15));
                 for (int i = from.ReadByte(); i > 0; i--) frame.Traps.Add(from.Small(50));
-                return float.IsNaN(frame.Time) ? null : frame;
+                return float.IsNaN(frame.Time) || float.IsInfinity(frame.Time) ? null : frame;
             }
             catch (EndOfStreamException) { return null; }
         }

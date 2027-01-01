@@ -138,7 +138,8 @@ namespace RelicRumble.Net
                 using var from = new BinaryReader(new MemoryStream(bytes));
                 while (from.BaseStream.Position < from.BaseStream.Length) ReplayOne(from, fighters);
             }
-            catch (EndOfStreamException) { /* A cut-off packet only loses sparks. */ }
+            // A cut-off or damaged packet only loses sparks.
+            catch (System.Exception e) when (e is IOException || e is System.FormatException || e is System.ArgumentException) { }
             finally { _replaying = false; }
         }
 
