@@ -110,7 +110,7 @@ namespace RelicRumble.Net
                 switch (message?.type)
                 {
                     case "seat": if (message.value >= 0 && message.value < OnlineRoom.Seats) Seat = message.value; break;
-                    case "lobby": if (message.seats != null) Lobby = message.seats; break;
+                    case "lobby": if (message.seats?.Length == OnlineRoom.Seats) Lobby = message.seats; break;
                     case "config": Config = message.config; break;
                     case "match": Match = message.match; break;
                     case "refused": End(OnlineRoom.Explain(message.reason)); break;

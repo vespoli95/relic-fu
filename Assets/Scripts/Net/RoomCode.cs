@@ -58,7 +58,7 @@ namespace RelicRumble.Net
                     for (int j = -radius; j <= radius; j++)
                     {
                         int r = Math.Max(Math.Abs(i), Math.Abs(j));
-                        Put(x + i, y + j, radius == 4 ? r != 1 && r != 4 : r != 1);
+                        Put(x + i, y + j, radius == 4 ? r != 2 && r != 4 : r != 1);
                     }
             }
             for (int i = 0; i < size; i++) { Put(6, i, i % 2 == 0); Put(i, 6, i % 2 == 0); }

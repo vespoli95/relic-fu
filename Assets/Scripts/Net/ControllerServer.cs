@@ -98,7 +98,7 @@ namespace RelicRumble.Net
                 }
                 var lines = Encoding.ASCII.GetString(bytes, 0, n).Split(new[] { "\r\n" }, StringSplitOptions.None);
                 var req = lines[0].Split(' ');
-                if (req.Length != 3 || req[0] != "GET") { _listener.Stop(); return; }
+                if (req.Length != 3 || req[0] != "GET") return;
                 var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (string line in lines)
                 {

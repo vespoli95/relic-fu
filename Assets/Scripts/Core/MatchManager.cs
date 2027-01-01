@@ -336,6 +336,7 @@ namespace RelicRumble.Core
         public void ReturnToLobby()
         {
             CloseTutorial();
+            IsPaused = false;
             _checkRound = false;
             AutoStart = 0;
             foreach (var slot in Slots)
