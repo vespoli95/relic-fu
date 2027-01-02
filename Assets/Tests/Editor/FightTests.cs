@@ -62,6 +62,38 @@ namespace RelicRumble.Tests
 
     public class FightTests : DuelTest
     {
+        [UnityTest] public IEnumerator TheAttackBarFollowsTheRealAttacks() => Play(AttackBar());
+        private IEnumerator AttackBar()
+        {
+            foreach (var def in ClassCatalog.All)
+            {
+                Fight(def.Id);
+                yield return Settle();
+                Mine.Frame.ThrowPressed = Mine.Frame.ThrowHeld = true;
+                yield return Wait(.1f);
+                Mine.Frame.ThrowHeld = false;
+                Mine.Frame.ThrowReleased = true;
+                yield return Until(() => Get<float>(Hero, "_primaryCooldownTimer") > 0, $"the {def.Id} did not attack");
+                Assert.AreEqual(FighterLevels.AttackWait(def), Get<float>(Hero, "_lastPrimaryCooldownMax"), .0001f, $"the {def.Id} attacks at another speed than the bar says");
+            }
+
+            var bandit = ClassCatalog.Get(ClassId.Bandit);
+            var ranger = ClassCatalog.Get(ClassId.Ranger);
+            Assert.Greater(FighterLevels.Attack(bandit), FighterLevels.Attack(ranger), "two daggers hurt more than quick arrows");
+            float before = FighterLevels.Attack(bandit);
+            bandit.Tuning.attackSpeedMultiplier *= .8f;
+            Assert.Less(FighterLevels.Attack(bandit), before, "slower attacks are weaker");
+            // Faster hits than a rival can take add nothing.
+            before = FighterLevels.Attack(ranger);
+            ranger.Tuning.attackSpeedMultiplier = 3;
+            Assert.AreEqual(before, FighterLevels.Attack(ranger), .0001f);
+            before = FighterLevels.Recharge(ranger);
+            ranger.Tuning.abilityCooldown += 1;
+            Assert.Less(FighterLevels.Recharge(ranger), before, "a longer wait has a shorter bar");
+            ranger.Tuning.moveSpeedMultiplier = 9;
+            Assert.AreEqual(1, FighterLevels.Speed(ranger), "a bar is never more than full");
+        }
+
         [UnityTest] public IEnumerator ShakeAndFlashesCanBeTurnedDown() => Play(Calmer());
         private IEnumerator Calmer()
         {

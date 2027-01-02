@@ -43,7 +43,7 @@ namespace RelicRumble.Tests
             PersonalSettings.Current.masterVolume = PersonalSettings.Current.effectsVolume = .5f;
             PersonalSettings.Current.musicVolume = 0;
             Draw(Ui);
-            Draw(Ui, 1018, 685);
+            Draw(Ui, Details.x, Details.y);
             Heard("move");
             float cooldown = Get<float>(fx, "_nextMove") - Time.unscaledTime;
             Assert.AreEqual(.105f, cooldown, .001f);
@@ -56,10 +56,10 @@ namespace RelicRumble.Tests
             yield return Until(() => Time.unscaledTime >= Get<float>(fx, "_nextMove"), "the pluck stayed muted");
             Draw(Ui, 391, 640);
             Heard(null);
-            Draw(Ui, 1018, 685);
+            Draw(Ui, Details.x, Details.y);
             Heard("move");
             yield return Frames(1);
-            Click(Ui, 1018, 685);
+            Click(Ui, Details.x, Details.y);
             Heard("confirm");
             yield return Press(keyboard, Key.Escape);
             Heard("back");
@@ -100,7 +100,7 @@ namespace RelicRumble.Tests
 
             // The first seat has the spotlight. Pick a class from the portraits, then step on with the arrow.
             var second = ClassCatalog.GetByIndex(1).Id;
-            Click(Ui, 880, 626);
+            Click(Ui, 880, 662);
             Assert.AreEqual(second, Match.Slots[0].SelectedClass);
             Click(Ui, 1195, 541);
             Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[0].SelectedClass);
@@ -119,7 +119,7 @@ namespace RelicRumble.Tests
         private IEnumerator CompactRows()
         {
             EmptySeats();
-            Click(Ui, 825, 626);
+            Click(Ui, 825, 662);
             Assert.IsTrue(Match.Slots[0].IsJoined);
             for (int i = 1; i < 8; i++) Click(Ui, 100, 230);
             Assert.IsTrue(Match.Slots.All(s => s.IsJoined));
@@ -128,7 +128,7 @@ namespace RelicRumble.Tests
             Click(Ui, 482, RowY(3));
             Assert.IsFalse(Match.Slots[3].IsJoined);
             Click(Ui, 139, RowY(3));
-            Click(Ui, 935, 626);
+            Click(Ui, 935, 662);
             Assert.AreEqual(4, Get<int>(Ui, "_focusedSlotIndex"));
             Assert.AreEqual(ClassCatalog.GetByIndex(2).Id, Match.Slots[4].SelectedClass);
             Click(Ui, 100, 230);
@@ -136,6 +136,9 @@ namespace RelicRumble.Tests
             Assert.AreEqual(3, Get<int>(Ui, "_focusedSlotIndex"));
             yield return null;
         }
+
+        // "More details" follows the fighter's description, so it is somewhere else for each fighter.
+        private static Vector2 Details => Ui.DetailsLink.center;
 
         private static List<string> Texts()
         {
@@ -177,8 +180,43 @@ namespace RelicRumble.Tests
                 var texts = Texts();
                 CollectionAssert.Contains(texts, def.Summary);
                 CollectionAssert.Contains(texts, "More details");
+                CollectionAssert.IsSubsetOf(new[] { "ATTACK", "SPEED", "ABILITY CD" }, texts);
             }
             Assert.AreEqual(8, ClassCatalog.All.Select(c => c.Summary).Distinct().Count());
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator MoreDetailsFollowsTheDescriptionInEveryLanguage() => Play(InlineDetails());
+        private IEnumerator InlineDetails()
+        {
+            EmptySeats();
+            Match.ToggleSlotMode(0);
+            var box = new Rect(828, 565, 380, 46);
+            // The font is another one in some languages.
+            var measure = typeof(PartyHudUI).GetMethod("Measure", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            float Width(string text, int size) => ((Vector2)measure.Invoke(Ui, new object[] { text, size, Get<Font>(Ui, "_medium"), 0f })).x;
+            foreach (var language in Words.Languages)
+                foreach (var def in ClassCatalog.All)
+                {
+                    PersonalSettings.Current.language = language.Code;
+                    Match.SetSlotClass(0, def.Id);
+                    string where = $"{def.Id} in {language.Code}", link = Words.Show("More details"), all = Words.Show(def.Summary) + " " + link;
+                    int size = 0;
+                    PartyHudUI.Drawn = (text, _, got, _) => { if (text == link) size = got; };
+                    Draw(Ui);
+                    PartyHudUI.Drawn = null;
+                    var spot = Ui.DetailsLink;
+                    Assert.GreaterOrEqual(size, 12, $"the description is too small for the {where}");
+                    Assert.AreEqual(Width(link, size), spot.width, .1f, where);
+                    Assert.IsTrue(spot.yMin > box.yMin - 2 && spot.yMax < box.yMax + 2, $"the link is at {spot} for the {where}");
+                    // Lines are centered, so the link ends half of its line's width from the middle.
+                    Assert.IsTrue(Enumerable.Range(0, all.Length - link.Length + 1).Any(i =>
+                        Mathf.Abs(box.center.x + Width(all.Substring(i), size) / 2 - spot.xMax) < 2.5f), $"the link is not at the end of a line for the {where}: {spot}");
+                    Click(Ui, spot.center.x, spot.center.y);
+                    Assert.AreEqual(PartyHudUI.LobbySheet.Details, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"), $"the link does nothing for the {where}");
+                    Set(Ui, "_lobbySheet", PartyHudUI.LobbySheet.None);
+                }
+            PersonalSettings.Current.language = "en";
             yield return null;
         }
 
@@ -193,7 +231,7 @@ namespace RelicRumble.Tests
             var keyboard = Plug<Keyboard>();
             foreach (var sheet in new[] { PartyHudUI.LobbySheet.Details, PartyHudUI.LobbySheet.Rules })
             {
-                if (sheet == PartyHudUI.LobbySheet.Details) Click(Ui, 1018, 685);
+                if (sheet == PartyHudUI.LobbySheet.Details) Click(Ui, Details.x, Details.y);
                 else Click(Ui, 390, 640);
                 Assert.AreEqual(sheet, Get<PartyHudUI.LobbySheet>(Ui, "_lobbySheet"));
                 yield return Press(keyboard, Key.Enter, Key.D);

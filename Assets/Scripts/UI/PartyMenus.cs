@@ -188,11 +188,12 @@ namespace RelicRumble.UI
                 if (Link(new Rect(818,519,46,45),"<",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,-1);
                 if (Link(new Rect(1172,519,46,45),">",30,Amber,cue:MenuCue.Move)) mm.CycleSlotClass(focus.SlotIndex,1);
             }
-            Text(new Rect(828,565,380,46),hero.Summary,16,Paper,TextAnchor.MiddleCenter,_medium,true);
+            if (TextWithLink(new Rect(828,565,380,46),hero.Summary,"More details",16)) _lobbySheet = LobbySheet.Details;
+            DrawLevels(hero,828,616,116,16,13,Paper,new Color(Paper.r,Paper.g,Paper.b,.24f),Amber);
             for (int i=0;i<ClassCatalog.All.Count;i++)
             {
                 var def = ClassCatalog.GetByIndex(i);
-                var r = new Rect(798+i*55,612,54,54);
+                var r = new Rect(798+i*55,648,54,54);
                 bool selected = def == hero;
                 bool hover = editable && r.Contains(Event.current.mousePosition);
                 var thumb = studio?.GetThumbnail(def.Id);
@@ -202,7 +203,69 @@ namespace RelicRumble.UI
                 if (!focus.IsJoined) mm.ToggleSlotMode(focus.SlotIndex);
                 mm.SetSlotClass(focus.SlotIndex,def.Id);
             }
-            if (Link(new Rect(918,675,200,36),"More details",20,Amber)) _lobbySheet = LobbySheet.Details;
+        }
+
+        /// <summary>For tests: where the lobby's "More details" is.</summary>
+        internal Rect DetailsLink { get; private set; }
+
+        /// <summary>A wrapped text with a link straight after its last word.</summary>
+        private bool TextWithLink(Rect r, string text, string link, int size)
+        {
+            int wanted = size;
+            text = Words.Show(text);
+            link = Words.Show(link);
+            // All of it is one text, so that it wraps and is centered as one. The link's own words stay on one line.
+            string before = text+" ";
+            while (true)
+            {
+                before = text+" ";
+                if (At(0).y < At(link.Length).y) before = text+"\n";
+                if (size <= 9 || Measure(before+link,size,_medium,r.width).y <= r.height) break;
+                size--;
+            }
+            Vector2 At(int letter)
+            {
+                var style = Style(size,_medium,true);
+                style.alignment = TextAnchor.MiddleCenter;
+                _content.text = before+link;
+                return style.GetCursorPixelPosition(r,_content,before.Length+letter);
+            }
+
+            var end = At(link.Length);
+            var line = Measure(link,size,_medium);
+            var spot = new Rect(end.x-line.x,end.y,line.x,line.y);
+            DetailsLink = spot;
+            if (Event.current.type == EventType.Repaint)
+            {
+                bool fits = Measure(before+link,size,_medium,r.width).y <= r.height;
+                Drawn?.Invoke(text,wanted,size,fits);
+                Drawn?.Invoke(link,wanted,size,fits);
+                var style = Style(size,_medium,true);
+                style.alignment = TextAnchor.MiddleCenter;
+                style.normal.textColor = Paper;
+                style.richText = true;
+                _content.text = $"{before}<color=#{ColorUtility.ToHtmlStringRGB(Amber)}>{link}</color>";
+                GUI.Label(r,_content,style);
+                style.richText = false;
+                bool hover = GUI.enabled && spot.Contains(Event.current.mousePosition);
+                DrawRect(new Rect(spot.x,spot.yMax-3,spot.width,hover ? 2 : 1),Amber);
+            }
+            return MenuButton(new Rect(spot.x-4,spot.y,spot.width+8,spot.height));
+        }
+
+        /// <summary>The fighter's three bars, in the lobby and in the details.</summary>
+        private void DrawLevels(ClassDefinition hero, float x, float y, float width, float gap, int size, Color ink, Color empty, Color full)
+        {
+            void Level(string label, float value)
+            {
+                Text(new Rect(x,y,width,size+7),label,size,ink,TextAnchor.MiddleLeft);
+                DrawRect(new Rect(x,y+size+8,width,4),empty);
+                DrawRect(new Rect(x,y+size+8,width*value,4),full);
+                x += width+gap;
+            }
+            Level("ATTACK",FighterLevels.Attack(hero));
+            Level("SPEED",FighterLevels.Speed(hero));
+            Level("ABILITY CD",FighterLevels.Recharge(hero));
         }
 
         private void DrawDetails(PlayerSlotSetup focus)
@@ -215,15 +278,7 @@ namespace RelicRumble.UI
             string damage = hero.IsMelee ? "2 DAMAGE" : hero.Archetype == AttackArchetype.RangedBow ? "1–2 DAMAGE" : "1 DAMAGE";
             Text(new Rect(52,222,215,29),tuning.weaponName,18,BlueInk,TextAnchor.MiddleLeft);
             Text(new Rect(267,222,240,29),Words.Pack("{0}  •  {1}",hero.IsMelee ? "MELEE" : "RANGED",damage),15,Scarlet,TextAnchor.MiddleRight);
-            void Stat(float x, string label, float value)
-            {
-                Text(new Rect(x,263,137,23),label,14,BlueInk,TextAnchor.MiddleLeft);
-                DrawRect(new Rect(x,292,137,4),Hairline);
-                DrawRect(new Rect(x,292,137*Mathf.Clamp01(value),4),Scarlet);
-            }
-            Stat(52,"SPEED",Mathf.Max(.2f,(tuning.moveSpeedMultiplier-.85f)*3.2f));
-            Stat(211,"ATTACK",Mathf.Max(.2f,(tuning.attackSpeedMultiplier-.85f)*2.6f));
-            Stat(370,"ABILITY CD",Mathf.Max(.25f,(6.5f-tuning.abilityCooldown)*.32f));
+            DrawLevels(hero,52,266,137,22,14,BlueInk,Hairline,Scarlet);
 
             var binds = PersonalSettings.Current.controls;
             var device = focus.Pad >= 0 ? BindDevice.Gamepad : BindDevice.Keyboard1;

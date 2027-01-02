@@ -156,6 +156,12 @@ namespace RelicRumble.EditorTools
             Check(match.Slots.Count == 8 && Enumerable.Range(0, 8).All(i => match.Slots[i].SlotIndex == i), "the seats are mixed up");
             Check(IsFinite(Time.timeScale) && Time.timeScale >= 0 && Time.timeScale <= 1.5f, $"time runs at {Time.timeScale}");
             CheckShare(match.RoundFade, "the fade between rounds");
+            foreach (var hero in ClassCatalog.All)
+            {
+                CheckShare(FighterLevels.Attack(hero), $"the {hero.Id}'s attack bar");
+                CheckShare(FighterLevels.Speed(hero), $"the {hero.Id}'s speed bar");
+                CheckShare(FighterLevels.Recharge(hero), $"the {hero.Id}'s ability bar");
+            }
             Check(match.RoundFade == 0 || match.State is MatchState.RoundOver or MatchState.Standings or MatchState.MatchOver, $"the screen is dark in the {match.State}");
         }
 
